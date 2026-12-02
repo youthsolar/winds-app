@@ -437,12 +437,31 @@ const FAQ = [
       function applyReady() { $('ptApplyBtn').disabled = !($('ptAgree').checked && $('ptHandle').value.trim()); }
       $('ptAgree').addEventListener('change', applyReady);
       $('ptHandle').addEventListener('input', applyReady);
+      /* 12/2 實測：申請其實已存進去、Telegram 也通知了，但畫面跳「網路不太穩」。
+         送出沒拿到成功回應時，先問一次 /partner/me：已經是待審（或其他狀態）就直接顯示結果，真的沒送進去才請對方再按。 */
+      function applyFailed(msg) {
+        fetch(API + '/partner/me', { headers: hdrs() })
+          .then(function (r) { if (r.status === 401) throw 'auth'; return r.json(); })
+          .then(function (d) {
+            if (d && d.success && d.status && d.status !== 'none') { me = d; if (me.partner) me.needs_payout_info = !!(me.partner.needs_payout_info); render(); return; }
+            throw 'none';
+          })
+          .catch(function (e) {
+            if (e === 'auth') { expired(); return; }
+            $('ptApplyErr').textContent = msg; $('ptApplyErr').hidden = false; applyReady();
+          });
+      }
       $('ptApplyBtn').addEventListener('click', function () {
         var btn = this; btn.disabled = true; $('ptApplyErr').hidden = true;
         fetch(API + '/partner/apply', { method: 'POST', headers: hdrs(true), body: JSON.stringify({ platform: platform, handle: $('ptHandle').value.trim(), agree: true }) })
           .then(function (r) { if (r.status === 401) throw 'auth'; return r.json().catch(function () { return {}; }); })
-          .then(function (d) { if (d && d.success) { load(); return; } $('ptApplyErr').textContent = (d && (d.error || d.message)) || '送出沒有成功，請再按一次。'; $('ptApplyErr').hidden = false; applyReady(); })
-          .catch(function (e) { if (e === 'auth') { expired(); return; } $('ptApplyErr').textContent = '網路不太穩，請再按一次。'; $('ptApplyErr').hidden = false; applyReady(); });
+          .then(function (d) {
+            d = d || {};
+            if (d.success) { load(); return; }
+            if (d.error || d.message) { $('ptApplyErr').textContent = d.error || d.message; $('ptApplyErr').hidden = false; applyReady(); return; }   /* 伺服器明講的原因（帳號格式不對等）照實顯示 */
+            applyFailed('送出沒有成功，請再按一次。');
+          })
+          .catch(function (e) { if (e === 'auth') { expired(); return; } applyFailed('網路不太穩，請再按一次。'); });
       });
       /* 補轉帳資料 */
       $('ptBankBtn').addEventListener('click', function () {
