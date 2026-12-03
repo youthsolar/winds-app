@@ -86,6 +86,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
       window.gtag = function(){dataLayer.push(arguments);};
       gtag('js', new Date());
       gtag('config', 'G-2E65WJ8M93');
+      gtag('config', 'AW-10853977326');   // 2026-12-03 Google Ads 轉換追蹤
     }
   </script>
   <script is:inline>
@@ -2686,6 +2687,8 @@ function finishResult(d,logId){
   stopCrossTimer();if(d.cross)startCrossTimer();
   if(STATE.linkFailPending){STATE.linkFailPending=false;try{sessionStorage.setItem("winds_link_fail",String(STATE.logId));}catch(e){}}
   STATE.paid=!!d.purchased;
+  /* 2026-12-03 Google Ads 購買轉換：付款確認且這台瀏覽器有記下待付款金額時送一次（transaction_id＝卦的 log_id，Google 端去重） */
+  if(STATE.paid&&STATE.logId){try{var _ak="ads-pending-"+STATE.logId,_av=localStorage.getItem(_ak);if(_av&&window.gtag){localStorage.removeItem(_ak);{gtag('event','conversion',{send_to:'AW-10853977326/Bx9xCLLfmcQdEO6Zyrco',value:Number(_av)||0,currency:'TWD',transaction_id:'div-'+STATE.logId});gtag('event','purchase',{transaction_id:'div-'+STATE.logId,value:Number(_av)||0,currency:'TWD'});}}}catch(e){}}
   var _payWait=PAY_RETURN&&!STATE.paid;PAY_RETURN=false;
   if(_payWait)STATE.payConfirming=true;
   /* 回看模式（會員中心 ?log_id=）沒走表單，userName 用後端回的真名補上，姓名學才有得算 */
@@ -2793,6 +2796,8 @@ function createOrder(shown,gsSnap){
        if(Number(d.amount)>0&&Number(d.amount)!==_shown){STATE.ordering=false;ffSetPrice(Number(d.amount));setTimeout(function(){alert("價格已經更新成 NT$"+d.amount+"，確認後再按一次。");},80);return;}
        /* 量測：InitiateCheckout＝確定要去付款（金額用這次付款頁會收的；Purchase 由 worker 走 CAPI，event_id=訂單號） */
        try{var _v=Number(d.amount)||Number(TALISMAN_PRICE)||360;if(window.fbq)fbq('track','InitiateCheckout',{currency:'TWD',value:_v});if(window.gtag)gtag('event','begin_checkout',{currency:'TWD',value:_v});}catch(e){}
+       /* 2026-12-03 Google Ads：記下這一卦要去付款的金額，付款確認後（finishResult）才送購買轉換；只有在這台瀏覽器按過付款才送，回看舊報告不會送 */
+       try{var _pl=String(STATE.logId||STATE.reportLogId||"");if(_pl)localStorage.setItem("ads-pending-"+_pl,String(Number(d.amount)||Number(TALISMAN_PRICE)||360));}catch(e){}
        /* 2026-10-01（廣告前全站掃描）：pending 原本不綁頁面，開了付款頁沒付、回首頁再進別的漏斗，會被這一卦的舊報告接管一次。
           一併記下當時的頁面，boot 只在同一頁重新載入時才接管（見 boot 的 pendingPath） */
        try{sessionStorage.setItem("winds_pending_log_id",STATE.logId);sessionStorage.setItem("winds_pending_path",location.pathname);}catch(e){}
