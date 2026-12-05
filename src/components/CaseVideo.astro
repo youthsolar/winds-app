@@ -49,7 +49,7 @@ const yt = (youtube || '').trim();
         f.allowFullscreen = true;
         btn.replaceWith(f);
       } else if (mp4) {
-        const v = document.createElement('video');
+        const v = document.createElement('VIDEO') as HTMLVideoElement;
         v.src = mp4; v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
         if (cover) v.poster = cover;
         btn.replaceWith(v);
