@@ -186,6 +186,7 @@ async function loadFromWp({ store, parseData, logger }: LoaderContext) {
         faq: json(m.winds_faq_json, []),
         draft: p.status !== 'publish' || id in BLOG_REDIRECTS,   // 對照表上的已轉項目頁（11/22）
         esSource: opt(m.winds_es_source),
+        caseVideo: json(m.winds_case_video_json, undefined),
       },
     });
     store.set({ id, data, body: html, rendered: { html, metadata: { headings: headingsOf(html) } } });

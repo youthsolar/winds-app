@@ -1,0 +1,90 @@
+---
+/* 案例文章最上方的「完整版動畫」（2026-12-05，老師選定 R2＋YouTube 並用）
+   - 只放 YT 長片，不放社群版／廣告版
+   - 先只顯示 YT 封面，按了才載入影片（不自動播放、不先下載，文章開啟速度不受影響）
+   - 有 youtube 編號 → 播 YouTube（youtube-nocookie）；沒有 → 播 R2 的 mp4
+   - 樣式全用 DS 變數（winds-design-tokens），深色模式自動換色 */
+interface Props {
+  mp4?: string;
+  cover: string;
+  sec: number;
+  youtube?: string;
+  title: string;
+}
+const { mp4, cover, sec, youtube, title } = Astro.props;
+const s = Math.round(sec);
+const len = s >= 60 ? `${Math.floor(s / 60)} 分 ${String(s % 60).padStart(2, '0')} 秒` : `${s} 秒`;
+const yt = (youtube || '').trim();
+---
+
+<figure class="case-video">
+  <div class="cv-frame">
+  <button
+    type="button"
+    class="cv-btn"
+    data-yt={yt || undefined}
+    data-mp4={yt ? undefined : mp4}
+    data-cover={cover}
+    aria-label={`播放完整版動畫：${title}（${len}）`}
+  >
+    <img src={cover} alt="" width="1280" height="720" loading="eager" decoding="async" />
+    <span class="cv-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+    </span>
+  </button>
+  </div>
+  <figcaption>完整版動畫・{len}</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.case-video .cv-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = btn.parentElement!;
+      const { yt, mp4, cover } = btn.dataset;
+      if (yt) {
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
+        f.title = btn.getAttribute('aria-label') || '完整版動畫';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        btn.replaceWith(f);
+      } else if (mp4) {
+        const v = document.createElement('video');
+        v.src = mp4; v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+        if (cover) v.poster = cover;
+        btn.replaceWith(v);
+      } else return;
+      box.classList.add('cv-live');
+      (window as any).gtag?.('event', 'case_video_play', { source: yt ? 'youtube' : 'r2', page: location.pathname });
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .case-video { margin: 28px 0 0; }
+  @media (max-width: 760px) { .case-video { margin-top: 20px; } }
+  .cv-frame {
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden;
+    border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+  }
+  .cv-btn { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  .cv-frame img, .cv-frame :global(video), .cv-frame :global(iframe) {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; object-fit: cover;
+  }
+  .cv-frame :global(video) { object-fit: contain; background: #000; }
+  .cv-play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 64px; height: 64px; border-radius: var(--radius-pill);
+    display: grid; place-items: center; padding-left: 3px;
+    background: var(--accent); color: var(--text-on-accent);
+    box-shadow: var(--shadow-md);
+    transition: transform var(--dur-base) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+  }
+  @media (max-width: 760px) { .cv-play { width: 56px; height: 56px; } }
+  .cv-frame:hover .cv-play { transform: translate(-50%, -50%) scale(1.06); background: var(--accent-hover); }
+  .cv-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--accent); border-radius: var(--radius-md); }
+  .case-video figcaption {
+    margin-top: var(--space-2); font-family: var(--font-sans); font-size: 13px; color: var(--text-muted);
+  }
+</style>

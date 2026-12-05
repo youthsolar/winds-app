@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pickRecs } from '../../data/recommend';
 import { TEACHER_LP } from '../../data/blog-redirects';
+import CaseVideo from '../../components/CaseVideo.astro';
+import CASE_VIDEOS from '../../data/case-videos.json';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
@@ -81,6 +83,22 @@ const articleLd = {
   "url": pageUrl
 };
 
+// 案例動畫「完整版」（YT 長片）：WP 欄位 winds_case_video_json 優先，沒有才看 src/data/case-videos.json（2026-12-05）
+const caseVideo: any = (post.data as any).caseVideo || (CASE_VIDEOS as any)[post.id] || null;
+const videoLd = caseVideo && {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": `${post.data.title}｜完整版動畫`,
+  "description": post.data.description,
+  "thumbnailUrl": new URL(caseVideo.cover, 'https://winds.tw').toString(),
+  "uploadDate": new Date(caseVideo.date || post.data.pubDate).toISOString(),
+  "duration": `PT${Math.floor(caseVideo.sec / 60)}M${Math.round(caseVideo.sec % 60)}S`,
+  "inLanguage": "zh-TW",
+  ...(caseVideo.youtube
+    ? { "embedUrl": `https://www.youtube.com/embed/${caseVideo.youtube}` }
+    : { "contentUrl": caseVideo.mp4 }),
+};
+
 const breadcrumbLd = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -106,6 +124,7 @@ const jsonLd = faqs.length > 0
       "inLanguage": "zh-TW"
     }]
   : [articleLd, breadcrumbLd];
+if (videoLd) jsonLd.push(videoLd);
 ---
 
 <BaseLayout
@@ -142,6 +161,10 @@ const jsonLd = faqs.length > 0
         </div>
       )}
     </header>
+
+    {caseVideo && (
+      <CaseVideo mp4={caseVideo.mp4} cover={caseVideo.cover} sec={caseVideo.sec} youtube={caseVideo.youtube} title={post.data.title} />
+    )}
 
     {toc.length >= 2 && (
       <nav class="toc" aria-label="本文目錄">

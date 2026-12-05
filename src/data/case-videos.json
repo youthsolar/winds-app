@@ -1,0 +1,45 @@
+{
+  "_說明": "案例文章最上方的「完整版動畫」（只放 YT 長片）。鍵＝文章網址代稱（blog-103）。WP 文章有填 winds_case_video_json 時以 WP 為準，這份是備用／試版。youtube 填影片編號（11 碼）就改播 YouTube，空白就播 mp4（R2）。2026-12-05 老師選定 R2＋YouTube 並用。",
+  "blog-001": {
+    "mp4": "https://cdn.winds.tw/preview/case-video/blog001-long-1204av.mp4",
+    "cover": "/case-video/blog-001-cover-yt.jpg",
+    "sec": 264.5,
+    "youtube": "",
+    "date": "2026-12-03"
+  },
+  "blog-103": {
+    "mp4": "https://cdn.winds.tw/preview/case-video/blog103-long-1204av.mp4",
+    "cover": "/case-video/blog-103-cover-yt.jpg",
+    "sec": 237.2,
+    "youtube": "",
+    "date": "2026-12-01"
+  },
+  "blog-104": {
+    "mp4": "https://cdn.winds.tw/preview/case-video/blog104-long-1204av.mp4",
+    "cover": "/case-video/blog-104-cover-yt.jpg",
+    "sec": 265.3,
+    "youtube": "",
+    "date": "2026-12-01"
+  },
+  "blog-174": {
+    "mp4": "https://cdn.winds.tw/preview/case-video/blog174-long-1204av.mp4",
+    "cover": "/case-video/blog-174-cover-yt.jpg",
+    "sec": 197.9,
+    "youtube": "",
+    "date": "2026-12-01"
+  },
+  "blog-229": {
+    "mp4": "https://cdn.winds.tw/preview/case-video/blog229-long-1204av.mp4",
+    "cover": "/case-video/blog-229-cover-yt.jpg",
+    "sec": 254.8,
+    "youtube": "",
+    "date": "2026-12-02"
+  },
+  "blog-230": {
+    "mp4": "https://cdn.winds.tw/preview/case-video/blog230-long-1204av.mp4",
+    "cover": "/case-video/blog-230-cover-yt.jpg",
+    "sec": 221.9,
+    "youtube": "",
+    "date": "2026-12-02"
+  }
+}
