@@ -26,6 +26,14 @@ const blogCollection = defineCollection({
     // 2026-09-03 EasyStore 搬來的文章：草稿不出站；esSource＝舊網址（shop.winds.tw 轉址對照用）
     draft: z.boolean().default(false),
     esSource: z.string().optional(),
+    // 2026-12-05 案例動畫「完整版」（YT 長片）：WP 欄位 winds_case_video_json；youtube 有填就播 YouTube，否則播 mp4（R2）
+    caseVideo: z.object({
+      mp4: z.string().optional(),
+      cover: z.string(),
+      sec: z.number(),
+      youtube: z.string().optional(),
+      date: z.string().optional(),
+    }).optional(),
   }),
 });
 
