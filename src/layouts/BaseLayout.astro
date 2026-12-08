@@ -263,7 +263,9 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
         /* 2026-10-18（Astra 導流收單驗收 #2）：登入過場頁、從 LINE／Google 登入畫面回來，不算新的來源（不然 IG 進站登入 LINE 後會記成 access.line.me） */
         if (AUTH_HOP) r0 = '';
         var a0 = q.get('gclid') ? 'google-ads' : '';
-        if (s || c || r0 || a0) sessionStorage.setItem('winds_this_touch', JSON.stringify({ source: (s || a0).slice(0, 40), content: (c || '').slice(0, 80), referrer: r0.slice(0, 80), at: new Date().toISOString() }));
+        /* 2026-12-08 廣告：多記 medium／campaign／gclid，預約送單時接到 wp.winds.tw 結帳網址，Woo 的訂單來源才記得到是哪個廣告（原本只會記成從 winds.tw 來） */
+        var cl = function (k, n) { return (q.get(k) || '').replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, n); };
+        if (s || c || r0 || a0) sessionStorage.setItem('winds_this_touch', JSON.stringify({ medium: cl('utm_medium', 40), campaign: cl('utm_campaign', 80), gclid: cl('gclid', 200), source: (s || a0).slice(0, 40), content: (c || '').slice(0, 80), referrer: r0.slice(0, 80), at: new Date().toISOString() }));
       } catch (e) {}
       /* 2026-10-23 合作分潤：夥伴連結經 api.winds.tw/p/… 記點擊後轉來，帶伺服器簽的 pk；只存最新一個（新的蓋舊的），起卦／付款時送回，7 天期限由伺服器判斷。
          讀完就從網址列拿掉，避免連 pk 一起被轉貼（FunnelDocument 同規則） */

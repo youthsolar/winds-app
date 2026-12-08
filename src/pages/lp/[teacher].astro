@@ -716,6 +716,7 @@ const jsonLd = prov ? [
           payload.expected_amount = dep; payload.client_req_id = rid;
           if (evTok) payload.ev_token = evTok;   // 放在識別碼算完之後：憑證不影響「同一份預約資料」的判斷
           try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源（BaseLayout 記的）
+          try { payload.this_touch = JSON.parse(sessionStorage.getItem('winds_this_touch') || 'null'); } catch (e) {}   // 這次從哪個廣告／連結進來（2026-12-08：worker 接到結帳網址，Woo 訂單來源記得到）
           fetch(API + '/sb-book', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload) })
             .then(function (r) { return r.json(); }).then(function (d) {
