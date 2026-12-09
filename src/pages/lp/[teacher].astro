@@ -725,6 +725,7 @@ const jsonLd = prov ? [
               // 後端 /pay-booking 接上 back 之前會直接忽略這個參數，行為不變
               if (d && d.ok && d.payment_url) { /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
                 window.addEventListener('pageshow', function (e) { if (e.persisted) unlockGo(); }, { once: true });
+                try { sessionStorage.setItem('winds-bk-dep', JSON.stringify({ amt: dep, t: Date.now() })); } catch (e) {}   // 付款回來送轉換時，後端沒回金額就用這筆
                 location.href = d.payment_url + (String(d.payment_url).indexOf('?') < 0 ? '?' : '&') + 'back=' + encodeURIComponent(location.origin + location.pathname); return; }
               unlockGo();
               if (d && d.error === 'email_verify_required') {
@@ -777,6 +778,22 @@ const jsonLd = prov ? [
         if (isNaN(d.getTime())) return '';
         return (d.getMonth() + 1) + '/' + d.getDate() + '（週' + WK.charAt(d.getDay()) + '）' + String(v).slice(11, 16);
       }
+      /* 2026-12-09 Google Ads 購買轉換（預約訂金）：廣告主要帶來的是這裡的老師訂金，原本付款成功只顯示畫面、不送轉換。
+         比照 /shop/order：只在後端回 Paid（或已收款、預約確認中的 PaidSbFailed）且非測試單時送；transaction_id 用 BK 單號，
+         Google 端依它去重，加上 localStorage 標記，重新整理或再開連結都不會重複計算。金額優先用後端回的，沒有就用送出前記下的訂金。 */
+      function sendBookingConv(tradeNo, d) {
+        if (!d || d.sandbox || !window.gtag) return;
+        var key = 'ads-conv-bk-' + tradeNo, sent = false, dep = 0;
+        try { sent = !!localStorage.getItem(key); } catch (e) {}
+        if (sent) return;
+        try { var m = JSON.parse(sessionStorage.getItem('winds-bk-dep') || 'null'); if (m && m.amt) dep = Number(m.amt) || 0; } catch (e) {}
+        var val = Number(d.amount) || Number(d.deposit) || Number(d.paid_amount) || dep || 0;
+        try {
+          gtag('event', 'conversion', { send_to: 'AW-10853977326/Bx9xCLLfmcQdEO6Zyrco', value: val, currency: 'TWD', transaction_id: tradeNo });
+          gtag('event', 'purchase', { transaction_id: tradeNo, value: val, currency: 'TWD', items: [{ item_name: (d.service || '老師預約訂金'), item_brand: (d.provider || ''), price: val, quantity: 1 }] });
+        } catch (e) {}
+        try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
+      }
       function checkPaid(tradeNo, n) {
         var again = '<a class="zf-btn primary md" href="' + location.pathname + '#book">重新預約</a>';
         var retry = '<button class="zf-btn ghost md" type="button" data-recheck>重新查詢</button>';
@@ -792,6 +809,7 @@ const jsonLd = prov ? [
             if (d && d.notFound) { view('question', '找不到這筆預約', '連結可能不完整。如果已付款，請先不要重複付款，來 LINE 聯絡我們查詢。'); return; }
             if (!d || !d.ok) throw new Error('bad');
             var what = [d.provider ? d.provider + ' 老師' : '', d.service || '', fmtStart(d.start)].filter(Boolean).join(' · ');
+            if (d.status === 'Paid' || d.status === 'PaidSbFailed') sendBookingConv(tradeNo, d);
             if (d.status === 'Paid') { view('check-circle', '預約完成', '已收到你的付款' + (what ? '：' + what : '') + '。預約確認信與前一天提醒，都會寄到你填寫的 Gmail 信箱。'); return; }
             if (d.status === 'PaidSbFailed') { view('check-circle', '正在確認預約', '已收到你的付款' + (what ? '（' + what + '）' : '') + '，預約仍在確認中，確認後會通知你。請勿重複付款。'); return; }
             if (d.status === 'Failed') { view('x-circle', '這次付款沒有完成', '如果尚未付款，可以重新預約；如果已付款，請先來 LINE 聯絡我們，查明付款狀態後再操作。', again); return; }
