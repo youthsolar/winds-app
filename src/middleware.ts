@@ -59,6 +59,20 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     const html = toText(await res.text(), BASE + base);
     return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate', 'x-robots-tag': 'noindex' } });
   }
+  // 2026-12-09（風賜靈老師廣告開播前）：Mac「原況文字」從廣告說明圖辨識網址時，把 /lp/ 的小寫 l 認成大寫 I（/Ip/fengciling），
+  // 點下去是 404。預約頁網址一律小寫：/lp/、/Ip/、/LP/… 不分大小寫、尾巴多抓到的標點（. 。 ， 」 等）也去掉，301 到正確網址；
+  // 只動 /lp/ 這一組，其他路徑原樣。查詢字串（utm、gclid）原封不動帶過去。
+  if (!host.startsWith('shop.')) {
+    const lm = /^\/[lI]p\/([^/]+)\/?$/i.exec(pathname);
+    if (lm) {
+      const raw = (() => { try { return decodeURIComponent(lm[1]); } catch { return lm[1]; } })();
+      const fixed = raw.toLowerCase().replace(/[\s.,，。、」』）)​⁠]+$/u, '');
+      const want = '/lp/' + fixed + '/';
+      if (/^[a-z0-9-]+$/.test(fixed) && pathname !== want && pathname !== '/lp/' + fixed) {
+        return new Response(null, { status: 301, headers: { Location: BASE + want + ctx.url.search } });
+      }
+    }
+  }
   const isShopHost = host === 'shop.winds.tw';
   if (!isShopHost && !ES_PREFIX.test(pathname)) return next();
 
