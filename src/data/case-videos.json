@@ -4,42 +4,49 @@
     "mp4": "https://cdn.winds.tw/preview/case-video/blog001-long-1204av.mp4",
     "cover": "/case-video/blog-001-cover-yt.jpg",
     "sec": 264.5,
-    "youtube": "",
+    "youtube": "YBUzP-jXHIA",
     "date": "2026-12-03"
   },
   "blog-103": {
     "mp4": "https://cdn.winds.tw/preview/case-video/blog103-long-1204av.mp4",
     "cover": "/case-video/blog-103-cover-yt.jpg",
     "sec": 237.2,
-    "youtube": "",
+    "youtube": "Q9hf0yOHZ-Q",
     "date": "2026-12-01"
   },
   "blog-104": {
     "mp4": "https://cdn.winds.tw/preview/case-video/blog104-long-1204av.mp4",
     "cover": "/case-video/blog-104-cover-yt.jpg",
     "sec": 265.3,
-    "youtube": "",
+    "youtube": "o_AoJjf9QT0",
     "date": "2026-12-01"
   },
   "blog-174": {
     "mp4": "https://cdn.winds.tw/preview/case-video/blog174-long-1204av.mp4",
     "cover": "/case-video/blog-174-cover-yt.jpg",
     "sec": 197.9,
-    "youtube": "",
+    "youtube": "JVhwWqG9U5E",
     "date": "2026-12-01"
   },
   "blog-229": {
     "mp4": "https://cdn.winds.tw/preview/case-video/blog229-long-1204av.mp4",
     "cover": "/case-video/blog-229-cover-yt.jpg",
     "sec": 254.8,
-    "youtube": "",
+    "youtube": "5EkmlSjOz6g",
     "date": "2026-12-02"
   },
   "blog-230": {
     "mp4": "https://cdn.winds.tw/preview/case-video/blog230-long-1204av.mp4",
     "cover": "/case-video/blog-230-cover-yt.jpg",
     "sec": 221.9,
-    "youtube": "",
+    "youtube": "a2caFUWuv4M",
     "date": "2026-12-02"
+  },
+  "blog-269": {
+    "mp4": "https://cdn.winds.tw/preview/case-video/blog269-long-1207.mp4",
+    "cover": "/case-video/blog-269-cover-yt.jpg",
+    "sec": 258.4,
+    "youtube": "kQOOUtorwaU",
+    "date": "2026-12-07"
   }
 }
