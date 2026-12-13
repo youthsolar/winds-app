@@ -726,6 +726,7 @@ const jsonLd = prov ? [
               if (d && d.ok && d.payment_url) { /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
                 window.addEventListener('pageshow', function (e) { if (e.persisted) unlockGo(); }, { once: true });
                 try { sessionStorage.setItem('winds-bk-dep', JSON.stringify({ amt: dep, t: Date.now() })); } catch (e) {}   // 付款回來送轉換時，後端沒回金額就用這筆
+                try { if (window.fbq) fbq('track', 'InitiateCheckout', { currency: 'TWD', value: Number(dep) || 0 }); } catch (e) {}   // 2026-12-13 FB 廣告：送 Meta「開始結帳」，之後可追「到付款頁沒付」的人
                 location.href = d.payment_url + (String(d.payment_url).indexOf('?') < 0 ? '?' : '&') + 'back=' + encodeURIComponent(location.origin + location.pathname); return; }
               unlockGo();
               if (d && d.error === 'email_verify_required') {
@@ -782,13 +783,16 @@ const jsonLd = prov ? [
          比照 /shop/order：只在後端回 Paid（或已收款、預約確認中的 PaidSbFailed）且非測試單時送；transaction_id 用 BK 單號，
          Google 端依它去重，加上 localStorage 標記，重新整理或再開連結都不會重複計算。金額優先用後端回的，沒有就用送出前記下的訂金。 */
       function sendBookingConv(tradeNo, d) {
-        if (!d || d.sandbox || !window.gtag) return;
+        if (!d || d.sandbox) return;
         var key = 'ads-conv-bk-' + tradeNo, sent = false, dep = 0;
         try { sent = !!localStorage.getItem(key); } catch (e) {}
         if (sent) return;
         try { var m = JSON.parse(sessionStorage.getItem('winds-bk-dep') || 'null'); if (m && m.amt) dep = Number(m.amt) || 0; } catch (e) {}
         var val = Number(d.amount) || Number(d.deposit) || Number(d.paid_amount) || dep || 0;
-        try {
+        // 2026-12-13 FB 廣告開播：Meta Pixel 原本只有 PageView，預約付款成功也送 Purchase（eventID＝BK 單號供 Meta 去重），
+        // 廣告管理員才看得到預約成果；Google 那兩行照舊，只是改成各自檢查 gtag／fbq 有沒有載到。
+        try { if (window.fbq) fbq('track', 'Purchase', { value: val, currency: 'TWD', content_name: (d.service || '老師預約訂金'), content_category: (d.provider || '') }, { eventID: tradeNo }); } catch (e) {}
+        if (window.gtag) try {
           gtag('event', 'conversion', { send_to: 'AW-10853977326/Bx9xCLLfmcQdEO6Zyrco', value: val, currency: 'TWD', transaction_id: tradeNo });
           gtag('event', 'purchase', { transaction_id: tradeNo, value: val, currency: 'TWD', items: [{ item_name: (d.service || '老師預約訂金'), item_brand: (d.provider || ''), price: val, quantity: 1 }] });
         } catch (e) {}
