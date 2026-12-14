@@ -1,0 +1,41 @@
+# Claude 派工（2026-12-14）：老師在這個 repo 的 issue 貼上標籤「claude」→ 開一個 Claude 工作串處理
+# 身分用 GitHub Actions OIDC 憑證證明（不用任何密鑰），api.winds.tw/gh/dispatch 驗過才派工。
+# 只有老師本人貼的標籤才會動；Claude 做完只開 PR，合併前一定先問老師。
+name: Claude 派工
+on:
+  issues:
+    types: [labeled]
+permissions:
+  id-token: write
+  issues: write
+concurrency:
+  group: claude-dispatch-${{ github.event.issue.number }}
+jobs:
+  dispatch:
+    if: github.event.label.name == 'claude' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 派給 Claude
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+          NUM: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          OIDC=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=winds-claude-dispatch" | jq -r .value)
+          PAYLOAD=$(jq -n --arg t "$TITLE" --arg b "$BODY" --argjson n "$NUM" '{number:$n,title:$t,body:$b,label:"claude"}')
+          CODE=$(curl -sS -o resp.json -w '%{http_code}' -X POST https://api.winds.tw/gh/dispatch \
+            -H "Authorization: Bearer $OIDC" -H 'Content-Type: application/json' --data-binary "$PAYLOAD")
+          if [ "$CODE" = 200 ]; then
+            URL=$(jq -r '.session_url // empty' resp.json)
+            MSG="🤖 已派給 Claude 處理。做完會開 PR，合併前會先問老師。"
+            [ -n "$URL" ] && MSG="$MSG"$'\n\n'"工作進度：$URL"
+          else
+            MSG="⚠️ 派工沒成功（HTTP $CODE）：$(jq -r '.error // empty' resp.json 2>/dev/null)"
+          fi
+          gh api "repos/$REPO/issues/$NUM/comments" -f body="$MSG" >/dev/null
+          [ "$CODE" = 200 ]
