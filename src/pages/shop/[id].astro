@@ -37,6 +37,11 @@ const variants: { vid?: number; title: string; price: number }[] = (prod.variant
 const multi = variants.length > 1;
 const prices = variants.length ? variants.map((v) => Number(v.price)) : [Number(prod.price)];
 const minPrice = Math.min(...prices), maxPrice = Math.max(...prices);
+// 2026-12-15 Merchant Center：feed 每個款式一筆，連結帶 ?v=<款式編號>；落地頁預選那一款、大標價格與 JSON-LD 也只顯示那一款的價格，讓 Google 比對得上
+const vq = Astro.url.searchParams.get('v');
+const vIdx = vq ? variants.findIndex((v) => String(v.vid ?? v.id) === vq) : -1;
+const picked = vIdx >= 0 ? variants[vIdx] : null;
+const selIdx = vIdx >= 0 ? vIdx : 0;
 const images: string[] = prod.images && prod.images.length ? prod.images : [prod.image];
 
 // page_html：<h2>標題 — 一句話</h2><p>副標</p><p>🏮 五行… ｜ ⏳ … ｜ ✨ …</p><hr>…各節
@@ -53,7 +58,7 @@ const description = `${lede}${tagline ? '。' + tagline : ''}。全台超商店�
 const jsonLd = [{
   '@context': 'https://schema.org', '@type': 'Product', name, image: images, description, url: canonical,
   brand: { '@type': 'Brand', name: '找風問幸福' },
-  offers: (variants.length ? variants : [{ title: '', price: prod.price }]).map((v) => ({ '@type': 'Offer', name: v.title || name, price: v.price, priceCurrency: 'TWD', availability: 'https://schema.org/InStock', url: canonical + '#order', areaServed: 'TW' })),
+  offers: (picked ? [picked] : variants.length ? variants : [{ title: '', price: prod.price }]).map((v) => ({ '@type': 'Offer', name: v.title || name, price: v.price, priceCurrency: 'TWD', availability: 'https://schema.org/InStock', url: canonical + '#order', areaServed: 'TW' })),
 }];
 
 // 2026-10-22 商城文案 商 5／商 6（Jeffery 拍板）：說明要客人提供的資料，備註欄依商品換標題並改必填；範例句也依商品換
@@ -91,7 +96,7 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
             {chips.map((c) => <span class="zf-tag clay">{c}</span>)}
             {sub && <span class="zf-tag neutral outline">{sub}</span>}
           </div>
-          <div class="lp-price"><b>{minPrice === maxPrice ? ntd(minPrice) : ntd(minPrice) + ' 起'}</b><span>{multi ? `${variants.length} 款` : ''}{isTalisman ? ' · 含開光' : ''}</span></div>
+          <div class="lp-price"><b>{picked ? ntd(picked.price) : minPrice === maxPrice ? ntd(minPrice) : ntd(minPrice) + ' 起'}</b><span>{multi ? `${variants.length} 款` : ''}{isTalisman ? ' · 含開光' : ''}</span></div>
           <div class="lp-cta">
             <a class="zf-btn primary lg" href="#order">請這件<i class="ph ph-arrow-down"></i></a>
             <a class="zf-btn secondary lg" href="#about">先看說明</a>
@@ -130,7 +135,7 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
                 <legend class="zf-field-label">款式</legend>
                 <div class="lp-radios">
                   {variants.map((v, i) => (
-                    <label class="lp-radio"><input type="radio" name="variation_id" value={v.vid} data-price={v.price} checked={i === 0} /><span>{v.title}</span><em>{ntd(v.price)}</em></label>
+                    <label class="lp-radio"><input type="radio" name="variation_id" value={v.vid} data-price={v.price} checked={i === selIdx} /><span>{v.title}</span><em>{ntd(v.price)}</em></label>
                   ))}
                 </div>
               </fieldset>
@@ -139,7 +144,7 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
               <label class="zf-field wide"><span class="zf-field-label">{note.label}</span><textarea class="zf-textarea" name="winds_note" rows="3" maxlength="300" placeholder={note.ph} required={note.req} data-label={note.label}></textarea></label>
               <p class="lp-err" id="wooErr" hidden></p>
             </div>
-            <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="wooTotal">{ntd(variants[0]?.price ?? prod.price)}</b></div>
+            <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="wooTotal">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
             <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
             <button class="zf-btn primary lg full" type="submit">前往填資料與付款<i class="ph ph-arrow-right"></i></button>
             <p class="lp-paynote">下一頁填本人姓名、西元生日與時辰、取貨門市，再付款。付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
@@ -152,7 +157,7 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
               <legend class="zf-field-label">款式</legend>
               <div class="lp-radios">
                 {variants.map((v, i) => (
-                  <label class="lp-radio"><input type="radio" name="variant" value={v.title} checked={i === 0} /><span>{v.title}</span><em>{ntd(v.price)}</em></label>
+                  <label class="lp-radio"><input type="radio" name="variant" value={v.title} checked={i === selIdx} /><span>{v.title}</span><em>{ntd(v.price)}</em></label>
                 ))}
               </div>
             </fieldset>
@@ -196,7 +201,7 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
                 <p class="lp-err" id="orderErr" hidden></p>
               </div>
 
-              <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="totalTxt">{ntd(variants[0]?.price ?? prod.price)}</b></div>
+              <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="totalTxt">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
               <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
               <button class="zf-btn primary lg full" type="submit" id="payBtn">確認並付款<i class="ph ph-lock-key"></i></button>
               <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
