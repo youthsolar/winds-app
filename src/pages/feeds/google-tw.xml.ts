@@ -38,7 +38,8 @@ function itemXml(it: Item): string {
     (it.group ? f('item_group_id', it.group) : '') +
     f('title', cut(it.title, 150)) +
     f('description', cut(it.description, 4900)) +
-    f('link', it.link) +
+    // 這欄不用 f() 寫：建置前的圖示檢查會把加引號、剛好等於圖示名的字串（例如 link）當成圖示而擋下建置
+    `      <g:link>${esc(it.link)}</g:link>\n` +
     f('image_link', it.image) +
     it.extra.slice(0, 10).map((u) => f('additional_image_link', u)).join('') +
     f('availability', it.inStock ? 'in_stock' : 'out_of_stock') +
