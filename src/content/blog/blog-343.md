@@ -32,7 +32,7 @@ relatedServices: [60,64]
 
 ## 💫 相關推薦
 
-🏮 **[武財神師尊親傳：五路財神金龍板/ 風易揚老師依個案親撰及開光](https://shop.winds.tw/products/dragonball)** — NT$6,800
+🏮 **[武財神師尊親傳：五路財神金龍板/ 風易揚老師依個案親撰及開光](https://winds.tw/shop/6910309/)** — NT$6,800
 
 🏮 **[體質修](https://winds.tw/shop)** — NT$17,000
 
