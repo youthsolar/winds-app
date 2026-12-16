@@ -192,9 +192,6 @@
 .ph-thin.ph-git-merge:before {
   content: "\e280";
 }
-.ph-thin.ph-google-logo:before {
-  content: "\e292";
-}
 .ph-thin.ph-hand:before {
   content: "\e298";
 }
@@ -368,6 +365,9 @@
 }
 .ph-thin.ph-users-three:before {
   content: "\e68e";
+}
+.ph-thin.ph-video:before {
+  content: "\e740";
 }
 .ph-thin.ph-warning:before {
   content: "\e4e0";
