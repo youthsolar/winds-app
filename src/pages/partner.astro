@@ -6,12 +6,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 // 吃 api.winds.tw /partner/me、/partner/apply、/partner/payout-info；登入沿用占卜紀錄頁（Google 在上、LINE 在下）。
 const FAQ = [
   ['Q：要付錢才能加入嗎？', '不用，加入免費。'],
-  ['Q：粉絲很少也可以申請嗎？', '可以，帳號人數沒有門檻，每一筆一樣 NT$30。'],
-  ['Q：私人帳號可以嗎？', '可以。每筆分潤 NT$30，粉絲滿 5 萬就是 NT$50。系統只能自動查到 IG 商業或創作者帳號的粉絲數，私人帳號和其他平台由我們人工確認。'],
+  ['Q：粉絲很少也可以申請嗎？', '可以，帳號人數沒有門檻，每一筆一樣 NT$30。', '可以，帳號人數沒有門檻。IG 粉絲未滿 3 萬，每一筆也有 NT$100。'],
+  ['Q：私人帳號可以嗎？', '可以。每筆分潤 NT$30，粉絲滿 5 萬就是 NT$50。系統只能自動查到 IG 商業或創作者帳號的粉絲數，私人帳號和其他平台由我們人工確認。',
+    '可以。每筆分潤看 IG 粉絲數：未滿 3 萬 NT$100，3 萬到未滿 5 萬 NT$120，5 萬以上 NT$150。系統只能自動查到 IG 商業或創作者帳號的粉絲數，私人帳號和其他平台由我們人工確認。'],
   ['Q：規則會改嗎？', '有調整會先公告在這一頁，並通知已加入的夥伴。調整前已經算進你成績的分潤，照原本的規則轉帳。'],
   // 10/26 DS 改版：原「什麼時候拿到錢」最後一條移過來，答案一字不改
   ['Q：轉帳要提供哪些資料？', '第一次轉帳前，請在這一頁補上真實姓名、身分證字號和銀行帳戶，作為轉帳和報稅使用，不會用在其他地方。'],
 ];
+// 2026-12-16 老師拍板：2027-01-01 00:00（台北）起分潤改依 IG 粉絲數 NT$100／120／150。
+// 頁面是預先建好的，所以新舊文案都放進去：建頁時先挑對的那版，瀏覽器打開時再依當下時間切一次（data-cut-old／data-cut-new）。
+const COMMISSION_NEW_FROM_MS = Date.UTC(2026, 11, 31, 16);
+const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
 ---
 <BaseLayout
   title="找風問幸福 合作分潤計畫"
@@ -23,7 +28,8 @@ const FAQ = [
       <h1 class="pt-h1">找風問幸福 合作分潤計畫</h1>
       <p class="pt-lede">把找風問幸福分享給你的朋友和粉絲。有人透過你的專屬連結起卦、付款，每一筆你都拿得到分潤。</p>
       <div class="pt-hstats"><!-- 10/26 DS 改版：開頭數字格，只在沒登入時出現；10/26 晚 Jeffery 拿掉「7 天內」那格 -->
-        <div class="pt-stat"><div class="pt-lbl">每一筆</div><div class="n">NT$30</div><div class="pt-sub">IG 粉絲 5 萬以上的帳號，每一筆 NT$50</div></div>
+        <div class="pt-stat" data-cut-old hidden={NEW_RATE}><div class="pt-lbl">每一筆</div><div class="n">NT$30</div><div class="pt-sub">IG 粉絲 5 萬以上的帳號，每一筆 NT$50</div></div>
+        <div class="pt-stat" data-cut-new hidden={!NEW_RATE}><div class="pt-lbl">每一筆</div><div class="n">NT$100 起</div><div class="pt-sub">IG 粉絲 3 萬以上每一筆 NT$120，5 萬以上 NT$150</div></div>
         <div class="pt-stat"><div class="pt-lbl">轉帳</div><div class="n">每月 10 號</div><div class="pt-sub">第一次轉帳前補上姓名、身分證字號和帳戶，只用來轉帳報稅</div></div>
       </div>
     </header>
@@ -161,10 +167,13 @@ const FAQ = [
       <section>
         <h2 class="pt-h2">常見問題</h2>
         <div class="pt-faq">
-          {FAQ.map(([q, a], i) => (
+          {FAQ.map(([q, a, aNew], i) => (
             <details class="faq-item" name="ptfaq" open={i === 0}>
               <summary><span class="q cjk">{q}</span><span class="toggle"><i class="ph-bold ph-plus plus"></i><i class="ph-bold ph-minus minus"></i></span></summary>
-              <p class="a cjk">{a}</p>
+              {aNew ? (<>
+                <p class="a cjk" data-cut-old hidden={NEW_RATE}>{a}</p>
+                <p class="a cjk" data-cut-new hidden={!NEW_RATE}>{aNew}</p>
+              </>) : <p class="a cjk">{a}</p>}
             </details>
           ))}
         </div>
@@ -297,6 +306,7 @@ const FAQ = [
     .pt-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
     .pt-stats .pt-stat{padding:16px;} .pt-stats .pt-stat .n{font-size:24px;white-space:normal;overflow-wrap:anywhere;}   /* 10/26 五格：Astra 抓長金額會擠出格子 */
     @media (max-width:1000px){ .pt-stats{grid-template-columns:repeat(3,minmax(0,1fr));} }
+    [data-cut-old][hidden],[data-cut-new][hidden]{display:none !important;}   /* 1/1 分潤新舊文案切換：手機版 .pt-stat 是 flex，要壓過去 */
     .pt-stat{padding:18px;border-radius:var(--radius-md);background:var(--surface-card);border:1px solid var(--border-soft);}
     .pt-stat .pt-sub{margin-top:6px;font-family:var(--font-sans);font-size:13px;line-height:1.5;color:var(--text-muted);word-break:normal;overflow-wrap:anywhere;text-wrap:auto;max-width:none;}   /* 10/28 DS 回稿：中文連續換行，不在逗號處斷 */
     .pt-stat .n{margin-top:4px;font-family:var(--font-serif);font-size:28px;font-weight:500;color:var(--ink-900);font-variant-numeric:tabular-nums;white-space:nowrap;}
@@ -346,6 +356,14 @@ const FAQ = [
     }
   </style>
 
+  <script is:inline define:vars={{ cut: COMMISSION_NEW_FROM_MS }}>
+    // 1/1 00:00 起換分潤新文案（頁面不用重建；cut＝2027-01-01 00:00 台北）
+    (function () {
+      var isNew = Date.now() >= cut;
+      document.querySelectorAll('[data-cut-old]').forEach(function (e) { e.hidden = isNew; });
+      document.querySelectorAll('[data-cut-new]').forEach(function (e) { e.hidden = !isNew; });
+    })();
+  </script>
   <script is:inline src="/assets/line-login.js"></script>
   <script is:inline>
     (function () {
@@ -385,7 +403,7 @@ const FAQ = [
       function renderHome() {
         var p = me.partner, m = p.money || {};
         $('ptWho').textContent = p.handle || '';
-        $('ptTier').textContent = '每筆 NT$' + (p.tier_amount || 30);
+        $('ptTier').textContent = '每筆 NT$' + (p.commission_amount || p.tier_amount || 30);   // commission_amount＝伺服器算的「現在付款每筆多少」（1/1 起新制）
         $('ptLinks').innerHTML = (p.links || []).map(function (l, i) {
           return '<div class="pt-card pt-lcard"><div class="t">' + esc(l.title) + '</div><div class="u">' + esc(l.url) + '</div><div><button type="button" class="pt-btn pt-btn-secondary pt-btn-sm" data-copy="' + i + '"><i class="ph ph-copy"></i><span>複製連結</span></button></div></div>';
         }).join('');
