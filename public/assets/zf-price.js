@@ -3,14 +3,14 @@
  * 寫死在頁面上的價格包成 <span data-zf-price="…">，這支會依現在的價格改字：
  *   data-zf-price="num"   → NT$199（到期後 NT$360）
  *   data-zf-price="label" → 試營運價 NT$199（到期後 NT$360）
- *   data-zf-price="faq"   → 目前是試營運價 NT$199（原價 NT$360，到 1 月 31 日）（到期後 是 NT$360）
+ *   data-zf-price="faq"   → 目前是試營運價 NT$199（原價 NT$360，到 12 月 31 日）（到期後 是 NT$360）
  * 價格變了會發 zf-price 事件（占卜頁的付款卡跟著重畫）。網站與 LINE（liff/assets/zf-price.js）同一份。 */
 (function () {
-  var st = { price: Date.now() < Date.UTC(2027, 0, 31, 16) ? 199 : 360, list: 360, server: false };   /* 伺服器回來之前的暫定值 */
+  var st = { price: Date.now() < Date.UTC(2026, 11, 31, 16) ? 199 : 360, list: 360, server: false };   /* 伺服器回來之前的暫定值 */
   function txt(m) {
     var t = st.price < st.list;
     if (m === 'num') return 'NT$' + st.price;
-    if (m === 'faq') return t ? '目前是試營運價 NT$' + st.price + '（原價 NT$' + st.list + '，到 1 月 31 日）' : '是 NT$' + st.price;
+    if (m === 'faq') return t ? '目前是試營運價 NT$' + st.price + '（原價 NT$' + st.list + '，到 12 月 31 日）' : '是 NT$' + st.price;
     return t ? '試營運價 NT$' + st.price : 'NT$' + st.price;
   }
   function apply(root) {

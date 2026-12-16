@@ -812,9 +812,9 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 var GOOGLE_CLIENT_ID="35219881811-2rnl87e0qmb9vsuhuqnfooo0a0af5ggd.apps.googleusercontent.com";
 var WORKER_API="https://api.winds.tw";
 var API={submit:WORKER_API+"/liff-submit",status:WORKER_API+"/liff-status",order:WORKER_API+"/liff-order",prefill:WORKER_API+"/liff-prefill",prefetch:WORKER_API+"/liff-prefetch-profile",recommend:WORKER_API+"/divination-recommend",naming:WORKER_API+"/api/naming/analyze"};
-/* 2026-10-21 Jeffery 拍板試營運價：到 2027/1/31（台北）止 NT$199，之後回原價 NT$360（DS r3 TrialPrice）。開頁先用日期暫定，馬上換成後端的價格 */
-var TALISMAN_LIST_PRICE=360,TALISMAN_PRICE=Date.now()<Date.UTC(2027,0,31,16)?199:TALISMAN_LIST_PRICE;
-function trialPriceHtml(center){return TALISMAN_PRICE<TALISMAN_LIST_PRICE?'<div class="trial-price'+(center?' c':'')+'"><s>NT$'+TALISMAN_LIST_PRICE+'</s><span class="tp-p"><span class="tp-l">試營運價</span><b>NT$'+TALISMAN_PRICE+'</b></span><span class="tp-d">・到 1 月 31 日</span></div>':'';}
+/* 2026-10-21 Jeffery 拍板試營運價：到 2026/12/31（台北）止 NT$199，之後回原價 NT$360（DS r3 TrialPrice）。開頁先用日期暫定，馬上換成後端的價格 */
+var TALISMAN_LIST_PRICE=360,TALISMAN_PRICE=Date.now()<Date.UTC(2026,11,31,16)?199:TALISMAN_LIST_PRICE;
+function trialPriceHtml(center){return TALISMAN_PRICE<TALISMAN_LIST_PRICE?'<div class="trial-price'+(center?' c':'')+'"><s>NT$'+TALISMAN_LIST_PRICE+'</s><span class="tp-p"><span class="tp-l">試營運價</span><b>NT$'+TALISMAN_PRICE+'</b></span><span class="tp-d">・到 12 月 31 日</span></div>':'';}
 /* 價格以後端為準（zf-price.js 跟 api /config 拿）；價格變了就重畫付款卡（Astra 試營運價第 1 輪：不用客人手機時間） */
 function ffPriceSync(){if(!window.ZFPrice)return;var p=ZFPrice.get(),ch=p.price!==TALISMAN_PRICE||p.list!==TALISMAN_LIST_PRICE;TALISMAN_PRICE=p.price;TALISMAN_LIST_PRICE=p.list;
   if(ch&&(STATE.step==="result"||STATE.step==="cooldown")&&!STATE.ordering){var _y=window.scrollY;render();window.scrollTo(0,_y);}}
