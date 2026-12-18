@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pickRecs } from '../../data/recommend';
+import { getShopProducts } from '../../data/shop-products';
 import { TEACHER_LP } from '../../data/blog-redirects';
 import CaseVideo from '../../components/CaseVideo.astro';
 import CASE_VIDEOS from '../../data/case-videos.json';
@@ -28,7 +29,10 @@ export async function getStaticPaths() {
 
 const { post, allPosts, teachers } = Astro.props;
 const { Content, headings } = await render(post);
-const recs = pickRecs(post.data.category);
+// 法器推薦用 Woo 目錄現價（整次建置只抓一次；抓不到就用 recommend.ts 的後備值）
+const g = globalThis as any;
+g.__windsShopCatalog ??= getShopProducts(15000);
+const recs = pickRecs(post.data.category, 3, await g.__windsShopCatalog);
 
 // 目錄：取 h2（≥2 才顯示）
 const toc = headings.filter((h: any) => h.depth === 2 && h.text?.trim());
@@ -233,17 +237,33 @@ if (videoLd) jsonLd.push(videoLd);
         <p class="panel-sub">與這篇相關的法器與項目</p>
         <div class="rec-list">
           {recs.map((r: any) => (
-            <a class="rec-card" href={r.url}>
+            <a class="rec-card" href={r.url} data-shop-id={r.shopId}>
               <span class="glyph">{r.glyph}</span>
               <span class="rec-info">
                 <span class="rec-name">{r.name}</span>
-                <span class="rec-price">NT$ {r.price.toLocaleString()}{r.source === 'simplybook' ? ' 起' : ''}</span>
+                <span class="rec-price" data-rec-price>NT$ {r.price.toLocaleString()}{r.source === 'simplybook' ? ' 起' : ''}</span>
               </span>
               <i class="ph ph-arrow-right"></i>
             </a>
           ))}
         </div>
       </section>
+    )}
+
+    {recs.some((r: any) => r.shopId) && (
+      <script is:inline>
+        // 2026-12-16 頁面是建置時產生的；載入後再抓一次法器目錄，老師在 Woo 改價就不必等重建
+        fetch('https://api.winds.tw/shop-products').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+          if (!d || !d.products) return;
+          var m = {}; d.products.forEach(function (p) { m[String(p.id)] = p; });
+          document.querySelectorAll('.rec-card[data-shop-id]').forEach(function (a) {
+            var p = m[a.getAttribute('data-shop-id')];
+            if (!p) { a.remove(); return; }
+            var el = a.querySelector('[data-rec-price]');
+            if (el && Number(p.price) > 0) el.textContent = 'NT$ ' + Number(p.price).toLocaleString('en-US');
+          });
+        }).catch(function () {});
+      </script>
     )}
 
     <div class="bottom-cta">
