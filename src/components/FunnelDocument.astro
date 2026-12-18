@@ -2876,7 +2876,7 @@ function mountGisButton(){
   if(typeof google==="undefined"||!google.accounts)return;
   el.innerHTML="";
   el.removeAttribute("data-fb");
-  google.accounts.id.renderButton(el,{theme:(window.ZFTheme&&ZFTheme.isDark())?"filled_black":"outline",size:"large",text:"signin_with",shape:"pill",width:280,locale:"zh-TW"});
+  google.accounts.id.renderButton(el,{theme:(window.ZFTheme&&ZFTheme.isDark())?"filled_black":"outline",size:"large",text:"signin_with",shape:"pill",width:Math.min(400,Math.max(200,el.clientWidth||300)),locale:"zh-TW"});   /* 2026-12-18 老師：iPad 上 Google 鈕（原本固定 280）比 LINE 鈕窄，改量實際寬度，跟 ffGisMount 一致 */
 }
 /* GSI 在 App 內建瀏覽器（Threads/IG/FB）常常一顆按鈕都渲染不出來，而 mountGisButton 是靜靜地
    return、initGoogleGIS 是無限重試，畫面就停在空卡片、使用者無從得知。這裡不猜根因，只看結果。 */
