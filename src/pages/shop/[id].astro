@@ -74,6 +74,8 @@ const YEARS = Array.from({ length: 2026 - 1940 + 1 }, (_, i) => 2026 - i);   // 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商品圖經 Cloudflare 縮圖
+import { PRODUCT_MEDIA } from '../../data/product-media';   // 2026-12-16 轉一圈短片＋3D 模型（金龍板起）
+const media = PRODUCT_MEDIA[PRODUCT_ID];
 ---
 
 <BaseLayout title={title} description={description} ogImage={images[0]} ogType="product" jsonLd={jsonLd}>
@@ -82,10 +84,19 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
     <section class="lp-hero">
       <div class="lp-hero-glow"></div>
       <div class="lp-wrap lp-hero-grid">
-        <figure class="lp-hero-img">
+        <figure class={media?.heroFit === 'contain' ? 'lp-hero-img fit-contain' : 'lp-hero-img'}>
           <img id="heroImg" src={cfImg(images[0], 1080)} onerror={cfImgFallback(images[0])} alt={name} width="640" height="640" loading="eager" />
           {images.length > 1 && (
             <div class="lp-thumbs">{images.map((u, i) => <button type="button" data-thumb={cfImg(u, 1080)} data-orig={u} class={i === 0 ? 'on' : ''}><img src={cfImg(u, 200)} onerror={cfImgFallback(u)} alt="" loading="lazy" /></button>)}</div>
+          )}
+          {media && (
+            <div class="lp-media" data-model={media.model} data-video={media.video} data-poster={media.poster} data-name={name}>
+              <div class="lp-media-stage" hidden></div>
+              <div class="lp-media-btns">
+                {media.video && <button type="button" class="zf-btn secondary sm" data-media="spin"><i class="ph ph-play-circle"></i>看轉一圈</button>}
+                {media.model && <button type="button" class="zf-btn secondary sm" data-media="model"><i class="ph ph-hand"></i>3D 自己轉轉看</button>}
+              </div>
+            </div>
           )}
         </figure>
         <div class="lp-hero-text">
@@ -233,6 +244,41 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
     document.querySelectorAll('[data-thumb]').forEach(function (t) {
       t.addEventListener('click', function () { var h = document.getElementById('heroImg'); h.onerror = function () { h.onerror = null; h.src = t.dataset.orig; }; h.src = t.dataset.thumb;   /* 2026-11-25：縮圖失敗退回這張的原圖，不是第一張 */ document.querySelectorAll('[data-thumb]').forEach(function (x) { x.classList.toggle('on', x === t); }); });
     });
+    // 2026-12-16 轉一圈短片／3D 模型：按了才載（3D 元件從 jsDelivr 延遲載入，不拖慢首屏）
+    (function () {
+      var box = document.querySelector('.lp-media'); if (!box) return;
+      var stage = box.querySelector('.lp-media-stage');
+      box.querySelectorAll('[data-media]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var kind = b.dataset.media;
+          var old = stage.querySelector('video'); if (old) { old.pause(); old.removeAttribute('src'); old.load(); }   // 切換前先停掉影片，不再背景下載
+          stage.hidden = false; stage.innerHTML = '';
+          if (kind === 'spin') {
+            var v = document.createElement('VIDEO');
+            v.src = box.dataset.video; v.poster = box.dataset.poster || ''; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.controls = true;
+            v.setAttribute('aria-label', box.dataset.name + ' 轉一圈');
+            stage.appendChild(v); v.play().catch(function () {});
+          } else {
+            // 只載一次（連點不重複插 script）；CDN 載不到或模型讀不到就顯示提示，不留空白框
+            var fail = function () { stage.innerHTML = '<p class="lp-media-err">這台裝置暫時無法顯示 3D，可以先看上面的照片或「看轉一圈」。</p>'; };
+            if (!window.customElements.get('model-viewer') && !window.__mvLoading) {
+              window.__mvLoading = true;
+              var s = document.createElement('script'); s.type = 'module';
+              s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+              s.onerror = function () { window.__mvLoading = false; fail(); };
+              document.head.appendChild(s);
+            }
+            var m = document.createElement('model-viewer');
+            m.addEventListener('error', fail);
+            m.setAttribute('src', box.dataset.model); m.setAttribute('alt', box.dataset.name + ' 3D 模型');
+            m.setAttribute('camera-controls', ''); m.setAttribute('touch-action', 'pan-y'); m.setAttribute('shadow-intensity', '0.6');
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) m.setAttribute('auto-rotate', '');
+            stage.appendChild(m);
+          }
+          stage.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
+      });
+    })();
     (function () {
       var wf = document.getElementById('wooForm'); if (!wf) return;
       wf.addEventListener('submit', function (e) {
@@ -332,6 +378,12 @@ import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商�
       .lp-wrap { padding: 0 18px; }
       .lp-block { padding-top: 48px; }
     }
+    .lp-hero-img.fit-contain > img { object-fit: contain; }
+    .lp-media { margin-top: 12px; }
+    .lp-media-stage :global(.lp-media-err) { margin: 0; padding: 24px; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; color: var(--text-muted); }
+    .lp-media-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .lp-media-stage { margin-bottom: 10px; border-radius: var(--radius-2xl); overflow: hidden; border: 1px solid var(--border-soft); background: var(--surface-card); aspect-ratio: 1; }
+    .lp-media-stage :global(video), .lp-media-stage :global(model-viewer) { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--surface-card); }
     .lp-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }   /* Woo 商品圖最多 19 張：手機要換行，不然整頁被撐寬（2026-10-24 切 Woo 當晚 Jeffery 截圖） */
     .lp-thumbs button { all: unset; box-sizing: border-box; cursor: pointer; width: 64px; height: 64px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-soft); opacity: .75; }
     .lp-thumbs button:hover { opacity: 1; }
