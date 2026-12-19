@@ -82,6 +82,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
          副標換成回到原頁、藏「用 LINE 打開占卜」（點了會離開這次登入）；不靠 exp 判斷已登入——只有後端 whoami 回 200 才跳回，
          而且同一筆交易最多自動跳回 1 次（不然憑證被後端拒絕時會在兩頁之間繞圈） */
       var SSO = new URLSearchParams(location.search).get('sso') === '1';
+      /* 2026-12-20（子站文案體檢）：從好愛／好酒／好食／好美／好宅按登入來的（return=/sso/sub），
+         原本這頁寫「回看你的占卜紀錄、預約與紫微命盤」，還有「用 LINE 打開占卜」，跟她剛剛在做的事對不上。
+         → 標題寫出是哪一站、副標講白話（同一個帳號、第一次不用註冊、登入完回原頁），藏掉占卜入口。站名讀 /sso/sub 存的 winds_sub_sso。 */
+      (function () {
+        try { if (new URL(ret()).pathname !== '/sso/sub') return; } catch (e) { return; }
+        var NAMES = { love: '找風問好愛', wine: '找風問好酒', food: '找風問好食', beauty: '找風問好美', home: '找風問好宅' };
+        var tx = null; try { tx = JSON.parse(localStorage.getItem('winds_sub_sso') || 'null'); } catch (e) {}
+        var name = tx && Object.prototype.hasOwnProperty.call(NAMES, tx.site) ? NAMES[tx.site] : '';
+        var h = document.querySelector('.lg-h1'); if (h && name) h.textContent = '登入' + name;
+        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '用找風問幸福的同一個帳號，LINE 或 Google 都行，第一次來不用另外註冊。登入完會回到剛才的頁面。';
+        var lo = document.querySelector('.lg-open'); if (lo) lo.hidden = true;
+      })();
       if (SSO) {
         var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '登入後會回到剛才的頁面。';
         var lo = document.querySelector('.lg-open'); if (lo) lo.hidden = true;
