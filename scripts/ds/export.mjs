@@ -2,8 +2,9 @@
 // 從主站正本 src/styles/global.css（色票、字級、間距等 token，淺色＋暗墨夜色）和 src/styles/ds.css（原子元件 zf-*）
 // 產出 public/assets/zf-ds.css，給五個子站（ai-divination decision-worker）直接連 https://winds.tw/assets/zf-ds.css。
 // 只取 token（--開頭的變數）跟元件，不帶主站的 html/body/標題等基本樣式，免得蓋掉子站版面。
+// 也把預約精靈樣式 src/styles/booking-wizard.css 複製到 public/assets/booking-wizard.css 給子站。
 // 建置時自動跑（package.json build）；改 global.css 或 ds.css 後本機也可以 node scripts/ds/export.mjs 重產。
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,5 +40,10 @@ const out = `/* 找風問幸福 DS（子站共用）— 自動產生：winds-app
 :root{${light.join(';')}}
 [data-theme="dark"]{${dark.join(';')}${scheme}}
 ${ds}`;
-writeFileSync(join(ROOT, 'public/assets/zf-ds.css'), out);
+// .zf-main：子站裡要固定用主站玫瑰色的區塊（預約面板、老師卡）掛這個 class，不吃子站主題色
+const scoped = `.zf-main{${light.join(';')}}
+[data-theme="dark"] .zf-main{${dark.join(';')}${scheme}}`;
+writeFileSync(join(ROOT, 'public/assets/zf-ds.css'), out + '\n' + scoped + '\n');
+// 預約精靈樣式：主站 booking.astro 用的同一份，複製給子站連
+copyFileSync(join(ROOT, 'src/styles/booking-wizard.css'), join(ROOT, 'public/assets/booking-wizard.css'));
 console.log(`zf-ds.css：淺色 ${light.length}、深色 ${dark.length} 個 token＋ds.css`);
