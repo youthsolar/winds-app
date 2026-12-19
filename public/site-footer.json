@@ -1,0 +1,38 @@
+{
+  "_說明": "全站共用頁尾的唯一正本（2026-12-20）。改站名、連結只改這一份：winds.tw 程式頁面編譯時直接讀；五個子站（decision-worker）與 WP（Code Snippets #70）讀 https://winds.tw/site-footer.json，約 5～10 分鐘內跟上。href 開頭是 / 的是主站路徑，其他網站請自行補上 base。「找風站群」是子站唯一從有權重網域進來的路徑，別拿掉。",
+  "version": "2026-12-20",
+  "base": "https://winds.tw",
+  "logo": { "src": "/assets/logo-nav.webp", "width": 162, "height": 162, "alt": "找風問幸福", "href": "/" },
+  "tagline": "選擇比努力更重要，命理是對自己的溫柔。",
+  "columns": [
+    { "title": "命理項目", "links": [
+      { "label": "易經", "href": "/divination" },
+      { "label": "塔羅", "href": "/divination" },
+      { "label": "紫微", "href": "/ziwei" },
+      { "label": "分靈體", "href": "/spirit" }
+    ] },
+    { "title": "探索", "links": [
+      { "label": "案例", "href": "/blog" },
+      { "label": "預約項目", "href": "/services" },
+      { "label": "老師介紹", "href": "/teachers/" },
+      { "label": "法器選物", "href": "/shop" },
+      { "label": "通靈課程", "href": "/course" }
+    ] },
+    { "title": "關於", "links": [
+      { "label": "品牌故事", "href": "/about" },
+      { "label": "會員中心", "href": "/account" },
+      { "label": "常見問題", "href": "/faq" },
+      { "label": "合作分潤", "href": "/partner" }
+    ] },
+    { "title": "找風站群", "links": [
+      { "label": "找風問好愛", "href": "https://love.winds.tw/" },
+      { "label": "找風問好宅", "href": "https://home.winds.tw/" },
+      { "label": "找風問好美", "href": "https://beauty.winds.tw/" },
+      { "label": "找風問好食", "href": "https://food.winds.tw/" },
+      { "label": "找風問好酒", "href": "https://wine.winds.tw/" },
+      { "label": "超頻者天堂", "href": "https://oc.com.tw/" },
+      { "label": "2PR.ai", "href": "https://2pr.winds.tw/" }
+    ] }
+  ],
+  "legal": { "copyright": "找風問幸福", "note": "靈學的溫柔陪伴 · 不涉及醫療或投資建議" }
+}

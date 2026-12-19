@@ -16,6 +16,7 @@ import '../styles/phosphor-fill.css';
 import '../styles/global.css';
 import '../styles/cast-landing.css';   /* 水鏡＋起卦區塊，與首頁共用 */
 import ConciergeWidget from './ConciergeWidget.astro';
+import { siteFooterHtml } from '../lib/site-footer';   /* 2026-12-20 全站共用頁尾：內容只在 public/site-footer.json */
 /* tarot：2026-10-12 /love-tarot、/home-tarot 試做（水鏡換成五行通靈塔羅抽牌）；不帶就跟原本一模一樣。塔羅的流程全在 public/assets/tarot/tarot-funnel.js */
 /* demo：2026-10-23 付費版範例頁（/demo/gua、/demo/tarot）：不跑 boot、不打後端，由 public/assets/demo/paid-demo.js 用固定範例資料畫付費後結果頁；不帶就跟原本一模一樣 */
 interface Props { mode?: 'divination' | 'home' | 'love'; title: string; description: string; canonical: string; ogImage?: string; noindex?: boolean; tarot?: boolean; demo?: 'gua' | 'tarot'; }
@@ -806,6 +807,9 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 )}</div></div>
 <!-- 風小編：只在占卜結果頁現身（render() 切 body class），讓用戶看完解讀即時問預約。2026-10-13 塔羅頁也掛回 -->
 <ConciergeWidget />
+
+<!-- 2026-12-20 全站共用頁尾：編譯時從 public/site-footer.json 排好兩種（一般／落地頁帶條款連結），下面 siteFooter() 只負責換成今年年份 -->
+<script is:inline set:html={"window.ZF_FOOTER_HTML=" + JSON.stringify({ plain: siteFooterHtml({ year: 1900 }), legal: siteFooterHtml({ year: 1900, legalLinks: true }) }).replace(/</g, "\\u003c") + ";"}></script>
 
 <script is:inline>
 /* ===== 後端設定（一律以現行 production 為準，原樣搬自 live index.html）===== */
@@ -2268,20 +2272,10 @@ function siteHeader(){
     '</div></nav>';
 }
 function siteFooter(legal){
-  /* legal：落地頁（/home-gua、/love）在版權列加「使用條款・隱私權政策」（2026-10-10 Jeffery） */
-  return '<footer class="zf-footer"><div class="zf-footer-in">'+
-    '<div class="zf-footer-top">'+
-      '<div class="zf-footer-brand"><a href="/" aria-label="找風問幸福 · 回首頁" class="zf-logo"><img src="/assets/logo-nav.webp" width="162" height="162" alt="找風問幸福"></a><p>選擇比努力更重要，命理是對自己的溫柔。</p></div>'+
-      '<div class="zf-footer-cols">'+
-        '<div class="zf-fcol"><div class="zf-fh">命理項目</div><a href="/divination">易經</a><a href="/divination">塔羅</a><a href="/ziwei">紫微</a><a href="/spirit">分靈體</a></div>'+
-        '<div class="zf-fcol"><div class="zf-fh">探索</div><a href="/blog">案例</a><a href="/services">預約項目</a><a href="/teachers/">老師介紹</a><a href="/shop">法器選物</a><a href="/course">通靈課程</a></div>'+
-        '<div class="zf-fcol"><div class="zf-fh">關於</div><a href="/about">品牌故事</a><a href="/account">會員中心</a><a href="/faq">常見問題</a><a href="/partner">合作分潤</a></div>'+
-        /* 2026-10-10 對齊 BaseLayout：找風站群是第四欄（七站唯一從有權重網域進來的路徑，別拿掉） */
-        '<div class="zf-fcol"><div class="zf-fh">找風站群</div><a href="https://love.winds.tw/">找風問好愛</a><a href="https://home.winds.tw/">找風問好宅</a><a href="https://beauty.winds.tw/">找風問好美</a><a href="https://food.winds.tw/">找風問好食</a><a href="https://wine.winds.tw/">找風問好酒</a><a href="https://oc.com.tw/">超頻者天堂</a><a href="https://2pr.winds.tw/">2PR.ai</a></div>'+
-      '</div>'+
-    '</div>'+
-    '<div class="zf-footer-legal"><span>© '+new Date().getFullYear()+' 找風問幸福'+(legal?'<span class="zf-legal-links"><a href="/terms">使用條款</a>・<a href="/privacy">隱私權政策</a></span>':'')+'</span><span>靈學的溫柔陪伴 · 不涉及醫療或投資建議</span></div>'+
-    '</div></footer>';
+  /* legal：落地頁（/home-gua、/love）在版權列加「使用條款・隱私權政策」（2026-10-10 Jeffery）
+     2026-12-20：內容改讀全站共用的 public/site-footer.json（編譯時排好放 window.ZF_FOOTER_HTML），這裡不要再手寫連結 */
+  var F=window.ZF_FOOTER_HTML||{};
+  return String((legal?F.legal:F.plain)||'').replace('&copy; 1900 ','&copy; '+new Date().getFullYear()+' ');
 }
 function wireSiteChrome(){
   if(window.__refreshNavAuth)window.__refreshNavAuth();
