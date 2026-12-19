@@ -12,6 +12,9 @@ import { PERSONAS } from '../data/booking-teachers';
   description="在找風問幸福，點選老師卡片後選項目與時間，線上付訂金就能保留時段。現場在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站）；僅風易揚老師另可透過官方 LINE 遠端通話。"
   ogType="website"
 >
+  <!-- 2026-12-19 子站預約（老師：子站的老師卡按預約，不要跳出子站）：?embed=home|love|food|wine|beauty 時，這頁被子站用 iframe 嵌進去，
+       只留預約視窗（不顯示主站選單、頁尾、老師清單），付款改請子站外層前往，付完綠界送回子站。接法見 docs/subsite-teacher-booking.md -->
+  <script is:inline>(function(){try{var e=new URLSearchParams(location.search).get('embed');if(/^(home|love|food|wine|beauty)$/.test(e||''))document.documentElement.classList.add('zf-embed');}catch(x){}})();</script>
   <div class="booking-root">
     <main class="bk-main">
       <div class="bk-intro">
@@ -150,6 +153,18 @@ import { PERSONAS } from '../data/booking-teachers';
     .booking-root .bw-note{font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.7;color:var(--text-muted);margin:12px 0 0;}
     @media(max-width:760px){.booking-root .bw-times{grid-template-columns:repeat(3,1fr);}.booking-root .bw-time{padding:13px 0;}}
 
+    /* ===== 子站嵌入（?embed=）：只留預約視窗，視窗改成貼滿 iframe，外框圓角與陰影由子站那層負責 ===== */
+    html.zf-embed .zf-nav,html.zf-embed .zf-footer,html.zf-embed .wc-root,html.zf-embed .bk-main{display:none!important;}
+    html.zf-embed body{min-height:0!important;background:var(--surface-page);}
+    html.zf-embed .booking-root .bw-scrim{display:none;}
+    html.zf-embed .booking-root .bw-panel{position:static;transform:none;width:100%;max-height:none;border-radius:0;box-shadow:none;}
+    html.zf-embed .booking-root .bw-body{overflow:visible;}
+    .booking-root .bw-done{text-align:center;padding:12px 0 4px;}
+    .booking-root .bw-done i{font-size:40px;color:var(--rose-400);}
+    .booking-root .bw-done h3{font-family:var(--font-serif);font-size:20px;font-weight:500;color:var(--ink-900);margin:10px 0 6px;}
+    .booking-root .bw-done p{font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:0;}
+    .booking-root .bw-done .bw-confirm{text-align:left;margin-top:16px;}
+
     /* ===== TeacherCard ===== */
     .booking-root .tc{background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:24px 24px;height:100%;display:flex;flex-direction:column;transition:box-shadow var(--dur-base) var(--ease-soft),transform var(--dur-base) var(--ease-soft);}
     .booking-root .tc:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
@@ -204,6 +219,11 @@ import { PERSONAS } from '../data/booking-teachers';
   <script is:inline>
     (function () {
       var WORKER_API = 'https://api.winds.tw';
+      /* 2026-12-19 子站嵌入：只跟那一個子站網域講話（付款網址不會送給別的網站） */
+      var EMBED = document.documentElement.classList.contains('zf-embed') ? new URLSearchParams(location.search).get('embed') : '';
+      var PARENT_ORIGIN = EMBED ? 'https://' + EMBED + '.winds.tw' : '';
+      var IN_FRAME = false; try { IN_FRAME = window.parent !== window; } catch (e) { IN_FRAME = true; }
+      function toParent(m){ if(!EMBED||!IN_FRAME)return; m.source='winds-booking'; try{window.parent.postMessage(m,PARENT_ORIGIN);}catch(e){} }
       var PERSONAS = JSON.parse(document.getElementById('bkPersonas').textContent);
       var descMap = {}; PERSONAS.forEach(function (p) { descMap[p.key] = p.desc; });
       var TONE = { love: 'rose', life: 'sage' };
@@ -258,7 +278,8 @@ import { PERSONAS } from '../data/booking-teachers';
       var W = {};
       function sn(base){return W.multiLoc?base+1:base;}   // 有地點步驟時各步 +1
       function wizClose(){if(W&&W.creating)return;   /* 2026-09-28（gpt-6-astra 體檢）：建單中不准關，否則舊回應會把新流程導去舊老師／項目的付款頁 */
-        mount.innerHTML='';document.body.style.overflow='';W=null;}   /* 2026-09-27：也要清掉 W，否則慢回來的時段請求會把精靈自己彈回來 */
+        mount.innerHTML='';document.body.style.overflow='';W=null;
+        if(EMBED)toParent({action:'close'});}   /* 子站嵌入：關掉＝請子站收起預約區、回到原本的頁面 */   /* 2026-09-27：也要清掉 W，否則慢回來的時段請求會把精靈自己彈回來 */
       function shell(step, title, inner, footer){
         /* 2026-10-08：同一步重畫（選日期／時段）保留視窗內捲動位置，換步才回最上面 */
         var ob=mount.querySelector('.bw-body'),keep=(ob&&W.step===step)?ob.scrollTop:0;
@@ -273,7 +294,8 @@ import { PERSONAS } from '../data/booking-teachers';
           /* 2026-10-08 Jeffery：選時間、填資料也要看得到項目，樣式同老師名字 */
           (W.svc&&step>=sn(2)&&step<sn(4)?'<div class="bw-sub">'+esc(W.svc.name)+'</div>':'')+'</div>'+
           '<div class="bw-body">'+inner+'</div>'+(footer?'<div class="bw-foot">'+footer+'</div>':'')+'</div>';
-        document.body.style.overflow='hidden';
+        if(!EMBED)document.body.style.overflow='hidden';
+        else reportHeight();
         if(keep){var nb=mount.querySelector('.bw-body');if(nb)nb.scrollTop=keep;}
         mount.querySelectorAll('[data-wclose]').forEach(function(el){el.addEventListener('click',wizClose);});
       }
@@ -476,7 +498,7 @@ import { PERSONAS } from '../data/booking-teachers';
           fetch(WORKER_API+'/sb-book',{method:'POST',signal:ac.signal,headers:_bh,
             body:JSON.stringify(payload)})
            .then(function(r){return r.json().then(function(d){return{st:r.status,d:d};});}).then(function(o){var d=o.d;clearTimeout(to);
-             if(d&&d.ok&&d.payment_url){/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener('pageshow',function(e){if(e.persisted)unlockGo();},{once:true});location.href=d.payment_url;}
+             if(d&&d.ok&&d.payment_url){/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener('pageshow',function(e){if(e.persisted)unlockGo();},{once:true});if(EMBED){var pu=d.payment_url+(d.payment_url.indexOf('?')<0?'?':'&')+'back='+EMBED;if(IN_FRAME)toParent({action:'pay',url:pu});else location.href=pu;}else location.href=d.payment_url;}   /* 子站嵌入：綠界要整頁開（銀行驗證頁不能放在框裡），請子站外層前往；付完送回子站 */
              else if(d&&d.error==='email_verify_required'){unlockGo();if(window.ZFEmailVerify)ZFEmailVerify.clear(W.fields.email);
                if(!evRetried&&window.ZFEmailVerify){goBook(true,'');return;}
                showErr(document.getElementById('wzErr2'),d.message||'付款前先確認一下信箱。');}
@@ -500,6 +522,28 @@ import { PERSONAS } from '../data/booking-teachers';
       function locLabel(l){if(l&&l.type==='online')return '遠端通話';var m=String((l&&(l.note||l.name))||'').match(/台北市(\S{2}區)/);var nPhys=(W.locOpts||[]).filter(function(x){return x.type!=='online';}).length;return nPhys>1&&m?'現場面談（'+m[1]+'）':'現場面談';}   /* 2026-10-27 兩個現場地點時標區名 */
       function row(k,v){return '<div class="bw-row"><span class="bw-k">'+esc(k)+'</span><span class="bw-v">'+esc(v)+'</span></div>';}
 
+      /* ===== 子站嵌入：回報高度、單一訊息頁、付完回來的狀態頁（2026-12-19） ===== */
+      function reportHeight(){ if(!EMBED)return; var pn=mount.querySelector('.bw-panel'); if(pn) toParent({action:'height',h:Math.ceil(pn.getBoundingClientRect().height)}); }
+      if(EMBED&&window.ResizeObserver) new ResizeObserver(reportHeight).observe(mount);
+      function embedMsg(title, inner){ W={step:0}; shell(0,title,inner); var pg=mount.querySelector('.bw-prog'); if(pg)pg.remove(); reportHeight(); }
+      function showPaid(no){
+        embedMsg('預約狀態','<div class="bw-loading"><span class="bw-spin"></span>正在確認付款結果…</div>');
+        var tries=0;
+        (function poll(){
+          fetch(WORKER_API+'/booking-order/'+encodeURIComponent(no)).then(function(r){return r.json();}).then(function(d){
+            if(!d||!d.ok){embedMsg('預約狀態','<div class="bw-done"><i class="ph ph-question"></i><h3>找不到這筆預約</h3><p>如果你已經付款，請直接來 LINE 找我們，我們幫你查。</p></div>');return;}
+            var info='<div class="bw-confirm">'+row('老師',d.provider||'')+row('項目',d.service||'')+(d.start?row('時間',mdw(String(d.start).slice(0,10))+' '+String(d.start).slice(11,16)):'')+'</div>';
+            if(d.status==='Paid') embedMsg('預約完成','<div class="bw-done"><i class="ph-fill ph-check-circle"></i><h3>已收到訂金，預約完成</h3><p>確認信會寄到你的信箱，到時候見。</p>'+info+'</div>');
+            else if(d.status==='PaidSbFailed') embedMsg('預約狀態','<div class="bw-done"><i class="ph-fill ph-check-circle"></i><h3>已收到你的訂金</h3><p>我們正在為你安排時段，確認後會通知你，請不要再付一次。</p>'+info+'</div>');
+            else if(d.status==='Pending'&&tries++<5) setTimeout(poll,3000);
+            else if(d.status==='Pending') embedMsg('預約狀態','<div class="bw-done"><i class="ph ph-clock"></i><h3>還在確認付款結果</h3><p>請先不要重複付款。確認好了會通知你；有問題隨時來 LINE 找我們。</p>'+info+'</div>');
+            else embedMsg('預約狀態','<div class="bw-done"><i class="ph ph-warning-circle"></i><h3>這筆預約沒有完成</h3><p>可以關掉這個視窗重新預約，或來 LINE 找我們。</p></div>');
+          }).catch(function(){embedMsg('預約狀態','<div class="bw-done"><i class="ph ph-wifi-slash"></i><h3>網路不太穩</h3><p>重新整理這一頁再看一次預約狀態。</p></div>');});
+        })();
+      }
+      var PAID_Q = EMBED ? new URLSearchParams(location.search).get('paid') : '';
+      if (PAID_Q && /^BK[A-Za-z0-9]+$/.test(PAID_Q)) showPaid(PAID_Q);
+
       grid.addEventListener('click',function(e){var b=e.target.closest('[data-book]');if(b)openWiz(b.dataset.book,SVC_Q);});
 
       fetch(WORKER_API + '/sb-providers').then(function(r){return r.json();}).then(function(d){
@@ -507,10 +551,12 @@ import { PERSONAS } from '../data/booking-teachers';
         /* 2026-10-01（廣告前全站掃描）：零價項目（價格與訂金都是 0）原本照列「NT$ 0」，填完資料送單才被後端 400 擋下；線上收不了款的項目不列出來 */
         teachers = teachers.filter(function(t){ t.services=(t.services||[]).filter(function(s){return Number(s.price)>0||Number(s.deposit)>0;}); return t.services.length>0; });   // 2026-10-01（廣告前全站掃描・總複驗）：項目全被濾掉的老師不列，免得按「預約」後清單是空的
         LOCATIONS = (d && d.locations) || [];
-        if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='目前暫無可預約的老師，請稍後再試。'; return; }
+        if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='目前暫無可預約的老師，請稍後再試。'; if(EMBED&&!PAID_Q) embedMsg('預約老師','<div class="bw-done"><i class="ph ph-calendar-blank"></i><h3>目前沒有可預約的時段</h3><p>請稍後再試一次，或來 LINE 找我們安排。</p></div>'); return; }
         apply();
+        if (PAID_Q) return;
         var bp = new URLSearchParams(location.search).get('book'); if (bp) openWiz(bp, SVC_Q);
-      }).catch(function(){ grid.innerHTML=''; empty.hidden=false; empty.textContent='無法載入老師清單，請稍後再試。'; });
+        if (EMBED && !W) embedMsg('預約老師','<div class="bw-done"><i class="ph ph-calendar-blank"></i><h3>這位老師目前沒有開放線上預約</h3><p>可以關掉這個視窗，或來 LINE 找我們安排。</p></div>');
+      }).catch(function(){ grid.innerHTML=''; empty.hidden=false; empty.textContent='無法載入老師清單，請稍後再試。'; if(EMBED&&!PAID_Q) embedMsg('預約老師','<div class="bw-done"><i class="ph ph-wifi-slash"></i><h3>暫時讀不到老師的時段</h3><p>請稍後再試一次，或來 LINE 找我們安排。</p></div>'); });
     })();
   </script>
 </BaseLayout>
