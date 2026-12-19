@@ -160,7 +160,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         if(W.multiLoc){var bk=mount.querySelector('[data-back]');if(bk)bk.addEventListener('click',stepLocation);}
       }
       function stepTime(){
-        shell(sn(2),'選時間','<div class="bw-loading"><span class="bw-spin"></span>正在查詢可預約時段…</div>');
+        shell(sn(2),'選時間','<div class="bw-loading"><span class="bw-spin"></span>正在找老師有空的時間…</div>');
         /* 2026-09-28（gpt-6-astra 體檢）：日期用台北時間算，不是裝置時區（海外裝置會漏列或多列一天） */
         var tpe=function(n){return new Date(Date.now()+8*3600000+n*86400000).toISOString().slice(0,10);};
         /* 2026-09-27：時段請求沒綁這一次精靈。在載入中途關掉、改開另一位老師的話，舊老師的回應會用
@@ -171,10 +171,10 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(d){   /* 502 不能當成「沒有空檔」 */
             if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;
             var slots=(d&&d.slots)||{}; var dates=Object.keys(slots).sort();
-            if(!dates.length){shell(sn(2),'選時間','<p class="bw-none">這位老師未來四週暫無可預約時段，請換位老師或稍後再試。</p>');return;}
+            if(!dates.length){shell(sn(2),'選時間','<p class="bw-none">這位老師接下來四週都約滿了，可以換一位老師，或過幾天再來看看。</p>');return;}
             W.date=W.date&&slots[W.date]?W.date:dates[0]; W.time=null;
             renderTime(slots,dates);
-          }).catch(function(){if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;shell(sn(2),'選時間','<p class="bw-none">無法查詢可預約時段，請稍後再試。</p>');});
+          }).catch(function(){if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;shell(sn(2),'選時間','<p class="bw-none">有空的時間讀不到，等一下再試一次。</p>');});
       }
       function renderTime(slots,dates){
         var WK=['日','一','二','三','四','五','六'];
@@ -236,7 +236,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           if(!phone){return showErr(err,'請輸入手機號碼。');}
           if(!/^09\d{8}$/.test(phone.replace(/[\s-]/g,''))){return showErr(err,'請輸入 09 開頭的 10 碼手機號碼。');}
           if(!email){return showErr(err,'請輸入 Gmail 信箱。');}
-          if(!GMAIL.test(email)){return showErr(err,'請輸入完整的 Gmail 信箱，結尾須為 @gmail.com。');}
+          if(!GMAIL.test(email)){return showErr(err,'請填 Gmail 信箱（@gmail.com 結尾）。');}
           if(!W.heardPick){return showErr(err,'請選一下你是從哪裡知道'+W.prov.name+'的（記不得就選「忘了」）。');}
           var hn=(W.heardPick==='friend'||W.heardPick==='other')?val('wzHeardNote'):'';
           W.fields={name:name,last:last,first:first,phone:phone.replace(/[\s-]/g,''),email:email,topic:W.topicPick,note:note,heard:W.heardPick,heardNote:hn};
@@ -266,7 +266,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           (W.fields.heard?row('從哪裡知道',(HEARD_LABEL[W.fields.heard]||'')+(W.fields.heardNote?'（'+W.fields.heardNote+'）':'')):'')+
           '<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>'+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
-          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。線上先付訂金保留時段，餘額'+(online?'依老師指示':'現場')+'結清。':'線上付清後，即為你保留時段。')+'開始前 24 小時以前可以線上改期，可從網站右下角「風小編」聊天入口提出，或來 LINE 說。距離開始時間不到 24 小時，或想取消預約，請聯絡我們。</p>'+
+          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+'要改時間，開始前 24 小時以前跟右下角「風小編」或 LINE 說就好；不到 24 小時，或想取消，請聯絡我們。</p>'+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
         shell(sn(4),'確認預約資料',inner,foot);
@@ -323,7 +323,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
              else if(d&&d.error==='email_verify_required'){unlockGo();if(window.ZFEmailVerify)ZFEmailVerify.clear(W.fields.email);
                if(!evRetried&&window.ZFEmailVerify){goBook(true,'');return;}
                showErr(document.getElementById('wzErr2'),d.message||'付款前先確認一下信箱。');}
-             else if(d&&d.error==='already_paid'){unlockGo();window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}showErr(document.getElementById('wzErr2'),d.message||'這筆預約已完成付款，請勿重複付款。');}
+             else if(d&&d.error==='already_paid'){unlockGo();window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}showErr(document.getElementById('wzErr2'),d.message||'這筆預約已經付過了，不用再付一次。');}
              else if(d&&d.error==='req_conflict'){unlockGo();window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}showErr(document.getElementById('wzErr2'),d.message||'預約資料已更新，請確認內容後，再按一次「'+goLabel+'」。');}
              else if(d&&d.error==='price_changed'&&d.amount){
                unlockGo();
@@ -331,12 +331,12 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
                if(d.deposit!=null||d.total!=null){if(d.deposit!=null)W.svc.deposit=Number(d.deposit)||0;if(d.total!=null)W.svc.price=Number(d.total)||W.svc.price;}
                else if(Number(W.svc.deposit)>0)W.svc.deposit=Number(d.amount);else W.svc.price=Number(d.amount);
                stepConfirm();
-               showErr(document.getElementById('wzErr2'),'本次付款金額已更新為 NT$ '+Number(d.amount).toLocaleString('en-US')+'，請確認後，再按一次「'+goLabel+'」。');
+               showErr(document.getElementById('wzErr2'),'這次要付的金額變成 NT$ '+Number(d.amount).toLocaleString('en-US')+'，確認沒問題再按一次「'+goLabel+'」。');
              }
              /* 時段被別人約走（409）：後端把原因放在 error，原本只讀 message 被吞掉 → 說清楚並帶回去重選 */
              else if(o.st===409){unlockGo();W.date=null;W.time=null;W.notice=(d&&(d.error||d.message))||'這個時段剛被約走了，請重新選擇時間。';stepTime();}
-             else{unlockGo();showErr(document.getElementById('wzErr2'),d&&(d.message||d.error)||'無法建立預約，請稍後再試；如果仍無法完成，請來 LINE 聯絡我們。');}
-           }).catch(function(){clearTimeout(to);unlockGo();showErr(document.getElementById('wzErr2'),'網路回應時間較長。若資料沒有變動，請再按一次「'+goLabel+'」，不會重複建立訂單。');});
+             else{unlockGo();showErr(document.getElementById('wzErr2'),d&&(d.message||d.error)||'預約沒建立成功，等一下再試一次；還是不行的話，來 LINE 跟我們說。');}
+           }).catch(function(){clearTimeout(to);unlockGo();showErr(document.getElementById('wzErr2'),'網路有點慢。資料沒改的話，再按一次「'+goLabel+'」就好，不會重複下單。');});
         }
       }
       function mdw(s){var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return (d.getMonth()+1)+'/'+d.getDate()+'（週'+'日一二三四五六'.charAt(d.getDay())+'）';}
@@ -350,10 +350,10 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         /* 2026-10-01（廣告前全站掃描）：零價項目（價格與訂金都是 0）原本照列「NT$ 0」，填完資料送單才被後端 400 擋下；線上收不了款的項目不列出來 */
         teachers = teachers.filter(function(t){ t.services=(t.services||[]).filter(function(s){return Number(s.price)>0||Number(s.deposit)>0;}); return t.services.length>0; });   // 2026-10-01（廣告前全站掃描・總複驗）：項目全被濾掉的老師不列，免得按「預約」後清單是空的
         LOCATIONS = (d && d.locations) || [];
-        if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='目前暫無可預約的老師，請稍後再試。'; return; }
+        if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='現在沒有可以預約的老師，晚點再來看看。'; return; }
         apply();
         var bp = new URLSearchParams(location.search).get('book'); if (bp) openWiz(bp, SVC_Q);
-      }).catch(function(){ grid.innerHTML=''; empty.hidden=false; empty.textContent='無法載入老師清單，請稍後再試。'; });
+      }).catch(function(){ grid.innerHTML=''; empty.hidden=false; empty.textContent='老師名單讀不到，等一下再試一次。'; });
     })();
   </script>
 </BaseLayout>
