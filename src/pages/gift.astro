@@ -213,9 +213,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             }
             claimBtn.disabled = false;
             if (existingOnly) { show('full'); return; }
-            alert((d && d.error) || '暫時領取不到，請稍後再試');
+            alert((d && d.error) || '暫時領不到，等一下再試一次');
           })
-          .catch(function (e) { hint.hidden = true; claimBtn.disabled = false; if (e === 'auth') return; if (existingOnly) { show('full'); return; } alert('連線失敗，請稍後再試'); });
+          .catch(function (e) { hint.hidden = true; claimBtn.disabled = false; if (e === 'auth') return; if (existingOnly) { show('full'); return; } alert('連線失敗，等一下再試一次'); });
       }
       /* 2026-09-28（gpt-6-astra 體檢）：登入憑證過期後按領取原本一直重送舊 token、只跳警告；
          改成清掉失效憑證、換回 Google 登入鈕，登入後自動接著領 */
@@ -342,7 +342,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               document.getElementById('gfWaitNote').textContent = '保留好了！明天名額開放時會寄信通知你。';
             } else { alert((d && d.error) || '登記失敗，請確認 email'); }
           })
-          .catch(function () { alert('連線失敗，請稍後再試'); });
+          .catch(function () { alert('連線失敗，等一下再試一次'); });
       });
     })();
   </script>

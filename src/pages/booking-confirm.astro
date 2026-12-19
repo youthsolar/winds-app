@@ -84,7 +84,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           row('聯絡', (D.name || '') + ' · ' + (D.phone || '')) +
           row('信箱', D.email) +
           '<div class="bw-dep"><span>' + (isDep ? '線上付訂金' : D.pay_mode === 'promo_full' ? '線上付清（優惠價）' : '線上付清') + '</span><b>' + ntd(D.amount) + '</b></div>' +
-          '<p class="bw-note">按下確認後會先寄一組 6 位數驗證碼到上面的信箱，確認後才保留時段、前往付款。' + (isDep ? '付訂金後即為你保留時段。' : '付款後即為你保留時段。') + '</p>' +
+          '<p class="bw-note">按下確認後會先寄一組 6 位數驗證碼到上面的信箱，確認後才保留時段、前往付款。' + (isDep ? '付完訂金，時段就幫你留著。' : '付完款，時段就幫你留著。') + '</p>' +
           '<p class="bw-err" id="bcErr" hidden></p></div>' +
           '<button class="bc-go" id="bcGo" type="button">' + (isDep ? '確認並付訂金' : '確認並付款') + '</button>' + backLink();
         document.getElementById('bcGo').addEventListener('click', function () { go(''); });
@@ -126,7 +126,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               render(); showErr('付款內容剛更新為 ' + ntd(j.amount) + (D.pay_mode === 'deposit' ? '（訂金，總價 ' + ntd(D.total) + '）' : '') + '，確認沒問題再按一次。'); return; }
             if (j.error === 'draft_expired') { fail(j.message || '這個確認連結過期了，回到預約小幫手再約一次。'); return; }
             if (o.st === 409) { fail('這個時段剛被約走了，回到預約小幫手重新挑一個時間。'); return; }
-            showErr(j.message || j.error || '建立預約失敗，請稍後再試。');
+            showErr(j.message || j.error || '預約沒建立成功，等一下再試一次。');
           })
           .catch(function () { clearTimeout(to); unlock(); showErr('網路太久沒回應，再按一次就好，不會重複開單。'); });
       }

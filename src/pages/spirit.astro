@@ -531,8 +531,8 @@ import '../styles/global.css';
            if(d.error==="target_locked"){toast("訂閱期間已鎖定對象（"+d.locked_birthday+"）");S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
              if(!S.sessionId&&loadSess()){S.sessionId=loadSess();rehydrate();}   // 剛才換人時清掉的那段對話接回來
              return}
-           if(d.error==="ai_failed"){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);toast(d.message||"分靈體暫時無法回應，請稍後再試");return}
-           toast(d.message||d.error||"對話失敗，請稍後再試");return;
+           if(d.error==="ai_failed"){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);toast(d.message||"分靈體暫時沒辦法回話，等一下再試一次");return}
+           toast(d.message||d.error||"訊息沒送出去，等一下再試一次");return;
          }
          if(sentMode==="target")S.chatVerTarget=(S.chatVerTarget||0)+1;else S.chatVerSelf=(S.chatVerSelf||0)+1;
          if(d.session_id){S.sessionId=d.session_id;saveSess(d.session_id)}
@@ -548,7 +548,7 @@ import '../styles/global.css';
          appendMsg("spirit",d.reply,nowHM());
          S.hasMsg=true;
        })
-       .catch(function(){removeTyping();toast("網路錯誤，請稍後再試")})
+       .catch(function(){removeTyping();toast("網路好像斷了，等一下再試一次")})
        .finally(function(){S.sending=false;var b=document.getElementById("spSend");if(b)b.removeAttribute("disabled")});
     }
 
