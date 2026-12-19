@@ -1,0 +1,119 @@
+---
+/* 子站登入入口（2026-12-19 老師選 A：主站當登入入口；跟 /sso/wp 同一套做法，簡化版）。
+   好愛、好酒、好食、好美按「登入」→ 302 到這裡：?site=love|wine|food|beauty&s=<state>。
+   流程：讀參數 → replaceState 清掉 → 存 localStorage winds_sub_sso（10 分鐘）→ 用手上的憑證（Google 先、再 LINE）打 api /sub-sso/code 領一次性通行碼
+        → 成功 location.replace(<子站>/auth/winds/cb?c=<code>)；憑證被拒（401）清掉換下一種；都沒有 → /login?return=%2Fsso%2Fsub 登入完回來續接。
+   認人只在主站：之後加 Facebook 登入，這頁多認一種憑證即可，四個子站不用改。
+   這頁：不載頁首頁尾、不載追蹤、noindex、no-store。 */
+import '../../styles/phosphor-regular.css';
+import '../../styles/phosphor-thin.css';
+import '../../styles/global.css';
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+---
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script is:inline src="/assets/theme-init.js?v=1027"></script>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>登入 · 找風問幸福</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="/fonts/5.3.1/serif-block.css" rel="stylesheet" />
+  <style>
+    html,body{margin:0;background:var(--surface-page);}
+    .sw-wrap{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:64px 32px;box-sizing:border-box;background:var(--surface-page);color:var(--text-primary);font-family:var(--font-serif);}
+    .sw-in{width:100%;max-width:420px;}
+    @media (max-width:760px){.sw-wrap{padding:40px 20px;}}
+  </style>
+</head>
+<body>
+  <main class="sw-wrap">
+    <div class="sw-in">
+      <div class="zf-sso-card" id="swCard" aria-live="polite">
+        <div class="zf-sso-wait"><span class="zf-spinner"></span><span>正在幫你登入</span></div>
+      </div>
+      <noscript><div class="zf-sso-card"><div class="zf-sso-col"><p class="zf-sso-line">請回到剛才的頁面重新按登入</p></div></div></noscript>
+    </div>
+  </main>
+  <script is:inline>
+    (function () {
+      var API = 'https://api.winds.tw', KEY = 'winds_sub_sso', TTL = 10 * 60 * 1000;
+      var SITES = {
+        love: { name: '找風問好愛', url: 'https://love.winds.tw' },
+        wine: { name: '找風問好酒', url: 'https://wine.winds.tw' },
+        food: { name: '找風問好食', url: 'https://food.winds.tw' },
+        beauty: { name: '找風問好美', url: 'https://beauty.winds.tw' },
+      };
+      var card = document.getElementById('swCard');
+      var tx = null;
+      function has(o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(tx)); return localStorage.getItem(KEY) !== null; } catch (e) { return false; } }
+      function drop() { try { localStorage.removeItem(KEY); } catch (e) {} }
+      function paint(html) { card.innerHTML = html; }
+      function waiting() { paint('<div class="zf-sso-wait"><span class="zf-spinner"></span><span>正在幫你登入' + esc(tx ? SITES[tx.site].name : '') + '</span></div>'); }
+      function fail(msg) {
+        var back = tx ? SITES[tx.site].url + '/' : '/';
+        drop();
+        paint('<div class="zf-sso-col"><i class="ph-thin ph-cloud-warning zf-sso-icon" aria-hidden="true"></i><p class="zf-sso-fail">' + esc(msg) + '</p>' +
+          '<a class="zf-btn primary lg full" href="' + esc(back) + '">回到剛才的頁面</a></div>');
+      }
+
+      /* ── 1. 交易：網址帶來的優先，沒有就讀登入前存的（登入頁跳回來） ── */
+      var q = new URLSearchParams(location.search);
+      var site = q.get('site'), s = q.get('s');
+      if (location.search) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+      if (has(SITES, site) && s && /^[A-Za-z0-9_-]{16,128}$/.test(s)) {
+        tx = { site: site, s: s, t: Date.now(), lg: 0 };
+        save();
+      } else {
+        try { tx = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { tx = null; }
+        if (!tx || !has(SITES, tx.site) || typeof tx.s !== 'string' || !(Date.now() - tx.t >= 0 && Date.now() - tx.t <= TTL)) { drop(); tx = null; }
+      }
+      if (!tx) { fail('請回到剛才的頁面重新按登入。'); return; }
+      waiting();
+
+      /* ── 2. 用手上的憑證領碼：Google 先、再 LINE；被拒就清掉那一種換下一種 ── */
+      function candidates() {
+        var list = [], g = null, l = null;
+        try { g = localStorage.getItem('winds_google_token'); } catch (e) {}
+        try { l = localStorage.getItem('winds_line_token'); } catch (e) {}
+        if (g) list.push({ key: 'winds_google_token', headers: { 'X-Google-Id-Token': g } });
+        if (l) list.push({ key: 'winds_line_token', headers: { 'X-Line-Id-Token': l } });
+        return list;
+      }
+      function toLogin() {
+        tx.lg = (tx.lg || 0) + 1;
+        if (tx.lg > 2 || !save()) { fail('登入沒有成功，請回到剛才的頁面再按一次登入。'); return; }   /* 登入頁跳回來還是認不得人：不再繞圈 */
+        location.replace('/login?return=%2Fsso%2Fsub');
+      }
+      var list = candidates();
+      (function next(i) {
+        if (i >= list.length) { toLogin(); return; }
+        fetch(API + '/sub-sso/code', {
+          method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, list[i].headers),
+          body: JSON.stringify({ site: tx.site, state: tx.s }),
+        }).then(function (r) {
+          return r.json().then(function (d) { return [r.status, d || {}]; }, function () { return [r.status, {}]; });
+        }).then(function (x) {
+          var st = x[0], d = x[1];
+          if (st === 200 && d.code && d.to === SITES[tx.site].url + '/auth/winds/cb') {
+            drop();
+            location.replace(d.to + '?c=' + encodeURIComponent(d.code));
+            return;
+          }
+          if (st === 401) { try { localStorage.removeItem(list[i].key); } catch (e) {} next(i + 1); return; }
+          if (st === 409) { fail('這次登入已經用過了，請回到剛才的頁面再按一次登入。'); return; }
+          if (st === 429) { fail('試太多次了，請一分鐘後再試。'); return; }
+          fail('系統忙碌中，請稍後再試。');
+        }, function () { fail('網路不太穩，請稍後再試。'); });
+      })(0);
+    })();
+  </script>
+</body>
+</html>
