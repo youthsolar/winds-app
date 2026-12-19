@@ -173,7 +173,7 @@ const jsonLd = prov ? [
                 </div>
                 <div class="lp-fcard-act">
                   <button class="zf-btn primary md" type="button" data-pick={s.id}>預約這項<i class="ph ph-arrow-right"></i></button>
-                  <span class="lp-fcard-dep">訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></span>
+                  <span class="lp-fcard-dep">{s.pay_onsite ? '到現場付' : <>訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></>}</span>
                 </div>
               </article>
             ))}
@@ -190,7 +190,7 @@ const jsonLd = prov ? [
                         <li>
                           <div class="lp-row-main">
                             <span class="lp-row-name">{clean(s.name)}</span>
-                            <span class="lp-row-meta">{s.duration} 分鐘 · 訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></span>
+                            <span class="lp-row-meta">{s.duration} 分鐘 · {s.pay_onsite ? '到現場付' : <>訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></>}</span>
                           </div>
                           <span class="lp-row-price" data-nocjk>{ntd(s.price)}</span>
                           <button class="zf-btn secondary sm" type="button" data-pick={s.id}>預約</button>
@@ -581,7 +581,7 @@ const jsonLd = prov ? [
           items.forEach(function (s) {
             used[s.id] = 1;
             var sel = W.svc && W.svc.id === s.id;
-            inner += '<button class="bw-opt' + (sel ? ' on' : '') + '" data-svc="' + s.id + '" type="button"><span class="bw-opt-tx"><span class="bw-opt-nm">' + esc(clean(s.name)) + '</span>' + (s.desc ? '<span class="bw-opt-ds">' + esc(s.desc) + '</span>' : '') + '<span class="bw-opt-meta">' + s.duration + ' 分鐘</span></span><span class="bw-opt-price" data-nocjk>' + ntd(s.price) + '<span class="bw-opt-dep">訂金 ' + ntd(s.deposit) + '</span></span><i class="bw-chk ' + (sel ? 'ph-fill ph-check-circle' : 'ph ph-caret-right') + '"></i></button>';
+            inner += '<button class="bw-opt' + (sel ? ' on' : '') + '" data-svc="' + s.id + '" type="button"><span class="bw-opt-tx"><span class="bw-opt-nm">' + esc(clean(s.name)) + '</span>' + (s.desc ? '<span class="bw-opt-ds">' + esc(s.desc) + '</span>' : '') + '<span class="bw-opt-meta">' + s.duration + ' 分鐘</span></span><span class="bw-opt-price" data-nocjk>' + ntd(s.price) + '<span class="bw-opt-dep">' + (s.pay_onsite ? '到現場付' : '訂金 ' + ntd(s.deposit)) + '</span></span><i class="bw-chk ' + (sel ? 'ph-fill ph-check-circle' : 'ph ph-caret-right') + '"></i></button>';
           });
         });
         inner += '</div>';
@@ -675,12 +675,14 @@ const jsonLd = prov ? [
       function stepConfirm() {
         var dep = Number(W.svc.deposit) || Number(W.svc.price) || 0, online = W.loc && W.loc.type === 'online';
         /* 2026-10-01（廣告前全站掃描）：訂金 0 或訂金＝全額的項目收的是全額，原本照樣寫「線上付訂金…餘額結清」（同 booking.astro 的改法） */
-        var isDep = Number(W.svc.deposit) > 0 && Number(W.svc.deposit) < (Number(W.svc.price) || 0), goLabel = isDep ? '確認並付訂金' : '確認並付款';
+        var isDep = Number(W.svc.deposit) > 0 && Number(W.svc.deposit) < (Number(W.svc.price) || 0), onsite = !!W.svc.pay_onsite, goLabel = onsite ? '確認預約' : isDep ? '確認並付訂金' : '確認並付款';   // onsite（2026-12-20 五行開運美甲）：不收錢，送出就成立
+        if (onsite) dep = 0;
         var pmsg = W.priceMsg; W.priceMsg = null;   // 價格剛更新：DS 的金色提示框（字沿用現行）
         var inner = '<div class="bw-confirm">' + (pmsg ? '<div class="bw-price"><i class="ph ph-info"></i><span>' + esc(pmsg) + '</span></div>' : '') + '<dl class="bw-dl">' + row('老師', prov.name) + row('項目', clean(W.svc.name)) + row('見面方式', locLabel(W.loc) + '：' + (online ? '透過官方 LINE 通話。' : (W.loc.note || W.loc.name))) + row('預約時間', mdw(W.date) + W.time) + (W.svc.duration ? row('預約長度', W.svc.duration + ' 分鐘') : '') + row('聯絡資料', W.fields.name + ' · ' + W.fields.phone + ' · ' + W.fields.email) +
           (W.fields.topic ? row('想聊的主題', W.fields.topic) : '') + (W.fields.note ? row('想先讓老師知道的事', W.fields.note) : '') +
           (W.fields.heard ? row('從哪裡知道', HEARD_LABEL[W.fields.heard] + (W.fields.heardNote ? '（' + W.fields.heardNote + '）' : '')) : '') + '</dl>' +
-          '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +
+          (onsite ? '<div class="bw-dep"><span>費用（到現場付）</span><b>' + ntd(W.svc.price) + '</b></div><p class="bw-note">這個項目不收訂金，今天不用付錢，費用當天在現場付給老師。</p>' :
+          '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>') +
           '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。線上先付訂金保留時段，餘額' + (online ? '依老師指示' : '現場') + '結清。' : '線上付清後，即為你保留時段。') + '開始前 24 小時以前可以線上改期，可從網站右下角「風小編」聊天入口提出，或來 LINE 說。距離開始時間不到 24 小時，或想取消預約，請聯絡我們。</p>' +
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         shell(5, '確認預約資料', inner, BACK + nextBtn('data-go', goLabel));
@@ -714,6 +716,7 @@ const jsonLd = prov ? [
           if (hit) { W.memReq = hit; rid = hit.id; }
           else { rid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); W.memReq = { fp: fp, id: rid, t: Date.now() }; try { sessionStorage.setItem(REQ_KEY, JSON.stringify(W.memReq)); } catch (e) {} }
           payload.expected_amount = dep; payload.client_req_id = rid;
+          if (onsite) payload.accept_onsite = true;   // 這頁會照實跟客人說不收錢
           if (evTok) payload.ev_token = evTok;   // 放在識別碼算完之後：憑證不影響「同一份預約資料」的判斷
           try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源（BaseLayout 記的）
           try { payload.this_touch = JSON.parse(sessionStorage.getItem('winds_this_touch') || 'null'); } catch (e) {}   // 這次從哪個廣告／連結進來（2026-12-08：worker 接到結帳網址，Woo 訂單來源記得到）
@@ -723,6 +726,8 @@ const jsonLd = prov ? [
               clearTimeout(to);
               // 2026-10-01（廣告前全站掃描）：付款頁的「返回商店」寫死回 LIFF 預約頁，網頁來客回不到這頁 → 帶上這頁網址（back），
               // 後端 /pay-booking 接上 back 之前會直接忽略這個參數，行為不變
+              if (d && d.ok && d.booked) { W.creating = false; W.memReq = null; try { sessionStorage.removeItem(REQ_KEY); } catch (e) {}
+                shell(5, '預約成立了', '<div class="bw-confirm"><dl class="bw-dl">' + row('老師', prov.name) + row('項目', clean(W.svc.name)) + row('預約時間', mdw(W.date) + W.time) + row('地點', W.loc.note || W.loc.name) + row('費用', ntd(W.svc.price) + '（到現場付）') + '</dl><p class="bw-note">確認信寄到 ' + esc(W.fields.email) + '，前一天也會提醒你。費用當天在現場付給老師；想改時間，從網站右下角「風小編」或 LINE 說就可以。</p></div>', ''); return; }
               if (d && d.ok && d.payment_url) { /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
                 window.addEventListener('pageshow', function (e) { if (e.persisted) unlockGo(); }, { once: true });
                 try { sessionStorage.setItem('winds-bk-dep', JSON.stringify({ amt: dep, t: Date.now() })); } catch (e) {}   // 付款回來送轉換時，後端沒回金額就用這筆
