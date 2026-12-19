@@ -16,3 +16,9 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
+
+# 2026-12-20 全站共用頁尾正本：子站與 WP 伺服器端讀，短快取讓改字 5 分鐘內跟上；開 CORS 給之後 LIFF 等前端直接讀
+/site-footer.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *

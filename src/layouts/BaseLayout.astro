@@ -6,6 +6,7 @@ import '../styles/phosphor-bold.css';
 import '../styles/global.css';
 import ConciergeWidget from '../components/ConciergeWidget.astro';
 import SiteNav from '../components/SiteNav.astro';
+import { siteFooterHtml } from '../lib/site-footer';
 
 interface Props {
   title: string;
@@ -187,39 +188,12 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     <slot />
   </main>
 
-  <footer class="zf-footer">
-    <div class="zf-footer-in">
-      <div class="zf-footer-top">
-        <div class="zf-footer-brand">
-          <a href="/" aria-label="找風問幸福 · 回首頁" class="zf-logo"><img src="/assets/logo-nav.webp" width="162" height="162" alt="找風問幸福" /></a>
-          <p>選擇比努力更重要，命理是對自己的溫柔。</p>
-        </div>
-        <div class="zf-footer-cols">
-          <div class="zf-fcol"><div class="zf-fh">命理項目</div><a href="/divination">易經</a><a href="/divination">塔羅</a><a href="/ziwei">紫微</a><a href="/spirit">分靈體</a></div>
-          <div class="zf-fcol"><div class="zf-fh">探索</div><a href="/blog">案例</a><a href="/services">預約項目</a><a href="/teachers/">老師介紹</a><a href="/shop">法器選物</a><a href="/course">通靈課程</a></div>
-          <div class="zf-fcol"><div class="zf-fh">關於</div><a href="/about">品牌故事</a><a href="/account">會員中心</a><a href="/faq">常見問題</a><a href="/partner">合作分潤</a></div>
-          <!-- 找風站群（2026-09-02）：主站原本對七站零連結，七站又都沒有 sitemap，
-               等於爬蟲完全找不到入口。這裡是它們唯一從有權重網域進來的路徑，別拿掉。 -->
-          <div class="zf-fcol"><div class="zf-fh">找風站群</div>
-            <a href="https://love.winds.tw/">找風問好愛</a>
-            <a href="https://home.winds.tw/">找風問好宅</a>
-            <a href="https://beauty.winds.tw/">找風問好美</a>
-            <a href="https://food.winds.tw/">找風問好食</a>
-            <a href="https://wine.winds.tw/">找風問好酒</a>
-            <a href="https://oc.com.tw/">超頻者天堂</a>
-            <a href="https://2pr.winds.tw/">2PR.ai</a>
-          </div>
-        </div>
-      </div>
-      <div class="zf-footer-legal">
-        <span>&copy; {new Date().getFullYear()} 找風問幸福</span>
-        <span>靈學的溫柔陪伴 · 不涉及醫療或投資建議</span>
-      </div>
-    </div>
-  </footer>
+  <!-- 頁尾內容只在 public/site-footer.json（2026-12-20 全站共用一份；子站與 WP 也讀同一份），這裡不要再手寫連結 -->
+  <Fragment set:html={siteFooterHtml()} />
 
-  <style>
-    .zf-logo{display:block;}
+  <style is:global>
+    /* 2026-12-20：頁尾改由 set:html 輸出（共用 JSON），scoped 樣式碰不到 → 這段改 global；選擇器都掛在 .zf-footer 底下 */
+    .zf-footer .zf-logo{display:block;}
 
     /* ===== DS Footer（site-nav-footer.jsx Footer，break 760）===== */
     .zf-footer{margin-top:88px;border-top:1px solid var(--border-soft);}
