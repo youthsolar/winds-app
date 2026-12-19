@@ -6,7 +6,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const pageTitle = '紫微斗數命盤 — 人生藍圖｜找風問幸福';
-const pageDesc = '線上排紫微斗數命盤，列出 12 宮主星與副星。海外出生可選真太陽時校正，也能接著看完整命理解讀。';
+const pageDesc = '線上排紫微斗數命盤，列出 12 宮主星和副星。在國外出生的可以照出生地校正時間，排完還能接著看完整解讀。';
 
 // 生日改三欄下拉（2026-08-02 Jeffery 指示：與占卜站正流程一致；原生 input[type=date] 手機體驗差）
 // 範圍與 divination.astro 相同（2026→1940）
@@ -20,7 +20,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     <header class="page-header">
       <span class="eyebrow"><span class="dot"></span>紫微斗數</span>
       <h1>紫微斗數命盤</h1>
-      <p class="lede">傳統 12 宮排盤。海外出生可選真太陽時校正，也能接著看完整命理解讀。</p>
+      <p class="lede">照傳統 12 宮幫你排盤。在國外出生的，可以照出生地校正時間；排完還能接著看完整解讀。</p>
     </header>
 
     <!-- 登入閘（未登入時顯示）-->
@@ -110,10 +110,10 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
         </div>
 
         <div class="row">
-          <label for="longitude">出生地經度（選填，海外華人建議填）</label>
+          <label for="longitude">出生地（選填，在國外出生的建議選）</label>
           <div class="select-wrap">
             <select id="longitude" name="longitude">
-              <option value="">— 不校正（適合台灣出生）—</option>
+              <option value="">— 不用校正（台灣出生選這個）—</option>
               <option value="121.5">台北 121.5°E</option>
               <option value="116.4">北京 116.4°E（-14 min）</option>
               <option value="114.1">香港 114.1°E（-24 min）</option>
@@ -137,12 +137,12 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
         </div>
 
         <button type="submit" class="submit-btn">
-          <span class="btn-default">生成命盤</span>
-          <span class="btn-loading" hidden>計算中…</span>
+          <span class="btn-default">排出命盤</span>
+          <span class="btn-loading" hidden>排盤中…</span>
         </button>
 
         <p class="form-note">
-          命盤直接看，另附 7 段試讀（每段 150 字）。完整解讀（每段 600-800 字）+ 流年七段 + 大限詳解，已包含在「風易揚老師的靈符解方（<span data-zf-price="label">試營運價 NT$199</span>）」中，一次解鎖。
+          命盤免費看，另外送 7 段試讀（每段約 150 字）。完整解讀（每段 600 到 800 字）、流年七段和大限詳解，都在「風易揚老師的靈符解方（<span data-zf-price="label">試營運價 NT$199</span>）」裡，解鎖一次全部看得到。
         </p>
       </form>
     </section>
@@ -154,7 +154,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
       </div>
       <div id="chart-toggle" class="chart-toggle" hidden>
         <button class="toggle-btn is-active" data-mode="natal">本命盤</button>
-        <button class="toggle-btn" data-mode="yearly">流年盤 (今年)</button>
+        <button class="toggle-btn" data-mode="yearly">流年盤（今年）</button>
       </div>
       <div id="chart-mount"></div>
       <div id="trend-mount"></div>
@@ -448,7 +448,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     if (chartData.tst?.applied) {
       tstBadge.hidden = false;
       const sign = chartData.tst.correctionMinutes >= 0 ? '+' : '';
-      tstBadge.textContent = `已套用真太陽時校正（${sign}${chartData.tst.correctionMinutes} 分鐘）`;
+      tstBadge.textContent = `已照出生地校正時間（${sign}${chartData.tst.correctionMinutes} 分鐘）`;
     } else {
       tstBadge.hidden = true;
     }
@@ -608,7 +608,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     const bt = String(fd.get('birthTime') || '');
     if (lon) {
       const m = bt.match(/^(\d{1,2}):(\d{2})/);
-      if (!m) { showError('選了出生地經度（真太陽時校正）就要填實際出生時間；只知道時辰的話，經度請選「不校正」。'); return; }
+      if (!m) { showError('選了出生地，就要填實際幾點幾分出生；只知道時辰的話，出生地請選「不用校正」。'); return; }
       payload.hour = Number(m[1]);
       payload.minute = Number(m[2]);
     }
