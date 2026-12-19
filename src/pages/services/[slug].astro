@@ -92,6 +92,16 @@ const priceTxt = item.price ? `NT$ ${item.price.toLocaleString('en-US')}` : '';
 const durTxt = item.duration ? `${item.duration} 分鐘` : '';
 const lede = item.llm || item.desc;
 const body = item.desc && item.desc !== lede ? item.desc : '';
+// 2026-12-20 文案走查＋老師「長文字要圖表化」：介紹最後那句「60 分鐘，台北市大安區（捷運忠孝復興站）或信義區（捷運永春站）現場。」
+// 拆成上方的數字格（費用／時間／方式）和地點膠囊，導言只留前面那句人話。解析不到就照舊整句顯示。
+const LOGI = isSB ? /\s*\d+\s*分鐘，([^。]*)。?\s*$/.exec(lede || '') : null;
+const where = LOGI ? LOGI[1] : '';
+const modeTxt = /遠端|通話|視訊/.test(where) ? '遠端' : /現場/.test(where) ? '現場' : '';
+const places: string[] = [...where.matchAll(/(?:市|縣)?([\u4e00-\u9fff]{2})區（捷運([\u4e00-\u9fff]+站)）/g)].map((m) => `${m[1]}・${m[2]}`);
+if (!places.length) for (const m of where.matchAll(/(?:市|縣)?([\u4e00-\u9fff]{2})區/g)) places.push(m[1]);
+if (!places.length && /LINE/.test(where)) places.push('官方 LINE 通話');
+const showStats = Boolean(LOGI && modeTxt);
+const ledeShown = showStats && LOGI ? (lede || '').slice(0, LOGI.index).trim() : lede;
 const title = item.seoTitle ? `${item.seoTitle}｜找風問幸福` : `${item.name}｜找風問幸福`;
 const description = (lede || item.name).slice(0, 155);
 
@@ -146,11 +156,24 @@ const jsonLd = [
           <span class="zf-badge rose">{catName}</span>
         </div>
         <h1>{item.name}</h1>
-        {lede && <p class="sd-lede">{lede}</p>}
-        <div class="sd-meta">
-          {priceTxt && <span class="sd-price">{priceTxt}</span>}
-          {durTxt && <><span class="sd-dot">·</span><span>{durTxt}</span></>}
-        </div>
+        {ledeShown && <p class="sd-lede">{ledeShown}</p>}
+        {showStats ? (
+          <>
+            <div class="sd-stats">
+              {priceTxt && <div><span>費用</span><b>{priceTxt}</b></div>}
+              {durTxt && <div><span>時間</span><b>{durTxt}</b></div>}
+              <div><span>方式</span><b>{modeTxt}</b></div>
+            </div>
+            {places.length > 0 && (
+              <div class="sd-where"><span class="sd-where-l">{modeTxt === '遠端' ? '怎麼聊' : '地點'}</span>{places.map((t) => <span class="sd-pill">{t}</span>)}</div>
+            )}
+          </>
+        ) : (
+          <div class="sd-meta">
+            {priceTxt && <span class="sd-price">{priceTxt}</span>}
+            {durTxt && <><span class="sd-dot">·</span><span>{durTxt}</span></>}
+          </div>
+        )}
       </header>
 
       {body && (
@@ -219,6 +242,14 @@ const jsonLd = [
   <style>
     /* 逐值對 DS blog-service-pages.jsx ServiceDetail／blog-components.jsx Breadcrumb（2026-09-26）；單欄結構維持 */
     .svc-detail { max-width: 760px; margin: 0 auto; padding: 44px 32px 72px; }
+    /* 2026-12-20 數字格（同好宅房源 hz-stats）＋地點膠囊：顏色、圓角、字級都吃 DS token */
+    .sd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 18px 0 0; }
+    .sd-stats > div { padding: var(--space-2) var(--space-1); border-radius: var(--radius-md); background: var(--surface-sunken); text-align: center; min-width: 0; }
+    .sd-stats span { display: block; font-family: var(--font-sans); font-size: var(--t-micro); color: var(--text-muted); }
+    .sd-stats b { display: block; font-family: var(--font-serif); font-weight: var(--w-medium); font-size: 17px; color: var(--text-primary); overflow-wrap: anywhere; }
+    .sd-where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; }
+    .sd-where-l { font-family: var(--font-sans); font-size: var(--t-caption); font-weight: var(--w-semibold); color: var(--text-secondary); margin-right: var(--space-1); }
+    .sd-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--accent-tint); color: var(--text-primary); font-family: var(--font-sans); font-size: 13.5px; }
     .sd-crumb { font-family: var(--font-sans); font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 24px; }
     .sd-crumb a { color: var(--text-muted); text-decoration: none; }
     .sd-crumb a:hover { color: var(--accent-press); }
