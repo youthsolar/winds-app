@@ -147,7 +147,10 @@
   }
   function aliasOf(kind, token) { var p = token ? claims(token) : null; return p && p.sub ? kind + ':' + p.sub : null; }
   function isSsoReturn(ret) {
-    try { var u = new URL(String(ret || ''), location.origin); return u.pathname.replace(/\/+$/, '') === '/sso/wp' || u.searchParams.get('sso') === '1'; } catch (e) { return false; }
+    /* 2026-12-20：子站登入入口 /sso/sub 也算 SSO 交易中——原本只認 /sso/wp，在好宅、好美按登入、到主站用 LINE／Google 登入後，
+       若這台瀏覽器的 WP 旗標是另一個身分（例如之前用 Google 登進商城、這次用 LINE），就會先繞 WP 登出頁、落到主站首頁，回不了子站。
+       不繞：WP 換人留到下次點商城連結時再攔（跟 /sso/wp 同一個做法）。 */
+    try { var u = new URL(String(ret || ''), location.origin), path = u.pathname.replace(/\/+$/, ''); return path === '/sso/wp' || path === '/sso/sub' || u.searchParams.get('sso') === '1'; } catch (e) { return false; }
   }
   /* 雲端全站審查 10/31：'stay' 不能跳走（起卦頁流程要留著），前一位的 WP 登入原本一直留到過期，新的人直接打商城網址就看得到前一位的訂單 →
      用隱藏框走同一條 WP 登出（登出頁只放行 winds.tw 內嵌、看 referrer 自動送出）；真的登出到人才跳 /assets/wp-out.html 清旗標。
