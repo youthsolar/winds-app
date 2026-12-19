@@ -510,7 +510,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         if (!/^09\d{8}$/.test(f.phone)) return fail('請輸入正確手機（09xxxxxxxx）。');
         if (!f.bdate) return fail('請選擇西元生日。');
         if (!validYmd(f.bdate)) return fail('這一天不存在，請再確認生日。');
-        if (!/^[^\s@]+@gmail\.com$/i.test(f.email)) return fail('請輸入完整的 Gmail 信箱，結尾須為 @gmail.com。');   // 10/21 Jeffery：商城也只收 Gmail（驗證碼只寄 Gmail，同預約）
+        if (!/^[^\s@]+@gmail\.com$/i.test(f.email)) return fail('請填 Gmail 信箱（@gmail.com 結尾）。');   // 10/21 Jeffery：商城也只收 Gmail（驗證碼只寄 Gmail，同預約）
         if (form.elements.note.required && !f.note) return fail('請填寫' + form.elements.note.dataset.label + '。');
         if (!store) return fail('請先選取貨門市。');
         if (window.ZFContact) ZFContact.save({ last: f.last, first: f.first, phone: f.phone, email: f.email, birth: f.bdate, shi: form.elements.bhour.selectedIndex - 1 });   // 2026-10-18 記下來，下一張表單帶入（時辰「不確定」＝-1）
@@ -545,7 +545,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
               /* 同一份資料剛剛已經付過款：告訴客人，清掉識別碼——要再買一份，再按一次就是新的一張（明確的第二個動作） */
               if (d && d.error === 'already_paid') { dropReq(); fail('你剛剛已經用同樣的資料買過一份' + (d.trade_no ? '（訂單 ' + d.trade_no + '）' : '') + '。要再買一份，請再按一次付款。'); return; }
               if (d && d.error === 'req_conflict') { dropReq(); }   // 換新的識別碼，下一次當成新的送單
-              fail((d && (d.message || d.error)) || '建立訂單失敗，請稍後再試。');
+              fail((d && (d.message || d.error)) || '訂單沒建立成功，等一下再試一次。');
             }).catch(function () { clearTimeout(to); unlock(); fail('網路太久沒回應。資料沒改的話直接再按一次付款，不會重複開單。'); });
         }
         var evNow = window.ZFEmailVerify ? ZFEmailVerify.token(f.email) : '';

@@ -75,7 +75,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         manual: ['這個登入需要人工處理，我們已收到通知，請聯絡老師。', 'oa'],
         retry: ['請回到剛才的頁面重新按登入。'],
         rate: ['試太多次了，請一分鐘後再試。'],
-        busy: ['系統忙碌中，請稍後再試。'],
+        busy: ['系統有點忙，等一下再試一次。'],
       };
       /* J56：這次是網站已登入按購買才走到這裡（c=1）→ 接不上就回結帳頁當訪客（車在 WP），不出卡；目的地寫死 */
       function toCheckout() { drop(); location.replace(WP + '/checkout/'); }
@@ -90,7 +90,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
       }
       function maint() {
         if (buying()) return toCheckout();
-        paint('', '<div class="zf-sso-col"><i class="ph-thin ph-cloud-warning zf-sso-icon" aria-hidden="true"></i><p class="zf-sso-fail">登入功能維護中，請稍後再試。</p><button type="button" class="zf-btn primary lg full" id="swBack">回到剛才的頁面</button></div>');
+        paint('', '<div class="zf-sso-col"><i class="ph-thin ph-cloud-warning zf-sso-icon" aria-hidden="true"></i><p class="zf-sso-fail">登入正在維修，晚點再試。</p><button type="button" class="zf-btn primary lg full" id="swBack">回到剛才的頁面</button></div>');
         document.getElementById('swBack').onclick = back;
       }
       /* A5 兩組衝突 */
@@ -220,7 +220,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         var e = d.error;
         if (e === 'email_rejected') return has(LEAD, d.reason) ? LEAD[d.reason] : LEAD.released;
         if (e === 'bad_request') return '信箱格式不對';
-        if (e === 'rate_limited') return '這個信箱今天寄太多次了，請稍後再試';
+        if (e === 'rate_limited') return '這個信箱今天寄太多次了，晚點再試';
         if (e === 'send_failed') return '信寄不出去，請再試一次';
         if (e === 'unavailable') return '現在寄不出去，請一分鐘後再試';
         if (e === 'locked') return '錯太多次了，請 30 分鐘後再試';
@@ -315,9 +315,9 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
             var msg = d.error === 'wrong' ? '驗證碼不對，還可以試 ' + (Number(d.left) || 0) + ' 次'
               : d.error === 'expired' ? '驗證碼已過期，請重寄'
               : d.error === 'locked' ? '錯太多次了，請 30 分鐘後再試'
-              : '系統忙碌中，請稍後再試。';
+              : '系統有點忙，等一下再試一次。';
             codeStep({ error: msg, value: c });
-          }), live(g, function () { codeStep({ error: '系統忙碌中，請稍後再試。', value: c }); }));
+          }), live(g, function () { codeStep({ error: '系統有點忙，等一下再試一次。', value: c }); }));
         }
         vb.onclick = verify;
         input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); if (e.isComposing || e.keyCode === 229) return; if (!vb.disabled) verify(); } };

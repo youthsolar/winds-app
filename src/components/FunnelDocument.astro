@@ -1877,7 +1877,7 @@ function genSpirit(){
   var tok=m[1];STATE.spiritGenerating=true;RENDER_KEEP={anchor:"spiritAnchor"};render();
   fetch(WORKER_API+"/spirit-profile-generate",{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify({delivery_token:tok})})
    .then(function(r){return r.json()}).then(function(d){if(d.success===false){STATE.spiritGenerating=false;RENDER_KEEP={anchor:"spiritAnchor"};render();alert(d.error||d.message||"目前無法生成");return;}pollSpirit(tok,0);})
-   .catch(function(){STATE.spiritGenerating=false;RENDER_KEEP={anchor:"spiritAnchor"};render();alert("網路錯誤，請稍後再試。");});
+   .catch(function(){STATE.spiritGenerating=false;RENDER_KEEP={anchor:"spiritAnchor"};render();alert("網路好像斷了，等一下再試一次。");});
 }
 function pollSpirit(tok,n){
   if(n>=30){STATE.spiritGenerating=false;STATE.spiritPolling=false;if(STATE.result)STATE.result.profileGenerating=false;RENDER_KEEP={y:window.scrollY};render();return;}   /* 等太久：收掉「還在整理」，讓生成按鈕重新出現可以再按 */
