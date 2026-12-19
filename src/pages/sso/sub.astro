@@ -111,8 +111,8 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
           if (st === 401) { try { localStorage.removeItem(list[i].key); } catch (e) {} next(i + 1); return; }
           if (st === 409) { fail('這次登入已經用過了，請回到剛才的頁面再按一次登入。'); return; }
           if (st === 429) { fail('試太多次了，請一分鐘後再試。'); return; }
-          fail('系統忙碌中，請稍後再試。');
-        }, function () { fail('網路不太穩，請稍後再試。'); });
+          fail('系統有點忙，等一下再試一次。');
+        }, function () { fail('網路不太穩，等一下再試一次。'); });
       })(0);
     })();
   </script>
