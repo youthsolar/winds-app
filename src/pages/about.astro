@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { ORG_JSONLD } from '../data/org';
 // 品牌故事頁 — 值對齊 handoff brand-story-page.jsx + DS SectionHeading/IconDisc/GlyphDisc/Card
 const BELIEFS = [
-  { icon: 'feather', title: '決定留給自己', body: '找風問幸福尊重每個人做決定的權利。命理提供思考的角度，你可以依照自己的處境，選擇接下來怎麼做。' },
-  { icon: 'ear', title: '心事值得細聽', body: '問事時，重視完整的傾聽。難開口的心事可以慢慢說，還沒整理好的感受，也值得留下時間談談。' },
-  { icon: 'sun-horizon', title: '方向可以重想', body: '選擇可以隨處境重新思考。走得累的時候，可以先看看眼前的方向，是否仍適合現在的你。' },
+  { icon: 'feather', title: '決定留給自己', body: '命理給你多一個角度看事情，接下來怎麼走，還是你自己決定。' },
+  { icon: 'ear', title: '心事值得細聽', body: '難開口的事可以慢慢說，還沒想清楚的感覺，也值得花時間聊。' },
+  { icon: 'sun-horizon', title: '方向可以重想', body: '走累了，可以停下來看看，現在這條路還適不適合你。' },
 ];
 const MARKS = [
   { g: '通', name: '通靈', note: '與無形溝通', href: '/booking' },
@@ -38,7 +38,8 @@ const pageDesc = '找風問幸福是風易揚老師創立的命理與心靈品�
         <div class="zf-section-heading">
           <span class="zf-sh-eyebrow">品牌故事</span>
           <h1 class="zf-sh-title cjk">找風問幸福，陪你看清楚再決定</h1>
-          <div class="zf-prose"><p>找風問幸福是風易揚老師創立的命理與心靈品牌，在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站）可預約一對一問事，也可透過官方 LINE 遠端通話，陪你釐清做決定前的疑問。已經有 2,700 多人來這裡問過心裡的事。你的疑問，也值得好好談一談。</p></div>
+          <div class="zf-prose"><p>風易揚老師創立的命理品牌，陪你在做決定前，把心裡的事看清楚。</p></div>
+          <div class="ab-stats"><div><span>來問過心裡的事</span><b>2,700+ 人</b></div><div><span>當面聊</span><b>大安・信義</b></div><div><span>遠端</span><b>官方 LINE</b></div></div>
         </div>
       </div>
     </section>
@@ -47,7 +48,7 @@ const pageDesc = '找風問幸福是風易揚老師創立的命理與心靈品�
     <section class="wrap origin">
       <div class="origin-grid">
         <div class="origin-text">
-          <h2 class="zf-sh-title cjk">起念，是因為有太多人的靈魂層次與困擾沒被好好傾聽。</h2>
+          <h2 class="zf-sh-title cjk">一開始，是因為太多人心裡的事，沒有人好好聽。</h2>
           <div class="zf-prose">{ORIGIN.map(p => <p>{p}</p>)}</div>
         </div>
         <div class="origin-img"><img src="/assets/talk-space.webp" width="920" height="494" loading="lazy" decoding="async" alt="預約對談的空間" /></div>
@@ -110,6 +111,12 @@ const pageDesc = '找風問幸福是風易揚老師創立的命理與心靈品�
 </BaseLayout>
 
 <style>
+  /* 2026-12-20 走查：品牌故事頁首一段 80 字拆成三格（同項目頁數字格） */
+  .ab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); width: 100%; max-width: 560px; margin: 8px 0 0; }
+  .ab-stats > div { padding: var(--space-2) var(--space-1); border-radius: var(--radius-md); background: var(--surface-sunken); text-align: center; min-width: 0; }
+  .ab-stats span { display: block; font-family: var(--font-sans); font-size: var(--t-micro); color: var(--text-muted); }
+  .ab-stats b { display: block; font-family: var(--font-serif); font-weight: var(--w-medium); font-size: 17px; color: var(--text-primary); overflow-wrap: anywhere; }
+
   .story { background: var(--surface-page); }
   .wrap { max-width: var(--container); margin: 0 auto; padding-left: 32px; padding-right: 32px; }
   @media (max-width: 820px) { .wrap { padding-left: 20px; padding-right: 20px; } }
