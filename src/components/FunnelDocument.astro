@@ -1135,7 +1135,7 @@ function viewTopic(){
       }).join("")+'</div>';
     if(STATE.q){
       h+='<div class="fade"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">'+
-        '<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700)">請補上實際情況，越具體越準。</span>'+
+        '<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700)">請補上實際情況，寫得越具體，老師看得越清楚。</span>'+
         '<span style="font-family:var(--font-sans);font-size:12px;color:var(--text-muted)">'+STATE.text.length+' / 300</span></div>'+
         '<textarea class="f-textarea" maxlength="300" rows="'+Math.max(4,Math.min(10,Math.ceil(STATE.text.length/22)+1))+'" oninput="STATE.text=this.value;this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" style="font-size:18px">'+esc(STATE.text)+'</textarea>'+
         '<p class="hint" style="margin-top:8px">'+ic("sparkle")+'占卜前，靜心默想一位神尊或天使做主。</p>'+
@@ -1211,7 +1211,7 @@ function viewLanding(){
     lpFolds([
       ["家裡哪裡卡住",["住得不順、剛搬進去、想備符或還在挑房，都可以起卦。"]],
       ["老師如何看卦",["卦怎麼走，我就照著卦給符，每一張都是我親手畫的。"]],
-      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，存成手機桌布，七天內幫你和家裡改善炁場。","還想往下看，我再照你的卦解五張靈符。"]]])+
+      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，存成手機桌布，陪你和家裡調整炁場。","還想往下看，我再照你的卦解五張靈符。"]]])+
     '</main>'+siteFooter(true);
 }
 /* 落地頁 D 案共用小件（/home-gua、/love） */
@@ -1256,7 +1256,7 @@ function viewLoveLanding(){
     lpFolds([
       ["最難的，是放不下",["對話重看好多次，還是猜不透？","有對象看關係，沒對象看桃花，先起一卦。"]],
       ["老師如何看卦",["按住水鏡三秒，先起卦看感情；老師依卦給符，每張都親手畫。"]],
-      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，存成手機桌布，七天內幫你改善炁場。","還想往下看，我再照你的卦解五張靈符。"]]])+
+      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，存成手機桌布，陪你調整炁場。","還想往下看，我再照你的卦解五張靈符。"]]])+
     '</main>'+siteFooter(true);
 }
 
@@ -1333,7 +1333,7 @@ function viewHex(){
       : LOVE ? '<p class="ff-p" style="margin-top:14px">卦起好了。接著老師要合你的命盤，才能往下看。</p>'
       : '<p class="ff-p" style="margin-top:14px">有一張卦符可以先護住你的炁。要配得更準，老師得看你的命卦。</p>')+
     yunguaCard(c)+
-    (STATE.ret?'':'<div class="six"><div class="six-claim"><span>只要 <em>6 個</em> 基本資料</span><span class="plus">＋</span><span><em>30 秒</em> 得到幸福</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>電子郵件</span></div></div>')+
+    (STATE.ret?'':'<div class="six"><div class="six-claim"><span>只要 <em>6 個</em> 基本資料</span><span class="plus">＋</span><span><em>30 秒</em> 開始</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>電子郵件</span></div></div>')+
     '<button class="zf-btn primary lg" style="width:100%" '+(((HOME&&!STATE.data.home)||(LOVE&&!lvReady()))?'disabled ':'')+'onclick="go(\''+(STATE.ret?'ret':'ask')+'\')">'+(STATE.ret?'好，用上次的資料':'好，讓老師認識我')+'</button></main>';
 }
 
