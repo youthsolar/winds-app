@@ -115,10 +115,10 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
         </div>
 
         <div class="row">
-          <label for="longitude">出生地經度（選填，海外華人建議填）</label>
+          <label for="longitude">出生地（選填，在國外出生的建議選）</label>
           <div class="select-wrap">
             <select id="longitude" name="longitude">
-            <option value="">— 不校正（適合台灣出生）—</option>
+            <option value="">— 不用校正（台灣出生選這個）—</option>
             <option value="121.5">台北 121.5°E</option>
             <option value="116.4">北京 116.4°E（-14 min）</option>
             <option value="114.1">香港 114.1°E（-24 min）</option>
@@ -143,7 +143,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
 
         <button type="submit" class="submit-btn">
           <span class="btn-default">排出命盤</span>
-          <span class="btn-loading" hidden>計算中…</span>
+          <span class="btn-loading" hidden>排盤中…</span>
         </button>
 
         <p class="form-note">
@@ -367,7 +367,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     if (chartData.tst?.applied) {
       tstBadge.hidden = false;
       const sign = chartData.tst.correctionMinutes >= 0 ? '+' : '';
-      tstBadge.textContent = `已套用真太陽時校正（${sign}${chartData.tst.correctionMinutes} 分鐘）`;
+      tstBadge.textContent = `已照出生地校正時間（${sign}${chartData.tst.correctionMinutes} 分鐘）`;
     } else {
       tstBadge.hidden = true;
     }
@@ -498,7 +498,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     const bt = String(fd.get('birthTime') || '');
     if (lon) {
       const m = bt.match(/^(\d{1,2}):(\d{2})/);
-      if (!m) { showError('選了出生地經度（真太陽時校正）就要填實際出生時間；只知道時辰的話，經度請選「不校正」。'); return; }
+      if (!m) { showError('選了出生地，就要填實際幾點幾分出生；只知道時辰的話，出生地請選「不用校正」。'); return; }
       payload.hour = Number(m[1]);
       payload.minute = Number(m[2]);
     }
