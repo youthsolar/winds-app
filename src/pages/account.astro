@@ -250,7 +250,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
         if (!a) return;
         var t = a.querySelector('.ac-entry-title'), ln = a.querySelector('.ac-entry-line');
         if (st === 'approved') { t.textContent = '我的分潤'; ln.textContent = '專屬連結和分潤都在這。'; }
-        else if (st === 'pending') { ln.textContent = '申請已送出，等候通知。'; }
+        else if (st === 'pending') { ln.textContent = '申請送出了，有結果會通知你。'; }
         if (st && st !== 'none') return;
       }
     })();

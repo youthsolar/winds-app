@@ -190,8 +190,8 @@ import '../styles/global.css';
       <div style="font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900);margin-bottom:6px">分靈體對話</div>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">分靈體不替你預測，也不評論對錯。你說什麼，它就陪你往下聊。</p>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">想聊自己，就把卡在心裡的話說出來。想問某個人，就填他的基本資料，看看他現在可能怎麼想。</p>
-      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">每天可以先聊幾句。想繼續聊，拿到風易揚老師親手畫的靈符解方（完整報告，<span data-zf-price="label">試營運價 NT$199</span>）後，七天內每天可以聊三十句。</p>
-      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0">對話需要登入。請用手機或電腦瀏覽器開啟這一頁，登入後就能開始。聊完想讓老師親自看，隨時可以<a href="/booking-chat/">預約老師</a>。</p>
+      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">每天可以先聊幾句。想多聊，拿到風易揚老師親手畫的靈符解方（完整報告，<span data-zf-price="label">試營運價 NT$199</span>），七天內每天能聊三十句。</p>
+      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0">對話要先登入。請用手機或電腦的瀏覽器打開這一頁，登入就能開始。想讓老師親自看，隨時可以<a href="/booking-chat/">預約老師</a>。</p>
     </div></div>
   </div>
 
@@ -526,7 +526,7 @@ import '../styles/global.css';
          if(o.status===403&&d.needSubscribe){applySubState(false,null);openPaywall();return}   // 到期且免費額度用完：也要同步解除鎖定（gpt-6-astra 會員第七輪複核）
          if(o.status===401){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);reLogin(msg);return}   // 2026-10-01（廣告前全站掃描）：後端認不得這張憑證（過期、被撤銷）：原本只跳 toast、這句就丟了；現在撤回氣泡、放回這句、帶去重新登入
          if(!d.success){
-           if(d.error==="no_profile"){appendMsg("spirit","我還不認識你呢——先拿到老師的靈符解方，讓我感應你的靈魂頻率，回來我們再好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
+           if(d.error==="no_profile"){appendMsg("spirit","我還不認識你呢。先拿到老師的靈符解方，讓我感應你的頻率，再回來好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
            if(d.error==="daily_limit"){appendMsg("spirit",d.message||"今天聊得夠多了，讓彼此沉澱一下，明天再來。",nowHM());ta.disabled=true;ta.placeholder="分靈體已休息，明天再來";return}
            if(d.error==="target_locked"){toast("訂閱期間已鎖定對象（"+d.locked_birthday+"）");S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
              if(!S.sessionId&&loadSess()){S.sessionId=loadSess();rehydrate();}   // 剛才換人時清掉的那段對話接回來

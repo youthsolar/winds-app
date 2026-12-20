@@ -22,14 +22,14 @@ let locations: any[] = [];
 export const prerender = false;
 let provResp: Response | null = null;
 try { provResp = await fetch(API + '/sb-providers'); } catch { provResp = null; }
-if (!provResp || !provResp.ok) return new Response('暫時讀不到資料，請稍後重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
+if (!provResp || !provResp.ok) return new Response('暫時讀不到資料，過一下再重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
 Astro.response.headers.set('Cache-Control', 'public, max-age=300');
 {
   const d = await provResp.json();
   prov = (d.providers || []).find((p: any) => String(p.id) === PROVIDER_ID) || null;
   locations = (d.locations || []).filter((l: any) => (prov?.locations || []).includes(String(l.id)));
 }
-if (!prov) return new Response('暫時讀不到資料，請稍後重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
+if (!prov) return new Response('暫時讀不到資料，過一下再重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
 
 const services: any[] = (prov?.services || []).filter((s: any) => Number(s.price) > 0);
 
@@ -158,7 +158,7 @@ const jsonLd = prov ? [
           <div class="lp-head">
             <span class="lp-eyebrow">項目與價格</span>
             <h2 class="lp-h2">{featured.length === 1 ? '從這一項開始' : '先從這幾項開始'}</h2>   {/* 10/07 Jeffery 選項卡：只有 1 個項目的老師換字 */}
-            <p class="lp-lede-s">{featured.length === 1 ? '第一次找老師，可以直接選這一項。' : '第一次找老師，可以先看哪個項目符合你想問的事，再選時間。'}價格是項目全額，線上先付訂金，時段就會保留下來。</p>
+            <p class="lp-lede-s">{featured.length === 1 ? '第一次找老師，可以直接選這一項。' : '第一次找老師，先看哪個項目符合你想問的事，再選時間。'}價格是全額，線上先付訂金就幫你留時段。</p>
           </div>
           <div class={'lp-featured n' + featured.length}>
             {featured.map((s: any) => (
@@ -218,8 +218,8 @@ const jsonLd = prov ? [
             ) : (
               <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>到台北{whereLong}現場</b></div><p>{physLocs.length === 1 ? `老師在台北${whereLong}見面，捷運${stationOf(physLocs[0])}附近。` : `老師在台北${whereLong}見面，地址在下方。`}</p></li>
             )}
-            <li><div class="lp-step-t"><span class="lp-step-n">2</span><b>選項目和時間</b></div><p>頁面會顯示老師未來四週可以預約的時間，挑一個你方便的就好。</p></li>
-            <li><div class="lp-step-t"><span class="lp-step-n">3</span><b>付訂金</b></div><p>線上付訂金後，時段就會保留下來。{balanceNote}</p></li>
+            <li><div class="lp-step-t"><span class="lp-step-n">2</span><b>選項目和時間</b></div><p>這裡有老師未來四週有空的時間，挑一個方便的就好。</p></li>
+            <li><div class="lp-step-t"><span class="lp-step-n">3</span><b>付訂金</b></div><p>線上付訂金，就幫你留時段。{balanceNote}</p></li>
           </ol>
           <div class="lp-locs">
             {locations.map((l: any) => <span><i class={'ph ph-' + (l.type === 'online' ? 'phone' : 'map-pin')}></i>{(l.type === 'online' ? '遠端通話：' : '台北實體：') + l.note}</span>)}
@@ -242,11 +242,11 @@ const jsonLd = prov ? [
             <h2 class="lp-h2">來之前想知道的</h2>
           </div>
           <div class="lp-faq-list">
-            <details><summary>訂金是多少？餘額什麼時候付？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>每個項目的訂金金額，寫在上方項目旁邊，線上付款後就會保留時段。{faqBalance}</p></details>
-            {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>遠端對談透過官方 LINE 通話。完成預約後，請依預約確認信的說明，先加入官方 LINE。預約時間到了，老師會從 LINE 撥給你。</p></details>)}
+            <details><summary>訂金是多少？餘額什麼時候付？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>每個項目的訂金寫在上面項目旁邊，線上付款就幫你留時段。{faqBalance}</p></details>
+            {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>遠端對談用官方 LINE 通話。預約好後，照確認信的說明先加入官方 LINE，時間到了老師會從 LINE 打給你。</p></details>)}
             <!-- 2026-10-01（廣告前全站掃描）：遠端那題原本寫「自動開啟會議室連結」，實際沒有程式會產生；照確認信的說法 -->
-            <details><summary>為什麼 Email 只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>預約確認信會寄到你填寫的信箱。為了讓通知順利送達，目前預約只接受 Gmail，請填寫你平常會查看的帳號。</p></details>
-            <details><summary>要準備什麼？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>請準備本人的姓名與西元出生年月日，知道出生時辰的話，也可以一起告訴老師。</p><p>先想好最想問的一兩件事，來了直接說就好。</p></details>
+            <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到你填的信箱。為了讓通知順利寄到，目前只收 Gmail，請填你平常會看的帳號。</p></details>
+            <details><summary>要準備什麼？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>準備好本人的姓名和西元生日。知道出生時辰的話，也一起告訴老師。</p><p>先想好最想問的一兩件事，來了直接說就好。</p></details>
           </div>
         </div></section>
 
@@ -633,12 +633,12 @@ const jsonLd = prov ? [
         var HEARD = [['youtube', 'YouTube'], ['threads', 'Threads'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['google', 'Google 搜尋'], ['friend', '朋友介紹'], ['line', 'LINE'], ['edm', '電子報'], ['returning', '之前就約過'], ['other', '其他'], ['forgot', '忘了']];
         /* 2026-10-06 DS：（姓名改分兩格：姓｜名 一列、手機｜Email 一列；手機版姓名仍並排、手機與 Email 各一列） → 「從哪裡知道」（必選）獨立一塊 → 想聊的主題（選填，安靜外框標籤）→ 想先讓老師知道的事；錯誤提示在各格底下 */
         var inner = '<div class="bw-form">' + fld('姓', 'wzLast', f.last || '') + fld('名', 'wzFirst', f.first || '') + fld('手機', 'wzPhone', f.phone || '', 'tel', 'mwide') + fld('Email（限 Gmail）', 'wzEmail', f.email || '', 'email', 'mwide') + '</div>' +
-          '<p class="bw-note">預約確認信與前一天提醒，都會寄到這個 Gmail 信箱。</p>' +
+          '<p class="bw-note">確認信和前一天的提醒，會寄到這個 Gmail 信箱。</p>' +
           '<div class="bw-src" id="wzSrc"><div class="bw-lbl">你是從哪裡知道' + esc(prov.name) + '的？<span class="bw-req">必選</span></div><div class="bw-topics">' + HEARD.map(function (h) { return '<button class="zf-chip sm' + (f.heard === h[0] ? ' selected' : '') + '" data-heard="' + h[0] + '" type="button">' + h[1] + '</button>'; }).join('') + '</div>' +
           '<label class="bw-fld" id="wzHeardNoteWrap"' + (f.heard === 'friend' || f.heard === 'other' ? '' : ' hidden') + '><span class="bw-lbl" id="wzHeardNoteLabel">' + (f.heard === 'other' ? '是哪裡呢？（選填）' : '介紹人（選填）') + '</span><input class="bw-in" id="wzHeardNote" type="text" maxlength="60" value="' + esc(f.heardNote || '') + '"></label>' +
           '<span class="bw-ferr" data-err="heard" hidden></span></div>' +
           '<div class="bw-fld"><span class="bw-lbl">想聊的主題（選填）</span><div class="bw-tags">' + TOPICS.map(function (tp) { return '<button class="bw-tag' + (f.topic === tp ? ' on' : '') + '" data-topic="' + tp + '" type="button">' + tp + '</button>'; }).join('') + '</div></div>' +
-          '<label class="bw-fld"><span class="bw-lbl">想先讓老師知道的事（選填）</span><textarea class="bw-in" id="wzNote" rows="3" maxlength="300" placeholder="可以簡單寫下想聊的事，也可以留白，預約當天再聊。">' + esc(f.note || '') + '</textarea></label>';
+          '<label class="bw-fld"><span class="bw-lbl">想先讓老師知道的事（選填）</span><textarea class="bw-in" id="wzNote" rows="3" maxlength="300" placeholder="簡單寫下想聊的事，或留白當天再聊。">' + esc(f.note || '') + '</textarea></label>';
         shell(4, '留下聯絡方式', inner, BACK + nextBtn('data-next', '下一步'));
         /* 2026-10-18 全站自動帶入：第一次打開這一步，帶入在別張表單填過的姓名、手機、Gmail（只補空格，客人可改；見 contact-memory.js） */
         if (!W.fields && window.ZFContact) ZFContact.autofill({ name: { last: document.getElementById('wzLast'), first: document.getElementById('wzFirst') }, phone: document.getElementById('wzPhone'), email: document.getElementById('wzEmail') }, { notice: document.getElementById('wzLast').closest('label, .bw-fld'), noticeSpan: true });   // DS v1 ①：帶入時「姓」上方出現「不是你？清除」（格線表單，跨兩欄）
@@ -681,7 +681,7 @@ const jsonLd = prov ? [
           (W.fields.topic ? row('想聊的主題', W.fields.topic) : '') + (W.fields.note ? row('想先讓老師知道的事', W.fields.note) : '') +
           (W.fields.heard ? row('從哪裡知道', HEARD_LABEL[W.fields.heard] + (W.fields.heardNote ? '（' + W.fields.heardNote + '）' : '')) : '') + '</dl>' +
           '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +
-          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。線上先付訂金保留時段，餘額' + (online ? '依老師指示' : '現場') + '結清。' : '線上付清後，即為你保留時段。') + '要改時間，開始前 24 小時以前跟右下角「風小編」或 LINE 說就好；不到 24 小時，或想取消，請聯絡我們。</p>' +
+          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。線上先付訂金保留時段，餘額' + (online ? '依老師指示' : '現場') + '結清。' : '線上付清，就幫你留時段。') + '要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。</p>' +
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         shell(5, '確認預約資料', inner, BACK + nextBtn('data-go', goLabel));
         on('[data-back]', function () { if (W.creating) return; stepInfo(); });   // 建單中不准回上一步
@@ -735,16 +735,16 @@ const jsonLd = prov ? [
                 showE(d.message || '付款前先確認一下信箱。'); return;
               }
               if (d && d.error === 'already_paid') { W.memReq = null; try { sessionStorage.removeItem(REQ_KEY); } catch (e) {} showE(d.message || '這筆預約已經付過了，不用再付一次。'); return; }
-              if (d && d.error === 'req_conflict') { W.memReq = null; try { sessionStorage.removeItem(REQ_KEY); } catch (e) {} showE(d.message || '預約資料已更新，請確認內容後，再按一次「' + goLabel + '」。'); return; }
+              if (d && d.error === 'req_conflict') { W.memReq = null; try { sessionStorage.removeItem(REQ_KEY); } catch (e) {} showE(d.message || '預約資料已更新，確認後再按一次「' + goLabel + '」。'); return; }
               if (d && d.error === 'price_changed' && d.amount) {
                 // 後端另回訂金與總價就分欄更新（2026-09-28 gpt-6-astra 複核：原本不收訂金的項目改收訂金，會把訂金誤寫成總價）
                 if (d.deposit != null || d.total != null) { if (d.deposit != null) W.svc.deposit = Number(d.deposit) || 0; if (d.total != null) W.svc.price = Number(d.total) || W.svc.price; }
                 else if (Number(W.svc.deposit) > 0) W.svc.deposit = Number(d.amount); else W.svc.price = Number(d.amount);
-                W.priceMsg = '本次付款金額已更新為 ' + ntd(d.amount) + '，請確認後，再按一次「' + goLabel + '」。';
+                W.priceMsg = '這次要付的金額更新為 ' + ntd(d.amount) + '，確認後再按一次「' + goLabel + '」。';
                 stepConfirm();
                 return;
               }
-              showE((d && (d.message || d.error)) || '預約沒建立成功，等一下再試一次；還是不行的話，來 LINE 跟我們說。');
+              showE((d && (d.message || d.error)) || '預約沒成功，等一下再試一次。還是不行，來 LINE 跟我們說。');
             }).catch(function () { clearTimeout(to); unlockGo(); showE('網路有點慢。資料沒改的話，再按一次「' + goLabel + '」就好，不會重複下單。'); });
         });
       }
@@ -802,7 +802,7 @@ const jsonLd = prov ? [
         var again = '<a class="zf-btn primary md" href="' + location.pathname + '#book">重新預約</a>';
         var retry = '<button class="zf-btn ghost md" type="button" data-recheck>重新查詢</button>';
         function view(icon, title, msg, extra) { paidView(icon, title, msg, extra); on('[data-recheck]', function () { checkPaid(tradeNo, 0); }); }
-        if (!/^BK[A-Za-z0-9]+$/.test(tradeNo)) { view('question', '找不到這筆預約', '連結可能不完整。如果已付款，請先不要重複付款，來 LINE 聯絡我們查詢。'); return; }
+        if (!/^BK[A-Za-z0-9]+$/.test(tradeNo)) { view('question', '找不到這筆預約', '連結可能不完整。已經付款的話先別重付，來 LINE 找我們查。'); return; }
         var my = ++PAID_SEQ;
         var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, 10000);
         fetch(API + '/booking-order/' + encodeURIComponent(tradeNo), ac ? { signal: ac.signal } : undefined)
@@ -810,19 +810,19 @@ const jsonLd = prov ? [
           .then(function (d) {
             clearTimeout(to);
             if (my !== PAID_SEQ) return;
-            if (d && d.notFound) { view('question', '找不到這筆預約', '連結可能不完整。如果已付款，請先不要重複付款，來 LINE 聯絡我們查詢。'); return; }
+            if (d && d.notFound) { view('question', '找不到這筆預約', '連結可能不完整。已經付款的話先別重付，來 LINE 找我們查。'); return; }
             if (!d || !d.ok) throw new Error('bad');
             var what = [d.provider ? d.provider + ' 老師' : '', d.service || '', fmtStart(d.start)].filter(Boolean).join(' · ');
             if (d.status === 'Paid' || d.status === 'PaidSbFailed') sendBookingConv(tradeNo, d);
-            if (d.status === 'Paid') { view('check-circle', '預約完成', '已收到你的付款' + (what ? '：' + what : '') + '。預約確認信與前一天提醒，都會寄到你填寫的 Gmail 信箱。'); return; }
+            if (d.status === 'Paid') { view('check-circle', '預約完成', '已收到你的付款' + (what ? '：' + what : '') + '。確認信和前一天的提醒，會寄到你填的 Gmail 信箱。'); return; }
             if (d.status === 'PaidSbFailed') { view('check-circle', '正在確認預約', '已收到你的付款' + (what ? '（' + what + '）' : '') + '，預約還在確認，確認好會通知你，不用再付一次。'); return; }
-            if (d.status === 'Failed') { view('x-circle', '這次付款沒有完成', '如果尚未付款，可以重新預約；如果已付款，請先來 LINE 聯絡我們，查明付款狀態後再操作。', again); return; }
+            if (d.status === 'Failed') { view('x-circle', '這次付款沒有完成', '還沒付款的話，可以重新預約。已經付款的話，請先來 LINE 找我們確認。', again); return; }
             // 保留失效不代表付款一定失效：付款結果可能晚到（同 LIFF 第二輪複核）
-            if (d.status === 'Expired') { view('clock', '這筆預約的保留時間已過', '如果尚未付款，請重新選擇時段。如果已付款，請先不要重新預約，稍等幾分鐘再查詢，或來 LINE 聯絡我們。', retry + again); return; }
-            if (n < 6) { view('clock', '正在確認付款結果…', '付款結果可能需要一點時間更新，請稍候。'); setTimeout(function () { if (my === PAID_SEQ) checkPaid(tradeNo, n + 1); }, 5000); return; }
-            view('clock', '還沒收到付款結果', '如果已付款，請稍等幾分鐘再重新查詢，先不要重複付款。', retry);
+            if (d.status === 'Expired') { view('clock', '這筆預約的保留時間已過', '還沒付款的話，請重新選時段。已經付款的話先別重新預約，過幾分鐘再查，或來 LINE 找我們。', retry + again); return; }
+            if (n < 6) { view('clock', '正在確認付款結果…', '付款結果要一點時間更新。'); setTimeout(function () { if (my === PAID_SEQ) checkPaid(tradeNo, n + 1); }, 5000); return; }
+            view('clock', '還沒收到付款結果', '已經付款的話，過幾分鐘再查，先別重複付款。', retry);
           })
-          .catch(function () { clearTimeout(to); if (my !== PAID_SEQ) return; view('warning', '暫時查不到付款結果', '目前還無法確認付款是否完成，請先不要重複付款，稍後再重新查詢。', retry); });
+          .catch(function () { clearTimeout(to); if (my !== PAID_SEQ) return; view('warning', '暫時查不到付款結果', '還不能確定付款有沒有完成。請先別重複付款，過一下再查。', retry); });
       }
 
       // DS：預約區進入畫面時收起手機底部列與風小編浮動鈕，不蓋表單

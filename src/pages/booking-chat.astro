@@ -149,15 +149,15 @@ import SiteNav from '../components/SiteNav.astro';
     <div class="sp-wrap">
       <div class="sp-intro">
         <h1>預約老師</h1>
-        <p id="bcIntro">你可以在這裡聊聊想問的事，也能查詢老師的可預約時段。現場有兩個地點：台北市大安區大安路一段75巷7號10樓之4（捷運忠孝復興站步行 5 分鐘）、台北市信義區松德路46號4樓之1（捷運永春站步行 5 分鐘）。遠端僅限風易揚老師，透過官方 LINE 通話，其他老師皆為現場。</p>
+        <p id="bcIntro">在這裡聊聊想問的事，也能查老師有空的時段。現場有兩個地點：台北市大安區大安路一段75巷7號10樓之4（捷運忠孝復興站步行 5 分鐘）、台北市信義區松德路46號4樓之1（捷運永春站步行 5 分鐘）。只有風易揚老師可以遠端，用官方 LINE 通話，其他老師都在現場。</p>
       </div>
       <div class="sp-msgs" id="msgs">
         <!-- 靜態版（2026-09-24）：不跑 JavaScript 的抓取工具只看得到這一段；boot 時先清空再接對話 -->
         <div class="sp-static" style="font-family:var(--font-serif);font-weight:300;font-size:14.5px;line-height:1.85;color:var(--text-secondary);padding:8px 4px">
           <p style="margin:0 0 10px">你好，我是風小編。最近有什麼事放在心上？先說給我聽，我再幫你找老師、約時間。</p>
-          <p style="margin:0 0 10px">你可以在這裡聊聊想問的事，也能查詢老師的可預約時段。現場有兩個地點：台北市大安區大安路一段75巷7號10樓之4（捷運忠孝復興站步行 5 分鐘）、台北市信義區松德路46號4樓之1（捷運永春站步行 5 分鐘）。遠端僅限風易揚老師，透過官方 LINE 通話，其他老師皆為現場。</p>
-          <p style="margin:0 0 10px">預約項目有三大類：通靈水鏡法問事、元辰宮代觀，還有依狀況才做的法科項目。想先自己看，可以到<a href="/services/">預約項目</a>逐項讀。</p>
-          <p style="margin:0">對話無法載入，請重新整理頁面，或換個瀏覽器開啟。</p>
+          <p style="margin:0 0 10px">在這裡聊聊想問的事，也能查老師有空的時段。現場有兩個地點：台北市大安區大安路一段75巷7號10樓之4（捷運忠孝復興站步行 5 分鐘）、台北市信義區松德路46號4樓之1（捷運永春站步行 5 分鐘）。只有風易揚老師可以遠端，用官方 LINE 通話，其他老師都在現場。</p>
+          <p style="margin:0 0 10px">預約項目有三大類：通靈水鏡法問事、元辰宮代觀，還有依狀況才做的法科項目。想先自己看，可以到<a href="/services/">預約項目</a>慢慢看。</p>
+          <p style="margin:0">對話載入不了，請重新整理，或換個瀏覽器打開。</p>
         </div>
       </div>
       <div class="sp-input">
@@ -254,9 +254,9 @@ import SiteNav from '../components/SiteNav.astro';
         msgsEl.appendChild(scard); msgsEl.scrollTop=msgsEl.scrollHeight;
       } else if(ui.kind==='pay' && ui.url){
         var p=document.createElement('div'); p.className='wc-pay';
-        p.innerHTML='<div class="wc-pay-amt">本次付款 NT$ '+(ui.amount||'')+' <small>請確認預約內容與金額後再付款</small></div>'+
+        p.innerHTML='<div class="wc-pay-amt">本次付款 NT$ '+(ui.amount||'')+' <small>確認內容和金額再付款</small></div>'+
           '<a class="wc-pay-btn" href="'+ui.url+'" target="_blank" rel="noopener">前往付款 →</a>'+
-          '<div class="wc-pay-note">'+(ui.pay_mode==='deposit'?(ui.online?'線上付訂金後保留時段，餘額依老師指示結清。':'線上付訂金後保留時段，餘額於現場結清。'):ui.pay_mode==='promo_full'?'已套用優惠碼，本次須線上一次付清折後全額。':'付款完成後預約即正式成立。')+'</div>';
+          '<div class="wc-pay-note">'+(ui.pay_mode==='deposit'?(ui.online?'線上付訂金就幫你留時段，剩下的照老師說的方式付。':'線上付訂金就幫你留時段，剩下的到現場再付。'):ui.pay_mode==='promo_full'?'已套用優惠碼，這次要在線上一次付清折扣後的全額。':'付完款，預約就成立了。')+'</div>';
         msgsEl.appendChild(p); msgsEl.scrollTop=msgsEl.scrollHeight;
       } else if(ui.kind==='mybookings' && ui.bookings && ui.bookings.length){
         ui.bookings.forEach(function(bk){
@@ -285,7 +285,7 @@ import SiteNav from '../components/SiteNav.astro';
         // 真人 handoff（網頁版）：加入官方 LINE @uneedwind 好友 → 老師在 OA 後台接
         var ha=document.createElement('div'); ha.className='wc-action';
         var hbtn=document.createElement('a'); hbtn.className='wc-action-btn'; hbtn.href=ui.url; hbtn.target='_blank'; hbtn.rel='noopener';
-        hbtn.textContent=(ui.label||'加入官方 LINE，找真人協助')+' →';
+        hbtn.textContent=(ui.label||'加入官方 LINE 問我們')+' →';
         ha.appendChild(hbtn); msgsEl.appendChild(ha); msgsEl.scrollTop=msgsEl.scrollHeight;
       }
     }
@@ -306,7 +306,7 @@ import SiteNav from '../components/SiteNav.astro';
         .then(function(d){
           hideTyping();
           if(d&&d.session_id){ S.sessionId=d.session_id; try{localStorage.setItem(SESS_KEY,d.session_id)}catch(e){} }
-          addBubble('bot', (d&&d.reply)||'抱歉，剛才沒能順利回覆，請再傳一次訊息。');
+          addBubble('bot', (d&&d.reply)||'剛剛沒回成功，請再傳一次訊息。');
           if(d&&d.ui) renderUi(d.ui);
         })
         .catch(function(){ hideTyping(); addBubble('bot','連線有點不順，等一下再試一次。'); })
@@ -328,7 +328,7 @@ import SiteNav from '../components/SiteNav.astro';
       // idle / connecting / live / ended
       if(state==='connecting'){ vBar.hidden=false; vSt.textContent='正在連接語音…'; setVBtns(true); }
       else if(state==='live'){ vBar.hidden=false; vSt.textContent='正在和風小編語音聊天'; setVBtns(true); addBubble('bot','我在聽，可以說說你最近在意的事。'); }
-      else { vBar.hidden=true; setVBtns(false); if(state==='ended'&&V.call){ addBubble('bot','語音聊天已結束，可以繼續打字，或再次開啟語音聊天。'); } V.call=null; }
+      else { vBar.hidden=true; setVBtns(false); if(state==='ended'&&V.call){ addBubble('bot','語音聊天結束了，可以繼續打字，或再開一次語音。'); } V.call=null; }
     }
     // LINE 內建瀏覽器降級：拿不到麥克風 → 提示 + 一鍵外開（LINE 支援 openExternalBrowser=1）
     function voiceDegrade(kind){
@@ -336,9 +336,9 @@ import SiteNav from '../components/SiteNav.astro';
       var here=location.href.replace(/([?&])openExternalBrowser=1/,'$1').replace(/[?&]$/,'');
       var extUrl=here+(here.indexOf('?')>=0?'&':'?')+'openExternalBrowser=1';
       addBubble('bot', kind==='mic'
-        ? (/Line\//i.test(navigator.userAgent)?'目前在 LINE 裡無法使用麥克風，請點下方按鈕，改用外部瀏覽器開啟後再試，也可以先打字聊天。':'目前無法使用麥克風，請確認瀏覽器已允許麥克風權限，也可以先打字聊天。')
+        ? (/Line\//i.test(navigator.userAgent)?'在 LINE 裡沒辦法用麥克風。點下面的按鈕改用瀏覽器打開，或先打字聊。':'麥克風用不了，請確認瀏覽器允許使用麥克風，或先打字聊。')
         : '語音暫時連不上，可以先打字聊，或等一下再試。');
-      if(kind==='mic'&&/Line\//i.test(navigator.userAgent)){ renderUi({kind:'action',url:extUrl,label:'在外部瀏覽器開啟'}); }
+      if(kind==='mic'&&/Line\//i.test(navigator.userAgent)){ renderUi({kind:'action',url:extUrl,label:'用瀏覽器打開'}); }
     }
     // 通話中的工具結果 → 複用文字版卡片（時段卡/付款卡），可講可點
     function voiceToolCard(name,result){
@@ -427,8 +427,8 @@ import SiteNav from '../components/SiteNav.astro';
         var onl=locs.filter(function(l){return l.type==='online';}).map(function(l){return String(l.id);});
         var rem=provs.filter(function(p){return (p.services||[]).some(function(s){return (s.locations||p.locations||[]).some(function(x){return onl.indexOf(String(x))>=0;});});}).map(function(p){return p.name;});
         if(!phys.length) return;
-        el.textContent='你可以在這裡聊聊想問的事，也能查詢老師的可預約時段。現場地點在'+phys.join('；')+'。'+
-          (rem.length?'遠端僅限'+rem.join('、')+'，透過官方 LINE 通話'+(rem.length<provs.length?'，其他老師皆為現場':'')+'。':'目前所有老師皆為現場。');
+        el.textContent='在這裡聊聊想問的事，也能查老師有空的時段。現場地點在'+phys.join('；')+'。'+
+          (rem.length?'只有'+rem.join('、')+'可以遠端，用官方 LINE 通話'+(rem.length<provs.length?'，其他老師都在現場':'')+'。':'目前老師都在現場。');
       }).catch(function(){});
     })();
   </script>

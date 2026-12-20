@@ -18,9 +18,9 @@ const pageDesc =
         <div class="ss-line ss-lede"></div>
         <p class="ss-loading">載入項目中…</p>
         <!-- 靜態版（2026-09-24）：不跑 JavaScript 的讀取端只看得到這段；JS 一載入清單就整塊換掉 -->
-        <p class="ss-static">想預約問事，或挑一件法器？先看看預約項目與法器介紹；還沒決定怎麼選，也可以到首頁免費起卦。</p>
-        <p class="ss-static">還沒決定想了解哪個項目？可以先到首頁免費起卦。<a href="/">到首頁免費起卦</a></p>
-        <p class="ss-static">項目清單需要瀏覽器執行程式才會出現，請用手機或電腦瀏覽器開啟這一頁。</p>
+        <p class="ss-static">想預約問事，或挑一件法器？先看看各項介紹。還沒想好，也可以到首頁免費起卦。</p>
+        <p class="ss-static">還沒想好選哪個？可以先到首頁免費起卦。<a href="/">到首頁免費起卦</a></p>
+        <p class="ss-static">清單要用瀏覽器才看得到，請用手機或電腦的瀏覽器打開這一頁。</p>
       </div>
     </main>
     <p class="services-fallback" id="svcFallback" hidden>項目還在載入，等一下再試一次。</p>
@@ -234,12 +234,12 @@ const pageDesc =
           '<nav class="breadcrumb" aria-label="麵包屑"><a href="/">首頁</a><i class="ph ph-caret-right"></i><span class="current">預約項目</span></nav>' +
           '<header class="zf-page-header"><span class="zf-ph-eyebrow">預約項目</span>' +
             '<h1 class="zf-ph-title cjk-title">想預約問事，或挑一件法器？</h1>' +
-            '<p class="zf-ph-lede">先看看預約項目與法器介紹；還沒決定怎麼選，也可以到首頁免費起卦。</p></header>' +
+            '<p class="zf-ph-lede">先看看各項介紹。還沒想好，也可以到首頁免費起卦。</p></header>' +
           '<nav class="chip-row" aria-label="項目分類">' + chips + '</nav>' +
           featuredHtml +
           '<ul class="card-wall">' + cells + '</ul>' +
           '<p class="empty-note" data-empty hidden>這個分類目前沒有項目。</p>' +
-          '<section class="reading-cta"><p class="rc-line cjk-title">還沒決定想了解哪個項目？可以先到首頁免費起卦。</p>' +
+          '<section class="reading-cta"><p class="rc-line cjk-title">還沒想好選哪個？可以先到首頁免費起卦。</p>' +
             '<a class="zf-btn primary lg rc-btn" href="/">到首頁免費起卦</a></section>';
 
         wireFilter();

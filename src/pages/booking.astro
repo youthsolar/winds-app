@@ -18,7 +18,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       <div class="bk-intro">
         <span class="bk-eyebrow"><span class="bk-eyebrow-dot"></span>預約老師</span>
         <h1 class="bk-title">找一位，好好說說話。</h1>
-        <p class="bk-lede">還不確定想找哪位老師，可以先看看各位老師的專長與對談風格，從你最在意的事開始選。</p>
+        <p class="bk-lede">還不確定找哪位？先看看每位老師的專長和風格，從你最在意的事開始選。</p>
       </div>
 
       <!-- 風格篩選 -->
@@ -200,7 +200,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         var inner='<div class="bw-form">'+
           '<div class="bw-namerow">'+fld('姓','wzLast',f.last||'')+fld('名','wzFirst',f.first||'')+'</div>'+fld('手機','wzPhone',f.phone||'','tel')+
           fld('Email（限 Gmail）','wzEmail',f.email||'','email')+
-          '<p class="bw-note">預約確認信與前一天提醒，都會寄到這個 Gmail 信箱。</p>'+
+          '<p class="bw-note">確認信和前一天的提醒，會寄到這個 Gmail 信箱。</p>'+
           '<div class="bw-fld"><span>想聊的主題（選填）</span><div class="bw-topics">'+TOPICS.map(function(tp){
             return '<button class="bk-chip'+(f.topic===tp?' on':'')+'" data-topic="'+tp+'" type="button">'+tp+'</button>';
           }).join('')+'</div></div>'+
@@ -208,7 +208,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
             return '<button class="bk-chip'+(f.heard===h[0]?' on':'')+'" data-heard="'+h[0]+'" type="button">'+h[1]+'</button>';
           }).join('')+'</div></div>'+
           '<label class="bw-fld" id="wzHeardNoteWrap"'+(f.heard==='friend'||f.heard==='other'?'':' hidden')+'><span id="wzHeardNoteLabel">'+(f.heard==='other'?'是哪裡呢？（選填）':'介紹人（選填）')+'</span><input id="wzHeardNote" type="text" maxlength="60" value="'+esc(f.heardNote||'')+'"></label>'+
-          '<label class="bw-fld"><span>想先讓老師知道的事（選填）</span><textarea id="wzNote" rows="3" maxlength="300" placeholder="可以簡單寫下想聊的事，也可以留白，預約當天再聊。">'+esc(f.note||'')+'</textarea></label>'+
+          '<label class="bw-fld"><span>想先讓老師知道的事（選填）</span><textarea id="wzNote" rows="3" maxlength="300" placeholder="簡單寫下想聊的事，或留白當天再聊。">'+esc(f.note||'')+'</textarea></label>'+
           '<p class="bw-err" id="wzErr" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-next type="button">下一步</button>';
         shell(sn(3),'留下聯絡方式',inner,foot);
@@ -266,7 +266,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           (W.fields.heard?row('從哪裡知道',(HEARD_LABEL[W.fields.heard]||'')+(W.fields.heardNote?'（'+W.fields.heardNote+'）':'')):'')+
           '<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>'+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
-          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+'要改時間，開始前 24 小時以前跟右下角「風小編」或 LINE 說就好；不到 24 小時，或想取消，請聯絡我們。</p>'+
+          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+'要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。</p>'+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
         shell(sn(4),'確認預約資料',inner,foot);
@@ -324,7 +324,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
                if(!evRetried&&window.ZFEmailVerify){goBook(true,'');return;}
                showErr(document.getElementById('wzErr2'),d.message||'付款前先確認一下信箱。');}
              else if(d&&d.error==='already_paid'){unlockGo();window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}showErr(document.getElementById('wzErr2'),d.message||'這筆預約已經付過了，不用再付一次。');}
-             else if(d&&d.error==='req_conflict'){unlockGo();window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}showErr(document.getElementById('wzErr2'),d.message||'預約資料已更新，請確認內容後，再按一次「'+goLabel+'」。');}
+             else if(d&&d.error==='req_conflict'){unlockGo();window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}showErr(document.getElementById('wzErr2'),d.message||'預約資料已更新，確認後再按一次「'+goLabel+'」。');}
              else if(d&&d.error==='price_changed'&&d.amount){
                unlockGo();
                // 後端另回訂金與總價就分欄更新（2026-09-28 gpt-6-astra 複核：原本不收訂金的項目改收訂金，會把訂金誤寫成總價）
@@ -335,7 +335,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
              }
              /* 時段被別人約走（409）：後端把原因放在 error，原本只讀 message 被吞掉 → 說清楚並帶回去重選 */
              else if(o.st===409){unlockGo();W.date=null;W.time=null;W.notice=(d&&(d.error||d.message))||'這個時段剛被約走了，請重新選擇時間。';stepTime();}
-             else{unlockGo();showErr(document.getElementById('wzErr2'),d&&(d.message||d.error)||'預約沒建立成功，等一下再試一次；還是不行的話，來 LINE 跟我們說。');}
+             else{unlockGo();showErr(document.getElementById('wzErr2'),d&&(d.message||d.error)||'預約沒成功，等一下再試一次。還是不行，來 LINE 跟我們說。');}
            }).catch(function(){clearTimeout(to);unlockGo();showErr(document.getElementById('wzErr2'),'網路有點慢。資料沒改的話，再按一次「'+goLabel+'」就好，不會重複下單。');});
         }
       }

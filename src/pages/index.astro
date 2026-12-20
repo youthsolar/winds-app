@@ -11,12 +11,12 @@ import '../styles/cast-landing.css';   // 水鏡＋起卦區塊（與 /home-gua�
 // dir／sub／ask／service＝交給 /divination 的題目（dir、sub 對 FunnelDocument TOPICS 的 key，ask 是寫進問題字串給老師看的那句）
 // 2026-12-18 占卜包裝檢討（老師選「只改文案」）：前面加兩個日常情境，沒煩惱的人也有理由起一卦；原本四大類不動，預設改選「看看今天」。
 const SCENARIOS = [
-  { key: '看看今天', head: '今天，想先知道什麼？', lede: '沒什麼特別的事也行，起一卦，當今天的小提醒。', dir: 'self', sub: 'luck', service: 'fortune', ask: '沒有特別的事，想看看今天整體的運勢。' },
+  { key: '看看今天', head: '今天，想先知道什麼？', lede: '沒什麼特別的事也行，起一卦當今天的小提醒。', dir: 'self', sub: 'luck', service: 'fortune', ask: '沒有特別的事，想看看今天整體的運勢。' },
   { key: '見面之前', head: '等一下要見他，有點緊張？', lede: '出門前起一卦，看看今天怎麼相處比較自在。', dir: 'love', sub: 'crush', service: 'fortune', ask: '等一下要跟對方見面，想知道今天怎麼相處比較好。' },
   { key: '錢總留不住', head: '明明有在賺錢，怎麼月底又沒剩多少？', lede: '先別急著怪自己，起一卦看看財運卡在哪裡。', dir: 'work', sub: 'wealth', service: 'karma', ask: '我最近錢一直留不住，想知道問題出在哪裡。' },
   { key: '有沒有未來', head: '你們還有沒有可能？', lede: '先不用急著決定，起一卦看看你在這段關係裡的猶豫。', dir: 'love', sub: 'reunion', service: 'fortune', ask: '我們還有沒有可能？' },
-  { key: '累卻睡不好', head: '白天累得要命，躺上床卻又睡不好？', lede: '睡不好可以找醫師討論，如果是心裡掛著的事，起一卦看看。', dir: 'self', sub: 'mind', service: 'fortune', ask: '最近總是很累、睡不好，想知道是怎麼了。' },
-  { key: '總覺得怪怪', head: '最近有些事讓你覺得怪怪的，卻又說不上來？', lede: '先不用往壞處想，起一卦，把你在意的事說清楚。', dir: 'self', sub: 'luck', service: 'karma', ask: '最近總覺得哪裡怪怪的，想請老師幫我看看是不是沖到了。' },
+  { key: '累卻睡不好', head: '白天累得要命，躺上床卻又睡不好？', lede: '身體不舒服請找醫師；心裡掛著事，就起一卦看看。', dir: 'self', sub: 'mind', service: 'fortune', ask: '最近總是很累、睡不好，想知道是怎麼了。' },
+  { key: '總覺得怪怪', head: '最近總覺得怪怪的，又說不上來？', lede: '先別往壞處想，起一卦，把在意的事說清楚。', dir: 'self', sub: 'luck', service: 'karma', ask: '最近總覺得哪裡怪怪的，想請老師幫我看看是不是沖到了。' },
 ];
 const DEFAULT = 0;   // 一進來先選好「看看今天」（12/18 起；原本是「有沒有未來」），大標題就有一句完整的問句
 const DAILY_QUOTE = '有些事情想很久，還是沒有答案。那就換個角度看看。';   // 今日一句讀不到時的備用句（10/7 起改讀 D1 金句庫 /daily-quote）
@@ -32,9 +32,9 @@ const durOf = (s: any) => (s.duration_minutes ? `${s.duration_minutes} 分鐘` :
 const ntd = (p: number) => `NT$ ${Number(p).toLocaleString()}`;
 // 首頁專用介紹（2026-09-24 Jeffery 首頁文案修改；2026-10-16 文案檢驗第 7 頁改成跟 D1 短介紹同一段話、首頁不寫時長地點，LINE liff/home.html 同步）
 const HOME_SVC_LINES: [RegExp, string][] = [
-  [/元辰宮|知運勢|代觀/, '最近做什麼都不順，又說不出問題在哪？老師進你的元辰宮看整體狀態，再告訴你要不要處理。'],
-  [/水鏡|查因果/, '有件事一直想不明白，想知道背後的因果？把問題告訴老師，由老師用通靈水鏡法查看。'],
-  [/命書|籤詩|問事/, '只有一件事想問、想快點做決定？約風易揚老師通個電話，老師看命書、抽籤詩，回答你這一個問題。'],
+  [/元辰宮|知運勢|代觀/, '最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],
+  [/水鏡|查因果/, '有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],
+  [/命書|籤詩|問事/, '只有一件事想問，想快點決定？和風易揚老師通個電話，老師看命書、抽籤詩回答你。'],
 ];
 const homeLine = (name: string) => (HOME_SVC_LINES.find(([re]) => re.test(String(name || ''))) || [])[1] || '';
 const featuredSvc = sbServices.find((s) => /元辰宮|知運勢/.test(s.name)) || sbServices[0];
@@ -143,14 +143,14 @@ const homeJsonLd = {
             </div>
           </section>
           <div class="hc-extra">
-            <div class="social"><div class="av-stack"><span class="av rose">林</span><span class="av clay">陳</span><span class="av sage">王</span></div><span class="social-line">已經有 <b>2,700+</b> 人，來這裡問過心裡的事</span></div>
+            <div class="social"><div class="av-stack"><span class="av rose">林</span><span class="av clay">陳</span><span class="av sage">王</span></div><span class="social-line">已經有 <b>2,700</b> 多人來這裡問過心裡的事</span></div>
             <a class="hc-book" id="scrollDeepen" href="#deepen">或預約老師慢慢聊 <i class="ph ph-arrow-right"></i></a>
           </div>
         </div>
         <div class="hc-side">
           <div class="hc-card ready" id="hmCast">
-            <div class="hc-step"><span class="hc-num" id="hmN2" aria-hidden="true">2</span><div class="hc-step-txt"><h3>把手指放在水鏡上。</h3><p>按著三秒，卦會自己浮上來。</p></div></div>
-            <div class="hc-guide"><p>想著這件事，把手指放到水鏡上。</p><p>起卦之後，老師依你的卦給一張親手畫的靈符解方。</p></div>
+            <div class="hc-step"><span class="hc-num" id="hmN2" aria-hidden="true">2</span><div class="hc-step-txt"><h3>把手指放在水鏡上</h3><p>按著三秒，卦會自己浮上來。</p></div></div>
+            <div class="hc-guide"><p>按的時候，心裡想著這件事。</p><p>起卦後，老師會依你的卦親手畫一張靈符給你。</p></div>
             <div class="hc-mirror" id="hmMirror"></div>
           </div>
         </div>
@@ -164,7 +164,7 @@ const homeJsonLd = {
 
     <!-- 預約項目 -->
     <section class="wrap block">
-      <div class="zf-section-heading sh"><h2 class="zf-sh-title cjk">預約老師</h2><p class="zf-sh-lede">有些事一句話說不完，可以約老師聊聊。看看下面哪一項，比較像你現在的狀況。</p></div>
+      <div class="zf-section-heading sh"><h2 class="zf-sh-title cjk">預約老師</h2><p class="zf-sh-lede">有些事一句話說不完，可以約老師聊聊。看看哪一項像你現在的狀況。</p></div>
       <div class="svc-grid">
         {FEATURED && (
         <a class="zf-card tint interactive svc-featured" href={`/services/sb-${FEATURED.id}/`} id="homeSvcFeatured">
@@ -202,7 +202,7 @@ const homeJsonLd = {
           <div class="talk-banner"><img src="/assets/talk-space-banner.webp" width="1600" height="520" loading="lazy" decoding="async" alt="預約對談的空間" /><span class="badge on-img">預約對談</span></div>
           <div class="talk-body">
             <h3>把在意的事說清楚</h3>
-            <p>有些問題，一句話說不完。留一段時間和老師聊聊，把想問的事說得更完整。</p>
+            <p>留一段時間和老師聊，把想問的事說完整。</p>
             <div class="readers" id="homeReaders"><span class="av rose">林</span><span class="av clay">陳</span><span class="av sage">王</span><span class="rd-note">資深老師線上預約</span></div>
             <div class="talk-foot">
               <span><span class="meta" id="homeBookMeta">單次 30 分鐘起</span><span class="price" id="homeBookPrice">NT$ 2,000 起</span></span>
@@ -383,7 +383,7 @@ const homeJsonLd = {
     var box = document.getElementById('homeShopList'); if(!box) return;
     function none(msg){ var p = box.querySelector('p'); if (p) { p.textContent = msg; return; } box.innerHTML = '<p style="padding:12px 0;margin:0;font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.6;color:var(--text-secondary)">'+msg+'</p>'; }   // 更新頁面原本那一行（有 Astro scope 樣式），不另外塞新節點（gpt-6-astra 複核）
     fetch('https://api.winds.tw/shop-products').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(d){
-      var ps = (d && d.products) || []; if(!ps.length){ none('選物正在整理中，點下面看全部選物。'); return; }
+      var ps = (d && d.products) || []; if(!ps.length){ none('選物還在整理，點下面看全部選物。'); return; }
       box.innerHTML = ps.slice(0,4).map(function(p,idx){
         var nm = (p.name||'').replace(/^[【\[]/,'').replace(/[】\]][\s\S]*$/,'').trim() || p.name;
         var pm = (p.desc||'').match(/<p[^>]*>([\s\S]*?)<\/p>/i);
@@ -407,7 +407,7 @@ const homeJsonLd = {
     function cleanNm(n){ return String(n||'').replace(/^[【\[]/,'').replace(/[】\]][\s\S]*$/,'').trim() || n; }
     function glyph(n){ var m = cleanNm(n).match(/[一-鿿]/); return m ? m[0] : '占'; }
     function ntd(p){ return 'NT$ ' + (Number(p)||0).toLocaleString('en-US'); }
-    var HOME_LINES=[[/元辰宮|知運勢|代觀/,'最近做什麼都不順，又說不出問題在哪？老師進你的元辰宮看整體狀態，再告訴你要不要處理。'],[/水鏡|查因果/,'有件事一直想不明白，想知道背後的因果？把問題告訴老師，由老師用通靈水鏡法查看。'],[/命書|籤詩|問事/,'只有一件事想問、想快點做決定？約風易揚老師通個電話，老師看命書、抽籤詩，回答你這一個問題。']];
+    var HOME_LINES=[[/元辰宮|知運勢|代觀/,'最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],[/水鏡|查因果/,'有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],[/命書|籤詩|問事/,'只有一件事想問，想快點決定？和風易揚老師通個電話，老師看命書、抽籤詩回答你。']];
     function homeLine(n){ for(var i=0;i<HOME_LINES.length;i++){ if(HOME_LINES[i][0].test(String(n||''))) return HOME_LINES[i][1]; } return ''; }
     function lineOf(s,n){ return homeLine(s.name) || String(s.llm || (s.desc||'').replace(/<[^>]+>/g,'') || '').replace(/\s+/g,' ').trim().slice(0,n); }
     function setTxt(box,sel,t){ var el = box && box.querySelector(sel); if(el) el.textContent = t; }

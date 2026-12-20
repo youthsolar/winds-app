@@ -229,9 +229,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <span class="zf-sh-eyebrow">常見問題</span>
         <h2 class="zf-sh-title">下單前想知道的</h2>
       </div>
-      <details><summary>多久會收到？</summary><p>老師依你提供的資料親製後，7 天內寄出，全台超商店到店。到店會收到取貨通知。</p></details>
+      <details><summary>多久會收到？</summary><p>老師依你的資料親手做好，7 天內寄出，全台超商店到店，到店會通知你。</p></details>
       <details><summary>可以寄海外嗎？</summary><p>目前台灣限定，僅提供超商店到店。</p></details>
-      <details><summary>生辰不確定時辰怎麼辦？</summary><p>時辰選「不確定」即可，老師會另行處理。</p></details>
+      <details><summary>生辰不確定時辰怎麼辦？</summary><p>時辰選「不確定」就好，老師會另外處理。</p></details>
       <details><summary>可以退換嗎？</summary><p>每一份都依個案親製，售出後不接受退換；收到時如有破損或寄錯，請聯絡我們。</p></details>
     </section>
   </div>
@@ -546,7 +546,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
               if (d && d.error === 'already_paid') { dropReq(); fail('你剛剛已經用同樣的資料買過一份' + (d.trade_no ? '（訂單 ' + d.trade_no + '）' : '') + '。要再買一份，請再按一次付款。'); return; }
               if (d && d.error === 'req_conflict') { dropReq(); }   // 換新的識別碼，下一次當成新的送單
               fail((d && (d.message || d.error)) || '訂單沒建立成功，等一下再試一次。');
-            }).catch(function () { clearTimeout(to); unlock(); fail('網路太久沒回應。資料沒改的話直接再按一次付款，不會重複開單。'); });
+            }).catch(function () { clearTimeout(to); unlock(); fail('網路太久沒回應。資料沒改的話，再按一次付款就好，不會重複下單。'); });
         }
         var evNow = window.ZFEmailVerify ? ZFEmailVerify.token(f.email) : '';
         if (evNow || !window.ZFEmailVerify) send(evNow); else askCode();

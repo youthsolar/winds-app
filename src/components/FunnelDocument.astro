@@ -796,12 +796,12 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <main class="shell narrow ff hg">
     <section class="hg-hero"><span class="eyebrow"><span class="dot"></span>找風問幸福 · 想問一件事</span><h1 class="hg-h1">今天，想聊聊哪件事？</h1><p class="lede">先選一個主題，我陪你找個最接近心事的問題</p></section>
     <section class="hg-cols">
-      <div class="zf-card hg-card"><h3>感情與婚姻</h3><p>心裡有個在意的人，或正為相處煩惱，想看清彼此的心意和走向。</p></div>
-      <div class="zf-card hg-card"><h3>事業與財富</h3><p>工作到了選擇的時候，或正為收入與開銷煩心，想釐清下一步。</p></div>
-      <div class="zf-card hg-card"><h3>身心與平安</h3><p>身體不太舒服，或心裡有些說不出的不安，想找個方向讓自己安定下來。</p></div>
+      <div class="zf-card hg-card"><h3>感情與婚姻</h3><p>心裡有在意的人，或正為相處煩惱，想看清彼此的心意。</p></div>
+      <div class="zf-card hg-card"><h3>事業與財富</h3><p>工作要做選擇，或正為收支煩心，想理清下一步。</p></div>
+      <div class="zf-card hg-card"><h3>身心與平安</h3><p>身體不舒服，或心裡有說不出的不安，想讓自己安定下來。</p></div>
     </section>
     <section class="hg-teacher"><span class="ff-av">風</span><div><b>風易揚老師</b><span>通靈水鏡法 · 元辰宮代觀 · 靈符親繪</span></div></section>
-    <section class="hg-cast"><span class="eyebrow"><span class="dot"></span>怎麼走</span><p class="hg-guide">選好方向，挑一個最接近你的問題，手指放上水鏡按著三秒，卦會自己浮上來。</p><p class="hg-situ">卦出來，老師先解這一卦，再依這一卦配上親筆卦符，放在手機桌布七天，助你改善當下的炁場。算半天，你就缺風易揚老師一張符令。</p><p class="hg-situ">起卦要按住水鏡，請用手機或電腦瀏覽器開啟這一頁。</p></section>
+    <section class="hg-cast"><span class="eyebrow"><span class="dot"></span>怎麼走</span><p class="hg-guide">選好方向，挑一個最接近你的問題，手指放上水鏡按著三秒，卦會自己浮上來。</p><p class="hg-situ">卦出來，老師先解卦，再依卦配一張親筆卦符。設成手機桌布七天，幫你改善當下的炁場。算半天，你就缺風易揚老師一張符令。</p><p class="hg-situ">起卦要按住水鏡，請用手機或電腦瀏覽器開啟這一頁。</p></section>
     <footer class="hg-foot"><p>想讓老師親自看？可以直接<a href="/booking-chat/">預約老師</a>，或到<a href="/services/">預約項目</a>看看哪一項最接近你現在的狀況。</p></footer>
   </main>
 )}</div></div>
@@ -929,7 +929,7 @@ function lcSync(){
 
 /* ===== 前端漏斗內容（TOPICS 48 題＝新設計 shared-fortune-data.jsx 權威版；含 service 軟性提示）===== */
 var TOPICS=[
- {key:"love",mark:"情",title:"感情與婚姻",tone:"rose",sub:"心裡有個在意的人，或正為相處煩惱，想看清彼此的心意和走向。",
+ {key:"love",mark:"情",title:"感情與婚姻",tone:"rose",sub:"心裡有在意的人，或正為相處煩惱，想看清彼此的心意。",
   subs:[
    {key:"reunion",name:"復合與舊愛",desc:"分手後想知道是否還有機會，或好好放下。",
     qs:[{q:"我們分手了，還有沒有復合的可能？",desc:"想看清這段關係是真的結束，還是還有轉機。",service:"fortune"},
@@ -951,7 +951,7 @@ var TOPICS=[
           {q:"為什麼我總是遇到不對的人？",desc:"幾段感情都卡在相似的地方，想找出背後的原因。",service:"karma"},
           {q:"我想擺脫爛桃花，怎麼做才能遇到對的人？",desc:"想找到調整感情運、招來好緣分的方法。",service:"event"},
           {q:"接下來幾個月，我有機會遇到新對象嗎？",desc:"看看近期的桃花與緣分。",service:"fortune"}]}]},
- {key:"work",mark:"財",title:"事業與財富",tone:"clay",sub:"工作到了選擇的時候，或正為收入與開銷煩心，想釐清下一步。",
+ {key:"work",mark:"財",title:"事業與財富",tone:"clay",sub:"工作要做選擇，或正為收支煩心，想理清下一步。",
   subs:[
    {key:"job",name:"求職與換工作",desc:"轉職評估、去留抉擇、面試運勢。",
     qs:[{q:"現在這份工作做得好累，該轉職，還是繼續？",desc:"面臨留或去的抉擇，需要一個方向。",service:"event"},
@@ -973,7 +973,7 @@ var TOPICS=[
           {q:"最近一直破財，錢總是留不住，為什麼？",desc:"找出漏財的原因。",service:"karma"},
           {q:"我想投資這個項目，適不適合？",desc:"投入前先看看時機，和要多留意的地方。",service:"event"},
           {q:"我最近手頭很緊，接下來半年會好轉嗎？",desc:"收入不太夠應付開銷，想看看什麼時候能緩過來。",service:"fortune"}]}]},
- {key:"self",mark:"靈",title:"身心與平安",tone:"sage",sub:"身體不太舒服，或心裡有些說不出的不安，想找個方向讓自己安定下來。",
+ {key:"self",mark:"靈",title:"身心與平安",tone:"sage",sub:"身體不舒服，或心裡有說不出的不安，想讓自己安定下來。",
   subs:[
    {key:"body",name:"身體健康",desc:"不明原因的不適、手術平安、健康運勢。",
     qs:[{q:"檢查都正常，但身體就是不舒服，為什麼？",desc:"醫生查不出原因，想從另一個角度看看。",service:"karma"},
@@ -1139,7 +1139,7 @@ function viewTopic(){
         '<span style="font-family:var(--font-sans);font-size:12px;color:var(--text-muted)">'+STATE.text.length+' / 300</span></div>'+
         '<textarea class="f-textarea" maxlength="300" rows="'+Math.max(4,Math.min(10,Math.ceil(STATE.text.length/22)+1))+'" oninput="STATE.text=this.value;this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" style="font-size:18px">'+esc(STATE.text)+'</textarea>'+
         '<p class="hint" style="margin-top:8px">'+ic("sparkle")+'占卜前，靜心默想一位神尊或天使做主。</p>'+
-        '<p class="hint" style="margin-top:4px">'+ic("heart")+'一次問一件事，解讀會更清楚也更貼近你。</p>'+
+        '<p class="hint" style="margin-top:4px">'+ic("heart")+'一次問一件事，解讀會更清楚。</p>'+
         '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="go(\'cast\')">就問這個 '+ic("arrow-right")+'</button></div></div>';
     }
     h+='</div>';
@@ -1205,11 +1205,11 @@ function viewLanding(){
           '<div class="lc-opts lc-opts2" role="group" id="hgChips">'+HOME_SITU.map(function(x){return lcOpt(STATE.data.home===x.k,"hgPick('"+x.k+"',this)",x.l,"")}).join("")+'</div></section>'+
       '</div>'+
       '<div class="lc-side">'+lpMirror()+
-        '<div class="lc-guide"><p class="hg-guide">想著剛才選的居家問題，按住水鏡起卦，填好基本資料後，先免費領取一張風易揚老師親手畫的卦符。</p></div>'+
+        '<div class="lc-guide"><p class="hg-guide">想著剛才選的居家問題，按住水鏡起卦。填好基本資料，就能免費領一張風易揚老師親手畫的卦符。</p></div>'+
       '</div></div>'+
       '</section>'+
     lpFolds([
-      ["家裡哪裡卡住",["不論住得不順、剛入住、想備符或還在挑房，都可以從這次最在意的居家問題起卦。"]],
+      ["家裡哪裡卡住",["住得不順、剛搬進去、想備符或還在挑房，都可以起卦。"]],
       ["老師如何看卦",["卦怎麼走，我就照著卦給符，每一張都是我親手畫的。"]],
       ["這次會拿到什麼",["先送你一張這一卦的【卦符】，存成手機桌布，七天內幫你和家裡改善炁場。","還想往下看，我再照你的卦解五張靈符。"]]])+
     '</main>'+siteFooter(true);
@@ -1329,8 +1329,8 @@ function viewHex(){
     '<div class="ff-clock" style="margin-top:-6px;margin-bottom:12px">'+esc(c.castLabel||"")+' 起卦</div>'+
     (c.line?'<div class="zf-card" style="padding:14px 16px"><p class="ff-p" style="margin:0;color:var(--text-primary)">'+esc(c.line)+'</p></div>':'')+
     (HOME
-      ? '<p class="ff-p" style="margin-top:14px">卦已經起好，接著填完基本資料，就能查看免費結果，並領取風易揚老師親手畫的卦符。</p>'
-      : LOVE ? '<p class="ff-p" style="margin-top:14px">卦已經起好了。接下來，老師要合你的命盤，才能繼續往下看。</p>'
+      ? '<p class="ff-p" style="margin-top:14px">卦起好了。填完基本資料，就能看免費結果，領風易揚老師親手畫的卦符。</p>'
+      : LOVE ? '<p class="ff-p" style="margin-top:14px">卦起好了。接著老師要合你的命盤，才能往下看。</p>'
       : '<p class="ff-p" style="margin-top:14px">有一張卦符可以先護住你的炁。要配得更準，老師得看你的命卦。</p>')+
     yunguaCard(c)+
     (STATE.ret?'':'<div class="six"><div class="six-claim"><span>只要 <em>6 個</em> 基本資料</span><span class="plus">＋</span><span><em>30 秒</em> 得到幸福</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>電子郵件</span></div></div>')+
@@ -1351,8 +1351,8 @@ function viewAsk(){
     if(STATE.userId&&STATE.gEmail&&validGmail(STATE.gEmail)){if(!d.email)d.email=STATE.gEmail;STATE.ffEmailQ="提醒信就寄到你登入的這個 Gmail，要換也可以改。";}
     else if(window.WindsLine&&WindsLine.session())STATE.ffEmailQ="提醒信要寄到哪個信箱呢？";}
   /* 問句照 ASK 順序長出來；home 模式多了第一題「家的情形」，年份那題的開場跟著改口 */
-  var QS={year:"這一卦我知道了。接下來會搭配你的命盤，繼續整理你這次提問的解讀。你哪一年出生的？",
-    month:"幾月？",day:"幾號？",shi:"那天你是什麼時候出生的？不確定的話，會先用午時來看。",gender:"接下來需要填寫性別，作為這次排命盤的資料。",name:"留一下你的本名，等等會搭配姓名學一起看。",phone:"留個手機，取回帳號時，才能確認是你。",
+  var QS={year:"這一卦我看到了。接著要搭配你的命盤來解讀。你是哪一年出生的？",
+    month:"幾月？",day:"幾號？",shi:"那天幾點出生的？不確定的話，先用午時來看。",gender:"排命盤需要知道你的性別。",name:"留一下你的本名，等等會搭配姓名學一起看。",phone:"留個手機，之後找回帳號才能確認是你。",
     email:STATE.ffEmailQ||"你想用哪個 Gmail 信箱取回解讀，並接收靈符的使用提醒？"};   /* 2026-10-21 信箱題登入：登入前後換句（ffEmailQ），Jeffery 定稿 */
   function ansOf(key){switch(key){case "year":return d.year+" 年";case "month":return d.month+" 月";case "day":return d.month+" 月 "+d.day+" 日";case "shi":return shiName(d.shi);case "gender":return esc(d.gender);case "name":return esc((String(d.surname||"").trim()+String(d.given||"").trim())||"—");case "phone":return esc(d.phone);}return "";}
   var all=[];
@@ -1483,7 +1483,7 @@ function ffNext(){
   var k=ASK[STATE.ask],d=STATE.data;
   if(k==="day"&&d.month&&d.day>new Date(d.year,d.month,0).getDate()){showFfErr(d.month+" 月沒有 "+d.day+" 日，再選一次。");return;}
   if(k==="phone"&&STATE.retPhone){if(!phoneE164(d.phone)){ffNextState();return;}submitFree();return;}
-  if(k==="email"){if(!validGmail(d.email)){ffNextState();return;}if(EMAILV.email===d.email&&EMAILV.verdict==="bad"){showFfErr("請再確認信箱是否填寫正確，確認後重新送出。");return;}submitFree();return;}
+  if(k==="email"){if(!validGmail(d.email)){ffNextState();return;}if(EMAILV.email===d.email&&EMAILV.verdict==="bad"){showFfErr("請再看一下信箱有沒有填對，再送出一次。");return;}submitFree();return;}
   STATE.ask++;render();
 }
 /* 轉輪鏡：左右拖 9px＝1 年；點左半／右半各退進 1 年（只用手指點的人也能調） */
@@ -1504,7 +1504,7 @@ function viewRet(){
   var r=STATE.retInfo||{};var dob=String(r.date_of_birth||"").split(" ");var ymd=(dob[0]||"").split("-");var hh=parseInt((dob[1]||"12:00").split(":")[0],10);var shi=isNaN(hh)?6:Math.floor(((hh+1)%24)/2);
   var line=[(r.last_name||"")+(r.first_name||""),ymd.length===3?(+ymd[0])+"/"+(+ymd[1])+"/"+(+ymd[2]):"",shiName(shi),r.gender||""].filter(Boolean).join("・"),em=r.email?ffMaskOne(r.email):(r.email_masked||""),mm=STATE.afReady?ffRetMismatch():"";if(mm)STATE.retPair=ffMaskPair(r.email,mm);   /* 信箱另外包一段：不在 @ 中間斷行，換成新信箱時標色（DS v1 ③） */
   return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>老師開口</span></div>'+
-    '<div class="ff-chat">'+ffWho()+ffBub("接下來會搭配你的命盤，這次沿用上次填寫的出生資料嗎？")+
+    '<div class="ff-chat">'+ffWho()+ffBub("接著要看你的命盤，這次用上次填的出生資料嗎？")+
     '<div class="ff-chip"><span>'+esc(line)+(ffRetChipEm(em,mm)?(line?'・':'')+'<span style="white-space:nowrap">'+ffRetChipEm(em,mm)+'</span>':'')+'</span><a href="#" onclick="ffEditRet();return false;">改</a></div>'+
     '<div class="zf-af-inline" style="margin-top:10px">不是你？<button type="button" class="zf-af-link" onclick="ffAfClear()">清除</button></div>'+
     /* DS v1 ③：信箱跟最近填的不一樣 → 老師多問一句，兩個選擇不分主次；選之前不出現〔就用這個〕（免得沒選就送出、信寄錯） */
@@ -1523,7 +1523,7 @@ function viewInterp(){
     '<circle id="progRing" cx="70" cy="70" r="54" fill="none" stroke="var(--rose-400)" stroke-width="3" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3" transform="rotate(-90 70 70)"/></svg>'+
     '<span class="feng">風</span></div>'+
     '<div style="position:relative;min-height:40px;margin-top:30px"><p class="line fade" id="interpLine">'+READING_LINES[0]+'</p></div>'+
-    '<p style="position:relative;font-family:var(--font-sans);font-size:13px;color:var(--text-muted);margin-top:14px">正在整理你的命盤與這次的解讀，請稍候。</p></div>';
+    '<p style="position:relative;font-family:var(--font-sans);font-size:13px;color:var(--text-muted);margin-top:14px">正在整理你的命盤和這次的解讀…</p></div>';
 }
 function startInterp(){
   var i=0,ring=document.getElementById("progRing"),C=339.3,t0=Date.now();
@@ -1655,7 +1655,7 @@ function viewReportPaid(R,q){
   h+=block("你的分靈體",spiritPeriod(),spiritCard(true));
   h+=tarotBlockFull(R);
   h+=qianBlockFull(R);
-  if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("風易揚老師的靈符解方","風易揚老師親手畫的靈符會按下方日期開放，開放後可點開儲存大圖，設成手機桌布，陪你改善炁場。",hexTalismans(true),true);
+  if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("風易揚老師的靈符解方","老師親手畫的靈符會照下面的日期開放。開放後點開存大圖，設成手機桌布，陪你改善炁場。",hexTalismans(true),true);
   h+=recsSection();
   h+='<div class="res-end" style="display:flex;flex-direction:column;align-items:center;gap:14px">'+
     '<button class="zf-btn primary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button>'+
@@ -1674,12 +1674,12 @@ function viewResult(){
   if(paid)return viewReportPaid(R,q);
   /* 第一眼那句大字（9/9 拍板：Jeffery 親寫，逐字照用；放這一頁不放首頁）。2026-09-26：好愛改用規格 06A／06B 那兩句 */
   var h='<div class="summary"><span class="eyebrow"><span class="dot"></span>為你讀好了</span><h1 class="ff-main">'+
-    (LOVE?(lvSingle()?'這一卦，看見的是你現在的桃花狀態':'這一卦，看見的是你們現在的關係'):HOME?homeHead('這一卦'):'風易揚老師的幾張符令就能改善問題')+'</h1>';
+    (LOVE?(lvSingle()?'這一卦，看見的是你現在的桃花狀態':'這一卦，看見的是你們現在的關係'):HOME?homeHead('這一卦'):'風易揚老師的符令，有機會幫你改善這件事')+'</h1>';
   /* 10/10 Jeffery：家裡的符結果頁開頭比照好愛（大標＋一段說明），草稿待 Jeffery 改 */
-  if(HOME)h+='<p class="lede" style="margin:10px 0 4px">家不是單純的「住得好」或「住不好」。<br>有時候是剛搬進去，人和房子還在磨合。<br>從你剛才選的居家情境出發，先看看這一卦對目前疑問有哪些提醒。</p>';
+  if(HOME)h+='<p class="lede" style="margin:10px 0 4px">家不是只有「住得好」或「住不好」。<br>有時是剛搬進去，人和房子還在磨合。<br>從你選的居家情況出發，先看看這一卦給你什麼提醒。</p>';
   if(LOVE)h+=(lvSingle()
-    ?'<p class="lede" style="margin:10px 0 4px">桃花不是單純的「有人追」或「沒人追」。<br>有時候機會已經出現，只是你沒有注意。<br>有時候身邊明明有人，卻始終遇不到真正適合自己的關係。<br>也有些時候，是上一段感情留下的東西，還沒有真正離開。<br>先看看，你現在的感情正在什麼位置。</p>'
-    :'<p class="lede" style="margin:10px 0 4px">有些人明明彼此在意，卻一直停在原地。<br>有些人越靠越近，其中一個卻突然退開。<br>也有些感情真正卡住的，從來不是「愛不愛」，而是兩個人已經站在不同的位置。<br>先別急著問結果。<br>先看看，你們現在怎麼了。</p>');
+    ?'<p class="lede" style="margin:10px 0 4px">桃花不是只有「有人追」或「沒人追」。<br>有時機會來了，你沒注意到。<br>有時身邊有人，卻遇不到真正適合的。<br>也有時候，是上一段感情還沒真正放下。<br>先看看你的感情現在在哪個位置。</p>'
+    :'<p class="lede" style="margin:10px 0 4px">有些人明明彼此在意，卻一直停在原地。<br>有些人越靠越近，其中一個卻突然退開。<br>真正卡住的，常常不是「愛不愛」，而是兩個人站在不同的位置。<br>先別急著問結果，先看看你們現在怎麼了。</p>');
   if(q)h+='<p class="sum-ask" style="margin:24px 0 10px">'+(LOVE?'你這次問的是：「'+esc(q)+'」。':'你問的是「'+esc(q)+'」')+'</p>';   /* 10/22 愛卦 10 改寫① */
   h+='<div style="margin-top:22px">'+hexCardHero(paid)+'</div>';
   if(R.summary)h+='<div class="sum-body">'+md(R.summary)+'</div>';
@@ -1715,8 +1715,8 @@ function teacherFirstBlock(){
 /* 付費牆上方兩句（2026-09-24 拍板「系統每次自己寫」）：有才顯示 */
 function nextStepLines(){
   var NS=(STATE.result&&STATE.result.nextStep)||null;if(!NS)return '';
-  return (NS.focus?'<p class="ns-line"><b>依照這次分析，你目前比較需要處理的是：</b>'+esc(NS.focus)+'</p>':'')+
-    (NS.talisman_reason?'<p class="ns-line"><b>這張符對應你這次問題的原因是：</b>'+esc(NS.talisman_reason)+'</p>':'');
+  return (NS.focus?'<p class="ns-line"><b>這次看來，你比較需要先處理的是：</b>'+esc(NS.focus)+'</p>':'')+
+    (NS.talisman_reason?'<p class="ns-line"><b>選這張符的原因：</b>'+esc(NS.talisman_reason)+'</p>':'');
 }
 /* 2026-09-25 Jeffery 第 9 段：「你會拿到什麼」不再是四顆標籤，改成依價值排序的四項＋一句說明 */
 function getsList(extra){   /* extra：付費牆在清單最後一行下面接「先看付費版長什麼樣子」（2026-10-23 DS paid-demo） */
@@ -1901,18 +1901,18 @@ function spiritCardInner(paid){
   if(!paid){
     /* 2026-09-26：好愛換成規格 11 那段（關係版／桃花版差一句） */
     var sTxt=LOVE
-      ?('靈符解方也包含七天的分靈體陪伴，讓你延續這次感情解讀，聊聊仍在意的事。<br>'+
+      ?('靈符解方也包含七天的分靈體陪伴，可以接著聊這次還在意的事。<br>'+
         (lvSingle()
           ?'當你又開始懷疑「是不是自己遇不到對的人」，或新的感情機會出現、心裡不知道該怎麼判斷時，都可以再和祂聊聊。'
           :'突然想起他的時候、想傳訊息卻不知道該不該傳的時候，或心裡又冒出一個問題的時候，都可以再和祂聊聊。')+
         '<br>你可以先整理自己的想法，再決定接下來怎麼走。')
-      :(HOME?'解方包含風易揚老師親手畫的靈符，也有七天的分靈體陪伴，讓你繼續聊這次的居家問題。':'拿到風易揚老師親手畫的靈符解方後，分靈體會依這次的卦象和最懂你的狀態陪伴你聊聊心事。')+'<br>接下來 7 天，祂會陪著你，有想不通的事隨時可以問祂。';
+      :(HOME?'解方包含風易揚老師親手畫的靈符，也有七天的分靈體陪伴，讓你繼續聊這次的居家問題。':'拿到靈符解方後，分靈體會依這次的卦象和你的狀態，陪你聊聊心事。')+'<br>接下來 7 天，祂會陪著你，有想不通的事隨時可以問祂。';
     return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">'+sTxt+'</p></div>';
   }
   /* 付款後、還沒有側寫：按鈕生成（2026-09-11） */
   if(!(R.profile&&R.profile.trim())){
-    if(R.accountHidden)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">請先確認信箱，再建立你的分靈體，完成後就能開始聊天。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="restoreAccount(this)">'+ic("envelope-simple")+'確認信箱</button></div></div>';
-    if(R.profileGenerating||STATE.spiritGenerating)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">正在建立你的分靈體，大約 3 分鐘，完成後就能開始聊天。</p></div>';
+    if(R.accountHidden)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">先確認信箱，再建立你的分靈體，就能開始聊天。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="restoreAccount(this)">'+ic("envelope-simple")+'確認信箱</button></div></div>';
+    if(R.profileGenerating||STATE.spiritGenerating)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">正在建立你的分靈體，大約 3 分鐘就能開始聊天。</p></div>';
     return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">老師的解方已經在你手上，接下來讓分靈體認識你。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="genSpirit()">'+ic("sparkle")+('建立我的分靈體')+'</button></div></div>';
   }
   var sName=(R.spiritName&&R.spiritName.trim())?R.spiritName.trim():'分靈體';
@@ -1955,7 +1955,7 @@ function hexCardHero(paid){
     /* 2026-10-06 Jeffery 選項卡：有命卦的紀錄，這張卡是運卦 → 寫明「此刻的運卦」；舊紀錄照舊 */
     '<div class="hexcol"><span class="hex-name">'+((R.tian||R.tianPending)?'此刻的運卦，是':'這次的卦，是')+'<span style="white-space:nowrap">「'+esc(R.hexName||'')+'」</span></span>'+
     (guaSym?'<p class="hex-read" style="font-size:24px;letter-spacing:6px;color:var(--accent-press);margin:10px 0 0">'+guaSym+'</p>':'')+
-    '<div class="season-tip">'+ic("leaf","thin")+'<span class="t">'+((LOVE&&!paid)?'完整的靈符解方會延伸你選的感情問題，整理完整卦象解讀、命卦與接下來的感情提醒。':'下一個節氣是 <b>'+SOLAR.next+'</b>（'+nbDate(SOLAR.date)+'）。'+(paid?(_noNotify?'':'會通知你回來拿新的靈符。'):SOLAR.line))+'</span></div></div>'+
+    '<div class="season-tip">'+ic("leaf","thin")+'<span class="t">'+((LOVE&&!paid)?'完整的靈符解方會接著談你選的感情問題，包含卦象解讀、命卦和接下來的提醒。':'下一個節氣是 <b>'+SOLAR.next+'</b>（'+nbDate(SOLAR.date)+'）。'+(paid?(_noNotify?'':'會通知你回來拿新的靈符。'):SOLAR.line))+'</span></div></div>'+
     '</div></div>';
   /* 病毒環路（9/9 拍板）：把這一卦傳給那個該看到的人——圖（長按存）／連結（零登入收卡頁，縮圖＝同一張卡） */
   if(HC&&!HC.expired&&STATE.shareUrl)h+='<div class="zf-card ff-share"><span class="eyebrow"><span class="dot"></span>'+'分享這次的解讀'+'</span>'+
@@ -1976,11 +1976,11 @@ function hexTalismans(paid){
     /* 2026-09-26 逐值對齊 DS step4-result.jsx L398-403：標題 17 與標籤同列 gap 10、margin 0 0 6px、標籤 12/字距 0、說明 14（手機 13.5）；區塊上方留 DS hero 卡的 margin-bottom 20（手機 16） */
     h+='<div class="tal5-sec"><div style="display:flex;align-items:center;gap:10px;margin:0 0 6px;flex-wrap:wrap"><span class="tal5-t">依你命卦搭配的 '+list.length+' 張量能靈符</span><span class="zf-tag rose outline" style="font-size:12px;letter-spacing:0;white-space:nowrap">'+(R.tian?'隨命卦「'+esc(R.tian.name)+'」而對應':R.tianPending?'隨你的命卦而對應':'隨「'+esc(R.hexName||'本')+'卦」而對應')+'</span>'+(paid?'':'<span style="font-family:var(--font-sans);font-size:12px;color:var(--rose-500)">'+ic("lock-simple")+' 解鎖後取得</span>')+'</div>'+
       /* 10/22 Jeffery 審核頁：好愛換愛卦 14 改寫②、愛卦 13 改寫①（13 已說命卦，好愛不再接下面那句） */
-      (LOVE?(paid?'':'<p class="tal5-p">這份解方會從卦象、命盤與節氣，延伸你這次最在意的感情問題。</p>')+'<p class="tal5-p">前面的卦象回應這次感情問題，以下五張靈符則由風易揚老師親手畫，依你的命卦搭配。</p>'
-      :HOME?'<p class="tal5-p">這五張靈符由風易揚老師親手畫，依你的命卦搭配，完整解讀則回應這次起卦的居家問題。</p>'
-      :(paid?'':'<p class="tal5-p">卦象、節氣和你現在的狀況，老師都知道了。</p>')+'<p class="tal5-p">這五張靈符，是照這次的卦象，對應風易揚老師親書的靈符，不是隨機挑的。</p>')+
+      (LOVE?(paid?'':'<p class="tal5-p">這份解方會從卦象、命盤與節氣，延伸你這次最在意的感情問題。</p>')+'<p class="tal5-p">前面的卦象回應你的感情問題。下面五張靈符是風易揚老師親手畫的，依你的命卦搭配。</p>'
+      :HOME?'<p class="tal5-p">這五張靈符是風易揚老師親手畫的，依你的命卦搭配。完整解讀會回應這次的居家問題。</p>'
+      :(paid?'':'<p class="tal5-p">卦象、節氣和你現在的狀況，老師都知道了。</p>')+'<p class="tal5-p">這五張靈符是照這次的卦象，配風易揚老師親手畫的符，不是隨機挑的。</p>')+
       /* 2026-10-06 天卦制：免費看到的是運卦，這五張配的是依生辰起的命卦，付款後揭曉（文案待 Jeffery 改定） */
-      (!LOVE&&!HOME&&!paid&&R.tianPending?'<p class="tal5-p">上面那一卦看的是此刻的運；以下這五張是依你的生辰起的命卦靈符解方。</p>':'')+'</div>';
+      (!LOVE&&!HOME&&!paid&&R.tianPending?'<p class="tal5-p">上面那一卦看的是此刻的運。下面五張是依你的生辰配的命卦靈符。</p>':'')+'</div>';
     h+='<div class="tal5-grid">'+list.map(function(c,i){
       var el=c.element;
       /* 未付款＋該位次已上傳真圖 → 顯示真模糊符令；否則退回符號佔位（同樣鎖住外觀） */
@@ -2127,9 +2127,9 @@ function paywall(paid){
         :'<div style="font-family:var(--font-sans);font-size:13px;color:var(--text-muted)">'+(STATE.fullError
           ?(STATE.fullNeedLogin
             ?'完整解讀要本人才看得到：請從付款後收到的信裡的連結打開，或<a href="'+loginReturnUrl()+'" style="color:var(--rose-600)">用付款時的 Google 帳號登入</a>。 <button class="zf-btn ghost sm" onclick="STATE.fullPolls=0;loadFullContent(true)">再試一次</button>'
-            :'<button class="zf-btn ghost sm" onclick="STATE.fullPolls=0;loadFullContent(true)">載入失敗點我重試</button>')
+            :'<button class="zf-btn ghost sm" onclick="STATE.fullPolls=0;loadFullContent(true)">沒載入，再試一次</button>')
           :STATE.fullGenerating
-          ?ic("circle-notch")+'老師的完整解讀正在為你寫，一會兒就好…（這頁會自己更新）'
+          ?ic("circle-notch")+'老師正在寫你的完整解讀，這頁會自己更新…'
           :ic("circle-notch")+'完整解讀載入中…')+'</div>')+
       '</div></div>';
   }
@@ -2138,11 +2138,11 @@ function paywall(paid){
     /* 2026-10-10 晚 Jeffery 選項卡：上方那段改短，講清楚命卦與親手畫的五張靈符（好愛兩版一般版、家用大膽開頭） */
     '<p>'+(LOVE
       ?(lvSingle()
-        ?'你剛選的桃花問題，就是這份解方要接著談的重點。我會把這一卦的提醒說完整，再揭曉你的命卦，配上五張我親手畫、開光的靈符，讓你帶著更完整的線索，看待接下來的感情機會。'
+        ?'這份解方會接著談你剛選的桃花問題。我會把這一卦的提醒說完整，揭曉你的命卦，再配五張我親手畫、開光的靈符。'
         :'從你最想釐清的感情疑問出發，完整解方會結合這次卦象與命卦，配上依節氣開放的五張老師親手畫的靈符。把卦象的提醒看完整，再想想自己的下一步。')   /* 10/22 愛卦 16 改寫② */
       :HOME
-      ?'挑房、入住、備符，你心裡在意的那件事，值得好好看一回。這份靈符解方會完整說明這次的居家問題與命卦，並依節氣陸續開放五張風易揚老師親手畫的靈符。'
-      :'這份解方會把這一卦說完整，也揭曉你的命卦，配上五張我親手畫、開光的靈符。節氣到了開一張，並且自動通知你。')+'</p>'+
+      ?'挑房、入住、備符，你在意的那件事值得好好看一回。這份解方會說完這次的居家問題和命卦，並依節氣陸續開放五張風易揚老師親手畫的靈符。'
+      :'這份解方會把這一卦說完整，也揭曉你的命卦，配上五張我親手畫、開光的靈符。節氣到了開一張，會自動通知你。')+'</p>'+
     getsList()+   /* 10/23 Jeffery：清單下面那個範例連結拿掉，只留付款鈕正上方 */
     ((R.hexCard&&R.hexCard.expired)
       ?'<button class="zf-btn primary lg" onclick="askAnother()">'+ic("arrow-counter-clockwise")+'這一卦已過期，重新起一卦</button><p class="veil-alt">卦符七天內有效，過了老師要依新的卦重新配符。</p>'
@@ -2156,8 +2156,8 @@ function recsSection(){
   return '<section class="recs" id="recsMount">'+recsInner(recs)+'</section>';
 }
 var REC_COPY={
-  "18":{title:"想把一件事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"你如果有一件事一直想不通，像是感情、婚姻、工作、財運或人際，可以預約通靈水鏡法。風易揚老師會再往下看，問題到底卡在哪裡。",cta:"預約通靈水鏡法"},
-  "17":{title:"想看的不是一件事，而是最近整體的自己",name:"元辰宮代觀｜看整體運勢與狀態",desc:"如果你不是只有一件事情卡住，而是覺得最近感情、工作、財運或生活整體都不太對勁，可以從元辰宮目前呈現的狀態，看看問題可能落在哪裡。",cta:"預約元辰宮代觀"}
+  "18":{title:"想把一件事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"感情、婚姻、工作、財運或人際，有件事一直想不通，可以預約通靈水鏡法。風易揚老師會往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"},
+  "17":{title:"想看的不是一件事，而是最近整體的自己",name:"元辰宮代觀｜看整體運勢與狀態",desc:"不只一件事卡住，最近感情、工作、財運、生活都不太對勁？可以從元辰宮的狀態，看看問題落在哪裡。",cta:"預約元辰宮代觀"}
 };
 /* 2026-09-26 好愛專用（規格 17／18 逐字）；沒對到的項目自動退回 REC_COPY */
 var LOVE_REC_COPY={
@@ -2166,7 +2166,7 @@ var LOVE_REC_COPY={
 };
 /* 10/22 第 3 批（三 5）：家裡的符只換通靈水鏡法那張；元辰宮沒對到自動退回 REC_COPY */
 var HOME_REC_COPY={
-  "18":{title:"想把住處的事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"不論住得不順、剛入住、想備符或還在挑房，有一件事一直想不通，可以預約通靈水鏡法。風易揚老師會再往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"}
+  "18":{title:"想把住處的事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"住的地方有件事一直想不通，可以預約通靈水鏡法。風易揚老師會往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"}
 };
 function recsInner(recs){
   /* 2026-09-26：好愛「有那個人」時改用規格 16（桃花版 Jeffery 沒寫，維持原本通用那段） */
@@ -2202,7 +2202,7 @@ function blogSection(){
      家宅那組三句說明要 Jeffery 定稿，定稿前 /home-gua 先不出這一區（/divination、/love 不受影響） */
   if(HOME)return '';
   var list=BLOG_LINKS[STATE.dir]||BLOG_LINKS.love;
-  return '<section class="recs" style="margin-top:44px"><div class="head"><h2>想多讀一點——</h2><p>這些主題的文章，慢慢看，也許正好說中你現在的處境。</p></div>'+
+  return '<section class="recs" style="margin-top:44px"><div class="head"><h2>想多讀一點——</h2><p>慢慢看，也許正好說中你現在的處境。</p></div>'+
     '<div class="rec-grid">'+list.map(function(b){
       return '<a class="rec" href="/blog/category/'+encodeURIComponent(b[0])+'/" target="_blank" rel="noopener">'+
         '<div class="top"><span class="rec-ic book">'+ic("book-open-text","thin")+'</span><span class="zf-tag rose outline">專欄文章</span></div>'+
@@ -2222,7 +2222,7 @@ function socialCta(){
   ];
   return '<section class="social-cta">'+
     '<span class="sc-eyebrow">'+ic("heart-straight","fill")+'平常去哪裡看</span>'+
-    '<h3>我們每天在社群，留一句話給你</h3>'+
+    '<h3>我們每天在社群留一句話給你</h3>'+
     /* 2026-09-26：好愛換成規格 20 的愛情版補充文字 */
     (LOVE
       ?'<p class="sc-lead">有些感情裡的話，當下聽不進去。<br>過幾天再看到，也許就<em>懂了</em>。</p>'
@@ -2241,11 +2241,11 @@ function viewCooldown(){
   var c=STATE.cooldown||{};var when=c.available_at?fmtWhen(c.available_at):'';
   return '<div class="cool"><div class="glow"></div><div class="zf-card"><span class="moon">'+ic("moon-stars","thin")+'</span>'+
     '<h1>這一卦，先停在這裡。</h1>'+
-    '<p class="cool-p" style="font-family:var(--font-serif);font-weight:300;line-height:1.95;color:var(--ink-700);margin:0 auto;max-width:26em;text-align:left;word-break:keep-all;overflow-wrap:anywhere">'+esc(c.message||'但情緒還熱的時候重複問同一題，解讀很容易被放大、被你心裡的不安帶著走。先讓這份心，靜一靜。')+'</p>'+
+    '<p class="cool-p" style="font-family:var(--font-serif);font-weight:300;line-height:1.95;color:var(--ink-700);margin:0 auto;max-width:26em;text-align:left;word-break:keep-all;overflow-wrap:anywhere">'+esc(c.message||'情緒還熱的時候重複問同一題，解讀很容易被心裡的不安帶著走。先讓心靜一靜。')+'</p>'+
     (when?'<div class="when">'+ic("clock")+'<span>這一題，<b>'+esc(when)+'</b>可以再問</span></div>':'<div style="height:24px"></div>')+
     (c.last_log_id
       ?(ffGiftCheck(),giftOn()?'':trialPriceHtml(true))+pwDemoLink("/demo/gua/",true)+'<div class="cool-btns"><button class="zf-btn primary md" id="unlockBtn" onclick="STATE.logId=String(STATE.cooldown.last_log_id);createOrder()">'+ic("sparkle")+payLabel()+'</button><button class="zf-btn secondary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button><button class="zf-btn secondary md" onclick="exitFlow()">'+ic("house-simple")+'回首頁</button></div>'+
-       '<p style="font-family:var(--font-sans);font-size:12px;color:var(--text-secondary);margin-top:14px">不想等的話——解鎖後 7 天陪伴期內，這一題隨時可以再問。</p>'
+       '<p style="font-family:var(--font-sans);font-size:12px;color:var(--text-secondary);margin-top:14px">不想等的話，解鎖後 7 天陪伴期內，這一題隨時可以再問。</p>'
       :'<div class="cool-btns"><button class="zf-btn primary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button><button class="zf-btn secondary md" onclick="exitFlow()">'+ic("house-simple")+'回首頁</button><button class="zf-btn secondary md" onclick="openOA()">到 LINE 看看 '+ic("arrow-right")+'</button></div>')+
     '</div></div>';
 }
@@ -2435,7 +2435,7 @@ function checkEmailLive(email){
       EMAILV.verdict=d.verdict||"";
       /* 2026-10-01（廣告前全站掃描）：原本呼叫 showInfoErr，去表單化後 #infoErr 已不存在，退成瀏覽器 alert 彈窗，
          而且常在按了「排命盤」、讀卦動畫已經在跑時才跳出來。改用同頁底部軟提示（文案同 LINE 內頁），已送出就不再提示 */
-      if(d.verdict==="bad"&&!STATE.submitting)showFfErr("請再確認信箱是否填寫正確，確認後重新送出。");
+      if(d.verdict==="bad"&&!STATE.submitting)showFfErr("請再看一下信箱有沒有填對，再送出一次。");
     }).catch(function(){});
 }
 document.addEventListener("focusout",function(ev){var t=ev.target;if(t&&t.id==="ffEmail")checkEmailLive(t.value.trim());});
@@ -2453,7 +2453,7 @@ function submitFree(){
   if(!STATE.text){showFfErr("請先回到上一步，選一句想問的話。");go("topic");return;}
   var d=STATE.data,payload;
   if(STATE.ret&&STATE.retInfo){
-    if(HOME&&!d.home){showFfErr("請先選一種居家情境，再按水鏡起卦。");go("hex");return;}
+    if(HOME&&!d.home){showFfErr("先選一種居家情況，再按水鏡起卦。");go("hex");return;}
     if(LOVE&&!lvReady()){showFfErr("先回到上一步，把兩個選項選完。");go("landing");return;}
     var r=STATE.retInfo;
     if(!STATE.afReady||ffRetMismatch()){go("ret");return;}   /* DS v1 ③：最近的信箱還沒比完、或還沒選要用哪個信箱，不送（Astra v2 #6） */
@@ -2467,7 +2467,7 @@ function submitFree(){
     if(window.ZFContact){var _rd=String(r.date_of_birth||"").split(" "),_rh=parseInt((_rd[1]||"").split(":")[0],10);   /* 2026-10-18 回訪一行按「就用這個」也記下來（畫面上確認過的才記；手機只有這次補問才記，沒顯示的舊手機不刷新時間） */
       ZFContact.save({last:r.last_name,first:r.first_name,phone:(needPhone||STATE.retPhone)?d.phone:"",email:r.email,birth:_rd[0],shi:isNaN(_rh)?-1:Math.floor(((_rh+1)%24)/2)});}
   }else{
-    if(HOME&&!d.home){showFfErr("請先選一種居家情境，再按水鏡起卦。");go("hex");return;}
+    if(HOME&&!d.home){showFfErr("先選一種居家情況，再按水鏡起卦。");go("hex");return;}
     if(LOVE&&!lvReady()){showFfErr("先回到上一步，把兩個選項選完。");go("landing");return;}
     if(!d.month||!d.day||!d.gender||!phoneE164(d.phone)||!validGmail(d.email)){showFfErr("老師還有幾題沒問完。");go("ask");return;}
     payload={date_of_birth:d.year+"-"+pad2(d.month)+"-"+pad2(d.day)+" "+SHI[d.shi][2],last_name:String(d.surname||"").trim(),first_name:String(d.given||"").trim(),gender:d.gender,phone:phoneE164(d.phone),email:d.email};
@@ -2531,7 +2531,7 @@ function submitFree(){
          return null;}
        if(d.error==="phone_invalid"){STATE.submitting=false;if(STATE.ret)STATE.retPhone=true;STATE.ask=ASK.indexOf("phone");go("ask");setTimeout(function(){showFfErr(d.message||"手機號碼格式不對，再看一下。");},60);return null;}
        if(d.error==="email_duplicate"){STATE.submitting=false;var _dupRet=STATE.ret;STATE.retPhone=false;if(!_dupRet)STATE.ask=ASK.length-1;go(_dupRet?"ret":"ask");setTimeout(function(){showFfErr(d.message||"這個信箱已被其他帳號使用。");},60);return null;}   /* 2026-10-09（Astra）：回訪的人（含補手機）信箱重複時留在回訪那一行按「改」；原本 ret=false 會掉進沒帶資料的逐題問答 */
-       if(d.error==="spirit_reset_confirm"){STATE.submitting=false;if(confirm("使用新的出生資料後，命盤與分靈體資料也會更新，確定繼續嗎？")){payload.confirm_spirit_reset=true;sendFree(payload.ev_token||"");}else{go(STATE.ret?"ret":"ask");}return null;}
+       if(d.error==="spirit_reset_confirm"){STATE.submitting=false;if(confirm("用新的出生資料，命盤和分靈體也會跟著更新，確定嗎？")){payload.confirm_spirit_reset=true;sendFree(payload.ev_token||"");}else{go(STATE.ret?"ret":"ask");}return null;}
        var er=new Error(d.message||d.error||("HTTP "+resp.status));er.srv=!!(d.message||d.error);throw er;
      });}
      return resp.json();
@@ -2572,7 +2572,7 @@ function pollStatus(logId,alreadyWarm){
        /* 2026-10-01（廣告前全站掃描）：回看報告沒帶 k 也沒登入時，後端第一次就回 403（找不到回 404），等再久也不會變；
           原本照樣轉 92 秒「老師正在看你的卦」才被帶去登入頁。這種情況直接收掉走 pollGiveUp（它會帶去登入頁）。
           有 k 或已登入的照舊輪詢（登入後同信箱合併要一點時間），5xx／斷線也照舊。 */
-       if((r.status===403||r.status===404)&&STATE.reportMode&&!STATE.k&&!loggedIn()){clearInterval(timer);pollGiveUp("老師還在寫，稍後再回來這一頁看。","wait");return null;}
+       if((r.status===403||r.status===404)&&STATE.reportMode&&!STATE.k&&!loggedIn()){clearInterval(timer);pollGiveUp("老師還在寫，等一下再回來看。","wait");return null;}
        /* 2026-10-18（發片前走查）：帶 k 回看，卻是找不到這一卦（404）或 k 對不上（403）——等再久也不會變，原本一直轉「老師正在看你的卦」；
           改成直接說連結失效。另一個帳號、LINE 舊連結這兩種 403 照舊交給下面處理 */
        if((r.status===403||r.status===404)&&STATE.reportMode&&STATE.k)return r.json().catch(function(){return{};}).then(function(j){
@@ -2589,7 +2589,7 @@ function pollStatus(logId,alreadyWarm){
        if(d.account_hidden&&STATE.kAlt){STATE.k=STATE.kAlt;STATE.kAlt="";return;}
        if(d.warm_urls&&d.warm_urls.length&&!warmed){warmed=true;warmCards(d.warm_urls.slice());}
        if(d.ready&&d.summary){done=true;clearInterval(timer);finishResult(d,logId);}
-       else if(attempts>=max){done=true;clearInterval(timer);pollGiveUp("老師還在寫，稍後再回來這一頁看。","wait");}
+       else if(attempts>=max){done=true;clearInterval(timer);pollGiveUp("老師還在寫，等一下再回來看。","wait");}
      }).catch(function(){if(done||myGen!==STATE.flowGen){clearInterval(timer);return;}if(attempts>=max){done=true;clearInterval(timer);pollGiveUp("連線中斷，稍後再回來這一頁看。");}});   /* 失敗也要核對是不是這一輪（Astra 完整驗收複核 #1） */
   },4000);
 }
@@ -2605,7 +2605,7 @@ function pollGiveUp(msg,kind){
   if((STATE.reportMode||STATE.k||loggedIn())&&STATE.reportLogId){
     if(interpTimer){interpTimer();interpTimer=null;}   /* 繞過 render() 直接換畫面，等待動畫的計時器要自己收 */
     var root=document.getElementById("root");
-    root.innerHTML=siteHeader()+'<main class="shell narrow" style="text-align:center;padding:64px 20px"><p style="font-family:var(--font-serif);font-size:16px;color:var(--text-secondary);margin:0 0 18px">'+esc(kind==="wait"?"解讀還在整理中，請按『再讀一次』查看目前進度。":"目前無法載入解讀，請按『再讀一次』重新載入。")+'</p><button class="zf-btn primary md" onclick="go(\'interpreting\');pollStatus(STATE.reportLogId)">再讀一次</button> <button class="zf-btn ghost md" onclick="askAnother()">'+(ffIsTarot()?'重新抽五張牌':'重新起一卦')+'</button></main>'+siteFooter();
+    root.innerHTML=siteHeader()+'<main class="shell narrow" style="text-align:center;padding:64px 20px"><p style="font-family:var(--font-serif);font-size:16px;color:var(--text-secondary);margin:0 0 18px">'+esc(kind==="wait"?"解讀還在整理，按「再讀一次」看看進度。":"解讀讀不到，按「再讀一次」重新載入。")+'</p><button class="zf-btn primary md" onclick="go(\'interpreting\');pollStatus(STATE.reportLogId)">再讀一次</button> <button class="zf-btn ghost md" onclick="askAnother()">'+(ffIsTarot()?'重新抽五張牌':'重新起一卦')+'</button></main>'+siteFooter();
     wireSiteChrome();return;
   }
   go(STATE.k?"hex":"info");setTimeout(function(){showFfErr(msg);},60);
@@ -2656,7 +2656,7 @@ function startPayConfirm(){
   stopPayConfirm();STATE.payConfirming=true;
   /* Astra 複核：回呼一律核對還是不是同一輪、同一卦；兩分鐘截止獨立計時（請求卡住也會停）；逾時都給同一句提示 */
   function alive(){return STATE.payConfirming&&STATE.payTimer===t&&myGen===STATE.flowGen&&id===String(STATE.logId||STATE.reportLogId);}
-  function timeout(){stopPayConfirm();go("result");setTimeout(function(){showFfErr("付款還在確認中。已經扣款的話先不要再付一次，過幾分鐘重新整理這一頁。");},60);}
+  function timeout(){stopPayConfirm();go("result");setTimeout(function(){showFfErr("付款還在確認。已經扣款的話先別再付，過幾分鐘重新整理這一頁。");},60);}
   var t=STATE.payTimer=setInterval(function(){
     if(!alive()){if(STATE.payTimer===t)stopPayConfirm();else clearInterval(t);return;}
     if(Date.now()>deadline){timeout();return;}
@@ -2744,7 +2744,7 @@ function createOrder(shown,gsSnap){
   if(STATE.ordering)return;
   var _shown=Number(shown)>0?Number(shown):TALISMAN_PRICE;   /* 2026-10-21（Astra 第 3、4 輪）：客人按下去時畫面上的價格；驗信後自動重試沿用第一次按的，背景更新價格不改這次的確認依據 */
   var btn=document.getElementById("unlockBtn");
-  if(!STATE.logId){alert("找不到占卜記錄，請重新占卜。");return;}
+  if(!STATE.logId){alert("找不到這次的占卜紀錄，請重新起卦。");return;}
   STATE.ordering=true;
   if(btn){btn.disabled=true;btn.innerHTML=ic("circle-notch")+'建立訂單中…';}
   var _gs=gsSnap!==undefined?gsSnap:(STATE.giftShown||null),_pressToken=_gs&&_gs.t==="ls"?_gs.token:"";   /* 照按下去那一刻畫面寫的送（10/23） */
@@ -2795,8 +2795,8 @@ function createOrder(shown,gsSnap){
        /* 2026-10-01（廣告前全站掃描）：pending 原本不綁頁面，開了付款頁沒付、回首頁再進別的漏斗，會被這一卦的舊報告接管一次。
           一併記下當時的頁面，boot 只在同一頁重新載入時才接管（見 boot 的 pendingPath） */
        try{sessionStorage.setItem("winds_pending_log_id",STATE.logId);sessionStorage.setItem("winds_pending_path",location.pathname);}catch(e){}
-       var w=window.open(d.pay_url,"_blank");if(!w){/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener("pageshow",function(e){if(e.persisted&&btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付款完成後點我看解讀';btn.onclick=function(){location.reload();};}},{once:true});location.href=d.pay_url;return;}
-       if(btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付款完成後點我看解讀';btn.onclick=function(){location.reload();};}
+       var w=window.open(d.pay_url,"_blank");if(!w){/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener("pageshow",function(e){if(e.persisted&&btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付完款，點這裡看解讀';btn.onclick=function(){location.reload();};}},{once:true});location.href=d.pay_url;return;}
+       if(btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付完款，點這裡看解讀';btn.onclick=function(){location.reload();};}
      }else{ffOrderEnd(btn,_gs);alert(d.message||d.error||"建立訂單失敗，請再試一次。");}   /* 2026-10-01（廣告前全站掃描）：後端 errorResponse 回的是 error 欄位（例如「登入身分與請求不符，請重新登入」），原本只讀 message，只看得到通用訊息 */
    }).catch(function(e){STATE.ordering=false;STATE.orderEvAsked=false;ffOrderEnd(btn,_gs);alert("付款這邊卡住了，再試一次；一直不行的話，直接來 LINE 找老師。");});
 }

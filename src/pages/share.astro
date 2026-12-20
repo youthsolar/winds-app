@@ -120,8 +120,8 @@ import '../styles/global.css';
         '<div class="sh-lbl">本命塔羅牌組</div><div class="sh-tarot">'+
         (first?tarotCard(first):lockCard('var(--el-fire-bg)'))+lockCard('var(--el-wood-bg)')+lockCard('var(--el-earth-bg)')+lockCard('var(--el-fire-bg)')+'</div></div>';
       // 鎖：五行 + 靈符
-      h+=lockPanel("抽完牌就解鎖","即可解鎖你的五行量能分佈",wuxingInner);
-      h+=lockPanel("風易揚老師親手畫的靈符解方","抽完牌即可解鎖",fuluInner,10,1);
+      h+=lockPanel("抽完牌就解鎖","就能看你的五行量能分佈",wuxingInner);
+      h+=lockPanel("風易揚老師親手畫的靈符解方","抽完牌就能看",fuluInner,10,1);
       // CTA
       h+='<div class="sh-cta"><div class="sh-cta-h">看看你的是什麼</div>'+
         '<div class="sh-cta-p">抽一張牌，就能看五行分佈，也會拿到風易揚老師親手畫的靈符。填 6 個基本資料，大概 30 秒就能看到結果。</div>'+
