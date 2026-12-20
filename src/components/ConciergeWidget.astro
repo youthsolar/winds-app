@@ -117,6 +117,16 @@
   .wc-sc-when{font-family:var(--font-serif);font-size:20px;font-weight:500;color:var(--ink-900);line-height:1.35;white-space:pre-line}
   .wc-sc.void .wc-sc-when{font-size:18px;color:var(--text-secondary);text-decoration:line-through}
   .wc-sc-sub{font-family:var(--font-sans);font-size:13px;color:var(--text-secondary);margin-top:4px}
+  /* 2026-12-21 一次改好幾天：一天一列，改完每列標結果（DS ScheduleCard 延伸：同卡、同字級階層）*/
+  .wc-sc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .wc-sc-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--border-soft)}
+  .wc-sc-row:first-child{border-top:none;padding-top:2px}
+  .wc-sc-row>i{flex:none;font-size:18px;line-height:23px;color:var(--accent)}
+  .wc-sc-row.ok>i{color:var(--positive,#7A8866)}.wc-sc-row.fail>i{color:var(--critical,#B5675C)}.wc-sc-row.uncertain>i{color:var(--caution,#A88C5C)}
+  .wc-sc-d{font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900);line-height:1.35}
+  .wc-sc-rs{font-family:var(--font-sans);font-size:13px;line-height:1.5;color:var(--text-secondary);margin-top:2px}
+  .wc-sc-rs.hit{color:var(--caution,#A88C5C)}
+  .wc-sc.void .wc-sc-d{font-size:16px;color:var(--text-secondary);text-decoration:line-through}
   .wc-sc-note{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--radius-md);font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--text-primary)}
   .wc-sc-note i{flex:none;font-size:18px;line-height:22px}
   .wc-sc-note.warning{background:color-mix(in srgb,var(--caution) 13%,var(--surface-card));border:1px solid color-mix(in srgb,var(--caution) 40%,transparent)}.wc-sc-note.warning i{color:var(--caution)}
@@ -332,10 +342,20 @@
     // 老師班表確認卡：卡上的字全是伺服器組的，這裡只跳脫後放進去；按鈕打確認／取消端點，回來的卡直接取代
     var SC_TITLE={leave:'請假確認',open:'加開確認',undoLeave:'收回請假',undoOpen:'收回加開'};
     var SC_ICON={warning:'warning',success:'check-circle',info:'info',critical:'warning-circle'};
+    // 一次改好幾天：每天一列；確認前標「已有客人」，改完標 ✓／✗／？和原因
+    var SC_RES={ok:'check-circle',fail:'x-circle',uncertain:'question'};
+    function scList(c){
+      return '<ul class="wc-sc-list">'+c.items.map(function(it){
+        var r=SC_RES[it.result]?it.result:'';
+        var sub=it.reason||((c.state==='confirm'||c.state==='recount')&&it.people?'已有 '+it.people+' 位客人預約':it.sub||'');
+        return '<li class="wc-sc-row'+(r?' '+r:'')+'"><i class="ph ph-'+(r?SC_RES[r]:'calendar-blank')+'" '+(r?'role="img" aria-label="'+(r==='ok'?'改好了':r==='fail'?'沒改成':'不確定有沒有改到')+'"':'aria-hidden="true"')+'></i><div><div class="wc-sc-d">'+esc(it.when||'')+'</div>'+(sub?'<div class="wc-sc-rs'+(!it.reason&&it.people&&!r?' hit':'')+'">'+esc(sub)+'</div>':'')+'</div></li>';
+      }).join('')+'</ul>';
+    }
     function scheduleCard(c){
       var el=document.createElement('div'); el.className='wc-sc'+(c.state==='void'?' void':'');
       var undo=c.kind==='undoLeave'||c.kind==='undoOpen';
-      var h='<div class="wc-sc-lbl">'+esc(SC_TITLE[c.kind]||'班表確認')+'</div><div><div class="wc-sc-when">'+esc(c.when||'')+'</div>'+
+      var many=Array.isArray(c.items)&&c.items.length>0;
+      var h='<div class="wc-sc-lbl">'+esc(c.label||SC_TITLE[c.kind]||'班表確認')+'</div><div>'+(many?scList(c):'<div class="wc-sc-when">'+esc(c.when||'')+'</div>')+
         (c.state==='void'?'</div><div class="wc-sc-sub">這張沒有生效。請再跟我說一次日期和時間。</div>':(c.sub?'<div class="wc-sc-sub">'+esc(c.sub)+'</div>':'')+'</div>');
       if(c.state!=='void'&&c.state!=='expired'&&c.notice){ var tone=SC_ICON[c.noticeTone]?c.noticeTone:'warning'; h+='<div class="wc-sc-note '+tone+'" role="'+(tone==='critical'?'alert':'status')+'"><i class="ph ph-'+SC_ICON[tone]+'" aria-hidden="true"></i><div>'+esc(c.notice)+'</div></div>'; }
       if(c.state==='expired') h+='<div class="wc-sc-note info" role="status"><i class="ph ph-info" aria-hidden="true"></i><div>登入過期了，還沒改。請重新登入後再按一次。</div></div><a class="wc-sc-go" href="/login?return='+encodeURIComponent(location.pathname)+'">重新登入</a>';
@@ -344,7 +364,7 @@
       el.innerHTML=h;
       var go=el.querySelector('[data-sc="go"]'), re=el.querySelector('[data-sc="re"]');
       function lock(t){ if(go){ go.disabled=true; if(t) go.textContent=t; } if(re) re.disabled=true; }
-      function swap(card){ var n=scheduleCard(Object.assign({kind:c.kind,when:c.when,sub:c.sub},card||{state:'void'})); el.replaceWith(n); msgs.scrollTop=msgs.scrollHeight; }
+      function swap(card){ var n=scheduleCard(Object.assign({kind:c.kind,when:c.when,sub:c.sub,label:c.label,items:c.items},card||{state:'void'})); el.replaceWith(n); msgs.scrollTop=msgs.scrollHeight; }
       function post(path){
         var auth=getAuth();
         return fetch(API+'/teacher-schedule/'+path,{method:'POST',headers:authHeaders(auth,{'Content-Type':'application/json'}),body:JSON.stringify(authBody(auth,{draft_id:c.draftId}))})
