@@ -18,7 +18,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <div class="hr-card hr-unauth-card">
           <span class="hr-icondisc"><i class="ph-thin ph-calendar-check"></i></span>
           <h1 class="hr-cta-h1">請先登入查看你的預約</h1>
-          <p class="hr-cta-p">登入後，你和老師約好的時間都會好好留在這裡，隨時可以回來看。</p>
+          <p class="hr-cta-p">你和老師約好的時間都在這裡，隨時可以回來看。</p>
           <p class="hr-expired" id="hrExpired" hidden><i class="ph ph-info"></i><span>登入已經過期了，再登入一次就好。</span></p>
           <div class="hr-auth-btns"><!-- 10/21 Jeffery：全站 Google 在上、LINE 在下 -->
           <a class="hr-gbtn" href="/login?return=/bookings">
@@ -38,7 +38,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <!-- 2 · 載入中 -->
     <main class="hr-center hr-loading" id="hrLoading">
       <span class="hr-spin"></span>
-      <p class="hr-loading-tx">正在翻開你的預約……</p>
+      <p class="hr-loading-tx">正在找你的預約…</p>
     </main>
 
     <!-- 3 · 預約清單 -->
@@ -53,7 +53,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
       </div>
       <!-- 11/09 DS my-bookings-partial-1109：Amelia（11/01 起的新預約）讀不到時，舊預約照列、上方 Notice（info、無 ✕，第 2 版字） -->
-      <div class="zf-notice hr-partial" role="status" id="hrPartial" hidden><i class="ph ph-info" aria-hidden="true"></i><div class="zf-notice-body"><div class="hr-partial-t">你的預約都還在</div><div class="hr-partial-p">11/01 之後約的預約暫時讀不到，不是被取消了。稍等一下重新整理，就會一起出現。</div><div class="zf-notice-act"><a class="zf-btn secondary sm" href="/bookings/"><i class="ph ph-arrow-clockwise"></i>重新整理</a></div></div></div>
+      <div class="zf-notice hr-partial" role="status" id="hrPartial" hidden><i class="ph ph-info" aria-hidden="true"></i><div class="zf-notice-body"><div class="hr-partial-t">你的預約都還在</div><div class="hr-partial-p">11/01 之後的預約暫時讀不到，不是被取消。等一下重新整理就會出現。</div><div class="zf-notice-act"><a class="zf-btn secondary sm" href="/bookings/"><i class="ph ph-arrow-clockwise"></i>重新整理</a></div></div></div>
       <div class="hr-friend" id="hrFriend" hidden></div>
       <div class="hr-cards" id="hrCards"></div>
       <div class="hr-more" id="hrMore"></div>
@@ -70,7 +70,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <span class="hr-art-core"><i class="ph-thin ph-calendar-heart"></i></span>
         </div>
         <h1 class="hr-cta-h1" id="hrEmptyH1">還沒有預約</h1>
-        <p class="hr-cta-p" id="hrEmptyP">想找個人好好說說話嗎？挑一位老師，約一個適合你的時間。</p>
+        <p class="hr-cta-p" id="hrEmptyP">想找人好好說說話？挑一位老師，約個適合的時間。</p>
         <a class="hr-btn hr-btn-lg primary" id="hrEmptyBtn" href="/booking"><i class="ph ph-chat-circle-dots"></i>預約老師</a>
       </div>
     </main>
@@ -271,7 +271,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function showLoadError() {
         var h = $('hrEmptyH1'), p = $('hrEmptyP'), b = $('hrEmptyBtn');
         if (h) h.textContent = '預約暫時讀不到';
-        if (p) p.textContent = '這不代表你的預約被取消了，是伺服器剛好沒回應。稍等一下重新整理這一頁就好。';
+        if (p) p.textContent = '預約沒有被取消，只是系統剛好沒回應。等一下重新整理這一頁就好。';
         if (b) { b.innerHTML = '<i class="ph ph-arrow-clockwise"></i>重新整理'; b.setAttribute('href', location.pathname); }
         show('hrEmpty');
       }
@@ -308,7 +308,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             renderHeader();
             if (partial) { $('hrSub').textContent = (clientName || '你') + ' 的預約'; $('hrPartial').querySelector('a').setAttribute('href', location.pathname); }   /* 筆數只算舊單，跟「都還在」打架（Opus 建議） */
             if (records.length) renderList();
-            else { $('hrCards').innerHTML = '<div class="hr-pempty"><span class="hr-pempty-ic" aria-hidden="true"><i class="ph-thin ph-calendar-blank"></i></span><div class="hr-pempty-t">11/01 之前沒有預約紀錄</div><p class="hr-pempty-p">新的預約讀到之後，會出現在這裡。</p></div>'; renderMore(false); }
+            else { $('hrCards').innerHTML = '<div class="hr-pempty"><span class="hr-pempty-ic" aria-hidden="true"><i class="ph-thin ph-calendar-blank"></i></span><div class="hr-pempty-t">11/01 之前沒有預約紀錄</div><p class="hr-pempty-p">讀到新的預約，就會出現在這裡。</p></div>'; renderMore(false); }
             show('hrList');
             if (viaLine && window.WindsLine) WindsLine.mountFriend($('hrFriend'));
           })

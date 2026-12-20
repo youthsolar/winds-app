@@ -56,7 +56,7 @@ try {
     })),
   ];
 } catch { failed = true; }
-if (failed) return new Response('暫時讀不到項目資料，請稍後重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
+if (failed) return new Response('暫時讀不到項目資料，過一下再重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
 const item = items.find((i: any) => i.slug === String(Astro.params.slug || '') && i.name);
 if (!item) return new Response(null, { status: 404 });
 const siblings = items;
@@ -210,7 +210,7 @@ const jsonLd = [
         {paused ? (
           <>
             <a class="zf-btn secondary lg full sd-btn" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">到官方 LINE 詢問</a>
-            <p class="sd-book-note">這個項目目前暫停線上預約，想了解可以透過官方 LINE 詢問。</p>
+            <p class="sd-book-note">這個項目暫停線上預約，想了解可以問官方 LINE。</p>
           </>
         ) : (
           <>
@@ -218,10 +218,10 @@ const jsonLd = [
                {...(isSB ? {} : { target: '_blank', rel: 'noopener' })}>
               {isSB ? '預約老師' : '前往購買'}
             </a>
-            <p class="sd-book-note">{isSB ? '選好老師與時段後，線上付訂金保留時段。' : '全台超商店到店 · 7 天內送達 · 台灣限定'}</p>
+            <p class="sd-book-note">{isSB ? '選好老師和時段，線上付訂金就幫你留位。' : '全台超商店到店 · 7 天內送達 · 台灣限定'}</p>
           </>
         )}
-        {isSB && <p class="sd-alt">還沒決定想了解哪個項目？可以先到首頁免費起卦。<a href="/">到首頁免費起卦</a></p>}
+        {isSB && <p class="sd-alt">還沒想好選哪個？可以先到首頁免費起卦。<a href="/">到首頁免費起卦</a></p>}
       </section>
 
       {related.length > 0 && (
@@ -235,7 +235,7 @@ const jsonLd = [
         </section>
       )}
 
-      <a class="sd-back" href="/services/">← 回預約項目與法器選物</a>
+      <a class="sd-back" href="/services/">← 回全部項目</a>
     </article>
   </div>
 

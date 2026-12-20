@@ -91,7 +91,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         var tx = null; try { tx = JSON.parse(localStorage.getItem('winds_sub_sso') || 'null'); } catch (e) {}
         var name = tx && Object.prototype.hasOwnProperty.call(NAMES, tx.site) ? NAMES[tx.site] : '';
         var h = document.querySelector('.lg-h1'); if (h && name) h.textContent = '登入' + name;
-        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '用找風問幸福的同一個帳號，LINE 或 Google 都行，第一次來不用另外註冊。登入完會回到剛才的頁面。';
+        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '用找風問幸福的帳號登入，LINE 或 Google 都可以，第一次來不用註冊。登入後會回到剛才的頁面。';
         var lo = document.querySelector('.lg-open'); if (lo) lo.hidden = true;
       })();
       if (SSO) {
@@ -209,12 +209,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         var extUrl = location.href.replace(/#.*$/, '') + (location.search ? '&' : '?') + 'openExternalBrowser=1';
         mount.innerHTML = inLine
           ? '<div class="lg-fb">' +
-              '<p class="lg-fb-d">' + G + '<span>LINE 裡打不開 Google 登入。按下面的按鈕，會用手機的瀏覽器打開這一頁，再按 Google 登入就可以了。</span></p>' +
+              '<p class="lg-fb-d">' + G + '<span>LINE 裡打不開 Google 登入。按下面的按鈕，用手機的瀏覽器打開這一頁再登入。</span></p>' +
               '<div class="lg-fb-row"><a class="zf-btn primary sm" href="' + extUrl.replace(/"/g, '&quot;') + '"><i class="ph ph-arrow-square-out"></i>用瀏覽器打開</a></div></div>'
           : '<div class="lg-fb">' +
             '<p class="lg-fb-d">' + G + '<span>' + (force
               ? '要用 Google 登入，請先用手機的瀏覽器打開這一頁。Instagram、Threads 裡打不開 Google 登入。'
-              : '這個瀏覽器不支援 Google 登入。請點右上角「⋯」選「在瀏覽器開啟」，用 Safari 或 Chrome 進來就可以登入了。') + '</span></p>' +
+              : '這個瀏覽器不支援 Google 登入。請點右上角「⋯」選「在瀏覽器開啟」，用 Safari 或 Chrome 打開就能登入。') + '</span></p>' +
             '<div class="lg-fb-row"><button type="button" class="zf-btn secondary sm" id="lgCopy"><i class="ph ph-copy"></i>複製網址</button>' +
             (/Android/i.test(navigator.userAgent)
               ? '<a class="zf-btn quiet sm" href="intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end"><i class="ph ph-arrow-square-out"></i>用瀏覽器打開</a>'

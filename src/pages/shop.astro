@@ -12,7 +12,7 @@ import { getShopProducts } from '../data/shop-products';
 export const prerender = false;
 // 2026-09-29：目錄來源集中在 data/shop-products（建置時可切成讀 WooCommerce），讀不到一樣回 503
 const products: any[] | null = await getShopProducts();
-if (!products) return new Response('暫時讀不到資料，請稍後重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
+if (!products) return new Response('暫時讀不到資料，過一下再重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
 Astro.response.headers.set('Cache-Control', 'public, max-age=300');
 
 const nf = (n: number) => 'NT$ ' + (Number(n) || 0).toLocaleString('en-US');

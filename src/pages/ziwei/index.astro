@@ -20,7 +20,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     <header class="page-header">
       <span class="eyebrow"><span class="dot"></span>紫微斗數</span>
       <h1>紫微斗數命盤</h1>
-      <p class="lede">照傳統 12 宮幫你排盤。在國外出生的，可以照出生地校正時間；排完還能接著看完整解讀。</p>
+      <p class="lede">照傳統 12 宮幫你排盤。國外出生的，可以依出生地校正時間。</p>
     </header>
 
     <!-- 登入閘（未登入時顯示）-->
@@ -41,7 +41,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
     <section class="form-section" id="form-section" hidden>
       <p class="edm-welcome" id="edm-welcome" hidden></p>
-      <p class="form-warning">紫微命盤每位使用者終身只能算一次。請仔細確認生日、時辰、性別、出生地，送出後無法修改。</p>
+      <p class="form-warning">每個人終身只能排一次。請確認生日、時辰、性別、出生地，送出後不能改。</p>
       <form id="ziwei-form" class="ziwei-form">
         <div class="row">
           <label for="name">姓名（選填）</label>
@@ -115,15 +115,15 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
             <select id="longitude" name="longitude">
               <option value="">— 不用校正（台灣出生選這個）—</option>
               <option value="121.5">台北 121.5°E</option>
-              <option value="116.4">北京 116.4°E（-14 min）</option>
-              <option value="114.1">香港 114.1°E（-24 min）</option>
-              <option value="139.7">東京 139.7°E（+19 min）</option>
+              <option value="116.4">北京 116.4°E（-14 分鐘）</option>
+              <option value="114.1">香港 114.1°E（-24 分鐘）</option>
+              <option value="139.7">東京 139.7°E（+19 分鐘）</option>
               <!-- 2026-10-01（廣告前全站掃描）：拿掉「新加坡」：後端以經度就近取整推時區（UTC+7），新加坡實際用 UTC+8，校正差一小時會跨時辰；LINE 內頁本來就沒有這個選項 -->
-              <option value="-122.4">舊金山 -122.4°E（-10 min）</option>
-              <option value="-123.1">溫哥華 -123.1°E（-12 min）</option>
-              <option value="-118.2">洛杉磯 -118.2°E（+7 min）</option>
-              <option value="-73.9">紐約 -73.9°E（+4 min）</option>
-              <option value="-0.1">倫敦 -0.1°E（-0.4 min）</option>
+              <option value="-122.4">舊金山 -122.4°E（-10 分鐘）</option>
+              <option value="-123.1">溫哥華 -123.1°E（-12 分鐘）</option>
+              <option value="-118.2">洛杉磯 -118.2°E（+7 分鐘）</option>
+              <option value="-73.9">紐約 -73.9°E（+4 分鐘）</option>
+              <option value="-0.1">倫敦 -0.1°E（-0.4 分鐘）</option>
             </select>
             <i class="ph-bold ph-caret-down caret"></i>
           </div>
@@ -161,12 +161,12 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
       <div id="sihua-mount"></div>
       <div id="unlock-cta" class="unlock-cta" hidden>
         <h3>解鎖完整解讀</h3>
-        <p>目前每段為前 150 字試讀。紫微完整解讀已包含在「風易揚老師的靈符解方（<span data-zf-price="label">試營運價 NT$199</span>）」中，一次解鎖即可看：</p>
+        <p>每段先試讀前 150 字。紫微完整解讀包含在「風易揚老師的靈符解方（<span data-zf-price="label">試營運價 NT$199</span>）」裡，解鎖一次就能看：</p>
         <ul>
-          <li>風易揚老師親手畫的靈符，依你的卦配（第一張付款即拿到，之後隨節氣逐張）</li><li>全 12 宮逐宮解讀 + 流年逐宮</li>
-          <li>一生大限／流年運勢走勢線 + 總述</li>
-          <li>本命盤 + 流年盤 + 大限詳解</li>
-          <li>自己＋對象分靈體 7 天對話</li>
+          <li>風易揚老師親手畫的靈符，依你的卦配（付款就拿到第一張，之後隨節氣一張張開）</li><li>全 12 宮逐宮解讀、流年逐宮解讀</li>
+          <li>一生大限和流年的運勢走勢、總述</li>
+          <li>本命盤、流年盤、大限詳解</li>
+          <li>自己和對象的分靈體 7 天對話</li>
         </ul>
         <!-- 2026-10-23 DS paid-demo：付款鈕正上方放範例連結（連結和按鈕疊一欄置中、間距 8） -->
         <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
@@ -227,7 +227,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     {
       const welcome = document.getElementById('edm-welcome') as HTMLElement | null;
       if (welcome) {
-        welcome.textContent = '你的命盤已為你保留——確認生日後立即開啟。';
+        welcome.textContent = '你的命盤幫你留著，確認生日就能打開。';
         welcome.hidden = false;
       }
       const gSel = document.getElementById('gender') as HTMLSelectElement | null;
@@ -236,7 +236,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
         .then((r) => r.json())
         .then((d: any) => {
           if (!d || !d.ok) return;
-          if (welcome && d.name) welcome.textContent = `${d.name}，你的命盤已為你保留——確認生日後立即開啟。`;
+          if (welcome && d.name) welcome.textContent = `${d.name}，你的命盤幫你留著，確認生日就能打開。`;
           const nameInput = document.getElementById('name') as HTMLInputElement | null;
           if (d.name && nameInput && !nameInput.value) nameInput.value = d.name;
           const g = document.getElementById('gender') as HTMLSelectElement | null;
@@ -379,7 +379,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     mount.innerHTML = `<section class="ds-trend" style="margin-top:34px;max-width:760px;margin-left:auto;margin-right:auto">`
       + `<div class="ds-heading" style="margin-bottom:18px"><span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-press)"><span style="width:6px;height:6px;border-radius:999px;background:var(--accent);flex:none"></span>紫微斗數 · 進階盤法</span>`
       + `<h2 style="font-family:var(--font-serif);font-size:24px;font-weight:500;color:var(--ink-900);margin:10px 0 0;line-height:1.3">運勢走勢</h2>`
-      + `<p style="font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:8px 0 0;max-width:34em">大限看十年，流年看一年。分數依星曜廟旺和該運四化推算，只拿來看起伏。實際吉凶仍以星曜四化的命理邏輯為主。</p></div>`
+      + `<p style="font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:8px 0 0;max-width:34em">大限看十年，流年看一年。分數依星曜廟旺和該運四化推算。</p></div>`
       + `<div class="ds-trend-toggle" style="display:flex;gap:8px;justify-content:center;margin:18px 0 12px"><button class="ds-tog is-active" data-t="decadal">大限 · 一生</button><button class="ds-tog" data-t="yearly">流年 · 本大限</button></div>`
       + `<div style="background:var(--paper);border:1px solid var(--rose-100);border-radius:var(--radius-md);padding:16px 10px 8px"><div id="trend-chart"></div></div>`
       + `<div style="display:flex;align-items:flex-start;gap:8px;margin:12px 2px 0"><span style="flex:none;margin-top:2px;display:inline-flex;color:var(--rose-300)">${ICON_INFO}</span><span style="font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)">這些分數只用來看走勢起伏。吉凶與建議，仍以星曜四化的命理邏輯為主。</span></div>`
@@ -426,7 +426,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
       + `<p style="font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:8px 0 0;max-width:34em">每一宮的天干都會引動祿、權、科、忌，再飛入相關星曜所在的宮位。化星回到本宮，就叫「自化」。</p></div>`
       + sihuaLegend()
       + `<div class="ds-flight-list" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">${cards}</div>`
-      + `<div style="display:flex;align-items:flex-start;gap:8px;margin:12px 2px 0"><span style="flex:none;margin-top:2px;display:inline-flex;color:var(--rose-300)">${ICON_INFO}</span><span style="font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)">完整 12 宮飛星依你的命盤帶入（十干四化表與盤面生年四化同源）。</span></div>`
+      + `<div style="display:flex;align-items:flex-start;gap:8px;margin:12px 2px 0"><span style="flex:none;margin-top:2px;display:inline-flex;color:var(--rose-300)">${ICON_INFO}</span><span style="font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)">完整 12 宮飛星會依你的命盤帶入。</span></div>`
       + `<div style="margin-top:14px;background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);padding:22px 18px"><h3 style="font-family:var(--font-serif);font-size:18px;font-weight:500;color:var(--ink-900);margin:0 0 14px">四化飛星解讀</h3><div style="position:relative"><div class="interp-text loading" data-palace="sihua" style="font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.95;color:var(--ink-800);white-space:pre-wrap;margin:0">四化飛星解讀生成中…</div>${paid ? '' : '<div style="position:absolute;bottom:0;left:0;right:0;height:64px;background:linear-gradient(transparent,var(--surface-card));pointer-events:none"></div>'}</div>${paid ? '' : `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:13px 16px;background:var(--surface-tint);border:1px solid var(--rose-100);border-radius:var(--radius-md);flex-wrap:wrap;gap:12px"><div style="font-family:var(--font-serif);font-weight:300;font-size:14px;color:var(--text-secondary)">完整四化飛星解讀隨占卜完整解讀一併解鎖。</div><div style="display:flex;flex-direction:column;align-items:center;gap:8px"><a class="zf-demo-link" href="/demo/gua/#ziwei" target="_blank" rel="noopener noreferrer">先看付費版長什麼樣子</a><button class="ds-unlock-btn" data-unlock style="cursor:pointer;background:var(--accent);color:var(--text-on-accent);border:1px solid transparent;padding:11px 22px;border-radius:var(--radius-pill);font-family:var(--font-serif);font-weight:500;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm)">${ICON_LOCK_OPEN}<span>隨完整解讀解鎖 · <span data-zf-price="num">NT$199</span></span></button></div></div>`}</div>`
       + `</section>`;
     const loadNarr = () => fetchPalace(chart, 'sihua', 'natal').then((t) => renderPalaceText('sihua', t, mount));
@@ -624,18 +624,18 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
       chartData = await r.json();
       // 已存在情況也走 showResult（worker 會回 already_exists + chart）
       if (!chartData.ok && !chartData.already_exists) {
-        throw new Error(chartData.error || chartData.message || '命盤生成失敗');
+        throw new Error(chartData.error || chartData.message || '命盤沒排成功');
       }
       if (chartData.already_exists) {
         // 此使用者已有命盤，補拿 horoscope（worker 已存的 my-chart）
         const my = await fetch(`${WORKER_API}/ziwei-my-chart`, { headers: authHeaders() }).then((x) => x.json());
         // 2026-09-30（廣告前全站掃描）：補拿失敗（401／tokeninfo 暫時錯誤）原本照樣 showResult，chart 是 undefined → 結果區整片空白
         // → 沒拿到命盤就丟進下面的 catch → showError（表單留著）
-        if (!my.ok || !my.exists || !my.chart) throw new Error(my.error || '無法讀取命盤');
+        if (!my.ok || !my.exists || !my.chart) throw new Error(my.error || '命盤讀不到');
         chartData = my;
       }
     } catch (err: any) {
-      showError(err.message || '無法連線到伺服器');
+      showError(err.message || '連不上網路，等一下再試');
       setLoading(false);
       return;
     }
@@ -737,7 +737,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
       target.innerHTML =
         '<div class="auth-fb">' +
           '<p class="auth-fb-t">這個瀏覽器不支援 Google 登入</p>' +
-          '<p class="auth-fb-d">請點右上角「⋯」選「在瀏覽器開啟」，用 Safari 或 Chrome 進來就可以登入了。</p>' +
+          '<p class="auth-fb-d">請點右上角「⋯」選「在瀏覽器開啟」，用 Safari 或 Chrome 打開就能登入。</p>' +
           '<button type="button" class="auth-fb-btn" id="ziweiCopy">複製網址</button>' +
           (/Android/i.test(navigator.userAgent)
             ? '<a class="auth-fb-btn" href="intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end">用 Chrome 開啟</a>'
@@ -786,7 +786,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     try {
       const r = await fetch(`${WORKER_API}/ziwei-my-chart`, { headers: authHeaders() });
       const data = await r.json();
-      if (!data.ok) throw new Error(data.error || '無法讀取命盤');
+      if (!data.ok) throw new Error(data.error || '命盤讀不到');
       if (data.exists) {
         showResult(data);
       } else {
@@ -795,7 +795,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
         prefillName();
       }
     } catch (err: any) {
-      showError(err.message || '無法連線');
+      showError(err.message || '連不上網路，等一下再試');
     }
   }
   bootstrap();

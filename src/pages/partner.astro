@@ -444,7 +444,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
           .then(function (d) { if (!d || !d.success) throw 'bad'; me = d; if (me.partner) me.needs_payout_info = !!(me.partner.needs_payout_info); render(); })
           .catch(function (e) {
             if (e === 'auth') { expired(); return; }
-            state('warning-circle', '暫時讀不到資料，請稍後再回來看看。');
+            state('warning-circle', '暫時讀不到資料，等一下再回來看看。');
           });
       }
       /* 申請表 */

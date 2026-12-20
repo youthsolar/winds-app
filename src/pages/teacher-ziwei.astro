@@ -28,7 +28,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     <section class="auth-gate" id="auth-gate" hidden>
       <div class="auth-card">
         <h2>請輸入老師密碼</h2>
-        <p class="auth-desc">此為老師專用排盤工具，需要密碼才能使用。<br/>密碼由負責人提供，請勿外流。</p>
+        <p class="auth-desc">老師專用的排盤工具，要密碼才能用。<br/>密碼由負責人提供，請勿外流。</p>
         <form id="pwd-form" style="display:flex;flex-direction:column;gap:12px;margin-top:6px">
           <!-- 2026-09-30（廣告前全站掃描）：inline 15px 小於 16px，iPhone Safari 點進去會整頁自動放大、進表單後不縮回 → 改 16px（同頁 .ziwei-form input） -->
           <input type="text" name="username" autocomplete="username" value="找風 老師排盤" hidden />   <!-- 2026-11-25 Jeffery：讓瀏覽器記密碼；帳號名分開存，才不會跟 CRM 的密碼互蓋 -->
@@ -46,7 +46,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     </section>
 
     <section class="form-section" id="form-section" hidden>
-      <p class="form-warning">輸入客人的西元生日、時辰、性別即可排盤。此工具不留存資料、可重複為不同客人排盤。</p>
+      <p class="form-warning">輸入客人的西元生日、時辰、性別就能排盤。這個工具不存資料，可以幫不同客人一直排。</p>
       <form id="ziwei-form" class="ziwei-form">
         <div class="row">
           <label for="name">姓名（選填）</label>
@@ -120,15 +120,15 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
             <select id="longitude" name="longitude">
             <option value="">— 不用校正（台灣出生選這個）—</option>
             <option value="121.5">台北 121.5°E</option>
-            <option value="116.4">北京 116.4°E（-14 min）</option>
-            <option value="114.1">香港 114.1°E（-24 min）</option>
-            <option value="139.7">東京 139.7°E（+19 min）</option>
+            <option value="116.4">北京 116.4°E（-14 分鐘）</option>
+            <option value="114.1">香港 114.1°E（-24 分鐘）</option>
+            <option value="139.7">東京 139.7°E（+19 分鐘）</option>
             <!-- 2026-10-01（廣告前全站掃描）：拿掉「新加坡」：後端以經度就近取整推時區（UTC+7），新加坡實際用 UTC+8，校正差一小時會跨時辰；LINE 內頁本來就沒有這個選項 -->
-            <option value="-122.4">舊金山 -122.4°E（-10 min）</option>
-            <option value="-123.1">溫哥華 -123.1°E（-12 min）</option>
-            <option value="-118.2">洛杉磯 -118.2°E（+7 min）</option>
-            <option value="-73.9">紐約 -73.9°E（+4 min）</option>
-            <option value="-0.1">倫敦 -0.1°E（-0.4 min）</option>
+            <option value="-122.4">舊金山 -122.4°E（-10 分鐘）</option>
+            <option value="-123.1">溫哥華 -123.1°E（-12 分鐘）</option>
+            <option value="-118.2">洛杉磯 -118.2°E（+7 分鐘）</option>
+            <option value="-73.9">紐約 -73.9°E（+4 分鐘）</option>
+            <option value="-0.1">倫敦 -0.1°E（-0.4 分鐘）</option>
             </select>
             <i class="ph-bold ph-caret-down caret"></i>
           </div>
@@ -288,10 +288,10 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     mount.innerHTML = `<section class="ds-trend" style="margin-top:34px;max-width:760px;margin-left:auto;margin-right:auto">`
       + `<div class="ds-heading" style="margin-bottom:18px"><span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-press)"><span style="width:6px;height:6px;border-radius:999px;background:var(--accent);flex:none"></span>紫微斗數 · 進階盤法</span>`
       + `<h2 style="font-family:var(--font-serif);font-size:24px;font-weight:500;color:var(--ink-900);margin:10px 0 0;line-height:1.3">運勢走勢</h2>`
-      + `<p style="font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:8px 0 0;max-width:34em">大限為十年一運、流年為單一年。走勢分數由星曜廟旺與該運四化推算，僅作輔助參考——實際吉凶以星曜四化的命理邏輯為主。</p></div>`
+      + `<p style="font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:8px 0 0;max-width:34em">大限看十年，流年看一年。分數依星曜廟旺和該運四化推算。</p></div>`
       + `<div class="ds-trend-toggle" style="display:flex;gap:8px;justify-content:center;margin:18px 0 12px"><button class="ds-tog is-active" data-t="decadal">大限 · 一生</button><button class="ds-tog" data-t="yearly">流年 · 本大限</button></div>`
       + `<div style="background:var(--paper);border:1px solid var(--rose-100);border-radius:var(--radius-md);padding:16px 10px 8px"><div id="trend-chart"></div></div>`
-      + `<div style="display:flex;align-items:flex-start;gap:8px;margin:12px 2px 0"><span style="flex:none;margin-top:2px;display:inline-flex;color:var(--rose-300)">${ICON_INFO}</span><span style="font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)">分數僅為走勢的輔助呈現，幫你看出起伏的節奏；實際的吉凶與建議，以星曜四化的命理邏輯為主。</span></div>`
+      + `<div style="display:flex;align-items:flex-start;gap:8px;margin:12px 2px 0"><span style="flex:none;margin-top:2px;display:inline-flex;color:var(--rose-300)">${ICON_INFO}</span><span style="font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)">這些分數只用來看走勢起伏。吉凶與建議，仍以星曜四化的命理邏輯為主。</span></div>`
       + `<div style="margin-top:14px;background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);padding:22px 18px"><h3 style="font-family:var(--font-serif);font-size:18px;font-weight:500;color:var(--ink-900);margin:0 0 14px">走勢總述</h3><div style="position:relative"><div class="interp-text loading" data-palace="trend" style="font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.95;color:var(--ink-800);white-space:pre-wrap;margin:0">走勢總述生成中…</div>${paid ? '' : '<div style="position:absolute;bottom:0;left:0;right:0;height:64px;background:linear-gradient(transparent,var(--surface-card));pointer-events:none"></div>'}</div>${paid ? '' : `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:13px 16px;background:var(--surface-tint);border:1px solid var(--rose-100);border-radius:var(--radius-md);flex-wrap:wrap;gap:12px"><div style="font-family:var(--font-serif);font-weight:300;font-size:14px;color:var(--text-secondary)">完整走勢總述隨占卜完整解讀一併解鎖。</div><button class="ds-unlock-btn" data-unlock style="cursor:pointer;background:var(--accent);color:var(--text-on-accent);border:1px solid transparent;padding:11px 22px;border-radius:var(--radius-pill);font-family:var(--font-serif);font-weight:500;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm)">${ICON_LOCK_OPEN}<span>隨完整解讀解鎖 · <span data-zf-price="num">NT$199</span></span></button></div>`}</div>`
       + `</section>`;
     const box = mount.querySelector('#trend-chart') as HTMLElement;
@@ -335,10 +335,10 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     mount.innerHTML = `<section class="ds-sihua" style="margin-top:34px;max-width:760px;margin-left:auto;margin-right:auto">`
       + `<div class="ds-heading" style="margin-bottom:18px"><span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-press)"><span style="width:6px;height:6px;border-radius:999px;background:var(--accent);flex:none"></span>紫微斗數 · 進階盤法</span>`
       + `<h2 style="font-family:var(--font-serif);font-size:24px;font-weight:500;color:var(--ink-900);margin:10px 0 0;line-height:1.3">四化飛星</h2>`
-      + `<p style="font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:8px 0 0;max-width:34em">每一宮的天干各自引動祿、權、科、忌，飛入被引動星所在的宮位——呈現宮與宮之間主動的能量牽引；化星落回本宮即為「自化」。</p></div>`
+      + `<p style="font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:8px 0 0;max-width:34em">每一宮的天干都會引動祿、權、科、忌，再飛入相關星曜所在的宮位。化星回到本宮，就叫「自化」。</p></div>`
       + sihuaLegend()
       + `<div class="ds-flight-list" style="margin-top:14px;display:flex;flex-direction:column;gap:10px">${cards}</div>`
-      + `<div style="display:flex;align-items:flex-start;gap:8px;margin:12px 2px 0"><span style="flex:none;margin-top:2px;display:inline-flex;color:var(--rose-300)">${ICON_INFO}</span><span style="font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)">完整 12 宮飛星依你的命盤帶入（十干四化表與盤面生年四化同源）。</span></div>`
+      + `<div style="display:flex;align-items:flex-start;gap:8px;margin:12px 2px 0"><span style="flex:none;margin-top:2px;display:inline-flex;color:var(--rose-300)">${ICON_INFO}</span><span style="font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)">完整 12 宮飛星會依命盤帶入。</span></div>`
       + `<div style="margin-top:14px;background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-xs);padding:22px 18px"><h3 style="font-family:var(--font-serif);font-size:18px;font-weight:500;color:var(--ink-900);margin:0 0 14px">四化飛星解讀</h3><div style="position:relative"><div class="interp-text loading" data-palace="sihua" style="font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.95;color:var(--ink-800);white-space:pre-wrap;margin:0">四化飛星解讀生成中…</div>${paid ? '' : '<div style="position:absolute;bottom:0;left:0;right:0;height:64px;background:linear-gradient(transparent,var(--surface-card));pointer-events:none"></div>'}</div>${paid ? '' : `<div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:13px 16px;background:var(--surface-tint);border:1px solid var(--rose-100);border-radius:var(--radius-md);flex-wrap:wrap;gap:12px"><div style="font-family:var(--font-serif);font-weight:300;font-size:14px;color:var(--text-secondary)">完整四化飛星解讀隨占卜完整解讀一併解鎖。</div><button class="ds-unlock-btn" data-unlock style="cursor:pointer;background:var(--accent);color:var(--text-on-accent);border:1px solid transparent;padding:11px 22px;border-radius:var(--radius-pill);font-family:var(--font-serif);font-weight:500;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm)">${ICON_LOCK_OPEN}<span>隨完整解讀解鎖 · <span data-zf-price="num">NT$199</span></span></button></div>`}</div>`
       + `</section>`;
     // 2026-09-28（Codex 體檢）：mount 跨客人共用——addEventListener 每位客人多掛一個（重試會替歷史客人送請求），
@@ -519,10 +519,10 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
       }
       chartData = await r.json();
       if (!chartData.ok) {
-        throw new Error(chartData.error || chartData.message || '命盤生成失敗');
+        throw new Error(chartData.error || chartData.message || '命盤沒排成功');
       }
     } catch (err: any) {
-      showError(err.message || '無法連線到伺服器');
+      showError(err.message || '連不上網路，等一下再試');
       setLoading(false);
       return;
     }
