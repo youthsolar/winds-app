@@ -165,7 +165,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         /* 2026-10-18（發片前走查 Astra 必改 #3）：這個瀏覽器存不了登入資料（無痕、擋網站資料），跳回去還是沒登入、又被帶回來，一直繞圈 → 存不進就停在這裡講清楚 */
         if (!ok) { if (hint) { hint.textContent = '這個瀏覽器存不了登入資料。請改用 Safari 或 Chrome 打開，或用領取信裡的連結回到你的卦。'; hint.hidden = false; } return; }
         if (hint) hint.hidden = false;
-        if (window.WindsLine && dest === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(dest);
+        /* 2026-12-22 主站 30 天登入：等 30 天登入開好再跳（最多 2.5 秒；開不成照舊） */
+        var go = function () { if (window.WindsLine && dest === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(dest); };
+        if (window.WindsLine && WindsLine.settle) WindsLine.settle().then(go, go); else go();
       }
       /* 2026-09-27：原本 init() 每 150ms 無限重試，3.5 秒後就算已經換成外開引導也不會停；
          Google SDK 若很晚才載入（或永遠被擋），init() 會把引導清掉、換回一顆在這個瀏覽器按不動的

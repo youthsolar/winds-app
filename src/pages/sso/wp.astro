@@ -18,6 +18,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
+  <script is:inline src="/assets/session-keep.js?v=1"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <title>登入 · 找風問幸福</title>
@@ -156,7 +157,11 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         if (tx.lg > 2 || !save()) { fail('retry'); return; }   /* 登入頁跳回來還是認不得人：不再繞圈 */
         location.replace('/login?return=%2Fsso%2Fwp&sso=1');
       }
+      /* 2026-12-22 主站 30 天登入：憑證過期但這台瀏覽器有 30 天登入 → 先換一張通行證再認人（session-keep.js；換不到就照舊） */
       function whoami() {
+        if (window.WindsSession && WindsSession.ensure) WindsSession.ensure().then(whoamiNow, whoamiNow); else whoamiNow();
+      }
+      function whoamiNow() {
         var list = candidates();
         (function next(i) {
           if (i >= list.length) { toLogin(); return; }

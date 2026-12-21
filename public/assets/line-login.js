@@ -168,6 +168,13 @@
      可是前一位的 Google 憑證約 1 小時就過期、很多頁一開就刪掉 → 共用電腦隔一陣子換人時認不出換人、前一位的資料全留著。
      已合併帳號的同一人換用另一種登入會被當成換人（跟 WP 旗標同一個已接受的代價）。登出會清掉所有 winds_，下一位就沒有比對對象、也不用清 */
   var WHO = 'winds_last_who';
+  var pendingStart = null;
+  /* 等 30 天登入開好（成功失敗都算）；最多等 2.5 秒，開不成就照舊一小時登入，不擋客人 */
+  function settle() {
+    var p = pendingStart;
+    if (!p) return Promise.resolve();
+    return new Promise(function (res) { var t = setTimeout(res, 2500); p.then(function () { clearTimeout(t); res(); }, function () { clearTimeout(t); res(); }); });
+  }
   function afterLogin(kind, idToken, ret, mode) {
     var hadWp = get(WP_SSO);
     var alias = aliasOf(kind, idToken);
@@ -181,6 +188,7 @@
         /* 'stay'：頁面流程進行中，本機還有這次的卦／分潤來源／信件憑證（winds_ff_*、winds_partner_pk、winds_edm_token…），全清會打斷 →
            只拿掉前一位的另一種登入憑證（Q2：不然 WP〔用 LINE 登入〕會拿前一位的 LINE 憑證）；同種憑證下面直接蓋掉 */
         localStorage.removeItem(other);
+        localStorage.removeItem('winds_sess');   // 2026-12-22 主站 30 天登入：前一位的記號（新的人登入成功會重開一個，舊的在後端被換掉）
         if (other === TOKEN) localStorage.removeItem(FRIEND);
         localStorage.removeItem('winds_teacher_secret'); localStorage.removeItem('winds_teacher_acct');   // 共用電腦：前一位老師的記號不留給下一位
         /* 2026-11-04 雲端審查必改 2：前一位填過的聯絡資料（winds_contact）、信箱驗證憑證（winds_ev）、上一卦（winds_ff_*）也要清，
@@ -201,6 +209,9 @@
     } catch (e) {}
     try { setRequired(mine, idToken); } catch (e) { if (hadWp) set(WP_SSO, hadWp); throw e; }
     if (alias) set(WHO, alias);
+    /* 2026-12-22 主站 30 天登入（session-keep.js）：用剛拿到的真憑證開 30 天登入；要跳頁的呼叫端先等 settle()（最多 2.5 秒）再跳 */
+    pendingStart = null;
+    try { if (window.WindsSession && WindsSession.start) pendingStart = WindsSession.start(kind, idToken); } catch (e) { pendingStart = null; }
     var noBounce = mode === true || mode === 'stay' || isSsoReturn(ret);
     var wpOther = !!hadWp && hadWp !== alias;
     if (hadWp) set(WP_SSO, hadWp);
@@ -241,7 +252,7 @@
         var dest;
         try { dest = afterLogin('line', d.id_token, ret); } catch (e) { del(TOKEN); throw { kind: 'storage', ret: ret }; }
         saveFriend(typeof d.friend === 'boolean' ? d.friend : null);
-        return dest;
+        return settle().then(function () { return dest; });
       }, function () { throw { kind: 'exchange', ret: ret }; });
   }
 
@@ -288,5 +299,5 @@
     (document.body || document.documentElement).appendChild(a); a.click();
   }
 
-  window.WindsLine = { start: start, startBind: startBind, session: session, friend: friend, finish: finish, safeReturn: safeReturn, mountFriend: mountFriend, afterLogin: afterLogin, aliasOf: aliasOf, goWpLogout: goWpLogout, WP_LOGOUT: WP_LOGOUT };
+  window.WindsLine = { start: start, startBind: startBind, session: session, friend: friend, finish: finish, safeReturn: safeReturn, mountFriend: mountFriend, afterLogin: afterLogin, settle: settle, aliasOf: aliasOf, goWpLogout: goWpLogout, WP_LOGOUT: WP_LOGOUT };
 })();
