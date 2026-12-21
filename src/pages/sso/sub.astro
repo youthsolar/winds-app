@@ -24,6 +24,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   <title>登入 · 找風問幸福</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="/fonts/5.3.1/serif-block.css" rel="stylesheet" />
+  <script is:inline src="/assets/gender-ask.js?v=1"></script>
   <style>
     html,body{margin:0;background:var(--surface-page);}
     .sw-wrap{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:64px 32px;box-sizing:border-box;background:var(--surface-page);color:var(--text-primary);font-family:var(--font-serif);}
@@ -94,7 +95,15 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         location.replace('/login?return=%2Fsso%2Fsub');
       }
       var list = candidates();
-      (function next(i) {
+      /* 2026-12-21 老師：登入時資料缺性別，請他補填一次（gender-ask.js；3.5 秒問不到就直接放行，不卡登入）。
+         有登入憑證才問；沒有的話先去登入頁，登完回來這裡時再問。 */
+      function go() { waiting(); next(0); }
+      if (list.length && window.ZFGenderAsk) {
+        window.ZFGenderAsk.inline(card, SITES[tx.site].name).then(go, go);
+      } else {
+        next(0);
+      }
+      function next(i) {
         if (i >= list.length) { toLogin(); return; }
         fetch(API + '/sub-sso/code', {
           method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, list[i].headers),
@@ -113,7 +122,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
           if (st === 429) { fail('試太多次了，請一分鐘後再試。'); return; }
           fail('系統有點忙，等一下再試一次。');
         }, function () { fail('網路不太穩，等一下再試一次。'); });
-      })(0);
+      }
     })();
   </script>
 </body>
