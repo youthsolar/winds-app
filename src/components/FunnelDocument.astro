@@ -394,6 +394,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .tal5-grid>.tal5:last-child:nth-child(5n+1){grid-column:1/-1;justify-self:center;width:calc((100% - 56px)/5)} /* 10/18 Jeffery 拍板＋DS RpTalis：最後一排只剩一張（塔羅單張）→ 置中、卡寬一格寬、卡下小字不斷行 */
     .tal5-grid>.tal5:last-child:nth-child(5n+1) :is(.nm,.ln){white-space:nowrap;width:max-content;max-width:calc(500% + 56px);position:relative;left:50%;transform:translateX(-50%)}
     @media(max-width:760px){.tal5-grid>.tal5:last-child:nth-child(5n+1){grid-column:auto;justify-self:stretch;width:auto}.tal5-grid>.tal5:last-child:nth-child(5n+1) :is(.nm,.ln){white-space:normal;width:auto;max-width:none;left:auto;transform:none}.tal5-grid>.tal5:last-child:nth-child(2n+1){grid-column:1/-1;justify-self:center;width:calc((100% - 12px)/2)}.tal5-grid>.tal5:last-child:nth-child(2n+1) :is(.nm,.ln){white-space:nowrap;width:max-content;max-width:calc(200% + 12px);position:relative;left:50%;transform:translateX(-50%)}}
+    .tal5.paid .tframe{aspect-ratio:393/852} /* 12/21 付費清晰五符卡是手機比例 1179×2556（同 LIFF #268）；原 9:16 會切掉上下兩條資訊條 */
     .tal5 .nm{font-family:var(--font-serif);font-size:14px;font-weight:500;color:var(--ink-900);text-align:center;margin-top:9px}
     .tal5 .ln{font-family:var(--font-serif);font-weight:300;font-size:12px;line-height:1.55;color:var(--text-secondary);text-align:center;margin-top:2px}
 
@@ -1937,8 +1938,10 @@ function hexCardHero(paid){
   /* 免費卦符卡（2026-09-09 拍板「卦符免費給、押 7 天」）：未付款也直接給清楚的卦符卡，後端出圖、卡面自帶落款與到期日；過期後後端回過期態 */
   /* 2026-09-20 Jeffery 拍板：付費後也用同一張卦符卡（後端出付費態：底下寫「法效期間 · M/D 止」、不會過期），1 卦＋5 符六張同一套 */
   var HC=(R.hexCard&&R.hexCard.url)?R.hexCard:null;
+  /* 12/21：付費卦符卡有亮暗兩版，深色模式帶 theme=dark（LINE 推播、分享縮圖照舊亮色） */
+  var HCU=HC?(HC.url+((HC.paid&&window.ZFTheme&&ZFTheme.isDark())?(HC.url.indexOf('?')<0?'?':'&')+'theme=dark':'')):'';
   var inner=HC
-    ? '<img src="'+esc(HC.url)+'" alt="'+esc(R.hexName||'')+' 卦符" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">'
+    ? '<img src="'+esc(HCU)+'" alt="'+esc(R.hexName||'')+' 卦符" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">'
     : R.talismanImg
     ? '<img src="'+esc(R.talismanImg)+'" draggable="false" oncontextmenu="return false;" class="'+(paid?'':'blurred')+'" style="width:100%;height:100%;object-fit:cover">'
     : '<div class="'+(paid?'':'blurred')+'" style="width:100%;height:100%">'+fulu('䷀',R.hexName||'靈符',true)+'</div>';
@@ -1951,7 +1954,7 @@ function hexCardHero(paid){
     ((paid||HC)?'':'<div class="fog"><span class="lk">'+ic("lock-simple","thin")+'</span><span class="cap">這張靈符是風易揚老師親手畫的。解鎖後就能看清楚。</span></div>')+
     '</div>'+
     '<div class="tal-caption">'+ic("device-mobile")+'<span style="text-align:center">'+(HC?(HC.expired?'這一卦已過期，重新起一卦':HC.paid?'法效期間 · '+esc(HC.valid_until_label)+' 止<br>長按存成手機桌布':(LOVE||HOME)?'這張卦符由風易揚老師親手畫，<span style="white-space:nowrap">存成手機桌布陪你改善炁場，</span><span style="white-space:nowrap">使用期限至 '+esc(HC.valid_until_label)+'。</span>':'<span style="white-space:nowrap">讓這張卦符陪你改善炁場，</span><span style="white-space:nowrap">手機桌布放滿七天</span><br><span style="white-space:nowrap">'+esc(HC.valid_until_label)+' 前有效 · </span><span style="white-space:nowrap">長按存成手機桌布</span>'):(paid?'長按存成手機桌布 · 9:16':'手機桌布 · 9:16'))+'</span></div>'+
-    ((HC&&!HC.expired)?'<div style="text-align:center;margin-top:10px"><a class="zf-btn secondary sm" href="'+esc(HC.url)+'" target="_blank" rel="noopener">'+ic("download-simple")+'存這張卦符</a></div>':'')+'</div>'+
+    ((HC&&!HC.expired)?'<div style="text-align:center;margin-top:10px"><a class="zf-btn secondary sm" href="'+esc(HCU)+'" target="_blank" rel="noopener">'+ic("download-simple")+'存這張卦符</a></div>':'')+'</div>'+
     /* 2026-10-06 Jeffery 選項卡：有命卦的紀錄，這張卡是運卦 → 寫明「此刻的運卦」；舊紀錄照舊 */
     '<div class="hexcol"><span class="hex-name">'+((R.tian||R.tianPending)?'此刻的運卦，是':'這次的卦，是')+'<span style="white-space:nowrap">「'+esc(R.hexName||'')+'」</span></span>'+
     (guaSym?'<p class="hex-read" style="font-size:24px;letter-spacing:6px;color:var(--accent-press);margin:10px 0 0">'+guaSym+'</p>':'')+
@@ -1964,6 +1967,9 @@ function hexCardHero(paid){
     '</div>';
   return h;
 }
+/* 12/21：付費五符卡有亮暗兩版，深色模式帶 theme=dark；切換主題時換圖 */
+function fuThemed(u){return u+((window.ZFTheme&&ZFTheme.isDark())?(u.indexOf('?')<0?'?':'&')+'theme=dark':'')}
+window.addEventListener('zf-theme-change',function(){document.querySelectorAll('img[data-fu]').forEach(function(i){i.src=fuThemed(i.getAttribute('data-fu'))})});
 function hexTalismans(paid){
   var R=STATE.result||{};
   var SOLAR=R.jieqi?{next:R.jieqi.next,date:R.jieqi.next_date,line:PH_SOLAR.line,seq:R.jieqi.seq||[]}:PH_SOLAR;
@@ -1993,7 +1999,7 @@ function hexTalismans(paid){
       var ua=(paid&&F)?unlockAt(F,step):null;   /* 10/22 Astra：改節氣規則（10/18 23:00）前付款的第 2 張以後實際開的時刻不同，只寫「已開」不寫日期；10/18：照真正節氣開——這張哪個節氣、什麼時候開 */
       var showReal=(!paid&&c.available&&c.blur_url);
       var inner=showClear
-        ? '<img src="'+esc(STATE.fullCardBase?STATE.fullCardBase+"/"+step:WORKER_API+"/card-image/"+tok+"/"+step)+'?v='+Date.now()+'" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in" onclick="window.open(this.src,\'_blank\')">'
+        ? '<img data-fu="'+esc(STATE.fullCardBase?STATE.fullCardBase+"/"+step:WORKER_API+"/card-image/"+tok+"/"+step)+'?v='+Date.now()+'" src="'+esc(fuThemed((STATE.fullCardBase?STATE.fullCardBase+"/"+step:WORKER_API+"/card-image/"+tok+"/"+step)+'?v='+Date.now()))+'" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in" onclick="window.open(this.src,\'_blank\')">'
         : showReal
         ? '<img src="'+esc(c.blur_url)+'" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false;" style="width:100%;height:100%;object-fit:cover">'
         : '<div class="blurred" style="width:100%;height:100%">'+fulu(String(el).slice(0,1),el)+'</div>';
@@ -2001,7 +2007,7 @@ function hexTalismans(paid){
       if(!paid)fog='<div class="fog"><span class="lk">'+ic("lock-simple","thin")+'</span></div>';
       else if(!showClear)fog='<div class="fog"><span class="lk">'+ic("lock-simple","thin")+'</span>'+
         (days!=null?'<span class="fu-wait">'+(days>0?(ua&&ua.jq?esc(ua.jq)+'開':'節氣到時自動開'):'節氣到了，重新整理就開')+'</span>':'')+'</div>';
-      return '<div class="tal5"><div style="position:relative">'+tframe(inner,false,EL_GLOW[String(el).slice(0,1)])+fog+'</div>'+
+      return '<div class="tal5'+(paid?' paid':'')+'"><div style="position:relative">'+tframe(inner,false,EL_GLOW[String(el).slice(0,1)])+fog+'</div>'+
         '<div class="nm">'+(ua&&ua.jq?esc(ua.jq):(SOLAR.seq[i]||SOLAR.next))+(el?' · '+esc(el):'')+'</div>'+
         (paid?'<div class="nm" style="margin-top:2px;color:var(--text-muted)">'+(showClear?((LOVE||HOME)&&ua&&ua.t<=Date.now()+SRV_SKEW&&(step===1||Date.parse(String(F.paid_at||F.purchased_at||'').replace(' ','T')+(/Z|[+-]\d\d:?\d\d$/.test(String(F.paid_at||F.purchased_at||''))?'':'Z'))>=Date.parse('2026-10-18T23:00:00+08:00'))?mdTW(ua.t)+' 已開':'已開'):unlockLabel(F,step))+'</div>':'')+'</div>';
     }).join("")+'</div>';
