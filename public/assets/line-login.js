@@ -175,7 +175,8 @@
     if (!p) return Promise.resolve();
     return new Promise(function (res) { var t = setTimeout(res, 2500); p.then(function () { clearTimeout(t); res(); }, function () { clearTimeout(t); res(); }); });
   }
-  function afterLogin(kind, idToken, ret, mode) {
+  /* 第 5 個參數 opts.adopt：Facebook 登入時後端已經開好 30 天登入（回應整包），記下就好，不再呼叫 start（2026-12-22） */
+  function afterLogin(kind, idToken, ret, mode, opts) {
     var hadWp = get(WP_SSO);
     var alias = aliasOf(kind, idToken);
     var mine = kind === 'line' ? TOKEN : GTOKEN, other = kind === 'line' ? GTOKEN : TOKEN;
@@ -211,7 +212,10 @@
     if (alias) set(WHO, alias);
     /* 2026-12-22 主站 30 天登入（session-keep.js）：用剛拿到的真憑證開 30 天登入；要跳頁的呼叫端先等 settle()（最多 2.5 秒）再跳 */
     pendingStart = null;
-    try { if (window.WindsSession && WindsSession.start) pendingStart = WindsSession.start(kind, idToken); } catch (e) { pendingStart = null; }
+    try {
+      if (opts && opts.adopt && window.WindsSession && WindsSession.adopt) pendingStart = WindsSession.adopt(opts.adopt);
+      else if (window.WindsSession && WindsSession.start) pendingStart = WindsSession.start(kind, idToken);
+    } catch (e) { pendingStart = null; }
     var noBounce = mode === true || mode === 'stay' || isSsoReturn(ret);
     var wpOther = !!hadWp && hadWp !== alias;
     if (hadWp) set(WP_SSO, hadWp);

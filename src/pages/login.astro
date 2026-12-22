@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FacebookLoginButton from '../components/FacebookLoginButton.astro';
 ---
 <BaseLayout
   title="登入 · 找風問幸福"
@@ -16,6 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <div class="lg-btns">
           <div id="lgGoogle" class="lg-gmount" aria-label="使用 Google 登入"></div>
           <a class="zf-line-btn md" id="lgLine" href="/auth/line-start?return=/account"><span class="ic"><img src="/assets/line-btn-base.png" alt="" width="32" height="32"></span><span class="tx">用 LINE 登入</span></a>
+          <FacebookLoginButton size="md" id="lgFb" ret="/account" />
         </div>
         <p class="lg-open"><a class="zf-text-link" id="lgLiff" href="https://liff.line.me/2009168674-G2KqF3Jv"><i class="ph ph-arrow-square-out"></i>用 LINE 打開占卜</a></p>
         <p class="lg-hint" id="lgHint" hidden><span class="lg-spinner"></span>正在前往 Google…</p>
@@ -64,6 +66,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </style>
 
   <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline src="/assets/fb-login.js?v=1"></script>
   <script is:inline src="https://accounts.google.com/gsi/client" async defer></script>
   <script is:inline>
     (function () {
@@ -150,6 +153,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       (function () {
         var a = document.getElementById('lgLine');
         try { if (a && window.WindsLine) a.setAttribute('href', '/auth/line-start?return=' + encodeURIComponent(WindsLine.safeReturn((function (u) { return u.pathname + u.search; })(new URL(ret()))))); } catch (e) {}
+        /* 2026-12-22 Facebook 登入：同一個回去頁（fb-login.js 開鈕時讀 data-return）；鈕出現了才把說明字改成三種都可以 */
+        var f = document.getElementById('lgFb');
+        try { if (f && window.WindsLine) f.setAttribute('data-return', WindsLine.safeReturn((function (u) { return u.pathname + u.search; })(new URL(ret())))); } catch (e) {}
+        window.addEventListener('winds:fb-ready', function () {
+          var sub = document.querySelector('.lg-sub'); if (!sub) return;
+          sub.textContent = sub.textContent.replace('LINE 或 Google 都可以', 'LINE、Google、Facebook 都可以').replace('用 LINE 或 Google 帳戶登入', '用 LINE、Google 或 Facebook 帳戶登入');
+        });
       })();
       function onCredential(resp) {
         if (!resp || !resp.credential) return;

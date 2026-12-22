@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FacebookAuthCard from '../../components/FacebookAuthCard.astro';
+/* Facebook 登入回來的過場頁（2026-12-22）。客人在 Facebook 按完同意會回到這裡：
+   已經綁過 Gmail → 換好通行證就跳回原頁；第一次用 Facebook 登入 → 留一個 Gmail、收驗證碼（信箱驗證視窗 email-verify.js），驗完再登入。
+   noTracking：網址帶 Facebook 給的 code，不載 GA／Pixel、不送 Referer。 */
+---
+<BaseLayout title="Facebook 登入 · 找風問幸福" description="用 Facebook 登入找風問幸福。" noindex={true} noTracking={true}>
+  <FacebookAuthCard busyTitle="正在用 Facebook 登入…" busyBody="馬上就好。" />
+  <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline src="/assets/fb-login.js?v=1"></script>
+  <script is:inline src="/assets/email-verify.js?v=5"></script>
+  <script is:inline>
+    (function () {
+      if (!window.WindsLine || !window.WindsFacebook) { fcShow('noscript'); return; }
+      var params = new URLSearchParams(location.search);
+      /* ?fbpreview=1：只給排版截圖看「留 Gmail」這一步，送出不會寄信 */
+      if (WindsFacebook.preview) {
+        fcShow('email', '/account');
+        var pi = document.querySelector('.fc-email'); if (pi) pi.value = 'name@gmail.com';
+        var pf = document.querySelector('.fc-form'); if (pf) pf.addEventListener('submit', function (e) { e.preventDefault(); });
+        return;
+      }
+      /* code 不要留在網址列與瀏覽紀錄裡 */
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      function go(dest) { if (dest === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(dest); }
+      function fail(e) {
+        var k = e && e.kind;
+        fcShow(k === 'cancel' ? 'cancel' : k === 'storage' ? 'storage' : k === 'off' ? 'off' : k === 'expired' ? 'expired' : 'fail', e && e.ret);
+      }
+      WindsFacebook.finish(params).then(function (r) {
+        if (r.kind === 'done') return go(r.dest);
+        askEmail(r);
+      }, fail);
+
+      /* 第一次用 Facebook 登入：留 Gmail → 收碼 → 換登入 */
+      function askEmail(r) {
+        fcShow('email', r.ret);
+        var form = document.querySelector('.fc-form'), inp = document.querySelector('.fc-email'), err = document.querySelector('.fc-err'), btn = document.querySelector('.fc-send');
+        var field = inp.closest('.zf-field'), HINT = err.textContent;
+        if (r.hint) inp.value = r.hint;
+        function warn(t) { field.classList.add('invalid'); err.textContent = t; }
+        inp.addEventListener('input', function () { field.classList.remove('invalid'); err.textContent = HINT; });
+        /* 這個瀏覽器 25 分鐘內剛驗過同一個 Gmail（例如等太久重來一次）就不用再收碼；更早的一律重收（後端只認 30 分鐘內驗的） */
+        function freshToken(email) {
+          try {
+            var m = JSON.parse(localStorage.getItem('winds_ev') || '{}') || {}, x = m[email];
+            if (x && x.t && x.x && Date.parse(x.x) - 30 * 864e5 > Date.now() - 25 * 6e4) return x.t;
+          } catch (e) {}
+          return '';
+        }
+        var busy = false;
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          if (busy) return;
+          var email = String(inp.value || '').trim().toLowerCase();
+          if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) { warn(/@/.test(email) ? '只收 Gmail（@gmail.com 結尾）。' : '請填你的 Gmail。'); inp.focus(); return; }
+          busy = true; btn.disabled = true;
+          var t = freshToken(email);
+          var getToken = t ? Promise.resolve(t) : (function () {
+            try { ZFEmailVerify.clear(email); } catch (e) {}
+            return ZFEmailVerify.ensure({ email: email, anon: true });
+          })();
+          getToken.then(function (tok) {
+            if (!tok) { busy = false; btn.disabled = false; return; }   // 按了取消
+            fcShow('busy', r.ret);
+            return WindsFacebook.complete(r.ticket, email, tok, r.ret).then(go, function (e) {
+              if (e && e.kind === 'unverified') { try { ZFEmailVerify.clear(email); } catch (x) {} busy = false; btn.disabled = false; fcShow('email', r.ret); warn('驗證過期了，請再收一次碼。'); return; }
+              fail(e);
+            });
+          }, function () { busy = false; btn.disabled = false; });
+        });
+        setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+      }
+    })();
+  </script>
+</BaseLayout>

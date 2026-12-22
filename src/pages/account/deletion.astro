@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CONTACT } from '../../data/legal';
+/* 資料刪除（2026-12-22，Facebook 登入上線需要）：
+   ・Meta 的「使用者資料刪除」回呼（api.winds.tw/auth/facebook/deletion）處理完會給客人一組確認碼與這一頁的網址（?code=確認碼）→ 這頁查進度。
+   ・沒帶確認碼：說明怎麼要求刪資料（Meta 後台也可以填這一頁當「資料刪除說明網址」）。 */
+---
+<BaseLayout title="刪除我的資料 · 找風問幸福" description="說明如何要求找風問幸福刪除你的資料，以及查詢刪除進度。" noindex={true}>
+  <main class="dl-wrap">
+    <div class="dl-card">
+      <div class="dl-top"><span class="zf-icon-disc dl-disc"><i class="ph-thin ph-user-circle"></i></span></div>
+      <h1 class="dl-h1" id="dlTitle">刪除我的資料</h1>
+      <div id="dlStatus" class="dl-status" hidden>
+        <p class="dl-sub" id="dlStatusText"></p>
+        <p class="dl-code">確認碼 <span id="dlCode"></span></p>
+      </div>
+      <div id="dlHow">
+        <p class="dl-sub">想刪除你在找風問幸福的資料，可以用下面兩種方式：</p>
+        <ol class="dl-list">
+          <li><b>用 Facebook 登入的人</b>：到 Facebook 的「設定與隱私 → 應用程式和網站」，移除「找風問幸福」並要求刪除資料。我們會刪除從 Facebook 拿到的資料、登出你的帳號，並給你一組確認碼。</li>
+          <li><b>其他資料</b>（占卜紀錄、預約、訂單，或用 LINE、Google 登入的帳號）：寫信到 <a class="zf-text-link" href={`mailto:${CONTACT}`}>{CONTACT}</a>，寫上你登入用的帳號或信箱，我們確認是你本人後處理。</li>
+        </ol>
+        <p class="dl-note">依法要保存的交易紀錄（例如發票、付款）會保存到期限屆滿才刪除。</p>
+      </div>
+      <p class="dl-back"><a class="zf-text-link" href="/privacy">看隱私權政策</a></p>
+    </div>
+  </main>
+
+  <style>
+    .dl-wrap{display:flex;justify-content:center;padding:96px 32px 64px;background:var(--surface-page);min-height:calc(100vh - 76px);box-sizing:border-box;}
+    .dl-card{width:100%;max-width:560px;height:max-content;box-sizing:border-box;background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:40px;}
+    .dl-card [hidden]{display:none !important;}
+    .dl-top{display:flex;justify-content:center;margin-bottom:18px;}
+    .dl-disc{width:56px;height:56px;}
+    .dl-disc i{font-size:26px;}
+    .dl-h1{margin:0;text-align:center;font-family:var(--font-serif);font-size:26px;font-weight:500;line-height:1.4;color:var(--text-primary);}
+    .dl-sub{margin:14px 0 0;font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.85;color:var(--text-secondary);}
+    .dl-status .dl-sub{text-align:center;}
+    .dl-code{margin:12px 0 0;text-align:center;font-family:var(--font-sans);font-size:13px;color:var(--text-muted);letter-spacing:.04em;}
+    .dl-code span{font-family:var(--font-mono, ui-monospace, monospace);color:var(--ink-700);}
+    .dl-list{margin:14px 0 0;padding-left:1.4em;font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.85;color:var(--text-secondary);}
+    .dl-list li+li{margin-top:10px;}
+    .dl-list b{font-weight:500;color:var(--text-primary);}
+    .dl-note{margin:16px 0 0;font-family:var(--font-sans);font-size:13px;line-height:1.8;color:var(--text-muted);}
+    .dl-back{margin:24px 0 0;text-align:center;}
+    @media (max-width:760px){
+      .dl-wrap{padding:28px 16px 40px;min-height:calc(100vh - 64px);}
+      .dl-card{padding:32px 22px;}
+      .dl-h1{font-size:23px;}
+      .dl-sub,.dl-list{font-size:15px;}
+    }
+  </style>
+  <script is:inline>
+    (function () {
+      var code = new URLSearchParams(location.search).get('code') || '';
+      if (!/^[0-9a-f]{16}$/.test(code)) return;
+      var box = document.getElementById('dlStatus'), text = document.getElementById('dlStatusText');
+      document.getElementById('dlCode').textContent = code;
+      document.getElementById('dlTitle').textContent = '你的刪除要求';
+      text.textContent = '正在查詢…'; box.hidden = false;
+      fetch('https://api.winds.tw/auth/facebook/deletion-status?code=' + code, { cache: 'no-store' })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { s: r.status, d: d }; }); })
+        .then(function (x) {
+          var d = x.d;
+          if (x.s === 404) { text.textContent = '查不到這組確認碼。確認碼保存一年，請確認有沒有打錯。'; return; }
+          if (!d || !d.ok) { text.textContent = '現在查不到，請稍後再試。'; return; }
+          if (d.status === 'done') text.textContent = '已經刪除了。從 Facebook 拿到的資料都已刪除，你的帳號也已登出。';
+          else text.textContent = '從 Facebook 拿到的資料已經刪除，帳號也已登出。你在網站還有占卜紀錄或預約，我們正在確認，有需要會寫信跟你聯絡。';
+        }, function () { text.textContent = '現在查不到，請稍後再試。'; });
+    })();
+  </script>
+</BaseLayout>

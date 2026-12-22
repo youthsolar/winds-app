@@ -8,6 +8,7 @@
  *   3. 剛登入（10 分鐘內）卻沒開成 30 天登入的（例如登入那一下網路斷了）→ 背景補開一次。後端只收 10 分鐘內剛登入的憑證，
  *      所以這次上線前就登入著的人，要等下一次用 LINE／Google 登入才開始 30 天。
  *   4. WindsSession.start(kind, idToken)：登入成功時呼叫（line-login.js afterLogin）；WindsSession.end()：登出時呼叫（nav-auth.js）。
+ *      Facebook 登入的 30 天登入後端已經開好，用 WindsSession.adopt(回應) 記下就好（fb-login.js）。
  * winds_sess（localStorage）只是「這台瀏覽器有 30 天登入、是誰的」的記號，不是秘密；登出、換人時跟其他 winds_ 一起清掉。
  * 換到的通行證要跟 winds_sess 記的、也跟這台瀏覽器最後登入的人（winds_last_who）是同一個人才收；換證期間登出或換人就不收（共用電腦防呆）。
  * 登出頁（/logout）一開就要登出，不換證。裝置時鐘跟伺服器差多少記在 winds_sess_skew，判斷快不快過期用伺服器時間。
@@ -105,6 +106,20 @@
       .then(function (ok) { schedule(); return ok; });
   }
 
+  /* 2026-12-22 Facebook 登入：後端在登入那一下就開好 30 天登入、直接給通行證（facebook-login.ts）→ 不用再 start，記下記號就好。
+     呼叫端（line-login.js afterLogin）已經把通行證存好、winds_last_who 也記成這個人 */
+  function adopt(d) {
+    if (signedOut || !d || !d.ok || d.prov !== 'google' || typeof d.alias !== 'string' || typeof d.token !== 'string') return Promise.resolve(false);
+    var p = claims(d.token);
+    if (!p || !p.sub || d.alias !== 'google:' + p.sub || get(G) !== d.token) return Promise.resolve(false);
+    var who = get(WHO);
+    if (who && who !== d.alias) return Promise.resolve(false);
+    set(HINT, d.alias);
+    noteSkew(d);
+    schedule();
+    return Promise.resolve(true);
+  }
+
   /* 頁面要用登入前呼叫：憑證還夠用就直接過；過期了但有 30 天登入就先換證 */
   function ensure() {
     if (best().ms > 120000) return Promise.resolve(true);
@@ -112,7 +127,7 @@
     return refresh();
   }
 
-  window.WindsSession = { start: start, refresh: refresh, ensure: ensure, end: end };
+  window.WindsSession = { start: start, adopt: adopt, refresh: refresh, ensure: ensure, end: end };
 
   /* ── 打開頁面時 ── */
   var b = best();

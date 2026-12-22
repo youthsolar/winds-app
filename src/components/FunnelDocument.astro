@@ -51,7 +51,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 
   <!-- 2026-10-11（Astra #6）：主題同步腳本放在所有外部樣式表之前，跟 BaseLayout 一致 -->
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
-  <script is:inline src="/assets/session-keep.js?v=1"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
+  <script is:inline src="/assets/session-keep.js?v=2"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
   <!-- 2026-10-11 Jeffery「重新整理樣式閃一下」：#root 裡的靜態版（給不跑 JavaScript 的抓取工具）會先畫一幀，render() 才換成真畫面。
        有 JavaScript 就先藏靜態版；腳本壞了 2 秒後自己現身（.ff-static 的 CSS）。 -->
   <script is:inline>document.documentElement.classList.add("ff-js");</script>
@@ -72,7 +72,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   </script>
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：結果頁也認網站 LINE 登入（boot 要用，不能 defer） -->
   <script src="/assets/nav-auth.js?v=15" defer></script>
-  <script is:inline src="/assets/email-verify.js?v=4" defer></script>
+  <script is:inline src="/assets/email-verify.js?v=5" defer></script>
   <script is:inline src="/assets/contact-memory.js?v=1"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：價格以後端為準 -->
 
