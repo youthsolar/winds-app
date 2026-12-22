@@ -8,6 +8,8 @@
  * ZFEmailVerify.ensure(opts)          開視窗、自動寄碼、驗過回 Promise<憑證>，按取消回 Promise<null>
  *     opts = { email } 或 { logId, k, masked }（只知道是哪一卦、不知道完整信箱時，後端寄到那一卦的信箱）
  * ZFEmailVerify.fromGoogle(idToken)   Google 已確認過信箱：換一張憑證存起來，不用收碼
+ *     opts.anon = true                  不帶網站登入憑證（Facebook 第一次登入綁 Gmail 用）
+ *     opts.fbTicket = 票                驗碼時一起送給後端，把這個 Gmail 記在這一次 Facebook 登入的票上
  */
 (function () {
   var API = 'https://api.winds.tw';
@@ -52,8 +54,10 @@
     if (s) h['X-Line-Id-Token'] = s.token;
     return h;
   }
-  function post(path, body) {
-    var h = authHeaders(); h['Content-Type'] = 'application/json';
+  /* 2026-12-22 Facebook 登入：anon＝不帶網站登入憑證（Facebook 第一次登入收碼綁 Gmail 時，這台瀏覽器可能還留著前一位的 LINE 憑證，
+     帶了會被後端把前一位的 LINE 跟這個 Gmail 連成一組） */
+  function post(path, body, anon) {
+    var h = anon ? {} : authHeaders(); h['Content-Type'] = 'application/json';
     return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d = d || {}; d._status = r.status; return d; }); });
   }
@@ -116,6 +120,8 @@
     if (open) return open;
     var target = opts.email ? { email: norm(opts.email) } : opts.k ? { log_id: Number(opts.logId) || 0, k: opts.k } : { log_id: Number(opts.logId) || 0 };
     var masked = opts.masked || '';
+    var anon = !!opts.anon;
+    var fbTicket = /^[0-9a-f]{64}$/.test(String(opts.fbTicket || '')) ? String(opts.fbTicket) : '';
     if (!document.getElementById('zfev-css')) {
       var st = document.createElement('style'); st.id = 'zfev-css'; st.textContent = CSS; document.head.appendChild(st);
     }
@@ -171,7 +177,7 @@
       function send() {
         err.textContent = '';
         re.disabled = true;
-        post('/email-code/send', target).then(function (d) {
+        post('/email-code/send', target, anon).then(function (d) {
           if (d.ok) { masked = d.email_masked || masked; setMsg(masked); countdown(d.resend_after || 60); go.disabled = false; inp.focus(); return; }
           // 剛寄過：前一組碼還能用，照樣讓他輸入
           if (d.error === 'too_soon') { setMsg(masked); countdown(d.retry_after || 60); go.disabled = false; err.textContent = d.message || ''; inp.focus(); return; }
@@ -194,7 +200,8 @@
         busy = true; go.disabled = true; go.textContent = '確認中…'; err.textContent = '';
         var body = { code: code };
         for (var key in target) body[key] = target[key];
-        post('/email-code/verify', body).then(function (d) {
+        if (fbTicket) body.fb_ticket = fbTicket;   // Facebook 第一次登入：這組碼同時證明「這一次 Facebook 登入」的人收得到這個 Gmail
+        post('/email-code/verify', body, anon).then(function (d) {
           busy = false; go.textContent = '確認';
           if (d.ok && d.token) {
             var em = target.email || d.email || '';

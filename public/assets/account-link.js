@@ -33,13 +33,18 @@
   }
 
   /* ── 帳號列（DS ①）── */
-  function mark(kind) {
+  /* 2026-12-22 Facebook 登入：Facebook 帳號在後端是 google:fb_<編號>（走 Google 那條路），畫面上照實寫 Facebook */
+  var FB = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07z"/></svg>';
+  function isFb(it) { return !!it && typeof it.id === 'string' && it.id.indexOf('google:fb_') === 0; }
+  function mark(kind, it) {
+    if (isFb(it)) return '<span class="am-mark google">' + FB + '</span>';
     if (kind === 'line') return '<span class="am-mark line"><img src="/assets/line-btn-base.png" alt="" width="36" height="36"></span>';
     if (kind === 'google') return '<span class="am-mark google">' + G + '</span>';
     if (kind === 'gmail') return '<span class="zf-icon-disc am-mark"><i class="ph-thin ph-envelope-simple"></i></span>';
     return '<span class="am-mark old"><i class="ph-thin ph-clock-counter-clockwise"></i></span>';
   }
   function label(it) {
+    if (isFb(it)) return { name: it.name || 'Facebook 帳號', sub: 'Facebook 帳號' + (it.email_masked ? ' · ' + it.email_masked : '') };
     if (it.kind === 'line') return { name: it.name || 'LINE 帳號', sub: 'LINE 帳號' };
     if (it.kind === 'google') return { name: it.name || 'Google 帳號', sub: 'Google 帳號' + (it.email_masked ? ' · ' + it.email_masked : '') };
     if (it.kind === 'gmail') return { name: it.email_masked || 'Gmail 信箱', sub: '驗證碼已確認' };
@@ -47,7 +52,7 @@
   }
   function row(it, right) {
     var l = label(it);
-    return '<div class="am-row">' + mark(it.kind) + '<div class="am-who"><div class="am-name">' + esc(l.name) + '</div><div class="am-sub">' + esc(l.sub) + '</div></div>' + (right || '') + '</div>';
+    return '<div class="am-row">' + mark(it.kind, it) + '<div class="am-who"><div class="am-name">' + esc(l.name) + '</div><div class="am-sub">' + esc(l.sub) + '</div></div>' + (right || '') + '</div>';
   }
 
   function note(icon, text, actHtml) {
@@ -78,8 +83,11 @@
     var others = items.filter(function (it) { return !it.current; });
     document.getElementById('amSolo').hidden = others.length > 0;
     var hasLine = items.some(function (it) { return it.kind === 'line'; });
-    var hasGoogle = items.some(function (it) { return it.kind === 'google'; });
+    var hasGoogle = items.some(function (it) { return it.kind === 'google' && !isFb(it); });
     var add = document.getElementById('amAdd'); var html = '';
+    /* 用 Facebook 登入的人：連其他帳號要先「用目前的帳號再登入一次」，這一步 Facebook 還做不到 → 先不出「也用 Google／LINE 登入」 */
+    var viaFb = items.some(function (it) { return it.current && isFb(it); });
+    if (viaFb) hasGoogle = hasLine = true;
     /* 10/21 Jeffery：全站 Google 在上、LINE 在下 */
     if (!hasGoogle) html += '<button type="button" class="am-gbtn am-add-google">' + G + '<span>也用 Google 登入</span></button>';
     if (!hasLine) html += '<button type="button" class="zf-line-btn md am-add-line"><span class="ic"><img src="/assets/line-btn-base.png" alt="" width="24" height="24"></span><span class="tx">也用 LINE 登入</span></button>';

@@ -1,4 +1,5 @@
 ---
+import FacebookLoginButton from '../components/FacebookLoginButton.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // 合作分潤自助頁（2026-10-23 Jeffery 拍板，正本＝Design System ui_kits/partner/partner.jsx；規則文案逐字照「合作規則定稿-2026-10-23」）。
@@ -113,6 +114,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
           </svg>用 Google 登入
         </a>
             <a class="zf-line-btn" href="/auth/line-start?return=/partner"><span class="ic"><img src="/assets/line-btn-base.png" alt="" width="32" height="32"></span><span class="tx">用 LINE 登入</span></a>
+          <FacebookLoginButton ret="/partner" />
           </div>
           <div class="pt-notice pt-join-note"><!-- 10/26 Jeffery：跟「分享時請注意」一樣的樣式 -->
             <i class="ph ph-info"></i>
@@ -189,6 +191,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
           </svg>用 Google 登入
         </a>
             <a class="zf-line-btn" href="/auth/line-start?return=/partner"><span class="ic"><img src="/assets/line-btn-base.png" alt="" width="32" height="32"></span><span class="tx">用 LINE 登入</span></a>
+          <FacebookLoginButton ret="/partner" />
           </div>
       </div>
     </article>
@@ -365,6 +368,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
     })();
   </script>
   <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline src="/assets/fb-login.js?v=1"></script>
   <script is:inline>
     (function () {
       var API = 'https://api.winds.tw';
