@@ -4,7 +4,7 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
 ---
 <BaseLayout
   title="登入 · 找風問幸福"
-  description="用 LINE 或 Google 帳戶登入找風問幸福，回看你的占卜紀錄、預約與紫微命盤。"
+  description="登入找風問幸福，看你的占卜紀錄、預約和紫微命盤。"
   noindex={true}
   headingFontBlock={true}
 >
@@ -12,7 +12,7 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
     <div class="lg-inner">
       <div class="lg-card">
         <h1 class="lg-h1">登入</h1>
-        <p class="lg-sub">用 LINE 或 Google 帳戶登入，回看你的占卜紀錄、預約與紫微命盤。</p>
+        <p class="lg-sub">登入後看占卜紀錄、預約和紫微命盤</p>
         <!-- DS line-login v1 ①：10/21 Jeffery 改全站 Google 在上、LINE 在下（原 LINE 在上），同寬、間距 12；LINE 用 md（40 高）跟 Google 官方鈕一樣高（10/17） -->
         <div class="lg-btns">
           <div id="lgGoogle" class="lg-gmount" aria-label="使用 Google 登入"></div>
@@ -34,8 +34,8 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
     .lg-h1{margin:0;font-family:var(--font-serif);font-size:29px;font-weight:500;color:var(--ink-900);letter-spacing:0.02em;}
     .lg-sub{margin:14px auto 0;max-width:22em;font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.7;color:var(--text-secondary);}
     .lg-btns{margin-top:28px;display:flex;flex-direction:column;gap:12px;}
-    .lg-gmount{display:flex;justify-content:center;min-height:44px;}
-    .lg-gmount:not([data-fb]){height:44px;overflow:hidden;align-items:center;}   /* 2026-11-19：Google 剛畫按鈕時框會先撐高再縮回，登入框跟著一大一小 → 放真按鈕時固定 44 高 */
+    .lg-gmount{display:flex;justify-content:center;min-height:40px;}
+    .lg-gmount:not([data-fb]){height:40px;overflow:hidden;align-items:center;}   /* 2026-11-19：Google 剛畫按鈕時框會先撐高再縮回，登入框跟著一大一小 → 放真按鈕時固定高度。2026-12-22 老師：三顆鈕間距不一樣 → Google 鈕本身 40 高，框從 44 改 40，上下不再多 2px，跟 LINE、Facebook 一樣隔 12 */
     .lg-open{margin:20px 0 0;display:flex;justify-content:center;}
     .lg-open[hidden]{display:none;}
     .lg-open .zf-text-link i{font-size:15px;}
@@ -94,11 +94,11 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
         var tx = null; try { tx = JSON.parse(localStorage.getItem('winds_sub_sso') || 'null'); } catch (e) {}
         var name = tx && Object.prototype.hasOwnProperty.call(NAMES, tx.site) ? NAMES[tx.site] : '';
         var h = document.querySelector('.lg-h1'); if (h && name) h.textContent = '登入' + name;
-        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '用找風問幸福的帳號登入，LINE 或 Google 都可以，第一次來不用註冊。登入後會回到剛才的頁面。';
+        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '第一次來不用註冊，登入後回到剛才的頁面';
         var lo = document.querySelector('.lg-open'); if (lo) lo.hidden = true;
       })();
       if (SSO) {
-        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '登入後會回到剛才的頁面。';
+        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '登入後回到剛才的頁面';
         var lo = document.querySelector('.lg-open'); if (lo) lo.hidden = true;
         (function () {
           var tx = null; try { tx = JSON.parse(localStorage.getItem('winds_sso_s') || 'null'); } catch (e) {}
@@ -153,13 +153,9 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
       (function () {
         var a = document.getElementById('lgLine');
         try { if (a && window.WindsLine) a.setAttribute('href', '/auth/line-start?return=' + encodeURIComponent(WindsLine.safeReturn((function (u) { return u.pathname + u.search; })(new URL(ret()))))); } catch (e) {}
-        /* 2026-12-22 Facebook 登入：同一個回去頁（fb-login.js 開鈕時讀 data-return）；鈕出現了才把說明字改成三種都可以 */
+        /* 2026-12-22 Facebook 登入：同一個回去頁（fb-login.js 開鈕時讀 data-return） */
         var f = document.getElementById('lgFb');
         try { if (f && window.WindsLine) f.setAttribute('data-return', WindsLine.safeReturn((function (u) { return u.pathname + u.search; })(new URL(ret())))); } catch (e) {}
-        window.addEventListener('winds:fb-ready', function () {
-          var sub = document.querySelector('.lg-sub'); if (!sub) return;
-          sub.textContent = sub.textContent.replace('LINE 或 Google 都可以', 'LINE、Google、Facebook 都可以').replace('用 LINE 或 Google 帳戶登入', '用 LINE、Google 或 Facebook 帳戶登入');
-        });
       })();
       function onCredential(resp) {
         if (!resp || !resp.credential) return;
