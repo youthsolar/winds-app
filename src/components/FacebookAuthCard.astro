@@ -16,23 +16,23 @@ const { busyTitle, busyBody } = Astro.props;
     </div>
     <div data-st="email" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-envelope-simple"></i></span></div>
-      <h1 class="lc-h1">再一步就好</h1>
-      <p class="lc-sub">第一次用 Facebook 登入，留一個你的 Gmail，我們寄 6 位數驗證碼確認是你。之後就不用再收。</p>
+      <h1 class="lc-h1">留一個 Gmail</h1>
+      <p class="lc-sub">第一次用 Facebook 登入要收一次驗證碼，之後就不用</p>
       <form class="fc-form" novalidate>
-        <label class="zf-field fc-field"><span class="zf-field-label">你的 Gmail</span>
+        <label class="zf-field fc-field"><span class="zf-field-label">Gmail</span>
           <input class="zf-input fc-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" maxlength="254" required>
-          <span class="zf-field-hint fc-err" aria-live="polite">只收 Gmail。你的占卜紀錄、預約都會跟這個 Gmail 連在一起。</span>
+          <span class="zf-field-hint fc-err" aria-live="polite">占卜紀錄、預約會跟這個 Gmail 連在一起</span>
         </label>
         <div class="lc-actions">
           <button type="submit" class="zf-btn primary lg full fc-send">寄驗證碼</button>
-          <a class="zf-btn secondary lg full lc-back" href="/">不登入了</a>
+          <a class="zf-btn secondary lg full lc-back" href="/">先不登入</a>
         </div>
       </form>
     </div>
     <div data-st="cancel" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-hand"></i></span></div>
       <h1 class="lc-h1">這次沒有登入</h1>
-      <p class="lc-sub">你在 Facebook 按了取消。想登入的話，再按一次就好。</p>
+      <p class="lc-sub">你在 Facebook 按了取消</p>
       <div class="lc-actions">
         <FacebookLoginButton label="用 Facebook 再登入一次" />
         <a class="zf-btn secondary lg full lc-back" href="/">回上一頁</a>
@@ -41,7 +41,7 @@ const { busyTitle, busyBody } = Astro.props;
     <div data-st="fail" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-warning-circle"></i></span></div>
       <h1 class="lc-h1">登入沒有完成</h1>
-      <p class="lc-sub">可能是等太久或網路不穩，再試一次就好。</p>
+      <p class="lc-sub">再試一次就好</p>
       <div class="lc-actions">
         <FacebookLoginButton label="用 Facebook 再登入一次" />
         <a class="zf-btn secondary lg full fc-other" href="/login">改用 LINE 或 Google</a>
@@ -50,7 +50,7 @@ const { busyTitle, busyBody } = Astro.props;
     <div data-st="expired" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-clock-counter-clockwise"></i></span></div>
       <h1 class="lc-h1">等太久了</h1>
-      <p class="lc-sub">為了安全，要在 15 分鐘內驗完。再用 Facebook 登入一次，重新收一次碼就好。</p>
+      <p class="lc-sub">要在 15 分鐘內驗完，再登入一次就好</p>
       <div class="lc-actions">
         <FacebookLoginButton label="用 Facebook 再登入一次" />
       </div>
@@ -58,7 +58,7 @@ const { busyTitle, busyBody } = Astro.props;
     <div data-st="off" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-hourglass-medium"></i></span></div>
       <h1 class="lc-h1">Facebook 登入還沒開放</h1>
-      <p class="lc-sub">先用 LINE 或 Google 登入，一樣是同一個帳號。</p>
+      <p class="lc-sub">先用 LINE 或 Google 登入</p>
       <div class="lc-actions">
         <a class="zf-btn primary lg full fc-other" href="/login">改用 LINE 或 Google</a>
       </div>
@@ -66,12 +66,12 @@ const { busyTitle, busyBody } = Astro.props;
     <div data-st="storage" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-browser"></i></span></div>
       <h1 class="lc-h1">這個瀏覽器存不了登入資料</h1>
-      <p class="lc-sub">請換一般的瀏覽器（不是無痕視窗）再試一次。</p>
+      <p class="lc-sub">換一般瀏覽器再試，不要用無痕視窗</p>
     </div>
     <div data-st="noscript" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-wifi-slash"></i></span></div>
       <h1 class="lc-h1">網路不太穩</h1>
-      <p class="lc-sub">重新整理這一頁，再試一次。</p>
+      <p class="lc-sub">重新整理再試一次</p>
       <div class="lc-actions">
         <button type="button" class="zf-btn primary lg full lc-reload"><i class="ph ph-arrow-clockwise"></i>重新整理</button>
       </div>
