@@ -1,0 +1,37 @@
+name: posts-to-crm
+
+# 2026-12-22 搬離 WP（文章）：把 WP 的文章（含草稿）抄一份到找風 CRM（crm.winds.tw/posts）。
+# 只讀 WP，不改 WP；可以重跑（沒變的略過、在 CRM 改過的不蓋掉）。切換到 CRM 之前，WP 仍是正本。
+# 送 CRM 用 GitHub OIDC 身分，不用新密鑰；CRM 只收這個 repo 的 main 分支。
+# dry_run 勾起來＝只數 WP 有幾篇，不送 CRM。
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只數，不送 CRM'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: posts-to-crm
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WP_SITE: https://wp.winds.tw
+      WP_USER: uneedwind
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/wp-to-crm.mjs
