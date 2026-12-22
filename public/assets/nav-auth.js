@@ -88,14 +88,31 @@
       kill.forEach(function (k) { localStorage.removeItem(k); });
     } catch (er) {}
     try { var sk = []; for (var j = 0; j < sessionStorage.length; j++) { var s = sessionStorage.key(j); if (s && /^(shop-order-draft-|shop-order-owner-|winds-req-|winds_pending_|winds_bc_draft|winds_spirit_draft_)/.test(s)) sk.push(s); } sk.forEach(function (s) { sessionStorage.removeItem(s); }); } catch (er) {}   // 2026-11-04 雲端審查：商品頁、預約確認頁的草稿（姓名、手機、生日、門市）在這個分頁的 sessionStorage，登出也要清，不然下一位同一分頁打開會被填回
-    if (goWp) {
-      /* WP 只在 Referer 是 winds.tw 時自動送出；noTracking 頁（no-referrer）用連結帶 referrerpolicy 過去 */
-      var a = document.createElement('a'); a.href = WP_LOGOUT; a.referrerPolicy = 'strict-origin-when-cross-origin'; a.style.display = 'none';
-      document.body.appendChild(a); a.click();
-      return;
-    }
-    location.href = LOGOUT_URL;
+    /* 2026-12-22 老師：一次登出全部登出。主站的 30 天登入作廢（session-keep.js），五個子站各自的登入也清掉
+       （背景送，最多等 1.5 秒；子站沒登入、送不到都不擋），再照舊去 WP 登出頁（商城、預約、課程）。 */
+    var waits = [], done = function () { return true; };
+    try {
+      if (window.WindsSession && window.WindsSession.end) waits.push(window.WindsSession.end());
+      /* 這頁沒載 session-keep.js 也要作廢（審查 S3）：text/plain、不帶自訂標頭，不用先問 CORS */
+      else waits.push(fetch('https://api.winds.tw/auth/session/end', { method: 'POST', credentials: 'include', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: '' }).then(done, done));
+    } catch (er) {}
+    /* Google 一鍵登入：登出後別自動用同一個 Google 帳號又登進來（審查 S8） */
+    try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (er) {}
+    SUB_SITES.forEach(function (h) {
+      try { waits.push(fetch('https://' + h + '.winds.tw/api/logout', { method: 'POST', mode: 'no-cors', credentials: 'include', keepalive: true }).then(done, done)); } catch (er) {}
+    });
+    var leave = function () {
+      if (goWp) {
+        /* WP 只在 Referer 是 winds.tw 時自動送出；noTracking 頁（no-referrer）用連結帶 referrerpolicy 過去 */
+        var a = document.createElement('a'); a.href = WP_LOGOUT; a.referrerPolicy = 'strict-origin-when-cross-origin'; a.style.display = 'none';
+        document.body.appendChild(a); a.click();
+        return;
+      }
+      location.href = LOGOUT_URL;
+    };
+    Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, 1500); })]).then(leave, leave);
   }
+  var SUB_SITES = 'love wine food beauty home'.split(' ');   // 五個子站（好愛、好酒、好食、好美、好宅）；寫成一整串，單獨加引號的站名會被圖示檢查（scripts/icons）當成圖示名
   window.WindsSignOut = signOut;
 
   function wireLogout(root) {

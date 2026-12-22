@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+/* 一次登出全部登出（2026-12-22，老師拍板）：子站（好愛、好酒、好食、好美、好宅）的〔登出〕清完自己的登入後跳來這裡，
+   這頁呼叫 nav-auth.js 的 WindsSignOut()：主站 30 天登入作廢、清本機、五個子站一起清、再到 WP 登出頁（商城、預約、課程），最後落主站首頁。
+   防別的網站用連結把人登出：上一頁是 winds.tw 或它的子網域才自動登出，不然出〔登出〕鈕讓本人按。版面同 LINE 登入過場卡（DS line-login v1 ③）。 */
+---
+<BaseLayout title="登出 · 找風問幸福" description="登出找風問幸福。" noindex={true} noTracking={true}>
+  <main class="lo-wrap">
+    <div class="lo-card">
+      <div data-st="busy">
+        <div class="lo-top"><span class="zf-spinner lo-spin"></span></div>
+        <h1 class="lo-h1">正在登出…</h1>
+        <p class="lo-sub">主站、各個子站，還有商城、預約、課程，會一起登出。</p>
+      </div>
+      <div data-st="ask" hidden>
+        <div class="lo-top"><span class="zf-icon-disc lo-disc"><i class="ph-thin ph-sign-out"></i></span></div>
+        <h1 class="lo-h1">要登出嗎？</h1>
+        <p class="lo-sub">主站、各個子站，還有商城、預約、課程，會一起登出。</p>
+        <div class="lo-actions">
+          <button type="button" class="zf-btn primary lg full lo-go">登出</button>
+          <a class="zf-btn secondary lg full" href="/">不用，回首頁</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <style>
+    .lo-wrap{display:flex;justify-content:center;padding:120px 32px 64px;background:var(--surface-page);min-height:calc(100vh - 76px);box-sizing:border-box;}
+    .lo-card{width:100%;max-width:460px;height:max-content;box-sizing:border-box;background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:40px;text-align:center;}
+    .lo-card [hidden]{display:none !important;}
+    .lo-top{display:flex;justify-content:center;margin-bottom:18px;}
+    .lo-spin{width:44px;height:44px;border-width:4px;}
+    .lo-top:has(.lo-spin){margin-bottom:20px;}
+    .lo-disc{width:56px;height:56px;}
+    .lo-disc i{font-size:26px;}
+    .lo-h1{margin:0;font-family:var(--font-serif);font-size:26px;font-weight:500;line-height:1.4;color:var(--text-primary);word-break:normal;overflow-wrap:anywhere;}
+    .lo-sub{margin:12px auto 0;max-width:24em;font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.85;color:var(--text-secondary);text-wrap:pretty;}
+    .lo-actions{margin-top:28px;display:flex;flex-direction:column;gap:12px;align-items:stretch;}
+    @media (max-width:760px){
+      .lo-wrap{padding:28px 16px 40px;min-height:calc(100vh - 64px);}
+      .lo-card{padding:32px 24px;}
+      .lo-h1{font-size:23px;}
+      .lo-sub{font-size:15px;}
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      function show(st) { document.querySelectorAll('.lo-card [data-st]').forEach(function (el) { el.hidden = el.getAttribute('data-st') !== st; }); }
+      var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      /* 只有主站和五個子站來的才自動登出（其他網站、wp.winds.tw 等出〔登出〕鈕讓本人按） */
+      var ours = ref === 'winds.tw' || /^(love|wine|food|beauty|home)\.winds\.tw$/.test(ref);
+      function go() {
+        show('busy');
+        /* nav-auth.js 是 defer 載入，等它好了再呼叫；等不到（網路不穩）就至少把主站 30 天登入作廢、回首頁 */
+        var tries = 0;
+        (function wait() {
+          if (window.WindsSignOut) { window.WindsSignOut(); return; }
+          if (++tries > 40) {
+            try { var k = [], i; for (i = 0; i < localStorage.length; i++) { var x = localStorage.key(i); if (x && x.indexOf('winds_') === 0 && x !== 'winds_teacher_provider') k.push(x); } k.forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
+            var back = function () { location.replace('/?signed_out=1'); };
+            if (window.WindsSession && window.WindsSession.end) window.WindsSession.end().then(back, back); else back();
+            return;
+          }
+          setTimeout(wait, 100);
+        })();
+      }
+      document.querySelector('.lo-go').addEventListener('click', go);
+      if (ours) go(); else show('ask');
+    })();
+  </script>
+</BaseLayout>
