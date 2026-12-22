@@ -7,7 +7,7 @@
  *   WindsFacebook.finish(params)    → /auth/facebook-callback 用：比對 state、請後端換證
  *        resolve { kind: 'done', dest } 或 { kind: 'email', ticket, hint, ret }（第一次用 Facebook 登入，要收碼驗一個 Gmail）
  *        reject  { kind: 'cancel'|'state'|'exchange'|'storage'|'off', ret }
- *   WindsFacebook.complete(ticket, email, ev, ret) → 驗完 Gmail 之後換登入，resolve 要去的頁
+ *   WindsFacebook.complete(ticket, email, ret) → 在信箱驗證視窗（帶這張票）收碼驗完 Gmail 之後換登入，resolve 要去的頁
  * 交易存 localStorage（Facebook 有時回到新分頁），每筆用 state 當鍵、10 分鐘過期、對上了才刪（同 line-login.js）。
  * 要先載 line-login.js（回去頁白名單、登入收尾共用 WindsLine）。 */
 (function () {
@@ -121,9 +121,9 @@
     }, function () { throw { kind: 'exchange', ret: ret }; });
   }
 
-  function complete(ticket, email, ev, ret) {
+  function complete(ticket, email, ret) {
     ret = safeReturn(ret);
-    return post('/auth/facebook/complete', { ticket: ticket, email: email, ev: ev }).then(function (x) {
+    return post('/auth/facebook/complete', { ticket: ticket, email: email }).then(function (x) {
       var d = x.d;
       if (x.status === 400 && d && d.error === 'ticket_expired') throw { kind: 'expired', ret: ret };
       if (x.status === 401 && d && d.error === 'email_unverified') throw { kind: 'unverified', ret: ret };

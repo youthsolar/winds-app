@@ -41,14 +41,6 @@ import FacebookAuthCard from '../../components/FacebookAuthCard.astro';
         if (r.hint) inp.value = r.hint;
         function warn(t) { field.classList.add('invalid'); err.textContent = t; }
         inp.addEventListener('input', function () { field.classList.remove('invalid'); err.textContent = HINT; });
-        /* 這個瀏覽器 25 分鐘內剛驗過同一個 Gmail（例如等太久重來一次）就不用再收碼；更早的一律重收（後端只認 30 分鐘內驗的） */
-        function freshToken(email) {
-          try {
-            var m = JSON.parse(localStorage.getItem('winds_ev') || '{}') || {}, x = m[email];
-            if (x && x.t && x.x && Date.parse(x.x) - 30 * 864e5 > Date.now() - 25 * 6e4) return x.t;
-          } catch (e) {}
-          return '';
-        }
         var busy = false;
         form.addEventListener('submit', function (ev) {
           ev.preventDefault();
@@ -56,16 +48,13 @@ import FacebookAuthCard from '../../components/FacebookAuthCard.astro';
           var email = String(inp.value || '').trim().toLowerCase();
           if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) { warn(/@/.test(email) ? '只收 Gmail（@gmail.com 結尾）。' : '請填你的 Gmail。'); inp.focus(); return; }
           busy = true; btn.disabled = true;
-          var t = freshToken(email);
-          var getToken = t ? Promise.resolve(t) : (function () {
-            try { ZFEmailVerify.clear(email); } catch (e) {}
-            return ZFEmailVerify.ensure({ email: email, anon: true });
-          })();
-          getToken.then(function (tok) {
+          /* 一定當場收碼，碼跟這一次 Facebook 登入的票綁在一起（不用這個瀏覽器存著的舊驗證：共用電腦上可能是前一位的） */
+          try { ZFEmailVerify.clear(email); } catch (e) {}
+          ZFEmailVerify.ensure({ email: email, anon: true, fbTicket: r.ticket }).then(function (tok) {
             if (!tok) { busy = false; btn.disabled = false; return; }   // 按了取消
             fcShow('busy', r.ret);
-            return WindsFacebook.complete(r.ticket, email, tok, r.ret).then(go, function (e) {
-              if (e && e.kind === 'unverified') { try { ZFEmailVerify.clear(email); } catch (x) {} busy = false; btn.disabled = false; fcShow('email', r.ret); warn('驗證過期了，請再收一次碼。'); return; }
+            return WindsFacebook.complete(r.ticket, email, r.ret).then(go, function (e) {
+              if (e && e.kind === 'unverified') { busy = false; btn.disabled = false; fcShow('email', r.ret); warn('沒有驗到，請再收一次碼。'); return; }
               fail(e);
             });
           }, function () { busy = false; btn.disabled = false; });

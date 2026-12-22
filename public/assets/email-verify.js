@@ -9,6 +9,7 @@
  *     opts = { email } 或 { logId, k, masked }（只知道是哪一卦、不知道完整信箱時，後端寄到那一卦的信箱）
  * ZFEmailVerify.fromGoogle(idToken)   Google 已確認過信箱：換一張憑證存起來，不用收碼
  *     opts.anon = true                  不帶網站登入憑證（Facebook 第一次登入綁 Gmail 用）
+ *     opts.fbTicket = 票                驗碼時一起送給後端，把這個 Gmail 記在這一次 Facebook 登入的票上
  */
 (function () {
   var API = 'https://api.winds.tw';
@@ -120,6 +121,7 @@
     var target = opts.email ? { email: norm(opts.email) } : opts.k ? { log_id: Number(opts.logId) || 0, k: opts.k } : { log_id: Number(opts.logId) || 0 };
     var masked = opts.masked || '';
     var anon = !!opts.anon;
+    var fbTicket = /^[0-9a-f]{64}$/.test(String(opts.fbTicket || '')) ? String(opts.fbTicket) : '';
     if (!document.getElementById('zfev-css')) {
       var st = document.createElement('style'); st.id = 'zfev-css'; st.textContent = CSS; document.head.appendChild(st);
     }
@@ -198,6 +200,7 @@
         busy = true; go.disabled = true; go.textContent = '確認中…'; err.textContent = '';
         var body = { code: code };
         for (var key in target) body[key] = target[key];
+        if (fbTicket) body.fb_ticket = fbTicket;   // Facebook 第一次登入：這組碼同時證明「這一次 Facebook 登入」的人收得到這個 Gmail
         post('/email-code/verify', body, anon).then(function (d) {
           busy = false; go.textContent = '確認';
           if (d.ok && d.token) {
