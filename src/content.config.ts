@@ -1,11 +1,13 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { wpBlogLoader } from './wp-blog-loader';
+import { crmBlogLoader, wpBlogLoader } from './wp-blog-loader';
 
 const blogCollection = defineCollection({
   // 文章正本在 WP（9/30 拍板）：預設一律讀 WP。只有明確設 WINDS_BLOG_SOURCE=md 才讀程式碼裡的 markdown 備份（回退用，內容停在 9/30）。
   // 10/2 查到：原本要帶 WINDS_BLOG_SOURCE=wp 才讀 WP，本機更新網站沒帶，部落格被悄悄退回舊版 6 次
-  loader: process.env.WINDS_BLOG_SOURCE === 'md' ? glob({ pattern: '**/*.md', base: './src/content/blog' }) : wpBlogLoader(),
+  // 2026-12-22 搬離 WP：WINDS_BLOG_SOURCE=crm 改讀找風 CRM 的已發布文章（crm.winds.tw/pub/posts.json）；切換前預設仍是 WP
+  loader: process.env.WINDS_BLOG_SOURCE === 'md' ? glob({ pattern: '**/*.md', base: './src/content/blog' })
+    : process.env.WINDS_BLOG_SOURCE === 'crm' ? crmBlogLoader() : wpBlogLoader(),
   schema: z.object({
     title: z.string(),
     description: z.string(),

@@ -197,6 +197,64 @@ async function loadFromWp({ store, parseData, logger }: LoaderContext) {
   logger.info(`WP 部落格 ${posts.length} 篇`);
 }
 
+/* 2026-12-22 搬離 WP（第一步：文章）：文章正本改放找風 CRM（crm.winds.tw），這裡讀它公開的「已發布」清單。
+   WINDS_BLOG_SOURCE=crm 才走這條；預設仍讀 WP。欄位名稱跟上面 WP 版本 parseData 的一樣，內文一樣過 tidyWpHtml。
+   CRM 只給已發布的文章，所以這條路不會有草稿；對照表上的已轉項目頁（BLOG_REDIRECTS）照舊不出站。 */
+async function loadFromCrm({ store, parseData, logger }: LoaderContext) {
+  const base = process.env.CRM_SITE || 'https://crm.winds.tw';
+  const r = await fetch(base + '/pub/posts.json', { headers: { 'User-Agent': 'winds-build/1.0' } });
+  if (!r.ok) throw new Error(`CRM /pub/posts.json → ${r.status}`);
+  const j = (await r.json()) as { count: number; posts: any[] };
+  const posts = (j.posts || []).slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  if (!posts.length) throw new Error('CRM 回 0 篇已發布文章，這次不建置（避免整個部落格消失）');
+  const postIdBySlug = new Map(posts.map((p) => [p.id, p.id]));
+  const utc = (s?: string | null) => (s ? new Date(String(s).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(s)) ? '' : 'Z')) : undefined);
+  store.clear();
+  const lastmod: Record<string, string> = {};
+  for (const p of posts) {
+    const html = tidyWpHtml(String(p.html || ''), postIdBySlug);
+    const data = await parseData({
+      id: p.id,
+      data: {
+        title: p.title,
+        description: p.description || '',
+        pubDate: utc(p.pubDate),
+        updatedDate: p.updatedDate || utc(p.modified),
+        heroImage: p.heroImage || undefined,
+        tags: p.tags || [],
+        author: authorOf(p.author || undefined, html),
+        seoTitle: p.seoTitle || undefined,
+        ogImage: p.ogImage || undefined,
+        llmDescription: p.llmDescription || undefined,
+        category: p.category || undefined,
+        relatedServices: p.relatedServices || [],
+        faq: p.faq || [],
+        draft: p.id in BLOG_REDIRECTS,
+        esSource: p.esSource || undefined,
+        caseVideo: p.caseVideo || undefined,
+      },
+    });
+    store.set({ id: p.id, data, body: html, rendered: { html, metadata: { headings: headingsOf(html) } } });
+    if (!(p.id in BLOG_REDIRECTS)) lastmod[p.id] = utc(p.modified)!.toISOString();
+  }
+  try { mkdirSync('.astro', { recursive: true }); writeFileSync('.astro/blog-lastmod.json', JSON.stringify(lastmod)); } catch {}
+  logger.info(`CRM 部落格 ${posts.length} 篇（已發布）`);
+}
+
+export function crmBlogLoader(): Loader {
+  return {
+    name: 'crm-blog-loader',
+    async load(ctx) {
+      try {
+        await loadFromCrm(ctx);
+      } catch (e) {
+        // 跟 WP 版同一條規矩：抓不到就不建置，不拿舊內容上線
+        throw new Error(`部落格讀不到 CRM，這次不建置（避免把舊文章上線）：${e}｜先確認 crm.winds.tw/pub/posts.json；要退回 WP 就把 WINDS_BLOG_SOURCE 改回 wp`);
+      }
+    },
+  };
+}
+
 export function wpBlogLoader(): Loader {
   return {
     name: 'wp-blog-loader',
