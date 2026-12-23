@@ -10,7 +10,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
 ---
 <BaseLayout
   title="預約老師｜通靈水鏡法、元辰宮代觀｜找風問幸福"
-  description="在找風問幸福，點選老師卡片後選項目與時間，線上付訂金就能保留時段。現場在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站）；僅風易揚老師另可透過官方 LINE 遠端通話。"
+  description="在找風問幸福，點選老師卡片後選項目與時間，線上付訂金就能保留時段。現場在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站）；不方便過來，也可以遠端通話。"
   ogType="website"
 >
   <div class="booking-root">
@@ -51,7 +51,9 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       var descMap = {}; PERSONAS.forEach(function (p) { descMap[p.key] = p.desc; });
       var TONE = { love: 'rose', life: 'sage' };
       var active = 'all';
-      var teachers = [], LOCATIONS = [];
+      var teachers = [], LOCATIONS = [], REMOTE_FULL = false;   /* 遠端一次付清（老師 12/24）：後端回 remote_pay_full 才生效 */
+      function payFull(){return !!(REMOTE_FULL&&W&&W.loc&&W.loc.type==='online');}
+      function depOf(s){return payFull()?0:Number(s.deposit)||0;}
       var grid = document.getElementById('bkGrid');
       var descEl = document.getElementById('bkPersonaDesc');
       var empty = document.getElementById('bkEmpty');
@@ -152,7 +154,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           return '<button class="bw-opt" data-svc="'+i+'" type="button"><span class="bw-opt-main"><span class="bw-opt-nm">'+esc(s.name)+'</span>'+
             (s.desc?'<span class="bw-opt-ds">'+esc(s.desc)+'</span>':'')+
             (s.duration?'<span class="bw-opt-meta">'+s.duration+' 分鐘</span>':'')+'</span>'+
-            '<span class="bw-opt-price">NT$ '+(Number(s.price)||0).toLocaleString('en-US')+(s.deposit?'<span class="bw-opt-dep">訂金 NT$ '+Number(s.deposit).toLocaleString('en-US')+'</span>':'')+'</span></button>';
+            '<span class="bw-opt-price">NT$ '+(Number(s.price)||0).toLocaleString('en-US')+(depOf(s)?'<span class="bw-opt-dep">訂金 NT$ '+Number(s.deposit).toLocaleString('en-US')+'</span>':'')+'</span></button>';
         }).join('')+'</div>';
         var foot = W.multiLoc ? '<button class="zfbtn md secondary" data-back type="button">上一步</button>' : null;
         shell(sn(1),'選一個項目',inner,foot);
@@ -167,7 +169,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
            現在的 W 渲染——畫面上是新老師、時段是舊老師的，送出時還會拿新項目 ID 配舊項目的時間。
            req 記住這次是哪一輪（openWiz 會換成新物件、wizClose 會設成 null），對不上就把回應丟掉。 */
         var req=W, seq=W.slotSeq=(W.slotSeq||0)+1;   /* 同一精靈裡重選項目（A→B→A）也要分得出是哪一次 */
-        fetch(WORKER_API+'/sb-slots?service='+encodeURIComponent(W.svc.id)+'&provider='+encodeURIComponent(W.prov.id)+'&from='+tpe(1)+'&to='+tpe(28))
+        fetch(WORKER_API+'/sb-slots?service='+encodeURIComponent(W.svc.id)+'&provider='+encodeURIComponent(W.prov.id)+'&from='+tpe(1)+'&to='+tpe(28)+(W.loc?'&location='+encodeURIComponent(W.loc.id):''))
           .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(d){   /* 502 不能當成「沒有空檔」 */
             if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;
             var slots=(d&&d.slots)||{}; var dates=Object.keys(slots).sort();
@@ -249,10 +251,10 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       function showErr(el,m){if(!el)return;el.textContent=m;el.hidden=false;}   /* 節點可能已不在畫面上，不能讓它拋錯把後面的解鎖擋掉 */
       var HEARD_LABEL={youtube:'YouTube',threads:'Threads',instagram:'Instagram',facebook:'Facebook',google:'Google 搜尋',friend:'朋友介紹',line:'LINE',edm:'電子報',returning:'之前就約過',other:'其他',forgot:'忘了'};
       function stepConfirm(){
-        var dep=Number(W.svc.deposit)||Number(W.svc.price)||0;
+        var dep=depOf(W.svc)||Number(W.svc.price)||0;
         /* 2026-10-01（廣告前全站掃描）：不收訂金（訂金 0）或訂金＝總額的項目，原本也寫「線上付訂金…餘額現場結清」，其實線上已付全額。
            只有「有訂金且小於總額」才算訂金；送後端的金額 dep 不變（後端 charge＝deposit>0?deposit:total） */
-        var isDep=Number(W.svc.deposit)>0&&Number(W.svc.deposit)<(Number(W.svc.price)||0);
+        var isDep=depOf(W.svc)>0&&depOf(W.svc)<(Number(W.svc.price)||0);
         var goLabel=isDep?'確認並付訂金':'確認並付款';
         var online=W.loc&&W.loc.type==='online';
         var locNote=W.loc?(online?'透過官方 LINE 通話。'   /* 2026-10-01（廣告前全站掃描）：原本承諾「自動開啟會議室連結」，實際沒有程式會產生；照確認信（sb.ts）的說法 */:(W.loc.note||W.loc.name)):'';
@@ -266,7 +268,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           (W.fields.heard?row('從哪裡知道',(HEARD_LABEL[W.fields.heard]||'')+(W.fields.heardNote?'（'+W.fields.heardNote+'）':'')):'')+
           '<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>'+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
-          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+'要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。</p>'+
+          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。')+'</p>'+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
         shell(sn(4),'確認預約資料',inner,foot);
@@ -349,7 +351,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         teachers = (d && d.providers) || [];
         /* 2026-10-01（廣告前全站掃描）：零價項目（價格與訂金都是 0）原本照列「NT$ 0」，填完資料送單才被後端 400 擋下；線上收不了款的項目不列出來 */
         teachers = teachers.filter(function(t){ t.services=(t.services||[]).filter(function(s){return Number(s.price)>0||Number(s.deposit)>0;}); return t.services.length>0; });   // 2026-10-01（廣告前全站掃描・總複驗）：項目全被濾掉的老師不列，免得按「預約」後清單是空的
-        LOCATIONS = (d && d.locations) || [];
+        LOCATIONS = (d && d.locations) || []; REMOTE_FULL = !!(d && d.remote_pay_full === true);
         if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='現在沒有可以預約的老師，晚點再來看看。'; return; }
         apply();
         var bp = new URLSearchParams(location.search).get('book'); if (bp) openWiz(bp, SVC_Q);

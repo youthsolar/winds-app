@@ -58,7 +58,7 @@ relatedServices: [18,19]
 
 🔮 **[通靈水鏡法：查因果](https://winds.tw)** — NT$4,200
 
-🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$2,000
+🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$1,600
 
 
 

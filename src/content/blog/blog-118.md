@@ -34,7 +34,7 @@ relatedServices: [28,19]
 
 🔮 **[閻王殿判書觀：婚姻中斬偏桃](https://winds.tw)** — NT$26,000
 
-🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$2,000
+🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$1,600
 
 
 

@@ -15,6 +15,7 @@ if (!cfg) return new Response(null, { status: 404 });
 const PROVIDER_ID = cfg.providerId;
 let prov: any = null;
 let locations: any[] = [];
+let remoteFull = false;   // 遠端一次付清（老師 12/24）：後端回 remote_pay_full 才生效
 /* 2026-09-27：原本 catch 掉就發一個「老師資料載入失敗」的空殼頁上線，預約與付款入口整條失效，
    而且 API 恢復也不會自己好。改成讓 build 失敗。 */
 // 2026-09-28（gpt-6-astra 體檢）：原本 build 時抓＝調價後頁面還是舊價（後端照現價收）、API 一抖就發殘缺頁且不會自己好。
@@ -27,11 +28,15 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300');
 {
   const d = await provResp.json();
   prov = (d.providers || []).find((p: any) => String(p.id) === PROVIDER_ID) || null;
+  remoteFull = d.remote_pay_full === true;
   locations = (d.locations || []).filter((l: any) => (prov?.locations || []).includes(String(l.id)));
 }
 if (!prov) return new Response('暫時讀不到資料，過一下再重新整理。', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '30' } });
 
 const services: any[] = (prov?.services || []).filter((s: any) => Number(s.price) > 0);
+/* 這一項在這位老師只能遠端、而且遠端一次付清 → 不顯示訂金 */
+const onlyRemote = (s: any) => { const at = locations.filter((l: any) => !s.locations || s.locations.includes(String(l.id))); return at.length > 0 && at.every((l: any) => l.type === 'online'); };
+const depTxt = (s: any) => ((remoteFull && onlyRemote(s)) || !(Number(s.deposit) > 0) ? '線上一次付清' : '');
 
 const LP_LEDE = cfg.lede, LP_SKILLS = cfg.skills, LP_SKILL_MAIN = cfg.skillMain, LP_FEATURED_DESC = cfg.featuredDesc;
 const ntd = (n: number) => 'NT$ ' + Number(n).toLocaleString('en-US');
@@ -81,8 +86,8 @@ const districts = physLocs.map(districtOf).filter(Boolean);
 const whereShort = districts.join('、');   /* 大安、信義 */
 const whereLong = districts.map((d) => d + '區').join('或');   /* 大安區或信義區 */
 const eyebrowWhere = hasPhysical && hasOnline ? `台北${whereShort} 或 遠端通話` : hasOnline ? '遠端通話' : `台北${whereShort}`;
-const balanceNote = hasPhysical && hasOnline ? '餘額當天現場結清；遠端依老師指示結清。' : hasOnline ? '餘額依老師指示結清。' : '餘額當天現場結清。';
-const faqBalance = hasPhysical && hasOnline ? '餘額當天現場結清，遠端依老師指示結清。' : balanceNote;   // 風易揚原文 FAQ 用逗號，照舊
+const balanceNote = hasPhysical && hasOnline ? (remoteFull ? '現場的餘額當天結清；遠端一次付清，沒有餘額。' : '餘額當天現場結清；遠端依老師指示結清。') : hasOnline ? (remoteFull ? '遠端一次付清，沒有餘額。' : '餘額依老師指示結清。') : '餘額當天現場結清。';
+const faqBalance = hasPhysical && hasOnline && !remoteFull ? '餘額當天現場結清，遠端依老師指示結清。' : balanceNote;   // 風易揚原文 FAQ 用逗號，照舊
 const description = cfg.metaDesc || (LP_LEDE.join('') + eyebrowWhere.replace(/ /g, '') + '一對一，線上付訂金保留時段。').slice(0, 155);
 const jsonLd = prov ? [
   {
@@ -130,7 +135,7 @@ const jsonLd = prov ? [
                 <a class="zf-btn secondary lg" href="#items">看項目與價格</a>
               </div>
               <!-- 2026-10-01（廣告前全站掃描）：金額「NT$ 3,040」在手機上被折成「NT$ 3,⏎040」→ 金額整段包 nowrap＋不給斷行程式處理 -->
-              <p class="lp-meta">線上付訂金即保留時段 · 項目 <span data-nocjk style="white-space:nowrap">{ntd(minPrice)}</span> 起 · 共 {services.length} 個項目</p>
+              <p class="lp-meta">{remoteFull && hasOnline ? '線上付款' : '線上付訂金'}即保留時段 · 項目 <span data-nocjk style="white-space:nowrap">{ntd(minPrice)}</span> 起 · 共 {services.length} 個項目</p>
             </div>
             <figure class="lp-hero-photo">
               <img src={prov.photo} alt={prov.name} width="400" height="500" loading="eager" />
@@ -158,7 +163,7 @@ const jsonLd = prov ? [
           <div class="lp-head">
             <span class="lp-eyebrow">項目與價格</span>
             <h2 class="lp-h2">{featured.length === 1 ? '從這一項開始' : '先從這幾項開始'}</h2>   {/* 10/07 Jeffery 選項卡：只有 1 個項目的老師換字 */}
-            <p class="lp-lede-s">{featured.length === 1 ? '第一次找老師，可以直接選這一項。' : '第一次找老師，先看哪個項目符合你想問的事，再選時間。'}價格是全額，線上先付訂金就幫你留時段。</p>
+            <p class="lp-lede-s">{featured.length === 1 ? '第一次找老師，可以直接選這一項。' : '第一次找老師，先看哪個項目符合你想問的事，再選時間。'}價格是全額{remoteFull && hasOnline ? (hasPhysical ? '。現場先付訂金、遠端一次付清' : '，線上一次付清') : '，線上先付訂金'}，就幫你留時段。</p>
           </div>
           <div class={'lp-featured n' + featured.length}>
             {featured.map((s: any) => (
@@ -173,7 +178,7 @@ const jsonLd = prov ? [
                 </div>
                 <div class="lp-fcard-act">
                   <button class="zf-btn primary md" type="button" data-pick={s.id}>預約這項<i class="ph ph-arrow-right"></i></button>
-                  <span class="lp-fcard-dep">訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></span>
+                  <span class="lp-fcard-dep">{depTxt(s) || <>訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></>}</span>
                 </div>
               </article>
             ))}
@@ -190,7 +195,7 @@ const jsonLd = prov ? [
                         <li>
                           <div class="lp-row-main">
                             <span class="lp-row-name">{clean(s.name)}</span>
-                            <span class="lp-row-meta">{s.duration} 分鐘 · 訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></span>
+                            <span class="lp-row-meta">{s.duration} 分鐘 · {depTxt(s) || <>訂金 <span data-nocjk style="white-space:nowrap">{ntd(s.deposit)}</span></>}</span>
                           </div>
                           <span class="lp-row-price" data-nocjk>{ntd(s.price)}</span>
                           <button class="zf-btn secondary sm" type="button" data-pick={s.id}>預約</button>
@@ -276,7 +281,7 @@ const jsonLd = prov ? [
     )}
   </div>
 
-  <script type="application/json" id="lpData" set:html={JSON.stringify({ prov, locations, slug })} />
+  <script type="application/json" id="lpData" set:html={JSON.stringify({ prov, locations, slug, remoteFull })} />
 
   <style>
     /* 2026-10-06 照 DS 稿 contribution-to-ds/ui_kits/booking/lp-teacher.jsx 逐值改（交辦 lp-fengyiyang/BRIEF-lp-fengyiyang-2026-10-06.md）：
@@ -555,6 +560,8 @@ const jsonLd = prov ? [
 
       /* 2026-10-07：項目可限定地點（例：命書籤詩問事只能遠端）。s.locations＝後端算好的「這位老師做這一項時可選的地點」；
          沒有這欄就不限。已選項目時地點只列能約的，只剩一個就直接帶上、不讓客人看到不能選的地點 */
+      function payFull() { return !!(D.remoteFull && W.loc && W.loc.type === 'online'); }
+      function depOf(s) { return payFull() ? 0 : Number(s.deposit) || 0; }
       function okAt(s, l) { return !s || !l || !s.locations || s.locations.indexOf(String(l.id)) >= 0; }
       function stepLocation() {
         var opts = LOCS.filter(function (l) { return okAt(W.svc, l); });
@@ -581,7 +588,7 @@ const jsonLd = prov ? [
           items.forEach(function (s) {
             used[s.id] = 1;
             var sel = W.svc && W.svc.id === s.id;
-            inner += '<button class="bw-opt' + (sel ? ' on' : '') + '" data-svc="' + s.id + '" type="button"><span class="bw-opt-tx"><span class="bw-opt-nm">' + esc(clean(s.name)) + '</span>' + (s.desc ? '<span class="bw-opt-ds">' + esc(s.desc) + '</span>' : '') + '<span class="bw-opt-meta">' + s.duration + ' 分鐘</span></span><span class="bw-opt-price" data-nocjk>' + ntd(s.price) + '<span class="bw-opt-dep">訂金 ' + ntd(s.deposit) + '</span></span><i class="bw-chk ' + (sel ? 'ph-fill ph-check-circle' : 'ph ph-caret-right') + '"></i></button>';
+            inner += '<button class="bw-opt' + (sel ? ' on' : '') + '" data-svc="' + s.id + '" type="button"><span class="bw-opt-tx"><span class="bw-opt-nm">' + esc(clean(s.name)) + '</span>' + (s.desc ? '<span class="bw-opt-ds">' + esc(s.desc) + '</span>' : '') + '<span class="bw-opt-meta">' + s.duration + ' 分鐘</span></span><span class="bw-opt-price" data-nocjk>' + ntd(s.price) + (depOf(s) ? '<span class="bw-opt-dep">訂金 ' + ntd(s.deposit) + '</span>' : '') + '</span><i class="bw-chk ' + (sel ? 'ph-fill ph-check-circle' : 'ph ph-caret-right') + '"></i></button>';
           });
         });
         inner += '</div>';
@@ -596,7 +603,7 @@ const jsonLd = prov ? [
            502 不能當成「沒有空檔」；日期用台北時間 */
         var reqSvc = W.svc, seq = W.slotSeq = (W.slotSeq || 0) + 1;   // 同一項目重選（A→B→A）也要分得出是哪一次
         var tpe = function (n) { return new Date(Date.now() + 8 * 3600000 + n * 86400000).toISOString().slice(0, 10); };
-        fetch(API + '/sb-slots?service=' + encodeURIComponent(W.svc.id) + '&provider=' + encodeURIComponent(prov.id) + '&from=' + tpe(1) + '&to=' + tpe(28))
+        fetch(API + '/sb-slots?service=' + encodeURIComponent(W.svc.id) + '&provider=' + encodeURIComponent(prov.id) + '&from=' + tpe(1) + '&to=' + tpe(28) + (W.loc ? '&location=' + encodeURIComponent(W.loc.id) : ''))
           .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (d) {
             if (W.svc !== reqSvc || seq !== W.slotSeq || W.step !== 3) return;
             var slots = (d && d.slots) || {}; var dates = Object.keys(slots).sort();
@@ -673,15 +680,15 @@ const jsonLd = prov ? [
       function row(k, v) { return '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>'; }
       var HEARD_LABEL = { youtube: 'YouTube', threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', google: 'Google 搜尋', friend: '朋友介紹', line: 'LINE', edm: '電子報', returning: '之前就約過', other: '其他', forgot: '忘了' };
       function stepConfirm() {
-        var dep = Number(W.svc.deposit) || Number(W.svc.price) || 0, online = W.loc && W.loc.type === 'online';
+        var dep = depOf(W.svc) || Number(W.svc.price) || 0, online = W.loc && W.loc.type === 'online';
         /* 2026-10-01（廣告前全站掃描）：訂金 0 或訂金＝全額的項目收的是全額，原本照樣寫「線上付訂金…餘額結清」（同 booking.astro 的改法） */
-        var isDep = Number(W.svc.deposit) > 0 && Number(W.svc.deposit) < (Number(W.svc.price) || 0), goLabel = isDep ? '確認並付訂金' : '確認並付款';
+        var isDep = depOf(W.svc) > 0 && depOf(W.svc) < (Number(W.svc.price) || 0), goLabel = isDep ? '確認並付訂金' : '確認並付款';
         var pmsg = W.priceMsg; W.priceMsg = null;   // 價格剛更新：DS 的金色提示框（字沿用現行）
         var inner = '<div class="bw-confirm">' + (pmsg ? '<div class="bw-price"><i class="ph ph-info"></i><span>' + esc(pmsg) + '</span></div>' : '') + '<dl class="bw-dl">' + row('老師', prov.name) + row('項目', clean(W.svc.name)) + row('見面方式', locLabel(W.loc) + '：' + (online ? '透過官方 LINE 通話。' : (W.loc.note || W.loc.name))) + row('預約時間', mdw(W.date) + W.time) + (W.svc.duration ? row('預約長度', W.svc.duration + ' 分鐘') : '') + row('聯絡資料', W.fields.name + ' · ' + W.fields.phone + ' · ' + W.fields.email) +
           (W.fields.topic ? row('想聊的主題', W.fields.topic) : '') + (W.fields.note ? row('想先讓老師知道的事', W.fields.note) : '') +
           (W.fields.heard ? row('從哪裡知道', HEARD_LABEL[W.fields.heard] + (W.fields.heardNote ? '（' + W.fields.heardNote + '）' : '')) : '') + '</dl>' +
           '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +
-          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。線上先付訂金保留時段，餘額' + (online ? '依老師指示' : '現場') + '結清。' : '線上付清，就幫你留時段。') + '要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。</p>' +
+          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。線上先付訂金保留時段，餘額' + (online ? '依老師指示' : '現場') + '結清。' : '線上付清，就幫你留時段。') + (payFull() ? '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。' : '要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。') + '</p>' +
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         shell(5, '確認預約資料', inner, BACK + nextBtn('data-go', goLabel));
         on('[data-back]', function () { if (W.creating) return; stepInfo(); });   // 建單中不准回上一步
