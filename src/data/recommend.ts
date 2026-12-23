@@ -34,12 +34,12 @@ const T: Record<string, Rec[]> = {
   ],
   tarot: [
     { glyph: '塔', name: '天授通靈塔羅', price: 2600, url: 'https://winds.tw/booking', source: 'simplybook' },
-    { glyph: '籤', name: '命書籤詩問事：問事件', price: 1600, url: 'https://winds.tw/booking', source: 'simplybook' },
+    { glyph: '籤', name: '命書籤詩問事：問事件', price: 2000, url: 'https://winds.tw/booking', source: 'simplybook' },
   ],
   fate: [
     { glyph: '鏡', name: '通靈水鏡法：查因果', price: 4200, url: 'https://winds.tw/booking', source: 'simplybook' },
     { glyph: '淨', name: '淨化辟邪與安神符令', price: 2300, url: 'https://winds.tw/shop/10057656/', source: 'shop', shopId: '10057656' },
-    { glyph: '籤', name: '命書籤詩問事：問事件', price: 1600, url: 'https://winds.tw/booking', source: 'simplybook' },
+    { glyph: '籤', name: '命書籤詩問事：問事件', price: 2000, url: 'https://winds.tw/booking', source: 'simplybook' },
   ],
 };
 

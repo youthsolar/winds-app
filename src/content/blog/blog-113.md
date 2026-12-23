@@ -36,7 +36,7 @@ relatedServices: [52,19]
 
 🔮 **[天授通靈塔羅](https://winds.tw)** — NT$2,600
 
-🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$1,600
+🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$2,000
 
 
 

@@ -34,7 +34,7 @@ relatedServices: [56,19]
 
 🏮 **[愛情復合與捍衛符令/ 依個案親撰及開光](https://winds.tw/shop/9919735/)** — NT$1,200
 
-🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$1,600
+🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$2,000
 
 
 

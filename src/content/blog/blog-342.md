@@ -40,7 +40,7 @@ relatedServices: [19,18]
 
 ## 💫 相關推薦
 
-🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$1,600
+🔮 **[命書籤詩問事：問事件](https://winds.tw)** — NT$2,000
 
 🔮 **[通靈水鏡法：查因果](https://winds.tw)** — NT$4,200
 
