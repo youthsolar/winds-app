@@ -95,7 +95,8 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         try { g = localStorage.getItem('winds_google_token'); } catch (e) {}
         try { l = localStorage.getItem('winds_line_token'); } catch (e) {}
         if (g) list.push({ key: 'winds_google_token', headers: { 'X-Google-Id-Token': g } });
-        if (l) list.push({ key: 'winds_line_token', headers: { 'X-Line-Id-Token': l } });
+        /* APP 的 LINE 登入不走這裡（APP 直接開 LINE，見 auth/line-callback）：他按的是 Google，別拿這台瀏覽器的 LINE 登入頂替 */
+        if (l && !SITES[tx.site].app) list.push({ key: 'winds_line_token', headers: { 'X-Line-Id-Token': l } });
         return list;
       }
       function toLogin() {

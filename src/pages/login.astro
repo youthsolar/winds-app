@@ -88,6 +88,7 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
       /* 2026-12-20（子站文案體檢）：從好愛／好酒／好食／好美／好宅按登入來的（return=/sso/sub），
          原本這頁寫「回看你的占卜紀錄、預約與紫微命盤」，還有「用 LINE 打開占卜」，跟她剛剛在做的事對不上。
          → 標題寫出是哪一站、副標講白話（同一個帳號、第一次不用註冊、登入完回原頁），藏掉占卜入口。站名讀 /sso/sub 存的 winds_sub_sso。 */
+      var fromApp = false;   /* 從手機 APP 按 Google 登入來的 */
       (function () {
         try { if (new URL(ret()).pathname !== '/sso/sub') return; } catch (e) { return; }
         var NAMES = { love: '找風問好愛', wine: '找風問好酒', food: '找風問好食', beauty: '找風問好美', home: '找風問好宅', app: '找風問幸福 APP' };
@@ -96,6 +97,9 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
         var h = document.querySelector('.lg-h1'); if (h && name) h.textContent = '登入' + name;
         var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '第一次來不用註冊，登入後回到' + (tx && tx.site === 'app' ? ' APP' : '剛才的頁面');
         var lo = document.querySelector('.lg-open'); if (lo) lo.hidden = true;
+        /* APP 有自己的 LINE 登入鈕：iPhone 的 LINE 會改用 Safari 開回來的頁，從這裡按 LINE 回不了 APP */
+        fromApp = !!tx && tx.site === 'app';
+        var ln = document.getElementById('lgLine'); if (ln && fromApp) ln.style.display = 'none';
       })();
       if (SSO) {
         var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '登入後回到剛才的頁面';
@@ -126,7 +130,7 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
           if (p.exp && p.exp * 1000 > Date.now()) { location.replace(ret()); return; }
         }
       } catch (e) {}
-      if (window.WindsLine && WindsLine.session()) { location.replace(ret()); return; }
+      if (!fromApp && window.WindsLine && WindsLine.session()) { location.replace(ret()); return; }
       }
       /* 2026-10-18（Astra 導流收單驗收 #1）：「到 LINE 裡打開」帶上這次從哪來（utm 兩欄），LINE 小幫手起卦時才對得到來源 */
       /* Astra 第二輪：本頁的來源是頁尾才記的，這裡先讀會拿到舊的 → 改成按下去那一刻（以及整頁載完）才讀 */

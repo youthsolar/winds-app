@@ -1,7 +1,7 @@
 ---
 /* LINE 登入過場卡（DS line-login v1 ③，2026-10-16）：/auth/line-start 與 /auth/line-callback 共用。
    每個狀態一個 data-st 區塊，頁面腳本呼叫 window.lcShow('狀態') 切換；預設顯示 busy。
-   狀態：busy（轉圈）／cancel／fail／storage（瀏覽器存不了資料）／noscript（頁面程式沒載到）。
+   狀態：busy（轉圈）／app（手機 APP 的登入，請他回 APP）／cancel／fail／storage（瀏覽器存不了資料）／noscript（頁面程式沒載到）。
    錯誤圖示圓一律玫瑰色不用紅：這些都不是客人做錯事。 */
 interface Props { busyTitle: string; busyBody: string; }
 const { busyTitle, busyBody } = Astro.props;
@@ -13,6 +13,11 @@ const lineBtn = (label: string) => `<span class="ic"><img src="/assets/line-btn-
       <div class="lc-top"><span class="zf-spinner lc-spin"></span></div>
       <h1 class="lc-h1">{busyTitle}</h1>
       <p class="lc-sub">{busyBody}</p>
+    </div>
+    <div data-st="app" hidden>
+      <h1 class="lc-h1">回到 APP 完成登入</h1>
+      <p class="lc-sub">沒有自動跳回去的話，按下面這顆。</p>
+      <div class="lc-actions"><a class="zf-btn primary lg full lc-app-go" href="winds://auth">回到 APP</a></div>
     </div>
     <div data-st="cancel" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-hand"></i></span></div>

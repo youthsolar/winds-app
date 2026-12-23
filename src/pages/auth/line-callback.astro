@@ -15,6 +15,14 @@ import LineAuthCard from '../../components/LineAuthCard.astro';
       var params = new URLSearchParams(location.search);
       /* code 不要留在網址列與瀏覽紀錄裡 */
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      /* 2026-12-23 手機 APP 的 LINE 登入（state 是 app. 開頭）：LINE 會用 Safari 開這一頁，跟 APP 開的登入視窗不是同一個，
+         這裡什麼都不存，把 code 轉回 APP 就好。code 要配 APP 手上的亂碼才換得到登入 */
+      if (/^app\.[0-9a-f]{64}$/.test(params.get('state') || '')) {
+        var go = 'winds://auth?' + new URLSearchParams(params.get('code') ? { lc: params.get('code'), ls: params.get('state') } : { le: params.get('error') || 'failed', ls: params.get('state') });
+        document.querySelector('.lc-app-go').setAttribute('href', go);
+        lcShow('app'); location.replace(go);
+        return;
+      }
       WindsLine.finish(params).then(function (ret) { if (ret === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(ret); }, function (e) {   /* 2026-10-29 SSO：換人時先繞 WP 登出頁（規格 §11） */
         var kind = e && e.kind;
         lcShow(kind === 'cancel' ? 'cancel' : kind === 'storage' ? 'storage' : 'fail', e && e.ret);
