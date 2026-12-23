@@ -51,7 +51,10 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         food: { name: '找風問好食', url: 'https://food.winds.tw' },
         beauty: { name: '找風問好美', url: 'https://beauty.winds.tw' },
         home: { name: '找風問好宅', url: 'https://home.winds.tw' },   /* 12/19 晚：好宅（原好窩）也接主站入口 */
+        app: { name: '找風問幸福 APP', url: 'winds://auth', app: true },   /* 2026-12-23 手機 APP：登入完用 winds:// 跳回 APP */
       };
+      function cbOf(k) { return SITES[k].app ? SITES[k].url : SITES[k].url + '/auth/winds/cb'; }
+      function homeOf(k) { return SITES[k].app ? SITES[k].url : SITES[k].url + '/'; }
       var card = document.getElementById('swCard');
       var tx = null;
       function has(o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }
@@ -61,10 +64,10 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
       function paint(html) { card.innerHTML = html; }
       function waiting() { paint('<div class="zf-sso-wait"><span class="zf-spinner"></span><span>正在幫你登入' + esc(tx ? SITES[tx.site].name : '') + '</span></div>'); }
       function fail(msg) {
-        var back = tx ? SITES[tx.site].url + '/' : '/';
+        var back = tx ? homeOf(tx.site) : '/', app = tx && SITES[tx.site].app;
         drop();
         paint('<div class="zf-sso-col"><i class="ph-thin ph-cloud-warning zf-sso-icon" aria-hidden="true"></i><p class="zf-sso-fail">' + esc(msg) + '</p>' +
-          '<a class="zf-btn primary lg full" href="' + esc(back) + '">回到剛才的頁面</a></div>');
+          '<a class="zf-btn primary lg full" href="' + esc(back) + '">' + (app ? '回到 APP' : '回到剛才的頁面') + '</a></div>');
       }
 
       /* ── 1. 交易：網址帶來的優先，沒有就讀登入前存的（登入頁跳回來） ── */
@@ -73,6 +76,11 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
       if (location.search) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
       if (has(SITES, site) && s && /^[A-Za-z0-9_-]{16,128}$/.test(s)) {
         tx = { site: site, s: s, t: Date.now(), lg: 0 };
+        /* APP 登出之後再登入（fresh=1）：先登出這台瀏覽器，不然會直接用上一個帳號進去，換不了人 */
+        if (SITES[site].app && q.get('fresh') === '1') {
+          ['winds_google_token', 'winds_line_token'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+          if (window.WindsSession) WindsSession.end();
+        }
         save();
       } else {
         try { tx = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { tx = null; }
@@ -118,9 +126,12 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
           return r.json().then(function (d) { return [r.status, d || {}]; }, function () { return [r.status, {}]; });
         }).then(function (x) {
           var st = x[0], d = x[1];
-          if (st === 200 && d.code && d.to === SITES[tx.site].url + '/auth/winds/cb') {
+          if (st === 200 && d.code && d.to === cbOf(tx.site)) {
+            var go = d.to + '?c=' + encodeURIComponent(d.code), app = SITES[tx.site].app;
             drop();
-            location.replace(d.to + '?c=' + encodeURIComponent(d.code));
+            /* 跳 APP 時這一頁不會消失，有些瀏覽器也不准自動跳：留一顆按鈕讓他自己按 */
+            if (app) paint('<div class="zf-sso-col"><p class="zf-sso-line">登入好了</p><a class="zf-btn primary lg full" href="' + esc(go) + '">回到 APP</a></div>');
+            location.replace(go);
             return;
           }
           if (st === 401) { try { localStorage.removeItem(list[i].key); } catch (e) {} next(i + 1); return; }

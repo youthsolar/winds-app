@@ -90,11 +90,11 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
          → 標題寫出是哪一站、副標講白話（同一個帳號、第一次不用註冊、登入完回原頁），藏掉占卜入口。站名讀 /sso/sub 存的 winds_sub_sso。 */
       (function () {
         try { if (new URL(ret()).pathname !== '/sso/sub') return; } catch (e) { return; }
-        var NAMES = { love: '找風問好愛', wine: '找風問好酒', food: '找風問好食', beauty: '找風問好美', home: '找風問好宅' };
+        var NAMES = { love: '找風問好愛', wine: '找風問好酒', food: '找風問好食', beauty: '找風問好美', home: '找風問好宅', app: '找風問幸福 APP' };
         var tx = null; try { tx = JSON.parse(localStorage.getItem('winds_sub_sso') || 'null'); } catch (e) {}
         var name = tx && Object.prototype.hasOwnProperty.call(NAMES, tx.site) ? NAMES[tx.site] : '';
         var h = document.querySelector('.lg-h1'); if (h && name) h.textContent = '登入' + name;
-        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '第一次來不用註冊，登入後回到剛才的頁面';
+        var sub = document.querySelector('.lg-sub'); if (sub) sub.textContent = '第一次來不用註冊，登入後回到' + (tx && tx.site === 'app' ? ' APP' : '剛才的頁面');
         var lo = document.querySelector('.lg-open'); if (lo) lo.hidden = true;
       })();
       if (SSO) {
