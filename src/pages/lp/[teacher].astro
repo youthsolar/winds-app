@@ -217,9 +217,9 @@ const jsonLd = prov ? [
           </div>
           <ol class="lp-steps">
             {hasPhysical && hasOnline ? (
-              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>選現場或遠端</b></div><p>台北可以到{whereLong}現場；不方便過來，也可以透過官方 LINE 遠端通話。</p></li>
+              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>選現場或遠端</b></div><p>台北可以到{whereLong}現場；不方便過來，也可以遠端通話，不用裝 APP。</p></li>
             ) : hasOnline ? (
-              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>遠端通話</b></div><p>透過官方 LINE 通話，不用出門。</p></li>
+              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>遠端通話</b></div><p>用我們的通話頁和老師說話，不用出門，也不用裝 APP。</p></li>
             ) : (
               <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>到台北{whereLong}現場</b></div><p>{physLocs.length === 1 ? `老師在台北${whereLong}見面，捷運${stationOf(physLocs[0])}附近。` : `老師在台北${whereLong}見面，地址在下方。`}</p></li>
             )}
@@ -248,7 +248,7 @@ const jsonLd = prov ? [
           </div>
           <div class="lp-faq-list">
             <details><summary>訂金是多少？餘額什麼時候付？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>每個項目的訂金寫在上面項目旁邊，線上付款就幫你留時段。{faqBalance}</p></details>
-            {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>遠端對談用官方 LINE 通話。預約好後，照確認信的說明先加入官方 LINE，時間到了老師會從 LINE 打給你。</p></details>)}
+            {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>打開確認信或前一天提醒裡的連結，用預約時的 Gmail 收驗證碼，就能進等候室。開始前 30 分鐘開放，時間到了老師會接通。</p></details>)}
             <!-- 2026-10-01（廣告前全站掃描）：遠端那題原本寫「自動開啟會議室連結」，實際沒有程式會產生；照確認信的說法 -->
             <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到你填的信箱。為了讓通知順利寄到，目前只收 Gmail，請填你平常會看的帳號。</p></details>
             <details><summary>要準備什麼？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>準備好本人的姓名和西元生日。知道出生時辰的話，也一起告訴老師。</p><p>先想好最想問的一兩件事，來了直接說就好。</p></details>
@@ -684,7 +684,7 @@ const jsonLd = prov ? [
         /* 2026-10-01（廣告前全站掃描）：訂金 0 或訂金＝全額的項目收的是全額，原本照樣寫「線上付訂金…餘額結清」（同 booking.astro 的改法） */
         var isDep = depOf(W.svc) > 0 && depOf(W.svc) < (Number(W.svc.price) || 0), goLabel = isDep ? '確認並付訂金' : '確認並付款';
         var pmsg = W.priceMsg; W.priceMsg = null;   // 價格剛更新：DS 的金色提示框（字沿用現行）
-        var inner = '<div class="bw-confirm">' + (pmsg ? '<div class="bw-price"><i class="ph ph-info"></i><span>' + esc(pmsg) + '</span></div>' : '') + '<dl class="bw-dl">' + row('老師', prov.name) + row('項目', clean(W.svc.name)) + row('見面方式', locLabel(W.loc) + '：' + (online ? '透過官方 LINE 通話。' : (W.loc.note || W.loc.name))) + row('預約時間', mdw(W.date) + W.time) + (W.svc.duration ? row('預約長度', W.svc.duration + ' 分鐘') : '') + row('聯絡資料', W.fields.name + ' · ' + W.fields.phone + ' · ' + W.fields.email) +
+        var inner = '<div class="bw-confirm">' + (pmsg ? '<div class="bw-price"><i class="ph ph-info"></i><span>' + esc(pmsg) + '</span></div>' : '') + '<dl class="bw-dl">' + row('老師', prov.name) + row('項目', clean(W.svc.name)) + row('見面方式', locLabel(W.loc) + '：' + (online ? '用我們的通話頁，不用裝 APP。' : (W.loc.note || W.loc.name))) + row('預約時間', mdw(W.date) + W.time) + (W.svc.duration ? row('預約長度', W.svc.duration + ' 分鐘') : '') + row('聯絡資料', W.fields.name + ' · ' + W.fields.phone + ' · ' + W.fields.email) +
           (W.fields.topic ? row('想聊的主題', W.fields.topic) : '') + (W.fields.note ? row('想先讓老師知道的事', W.fields.note) : '') +
           (W.fields.heard ? row('從哪裡知道', HEARD_LABEL[W.fields.heard] + (W.fields.heardNote ? '（' + W.fields.heardNote + '）' : '')) : '') + '</dl>' +
           '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +

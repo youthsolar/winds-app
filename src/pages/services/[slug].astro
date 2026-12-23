@@ -99,7 +99,7 @@ const where = LOGI ? LOGI[1] : '';
 const modeTxt = /遠端|通話|視訊/.test(where) ? '遠端' : /現場/.test(where) ? '現場' : '';
 const places: string[] = [...where.matchAll(/(?:市|縣)?([\u4e00-\u9fff]{2})區（捷運([\u4e00-\u9fff]+站)）/g)].map((m) => `${m[1]}・${m[2]}`);
 if (!places.length) for (const m of where.matchAll(/(?:市|縣)?([\u4e00-\u9fff]{2})區/g)) places.push(m[1]);
-if (!places.length && /LINE/.test(where)) places.push('官方 LINE 通話');
+if (!places.length && /LINE|遠端|通話/.test(where)) places.push('網頁通話');
 const showStats = Boolean(LOGI && modeTxt);
 const ledeShown = showStats && LOGI ? (lede || '').slice(0, LOGI.index).trim() : lede;
 const title = item.seoTitle ? `${item.seoTitle}｜找風問幸福` : `${item.name}｜找風問幸福`;

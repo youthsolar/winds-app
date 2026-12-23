@@ -257,7 +257,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         var isDep=depOf(W.svc)>0&&depOf(W.svc)<(Number(W.svc.price)||0);
         var goLabel=isDep?'確認並付訂金':'確認並付款';
         var online=W.loc&&W.loc.type==='online';
-        var locNote=W.loc?(online?'透過官方 LINE 通話。'   /* 2026-10-01（廣告前全站掃描）：原本承諾「自動開啟會議室連結」，實際沒有程式會產生；照確認信（sb.ts）的說法 */:(W.loc.note||W.loc.name)):'';
+        var locNote=W.loc?(online?'用我們的通話頁，不用裝 APP。'   /* 2026-10-01（廣告前全站掃描）：原本承諾「自動開啟會議室連結」，實際沒有程式會產生；照確認信（sb.ts）的說法 */:(W.loc.note||W.loc.name)):'';
         var inner='<div class="bw-confirm">'+
           row('老師',W.prov.name)+row('項目',W.svc.name)+
           (W.loc?row('見面方式',locLabel(W.loc)+'：'+locNote):'')+row('預約時間',mdw(W.date)+W.time)+
