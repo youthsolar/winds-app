@@ -155,6 +155,7 @@ export const PRIVACY: LegalContent = {
         { name: 'Cloudflare', use: '網站與資料庫的代管及安全防護，以及遠端問事的通話連線。' },
         { name: 'Expo、Apple、Google 的推播', use: '把新訊息的提醒送到你的手機，內容不含訊息文字。' },
         { name: 'ZeptoMail', use: '寄送預約確認與通知信件。' },
+        { name: 'Anthropic', use: '用 AI 寫占卜解讀和個性側寫。你要求解讀時，我們會傳送你問的事、卦象、生日、時辰與性別。手機 APP 會先請你同意才傳送。' },
       ] },
       { p: '你的資料存放於台灣及上述合作平台的主機所在地，部分主機可能位於台灣以外的地區。' },
     ] },
