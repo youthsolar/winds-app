@@ -43,6 +43,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
   <script type="application/json" id="bkPersonas" set:html={JSON.stringify(PERSONAS)} />
 
 
+  <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：預約帶網站 LINE 登入 -->
   <script is:inline>
     (function () {
@@ -269,9 +270,11 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           '<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>'+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
           '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。')+'</p>'+
+          (window.ZFAiAsk?ZFAiAsk.html(W.fields.email):'')+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
         shell(sn(4),'確認預約資料',inner,foot);
+        if(window.ZFAiAsk)ZFAiAsk.wire(mount,W.fields.email);
         mount.querySelector('[data-back]').addEventListener('click',function(){if(W&&W.creating)return;stepInfo();});   /* 建單中不准回上一步（gpt-6-astra 複核） */
         var goBtn=mount.querySelector('[data-go]');
         goBtn.addEventListener('click',function(){goBook(false,'');});
@@ -313,6 +316,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
             window.__windsReqBooking={fp:fp,id:rid,t:Date.now()};
             try{sessionStorage.setItem(REQ_KEY,JSON.stringify(window.__windsReqBooking));}catch(e){}}
           payload.expected_amount=dep;payload.client_req_id=rid;
+          if(window.ZFAiAsk)ZFAiAsk.into(payload,W.fields.email);
           if(evTok)payload.ev_token=evTok;   /* 放在識別碼算完之後：憑證不影響「同一份預約資料」的判斷 */
           try{payload.first_touch=JSON.parse(localStorage.getItem('winds_first_touch')||'null');}catch(e){}   /* 第一次進站的來源（BaseLayout 記的），讀不到就不帶 */
           /* 2026-10-17 帳號合併：網站登入中預約就帶登入憑證——後端只記「誰約的」（合併後的我的預約看得到），信箱驗證碼照舊要收 */
@@ -321,7 +325,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           fetch(WORKER_API+'/sb-book',{method:'POST',signal:ac.signal,headers:_bh,
             body:JSON.stringify(payload)})
            .then(function(r){return r.json().then(function(d){return{st:r.status,d:d};});}).then(function(o){var d=o.d;clearTimeout(to);
-             if(d&&d.ok&&d.payment_url){/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener('pageshow',function(e){if(e.persisted)unlockGo();},{once:true});location.href=d.payment_url;}
+             if(d&&d.ok&&d.payment_url){if(window.ZFAiAsk)ZFAiAsk.done(W.fields.email);/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener('pageshow',function(e){if(e.persisted)unlockGo();},{once:true});location.href=d.payment_url;}
              else if(d&&d.error==='email_verify_required'){unlockGo();if(window.ZFEmailVerify)ZFEmailVerify.clear(W.fields.email);
                if(!evRetried&&window.ZFEmailVerify){goBook(true,'');return;}
                showErr(document.getElementById('wzErr2'),d.message||'付款前先確認一下信箱。');}

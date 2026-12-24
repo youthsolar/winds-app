@@ -527,6 +527,7 @@ const jsonLd = prov ? [
     }
   </style>
 
+  <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
   <script is:inline>
     (function () {
       var D = JSON.parse(document.getElementById('lpData').textContent || '{}');
@@ -689,8 +690,10 @@ const jsonLd = prov ? [
           (W.fields.heard ? row('從哪裡知道', HEARD_LABEL[W.fields.heard] + (W.fields.heardNote ? '（' + W.fields.heardNote + '）' : '')) : '') + '</dl>' +
           '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +
           '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。線上先付訂金保留時段，餘額' + (online ? '依老師指示' : '現場') + '結清。' : '線上付清，就幫你留時段。') + (payFull() ? '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。' : '要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。') + '</p>' +
+          (window.ZFAiAsk ? ZFAiAsk.html(W.fields.email) : '') +
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         shell(5, '確認預約資料', inner, BACK + nextBtn('data-go', goLabel));
+        if (window.ZFAiAsk) ZFAiAsk.wire(card, W.fields.email);
         on('[data-back]', function () { if (W.creating) return; stepInfo(); });   // 建單中不准回上一步
         on('[data-go]', function goBook(btn, evRetried, evGiven) {
           if (btn.disabled) return;
@@ -721,6 +724,7 @@ const jsonLd = prov ? [
           if (hit) { W.memReq = hit; rid = hit.id; }
           else { rid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); W.memReq = { fp: fp, id: rid, t: Date.now() }; try { sessionStorage.setItem(REQ_KEY, JSON.stringify(W.memReq)); } catch (e) {} }
           payload.expected_amount = dep; payload.client_req_id = rid;
+          if (window.ZFAiAsk) ZFAiAsk.into(payload, W.fields.email);
           if (evTok) payload.ev_token = evTok;   // 放在識別碼算完之後：憑證不影響「同一份預約資料」的判斷
           try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源（BaseLayout 記的）
           try { payload.this_touch = JSON.parse(sessionStorage.getItem('winds_this_touch') || 'null'); } catch (e) {}   // 這次從哪個廣告／連結進來（2026-12-08：worker 接到結帳網址，Woo 訂單來源記得到）
@@ -730,7 +734,7 @@ const jsonLd = prov ? [
               clearTimeout(to);
               // 2026-10-01（廣告前全站掃描）：付款頁的「返回商店」寫死回 LIFF 預約頁，網頁來客回不到這頁 → 帶上這頁網址（back），
               // 後端 /pay-booking 接上 back 之前會直接忽略這個參數，行為不變
-              if (d && d.ok && d.payment_url) { /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
+              if (d && d.ok && d.payment_url) { if (window.ZFAiAsk) ZFAiAsk.done(W.fields.email); /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
                 window.addEventListener('pageshow', function (e) { if (e.persisted) unlockGo(); }, { once: true });
                 try { sessionStorage.setItem('winds-bk-dep', JSON.stringify({ amt: dep, t: Date.now() })); } catch (e) {}   // 付款回來送轉換時，後端沒回金額就用這筆
                 try { if (window.fbq) fbq('track', 'InitiateCheckout', { currency: 'TWD', value: Number(dep) || 0 }); } catch (e) {}   // 2026-12-13 FB 廣告：送 Meta「開始結帳」，之後可追「到付款頁沒付」的人

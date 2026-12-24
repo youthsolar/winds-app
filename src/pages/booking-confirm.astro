@@ -54,6 +54,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       .bc-root .bk-title{font-size:26px;}
     }
   </style>
+  <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
   <script is:inline>
     (function () {
       var API = 'https://api.winds.tw';
@@ -85,9 +86,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           row('信箱', D.email) +
           '<div class="bw-dep"><span>' + (isDep ? '線上付訂金' : D.pay_mode === 'promo_full' ? '線上付清（優惠價）' : '線上付清') + '</span><b>' + ntd(D.amount) + '</b></div>' +
           '<p class="bw-note">按下確認，會先寄 6 位數驗證碼到上面的信箱，驗證後才幫你留時段、前往付款。' + (isDep ? '付完訂金，時段就幫你留著。' : '付完款，時段就幫你留著。') + '</p>' +
+          (window.ZFAiAsk ? ZFAiAsk.html(D.email) : '') +
           '<p class="bw-err" id="bcErr" hidden></p></div>' +
           '<button class="bc-go" id="bcGo" type="button">' + (isDep ? '確認並付訂金' : '確認並付款') + '</button>' + backLink();
         document.getElementById('bcGo').addEventListener('click', function () { go(''); });
+        if (window.ZFAiAsk) ZFAiAsk.wire(card, D.email);
       }
       function unlock() { creating = false; var b = document.getElementById('bcGo'); if (b) { b.disabled = false; b.textContent = D.pay_mode === 'deposit' ? '確認並付訂金' : '確認並付款'; } }
       function go(evGiven) {
@@ -105,11 +108,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         }
         var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 20000);
         fetch(API + '/sb-book', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ draft_id: d, ev_token: ev || undefined, expected_amount: D.amount, expected_total: D.total, expected_pay_mode: D.pay_mode }) })
+          body: JSON.stringify((function (p) { return window.ZFAiAsk ? ZFAiAsk.into(p, D.email) : p; })({ draft_id: d, ev_token: ev || undefined, expected_amount: D.amount, expected_total: D.total, expected_pay_mode: D.pay_mode })) })
           .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); })
           .then(function (o) {
             clearTimeout(to); var j = o.j || {};
-            if (j.ok && j.payment_url) { /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
+            if (j.ok && j.payment_url) { if (window.ZFAiAsk) ZFAiAsk.done(D.email); /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
               window.addEventListener('pageshow', function (e) { if (e.persisted) unlock(); }, { once: true });
               location.href = j.payment_url; return; }
             unlock();
