@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT } from '../data/legal';
+// 客服頁（老師 2026-12-24 同意）：App Store 的支援網址指到這裡，聯絡方式要一眼看得到。內容照 legal.ts 的條款，改條款要一起改
+const LINE = 'https://lin.ee/tQHsgWB';
+const QA = [
+  { q: '改期、取消與退款', a: [
+    '遠端問事在開始前 24 小時以前，可以改期，也可以取消並全額退款。不到 24 小時不能退款，可以改期一次。',
+    '老師取消，或我們的系統出問題，全額退款。到現場的預約，請先跟我們聯絡。',
+    '用官方 LINE 或寫信，告訴我們預約的姓名和時間。款項會退回原本的付款方式，通常要幾個工作天。',
+  ] },
+  { q: '法器寄錯或破損', a: ['請跟我們說，我們會依法處理，退換貨的運費由我們負擔。法器依你的資料親製，不適用七天無理由退貨。'] },
+  { q: '在手機 APP 裡買的靈符解方', a: ['付款由 Apple 處理，請到 Apple 的「回報問題」申請退款。付了款卻沒看到內容，先跟我們說。'] },
+  { q: '刪除帳號和資料', a: ['手機 APP：「我的」→ 你的名字 →「刪除帳號」。網站：來信或用官方 LINE 告訴我們，確認是你本人後處理。付過錢的訂單和預約依法要保存。'] },
+  { q: '收回 AI 使用的同意', a: ['手機 APP 的預約和靈符解方，都會先問你同不同意把資料交給 AI。已經同意、想收回的話，請跟我們說。'] },
+];
+---
+<BaseLayout title="客服與支援 · 找風問幸福" description="找風問幸福客服：官方 LINE、客服信箱，以及改期、退款、法器寄送、刪除帳號的處理方式。">
+  <main class="sup">
+    <header class="zf-page-header">
+      <span class="zf-ph-eyebrow">客服與支援</span>
+      <h1 class="zf-ph-title">需要幫忙，直接找我們。</h1>
+      <p class="zf-ph-lede">用官方 LINE 或寫信都可以，我們會盡快回覆。</p>
+    </header>
+    <div class="sup-ways">
+      <a class="zf-card sup-way" href={LINE} target="_blank" rel="noopener"><i class="ph-thin ph-chat-circle-dots" aria-hidden="true"></i><span><b>官方 LINE</b><small>找真人問</small></span></a>
+      <a class="zf-card sup-way" href={`mailto:${CONTACT}`}><i class="ph-thin ph-envelope-simple" aria-hidden="true"></i><span><b>寫信給我們</b><small>{CONTACT}</small></span></a>
+    </div>
+    <p class="sup-en" lang="en">Need help in English? Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+    {QA.map((x) => <section class="sup-sec"><h2 class="zf-sh-title">{x.q}</h2>{x.a.map((p) => <p>{p}</p>)}</section>)}
+    <p class="sup-more"><a href="/terms/">使用條款</a><a href="/privacy/">隱私權政策</a></p>
+  </main>
+</BaseLayout>
+
+<style>
+  .sup { max-width: 760px; margin: 0 auto; padding: 84px 32px 72px; }
+  .sup-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px; }
+  .sup-way { display: flex; align-items: center; gap: 16px; padding: 22px 24px; text-decoration: none; color: var(--ink-900); min-width: 0; }
+  .sup-way i { flex: none; font-size: 28px; color: var(--accent-press); }
+  .sup-way span { min-width: 0; }
+  .sup-way b { display: block; font-family: var(--font-serif); font-size: 18px; font-weight: 500; }
+  .sup-way small { display: block; margin-top: 2px; font-size: 15px; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .sup-en { margin: 18px 0 0; font-size: 15px; color: var(--text-secondary); }
+  .sup-en a, .sup-more a { color: var(--accent-press); }
+  .sup-sec { margin-top: 44px; }
+  .sup-sec p { margin: 12px 0 0; font-family: var(--font-serif); font-weight: 300; font-size: 16.5px; line-height: 1.9; color: var(--ink-700); overflow-wrap: anywhere; }
+  .sup-more { display: flex; gap: 24px; margin: 56px 0 0; font-size: 15px; }
+  @media (max-width: 820px) {
+    .sup { padding: 48px 20px 48px; }
+    .sup-ways { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
+    .sup-sec { margin-top: 36px; }
+    .sup-sec p { font-size: 15.5px; }
+  }
+</style>
