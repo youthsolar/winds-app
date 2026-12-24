@@ -182,7 +182,7 @@
           // 剛寄過：前一組碼還能用，照樣讓他輸入
           if (d.error === 'too_soon') { setMsg(masked); countdown(d.retry_after || 60); go.disabled = false; err.textContent = d.message || ''; inp.focus(); return; }
           msg.textContent = '驗證碼沒寄出去。';
-          err.textContent = (d.error === 'send_failed') ? '驗證碼寄不出去，請確認信箱有沒有填對。' : (d.message || '暫時寄不出去，請稍後再按「重寄驗證碼」。');
+          err.textContent = d.message || '暫時寄不出去，請稍後再按「重寄驗證碼」。';
           re.disabled = false; re.textContent = '重寄驗證碼';
           // 寄太多次只是不能再寄，手上最新那組碼還能輸入（Astra V110 #9）；只有猜錯太多次才停用確認
           if (d.error === 'too_many') { re.disabled = true; go.disabled = false; setMsg(masked); err.textContent = d.message || ''; inp.focus(); }
