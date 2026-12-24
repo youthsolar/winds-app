@@ -152,7 +152,7 @@ export const PRIVACY: LegalContent = {
         { name: 'WordPress／WooCommerce（GoDaddy 代管主機）', use: '經營法器選物、預約與線上課程系統，以及這些系統共用的會員帳號（含你的電子信箱與姓名）。' },
         { name: '綠界（ECPay）', use: '處理刷卡與金流交易。' },
         { name: '7-11、全家、萊爾富', use: '配送你訂購的法器。' },
-        { name: 'Zoho', use: '客戶關係管理與聯絡紀錄。' },
+        { name: 'Zoho', use: '代管我們的客服信箱。你來信或回覆我們的信時，會收到你的信箱地址和信件內容。' },
         { name: 'Cloudflare', use: '網站與資料庫的代管及安全防護，以及遠端問事的通話連線。' },
         { name: 'Expo、Apple、Google 的推播', use: '把新訊息的提醒送到你的手機，內容不含訊息文字。' },
         { name: 'ZeptoMail', use: '寄送預約確認與通知信件。' },
