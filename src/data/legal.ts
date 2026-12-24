@@ -156,6 +156,7 @@ export const PRIVACY: LegalContent = {
         { name: 'Expo、Apple、Google 的推播', use: '把新訊息的提醒送到你的手機，內容不含訊息文字。' },
         { name: 'ZeptoMail', use: '寄送預約確認與通知信件。' },
         { name: 'Anthropic', use: '用 AI 寫占卜解讀和個性側寫。你要求解讀時，我們會傳送你問的事、卦象、生日、時辰與性別。手機 APP 會先請你同意才傳送。' },
+        { name: 'Google Analytics、Google Ads、Meta Pixel', use: '了解網站的瀏覽情形和廣告成效。它們會透過 Cookie 收到你看過的頁面和裝置資訊。手機 APP 裡沒有使用這些工具。' },
       ] },
       { p: '你的資料存放於台灣及上述合作平台的主機所在地，部分主機可能位於台灣以外的地區。' },
     ] },
