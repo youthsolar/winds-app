@@ -34,7 +34,7 @@ const ntd = (p: number) => `NT$ ${Number(p).toLocaleString()}`;
 const HOME_SVC_LINES: [RegExp, string][] = [
   [/元辰宮|知運勢|代觀/, '最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],
   [/水鏡|查因果/, '有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],
-  [/命書|籤詩|問事/, '只有一件事想問，想快點決定？和風易揚老師通個電話，老師看命書、抽籤詩回答你。'],
+  [/命書|籤詩|問事/, '只有一件事想問，想快點決定？和老師通個電話，老師看命書、抽籤詩回答你。'],
 ];
 const homeLine = (name: string) => (HOME_SVC_LINES.find(([re]) => re.test(String(name || ''))) || [])[1] || '';
 const featuredSvc = sbServices.find((s) => /元辰宮|知運勢/.test(s.name)) || sbServices[0];
@@ -407,7 +407,7 @@ const homeJsonLd = {
     function cleanNm(n){ return String(n||'').replace(/^[【\[]/,'').replace(/[】\]][\s\S]*$/,'').trim() || n; }
     function glyph(n){ var m = cleanNm(n).match(/[一-鿿]/); return m ? m[0] : '占'; }
     function ntd(p){ return 'NT$ ' + (Number(p)||0).toLocaleString('en-US'); }
-    var HOME_LINES=[[/元辰宮|知運勢|代觀/,'最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],[/水鏡|查因果/,'有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],[/命書|籤詩|問事/,'只有一件事想問，想快點決定？和風易揚老師通個電話，老師看命書、抽籤詩回答你。']];
+    var HOME_LINES=[[/元辰宮|知運勢|代觀/,'最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],[/水鏡|查因果/,'有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],[/命書|籤詩|問事/,'只有一件事想問，想快點決定？和老師通個電話，老師看命書、抽籤詩回答你。']];
     function homeLine(n){ for(var i=0;i<HOME_LINES.length;i++){ if(HOME_LINES[i][0].test(String(n||''))) return HOME_LINES[i][1]; } return ''; }
     function lineOf(s,n){ return homeLine(s.name) || String(s.llm || (s.desc||'').replace(/<[^>]+>/g,'') || '').replace(/\s+/g,' ').trim().slice(0,n); }
     function setTxt(box,sel,t){ var el = box && box.querySelector(sel); if(el) el.textContent = t; }
