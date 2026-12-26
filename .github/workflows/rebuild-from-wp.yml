@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'   # UTC，每小時第 17 分（台灣時間也是每小時 :17）；避開整點，GitHub 整點排程常延遲
+    # 12/26 合併 #52 後三輪都沒觸發，重新存一次這個檔案讓 GitHub 重新登記排程
 
 concurrency:
   group: rebuild-from-wp
