@@ -3,11 +3,17 @@ name: rebuild-from-wp
 # WordPress（wp.winds.tw）文章發佈／更新後重建 winds.tw：
 # WP 端的 Code Snippet「winds 存檔後重建 winds.tw」會打 GitHub 的 repository_dispatch（event_type: wp-updated）；
 # 也可以在 GitHub → Actions 頁手動按「Run workflow」。
+# 2026-12-26 加每小時排程（老師選的）：WP 那把觸發用的 GitHub 金鑰約 12/29 到期、到期後不會報錯，
+# 改成每小時自己看一次文章有沒有變，有變才重建上線。WP 與 CRM 兩種文章來源都適用（看下面 WINDS_BLOG_SOURCE）。
+#   排程只看「文章」：文章指紋（scripts/blog-fingerprint.mjs）跟上次成功上線的一樣就跳過，不建置、不部署。
+#   手動按、WP／CRM 打過來的，照舊一律重建。
 # 同時只跑一支，排隊中的只留最新一筆（連續存檔不會排一長串）。
 on:
   repository_dispatch:
     types: [wp-updated, crm-posts-updated]   # crm-posts-updated：之後 CRM 按發布時打（切到 CRM 之後才用得到）
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'   # UTC，每小時第 17 分（台灣時間也是每小時 :17）；避開整點，GitHub 整點排程常延遲
 
 concurrency:
   group: rebuild-from-wp
@@ -32,7 +38,36 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # 文章指紋：排程靠它判斷要不要重建（讀不到就讓這次排程失敗，不當成「沒變」）；手動／WP 打來的讀不到也照常重建
+      - name: 文章指紋
+        id: fp
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: node scripts/blog-fingerprint.mjs
+      - name: 這份文章上線過沒有
+        id: seen
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .blog-fp
+          key: blog-fp-${{ steps.fp.outputs.fp }}
+          lookup-only: true
+      - name: 文章沒變，這次不重建
+        if: github.event_name == 'schedule' && steps.seen.outputs.cache-hit == 'true'
+        run: echo "::notice::文章沒變（${{ steps.fp.outputs.fp }}），這次不重建"
       - run: npm ci
+        if: github.event_name != 'schedule' || steps.seen.outputs.cache-hit != 'true'
       - run: npm run build
+        if: github.event_name != 'schedule' || steps.seen.outputs.cache-hit != 'true'
       # winds-app 一律 wrangler deploy（Worker 模式），不能用 pages deploy
       - run: npx wrangler deploy
+        if: github.event_name != 'schedule' || steps.seen.outputs.cache-hit != 'true'
+      # 上線成功才記下這份文章指紋，下次排程看到一樣就跳過（同一個指紋已記過會出警告，不影響）
+      - name: 記下這次上線的文章指紋
+        if: steps.fp.outputs.fp != '' && (github.event_name != 'schedule' || steps.seen.outputs.cache-hit != 'true')
+        run: mkdir -p .blog-fp && echo "${{ steps.fp.outputs.fp }}" > .blog-fp/fp
+      - if: steps.fp.outputs.fp != '' && (github.event_name != 'schedule' || steps.seen.outputs.cache-hit != 'true')
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .blog-fp
+          key: blog-fp-${{ steps.fp.outputs.fp }}
