@@ -102,6 +102,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
       function rel() { return mem('winds_today_rel') === 'paired' ? 'paired' : 'single'; }
       function noonKey() { return 'winds_today_noon_' + auth.sub; }
+      /* 子站的「今日」小卡讀不到這裡的 localStorage，用 .winds.tw cookie 帶同一個答案，六站才會一樣；沒答過就清掉，不沿用上一位的 */
+      function shareNoon() {
+        var v = mem(noonKey());
+        try { document.cookie = 'winds_today_noon=' + (v ? (v === 'yes' ? 'yes' : 'no') + '; Max-Age=31536000' : '; Max-Age=0') + '; Domain=.winds.tw; Path=/; SameSite=Lax; Secure'; } catch (e) {}
+      }
 
       function row(when, icon, title, sub, why, tone, href) {
         var tag = href ? 'a' : 'div';
@@ -147,6 +152,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function load() {
         auth = login();
         if (!auth) { askLogin(!!(mem('winds_google_token') || mem('winds_line_token'))); return; }
+        shareNoon();
         fetch(API + '/today' + (mem(noonKey()) === 'yes' ? '?noon=1' : ''), { headers: auth.headers, cache: 'no-store' })
           .then(function (r) {
             if (r.status === 401) {
@@ -171,6 +177,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         if (!b) return;
         if (b.hasAttribute('data-rel')) { mem('winds_today_rel', b.getAttribute('data-rel')); render(); return; }
         mem(noonKey(), b.getAttribute('data-noon'));
+        shareNoon();
         if (b.getAttribute('data-noon') === 'yes') load(); else render();
       });
       /* 頁面開著放到隔天，回來時換成新的一天 */

@@ -36,7 +36,8 @@
 
   function shareNoon(v) {
     if (!/(^|\.)winds\.tw$/.test(location.hostname)) return;
-    try { document.cookie = 'winds_today_noon=' + (v === 'yes' ? 'yes' : 'no') + '; Domain=.winds.tw; Path=/; Max-Age=31536000; SameSite=Lax; Secure'; } catch (e) {}
+    /* 沒答過就清掉，同一台裝置換人登入時不沿用上一位的答案 */
+    try { document.cookie = 'winds_today_noon=' + (v ? (v === 'yes' ? 'yes' : 'no') + '; Max-Age=31536000' : '; Max-Age=0') + '; Domain=.winds.tw; Path=/; SameSite=Lax; Secure'; } catch (e) {}
   }
 
   /* 主站登入憑證：Google 先、再 LINE，跟 /today 頁同順序 */
@@ -85,7 +86,7 @@
       /* 生辰記成 12:00 的人在 /today 答過「午時出生，還是不確定」，這裡要用同一個答案，兩邊才會一樣。
          子站讀不到主站的 localStorage，所以順手抄一份在 .winds.tw cookie，子站的 /api/today 會讀 */
       var noon = mem('winds_today_noon_' + a.sub);
-      if (noon) shareNoon(noon);
+      shareNoon(noon);
       url = 'https://api.winds.tw/today' + (noon === 'yes' ? '?noon=1' : '');
       opt = { cache: 'no-store', headers: a.headers };
     }

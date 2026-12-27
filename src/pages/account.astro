@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 // 入口卡 → winds-app 真路由。我的訂單：shop.winds.tw 9/3 起已 301，9/30 先連站內商店；WP 商城上線後換成訂單查詢頁。
 const entries: { icon: string; title: string; line: string; href: string; ext?: boolean; wide?: boolean; id?: string }[] = [
-  { icon: 'sun-horizon',    title: '今天', line: '今天適合什麼、吃什麼、穿什麼。', href: '/today' },   // 2026-12-28 老師同意動工
   { icon: 'cards',          title: '占卜紀錄', line: '回看你問過的事情。', href: '/history' },
   { icon: 'calendar-heart', title: '預約', line: '和老師約好的時間都在這。',   href: '/bookings' },
   // 2026-11-25 選單重整：拿掉「我的」、購買紀錄改「訂單」（頁面標題已是會員中心）
@@ -51,6 +50,9 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
         </div>
       </div>
     </div>
+
+    <!-- 「今日」小卡（2026-12-28 老師：六站都放）：畫面、樣式、讀資料都在 today-card.js，五個子站也用同一支 -->
+    <div class="ac-today" data-today-card></div>
 
     <!-- 我的內容入口（2026-11-25 Jeffery 拍板：常用入口移到個人卡正下方，老師工作區、已連結的帳號放後面） -->
     <div class="ac-entries">
@@ -137,6 +139,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
     .ac-out{flex:none;display:flex;align-items:center;gap:20px;}
     .ac-logout i{font-size:15px;line-height:1;}
 
+    .ac-today{margin-top:28px;}
     .ac-entries{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px;}
     .ac-entry-link{text-decoration:none;}
     .ac-wide{grid-column:1 / -1;}
@@ -163,6 +166,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
       .ac-meta{margin-top:16px;padding-top:14px;flex-wrap:wrap;row-gap:14px;}
       .ac-out{display:contents;}
       .ac-wpout{flex:1 1 100%;}
+      .ac-today{margin-top:22px;}
       .ac-entries{grid-template-columns:1fr;gap:14px;margin-top:22px;}
       .ac-friend{margin-top:16px;}
 
@@ -232,6 +236,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
     }
   </style>
   <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline src="/assets/today-card.js"></script>
   <script is:inline src="/assets/account-link.js?v=1222fb"></script>
   <script is:inline>
     /* 合作分潤入口：已申請或已是夥伴就改字（連結不變，一樣到 /partner） */
@@ -336,6 +341,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
           }
           kill.forEach(function (k) { localStorage.removeItem(k); });
         } catch (e) {}
+        try { document.cookie = 'winds_today_noon=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; } catch (e) {}   // 「今天」的午時答案是本人的，下一位不能沿用
         try { var sk = []; for (var j = 0; j < sessionStorage.length; j++) { var s = sessionStorage.key(j); if (s && /^(shop-order-draft-|shop-order-owner-|winds-req-|winds_pending_|winds_bc_draft|winds_spirit_draft_)/.test(s)) sk.push(s); } sk.forEach(function (s) { sessionStorage.removeItem(s); }); } catch (er) {}   // 2026-11-04 雲端審查：商品頁、預約確認頁的草稿（姓名、手機、生日、門市）在這個分頁的 sessionStorage，登出也要清，不然下一位同一分頁打開會被填回
         /* 2026-11-25 Jeffery：上面一顆〔登出〕就要全部登出 → 拿掉「登出商城、預約、課程」那行，一律繞 WP 登出頁（沒登入 WP 也會 303 回首頁） */
         document.getElementById('acWpOut').click();
