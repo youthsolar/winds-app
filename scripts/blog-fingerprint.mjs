@@ -1,12 +1,12 @@
 // 2026-12-26 每小時自動重建（rebuild-from-wp.yml 的排程）用：算一個「文章指紋」，文章沒變就不重建。
 // 只讀，不改 WP／CRM 任何東西。讀的範圍跟 src/wp-blog-loader.ts 一樣：
-//   WINDS_BLOG_SOURCE=crm → crm.winds.tw/pub/posts.json 整份內容
-//   其他（預設 wp）     → WP 的文章（已發布＋草稿）每篇的 id／slug／狀態／發佈時間／最後修改時間，加上分類名稱
+//   預設（2026-12-27 起）→ crm.winds.tw/pub/posts.json 整份內容
+//   WINDS_BLOG_SOURCE=wp → WP 的文章（已發布＋草稿）每篇的 id／slug／狀態／發佈時間／最後修改時間，加上分類名稱
 // 指紋寫進 GITHUB_OUTPUT 的 fp=，也印在 log。讀不到就失敗（不要把「讀不到」當成「沒變」）。
 import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 
-const source = process.env.WINDS_BLOG_SOURCE === 'crm' ? 'crm' : 'wp';
+const source = process.env.WINDS_BLOG_SOURCE === 'wp' ? 'wp' : 'crm';  // 2026-12-27 起預設 CRM
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 
 async function withRetry(fn) {
