@@ -1,5 +1,5 @@
 // 部落格資料來源：WordPress（wp.winds.tw）——2026-09-29 WP 後台遷移
-// 預設就讀 WP（content.config.ts 判斷）；只有 WINDS_BLOG_SOURCE=md 才讀 src/content/blog/*.md 備份
+// WINDS_BLOG_SOURCE=wp 才讀 WP（2026-12-27 起預設改讀 CRM，content.config.ts 判斷）；WINDS_BLOG_SOURCE=md 讀 src/content/blog/*.md 備份
 // 帳密：GitHub Actions 用環境變數；本機沒設環境變數就讀 ~/.claude/secrets/godaddy-wp.env
 // 規則：網址一律用 winds_source_slug（WP 代稱會去尾「-」且有 200 字元上限），沒有才用 WP slug
 import type { Loader, LoaderContext } from 'astro/loaders';
@@ -198,7 +198,7 @@ async function loadFromWp({ store, parseData, logger }: LoaderContext) {
 }
 
 /* 2026-12-22 搬離 WP（第一步：文章）：文章正本改放找風 CRM（crm.winds.tw），這裡讀它公開的「已發布」清單。
-   WINDS_BLOG_SOURCE=crm 才走這條；預設仍讀 WP。欄位名稱跟上面 WP 版本 parseData 的一樣，內文一樣過 tidyWpHtml。
+   2026-12-27 起預設走這條（WINDS_BLOG_SOURCE=wp 才退回 WP）。欄位名稱跟上面 WP 版本 parseData 的一樣，內文一樣過 tidyWpHtml。
    CRM 只給已發布的文章，所以這條路不會有草稿；對照表上的已轉項目頁（BLOG_REDIRECTS）照舊不出站。 */
 async function loadFromCrm({ store, parseData, logger }: LoaderContext) {
   const base = process.env.CRM_SITE || 'https://crm.winds.tw';
