@@ -24,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # 文章來源：wp＝WordPress（目前）；crm＝找風 CRM 的已發布文章（crm.winds.tw/pub/posts.json）。切換／退回都只改這一行
-      WINDS_BLOG_SOURCE: wp
+      # 文章來源：crm＝找風 CRM 的已發布文章（crm.winds.tw/pub/posts.json，2026-12-27 起）；wp＝WordPress（舊）。切換／退回都只改這一行
+      WINDS_BLOG_SOURCE: crm
       WINDS_BLOG_STRICT: '1'   # WP 抓不到就讓這次重建失敗（GitHub 會寄信），不要拿程式碼裡的舊備份上線
       WP_SITE: https://wp.winds.tw
       WP_USER: uneedwind

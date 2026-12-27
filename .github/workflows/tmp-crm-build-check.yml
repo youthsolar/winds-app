@@ -1,0 +1,17 @@
+name: tmp-crm-build-check
+on: pull_request
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WINDS_BLOG_SOURCE: crm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: ls dist/blog | wc -l; ls dist/blog/workplace-transfer-firefly-poem; ls dist/blog/blog-344
