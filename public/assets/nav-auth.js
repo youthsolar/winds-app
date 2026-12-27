@@ -88,7 +88,7 @@
       for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('winds_') === 0 && k !== 'winds_teacher_provider' && !(goWp && k === 'winds_wp_sso')) kill.push(k); }   // 老師後台的篩選偏好不是個資，留著；老師密碼照清
       kill.forEach(function (k) { localStorage.removeItem(k); });
     } catch (er) {}
-    try { document.cookie = 'winds_today_noon=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; } catch (e) {}   // 「今天」的午時答案是本人的，下一位不能沿用
+    try { document.cookie = 'winds_today_noon=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; document.cookie = 'winds_today_rel=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; } catch (e) {}   // 「今天」的午時答案、單身或有伴是本人的，下一位不能沿用
     try { var sk = []; for (var j = 0; j < sessionStorage.length; j++) { var s = sessionStorage.key(j); if (s && /^(shop-order-draft-|shop-order-owner-|winds-req-|winds_pending_|winds_bc_draft|winds_spirit_draft_)/.test(s)) sk.push(s); } sk.forEach(function (s) { sessionStorage.removeItem(s); }); } catch (er) {}   // 2026-11-04 雲端審查：商品頁、預約確認頁的草稿（姓名、手機、生日、門市）在這個分頁的 sessionStorage，登出也要清，不然下一位同一分頁打開會被填回
     /* 2026-12-22 老師：一次登出全部登出。主站的 30 天登入作廢（session-keep.js），五個子站各自的登入也清掉
        （背景送，最多等 1.5 秒；子站沒登入、送不到都不擋），再照舊去 WP 登出頁（商城、預約、課程）。 */

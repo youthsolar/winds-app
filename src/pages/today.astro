@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// 「今天」（2026-12-28 老師同意動工）：登入後看自己今天的財運、感情、吃、穿，資料來自 api.winds.tw/today，
+// 「今天」（2026-12-28 老師同意動工）：登入後看自己今天的財運、感情、健康、吃、穿，資料來自 api.winds.tw/today，
 // 規則和文案都在後端（ai-divination cloudflare-worker/src/today*.ts），這裡只排版。手機 APP 的「今日」分頁吃同一支。
 ---
 <BaseLayout
   title="今天 · 找風問幸福"
-  description="依你的生辰，看今天財運和感情適合的時段，還有今天吃什麼、穿什麼顏色。"
+  description="依你的生辰，看今天財運和感情適合的時段、健康提醒，還有今天吃什麼、穿什麼顏色。"
   noindex={true}
 >
   <main class="td-main">
@@ -42,7 +42,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <ol class="zf-card td-line" id="tdLine"></ol>
 
       <a class="td-ask" href="/teachers/"><span>今天的事想找人說？</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
-      <p class="td-foot"><span id="tdHour" hidden>你沒有留出生時辰，先用年月日推算，補上會更準。</span>內容供參考，重要的決定請照自己的狀況安排。</p>
+      <p class="td-foot"><span id="tdHour" hidden>你沒有留出生時辰，先用年月日推算，補上會更準。</span>內容供參考，重要的決定請照自己的狀況安排。健康是生活提醒，不能代替看醫生。</p>
     </div>
   </main>
 
@@ -101,6 +101,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         return l ? { sub: l.p.sub, key: 'winds_line_token', token: l.token, q: 'line_user_id=', headers: { 'X-Line-Id-Token': l.token } } : null;
       }
       function rel() { return mem('winds_today_rel') === 'paired' ? 'paired' : 'single'; }
+      /* 單身或有伴也用 cookie 帶給子站的小卡 */
+      function shareRel() { try { if (mem('winds_today_rel')) document.cookie = 'winds_today_rel=' + rel() + '; Domain=.winds.tw; Path=/; Max-Age=31536000; SameSite=Lax; Secure'; } catch (e) {} }
       function noonKey() { return 'winds_today_noon_' + auth.sub; }
       /* 子站的「今日」小卡讀不到這裡的 localStorage，用 .winds.tw cookie 帶同一個答案，六站才會一樣；沒答過就清掉，不沿用上一位的 */
       function shareNoon() {
@@ -133,7 +135,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           booked.map(function (b) { return row(b.time, 'calendar-check', esc(b.provider || '老師'), b.service || '你和老師約好的時間', '', '', '/bookings'); }).join('') +
           row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), '外套、包包有一點就好') +
           row('今天吃', 'bowl-steam', esc(day.eat.name), '好食 · 今天補' + day.need) +
-          timed.map(function (x) { return x[1]; }).join('') + quiet;
+          (day.health ? row('健康', 'leaf', esc(day.health.focus), day.health.text) : '') +
+          timed.map(function (x) { return x[1]; }).join('') + quiet +
+          (day.move ? row('搬家日', 'house-simple', esc(day.move.text), '好宅', '', '', esc(day.move.url)) : '') +
+          (day.wine ? row('晚上', 'moon-stars', esc(day.wine.text), day.wine.warning, '', '', esc(day.wine.url)) : '');
         show('tdDay');
       }
 
@@ -152,7 +157,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function load() {
         auth = login();
         if (!auth) { askLogin(!!(mem('winds_google_token') || mem('winds_line_token'))); return; }
-        shareNoon();
+        shareNoon(); shareRel();
         fetch(API + '/today' + (mem(noonKey()) === 'yes' ? '?noon=1' : ''), { headers: auth.headers, cache: 'no-store' })
           .then(function (r) {
             if (r.status === 401) {
@@ -175,7 +180,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       document.querySelector('.td-main').addEventListener('click', function (e) {
         var b = e.target.closest('[data-rel],[data-noon]');
         if (!b) return;
-        if (b.hasAttribute('data-rel')) { mem('winds_today_rel', b.getAttribute('data-rel')); render(); return; }
+        if (b.hasAttribute('data-rel')) { mem('winds_today_rel', b.getAttribute('data-rel')); shareRel(); render(); return; }
         mem(noonKey(), b.getAttribute('data-noon'));
         shareNoon();
         if (b.getAttribute('data-noon') === 'yes') load(); else render();
