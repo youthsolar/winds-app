@@ -5,7 +5,8 @@
  *   data-birth＝還沒留生辰的人要去哪一頁，沒給就去主站起卦。
  * 內容跟手機小工具同一份（2026-12-28 老師：財、情、健康、吃、穿和各子站都直接顯示，不用藏）。
  * 有哪幾列、順序和句子都由後端的 rows 決定，這裡只管畫；要加一列、改一句，改後端就好。
- *   rows＝[{ key, label, time, text, avoid:{ time, text }, hex, note }]，只有 label、text 一定有。
+ *   rows＝[{ key, label, time, text, avoid:{ time, text }, extra, hex, note }]，只有 label、text 一定有。
+ *   extra＝好愛的「今天有 3 位推薦」：只有人數。沒加入好愛、當天 0 位，後端就不給，這裡也不補別的話。
  *   後端還沒給 rows 時，先畫原本的穿、吃兩列。
  * 這裡不推算；只有干支照日曆算，讀不到資料時也有東西看。 */
 (function () {
@@ -27,6 +28,7 @@
     '.td-card-v{min-width:0;overflow-wrap:anywhere}' +
     '.td-card-w{margin-right:8px;font-size:14px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}' +
     '.td-card-n{display:block;margin-top:2px;font-size:13px;line-height:1.6;color:var(--text-secondary)}' +
+    '.td-card-x{display:block;margin-top:2px;font-size:14px;color:var(--accent-press)}' +
     '.td-card-s{display:inline-block;width:16px;height:16px;box-sizing:border-box;border-radius:999px;border:1px solid var(--border-strong);margin-right:8px;vertical-align:-2px}' +
     '.td-card-p{margin:10px 0 12px;font-size:14.5px;line-height:1.7;color:var(--text-secondary)}' +
     '.td-card a.td-card-m{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:14px;color:var(--accent-press);text-decoration:none}' +
@@ -35,6 +37,7 @@
   var MAIN = 'https://winds.tw';
   /* 點這一列去哪一站；人已經在那一站就不放連結 */
   var SITE = { eat: 'food.winds.tw', wear: 'beauty.winds.tw', wine: 'wine.winds.tw', home: 'home.winds.tw' };
+  var RECS = 'https://love.winds.tw/recs';
   var ARROW = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -79,11 +82,14 @@
   function row(r) {
     var hex = /^#[0-9a-f]{3,8}$/i.test(r.hex || '') ? r.hex : '', a = r.avoid && r.avoid.text ? r.avoid : null;
     var host = Object.prototype.hasOwnProperty.call(SITE, r.key) && SITE[r.key] !== location.hostname ? SITE[r.key] : '';
+    /* 有推薦人數才連去好愛的推薦名單；人在好愛也連，因為名單是另一頁 */
+    var href = r.key === 'love' && r.extra ? RECS : host && 'https://' + host + '/';
     var body = '<span class="td-card-l">' + esc(r.label) + '</span><span class="td-card-v">' + (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') +
       (r.time ? '<span class="td-card-w">' + esc(r.time) + '</span>' : '') + esc(r.text) +
       (a ? '<span class="td-card-n">' + (a.time ? esc(a.time) + ' ' : '') + esc(a.text) + '</span>' : '') +
+      (r.extra ? '<span class="td-card-x">' + esc(r.extra) + '</span>' : '') +
       (r.note ? '<span class="td-card-n">' + esc(r.note) + '</span>' : '') + '</span>';
-    return host ? '<a class="td-card-r" href="https://' + host + '/">' + body + ARROW + '</a>' : '<div class="td-card-r">' + body + '</div>';
+    return href ? '<a class="td-card-r" href="' + href + '">' + body + ARROW + '</a>' : '<div class="td-card-r">' + body + '</div>';
   }
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need];
