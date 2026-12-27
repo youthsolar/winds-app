@@ -1,4 +1,4 @@
-/* 自動產生：scripts/icons/subset.py（只留全站用到的 119 個圖示；完整版在 scripts/icons/full/）。別手改。 */
+/* 自動產生：scripts/icons/subset.py（只留全站用到的 122 個圖示；完整版在 scripts/icons/full/）。別手改。 */
 /* Phosphor Icons 2.1.1（bold）自託管：原本從 unpkg 載，2026-10-11 搬回本站（Astra 建議 #5，少一個外站連線、跟著 /_astro 長快取）。只留 woff2。 */
 @font-face {
   font-family: "Phosphor-Bold";
@@ -72,6 +72,9 @@
 .ph-bold.ph-book-open-text:before {
   content: "\e8f2";
 }
+.ph-bold.ph-bowl-steam:before {
+  content: "\e8e4";
+}
 .ph-bold.ph-browser:before {
   content: "\e0f4";
 }
@@ -140,6 +143,9 @@
 }
 .ph-bold.ph-code:before {
   content: "\e1bc";
+}
+.ph-bold.ph-coins:before {
+  content: "\e78e";
 }
 .ph-bold.ph-cookie:before {
   content: "\e6ca";
@@ -260,6 +266,9 @@
 }
 .ph-bold.ph-note:before {
   content: "\e348";
+}
+.ph-bold.ph-palette:before {
+  content: "\e6c8";
 }
 .ph-bold.ph-paper-plane-right:before {
   content: "\e396";

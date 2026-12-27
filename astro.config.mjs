@@ -184,7 +184,7 @@ export default defineConfig({
       // 舊 customPages 的無斜線版本會造成重複條目，已移除
       // 2026-09-02：私人／功能頁不進 sitemap（登入牆後或無獨立內容，屬稀薄頁）
       filter: (page) => ![
-        '/auth/', '/history', '/account/', '/login/',
+        '/auth/', '/history', '/today/', '/account/', '/login/',
         '/report/', '/share/', '/bookings/', '/booking-chat/',
         // 這兩頁掛 noindex（JS 殼、可爬內容不足），留在 sitemap 等於自己跟自己打架
         '/divination/', '/spirit/', '/teacher-ziwei/',
