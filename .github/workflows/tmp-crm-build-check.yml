@@ -3,7 +3,7 @@ on: pull_request
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -11,5 +11,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - run: ls dist/blog | wc -l; ls dist/blog/workplace-transfer-firefly-poem; ls dist/blog/blog-344
+      - name: build from WP (old)
+        env:
+          WINDS_BLOG_SOURCE: wp
+          WP_SITE: https://wp.winds.tw
+          WP_USER: uneedwind
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: npm run build && (cd dist/client/blog && ls -d */ | sort) > /tmp/wp.txt && wc -l /tmp/wp.txt
+      - name: build from CRM (default)
+        run: rm -rf dist && npm run build && (cd dist/client/blog && ls -d */ | sort) > /tmp/crm.txt && wc -l /tmp/crm.txt
+      - name: compare
+        run: |
+          echo "only in WP build:"; comm -23 /tmp/wp.txt /tmp/crm.txt
+          echo "only in CRM build:"; comm -13 /tmp/wp.txt /tmp/crm.txt
+          f=dist/client/blog/workplace-transfer-firefly-poem/index.html
+          grep -o '<title>[^<]*' $f; grep -o 'workplace-transfer-firefly-poem-[a-z0-9]*\.png' $f | sort -u
+          grep -c 'blog-344-i0.jpg' dist/client/blog/blog-344/index.html
