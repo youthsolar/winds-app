@@ -22,3 +22,7 @@
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=300
   Access-Control-Allow-Origin: *
+
+# 2026-12-28 「今日」小卡：主站和五個子站共用，短快取讓改動 5 分鐘內跟上
+/assets/today-card.js
+  Cache-Control: public, max-age=300
