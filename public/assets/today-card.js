@@ -7,7 +7,8 @@
  * 有哪幾列、順序和句子都由後端的 rows 決定，這裡只管畫；要加一列、改一句，改後端就好。
  *   rows＝[{ key, label, time, text, avoid:{ time, text }, extra, hex, note }]，只有 label、text 一定有。
  *   extra＝好愛的「今天有 3 位推薦」：只有人數。沒加入好愛、當天 0 位，後端就不給，這裡也不補別的話。
- *   後端還沒給 rows 時，先畫原本的穿、吃兩列。
+ *   健康用線上占卜的 15 句（2026-12-28 老師選）：text＝今天多顧哪裡，note＝那一句。
+ *   後端還沒給 rows 時，用分開的 money、love、health…排成同樣的列，畫面只有一種畫法。
  * 這裡不推算；只有干支照日曆算，讀不到資料時也有東西看。 */
 (function () {
   'use strict';
@@ -30,6 +31,7 @@
     '.td-card-n{display:block;margin-top:2px;font-size:13px;line-height:1.6;color:var(--text-secondary)}' +
     '.td-card-x{display:block;margin-top:2px;font-size:14px;color:var(--accent-press)}' +
     '.td-card-s{display:inline-block;width:16px;height:16px;box-sizing:border-box;border-radius:999px;border:1px solid var(--border-strong);margin-right:8px;vertical-align:-2px}' +
+    '.td-card-f{margin:0;padding:10px 0;border-top:1px solid var(--border-soft);font-size:12.5px;line-height:1.6;color:var(--text-secondary)}' +
     '.td-card-p{margin:10px 0 12px;font-size:14.5px;line-height:1.7;color:var(--text-secondary)}' +
     '.td-card a.td-card-m{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:14px;color:var(--accent-press);text-decoration:none}' +
     '.td-card a.td-card-m:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}';
@@ -52,6 +54,12 @@
     if (!/(^|\.)winds\.tw$/.test(location.hostname)) return;
     /* 沒答過就清掉，同一台裝置換人登入時不沿用上一位的答案 */
     try { document.cookie = 'winds_today_noon=' + (v ? (v === 'yes' ? 'yes' : 'no') + '; Max-Age=31536000' : '; Max-Age=0') + '; Domain=.winds.tw; Path=/; SameSite=Lax; Secure'; } catch (e) {}
+  }
+
+  /* 單身或有伴：/today 頁選的，只記在客人的裝置。子站讀不到主站的 localStorage，用 .winds.tw cookie；沒選過當單身，跟 /today 一樣 */
+  function rel() {
+    var v = mem('winds_today_rel') || (/(?:^|; )winds_today_rel=(\w+)/.exec(document.cookie) || [])[1];
+    return v === 'paired' ? 'paired' : 'single';
   }
 
   /* 主站登入憑證：Google 先、再 LINE，跟 /today 頁同順序 */
@@ -77,7 +85,19 @@
   }
   function rowsOf(d) {
     var rows = (Array.isArray(d.rows) ? d.rows : []).filter(function (r) { return r && r.label && r.text; });
-    return rows.length ? rows : [{ key: 'wear', label: '穿', text: d.wear.name, hex: d.wear.hex }, { key: 'eat', label: '吃', text: d.eat.name }];
+    if (rows.length) return rows;
+    var who = rel(), o = {};
+    var say = function (x) { return x.text && typeof x.text === 'object' ? x.text[who] : x.text; };
+    var span = function (x) { return x.from == null ? '' : x.from + '–' + x.to + '點'; };
+    var slot = function (label, x) { return x && x.good && x.bad && { label: label, time: span(x.good), text: say(x.good), avoid: x.bad.from == null ? null : { time: span(x.bad), text: say(x.bad) } }; };
+    o.money = slot('財', d.money);
+    o.love = slot('情', d.love);
+    o.health = d.health && { label: '健康', text: d.health.focus, note: d.health.text };
+    o.eat = { label: '吃', text: d.eat.name };
+    o.wear = { label: '穿', text: d.wear.name, hex: d.wear.hex };
+    o.wine = d.wine && { label: '酒', text: d.wine.text, note: d.wine.warning };
+    o.home = d.move && { label: '宅', text: d.move.text };
+    return Object.keys(o).filter(function (k) { return o[k]; }).map(function (k) { o[k].key = k; return o[k]; });
   }
   function row(r) {
     var hex = /^#[0-9a-f]{3,8}$/i.test(r.hex || '') ? r.hex : '', a = r.avoid && r.avoid.text ? r.avoid : null;
@@ -93,9 +113,11 @@
   }
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need];
+    var rows = rowsOf(d);
     el.innerHTML = '<div class="td-card-h"><div><div class="td-card-d">' + dayText(n) + ' · ' + esc(d.day_pillar) + '日</div><div class="td-card-t">今天補' + esc(d.need) + '</div></div>' +
       '<span class="td-card-b" aria-hidden="true" style="background:var(--el-' + k + '-bg);color:var(--el-' + k + '-tx)">' + esc(d.need) + '</span></div>' +
-      rowsOf(d).map(row).join('') +
+      rows.map(row).join('') +
+      (rows.some(function (r) { return r.key === 'health'; }) ? '<p class="td-card-f">內容供參考。健康是生活提醒，不能代替看醫生。</p>' : '') +
       link(todayHref, '看完整的今天');
   }
 
