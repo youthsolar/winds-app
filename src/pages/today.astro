@@ -182,15 +182,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         }
       }
 
-      /* 想靜一靜：打開才讀圖。圖片讀不到就說一聲，文字照看 */
+      /* 想靜一靜：打開那一刻才起卦（老師 2026-12-28，梅花易數時間起卦，後端算）。頁面開著放到過了時辰，按下去就重新要一次；
+         要不到就看原來那一卦。圖片讀不到就說一聲，文字照看 */
+      function hourNo() { return Math.floor((Date.now() / 3600000 + 9) / 2); }   /* 第幾個時辰，台北時間單數整點換 */
       function calm() {
+        $('tdDlg').showModal();
+        if (hourNo() === castHour) { showFu(); return; }
+        $('tdFu').hidden = true; $('tdFuNo').hidden = true;
+        var h = hourNo();
+        fetch(todayUrl(), { headers: auth.headers, cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { if (d && d.calm && d.calm.img) { day.calm = d.calm; castHour = h; } })
+          .catch(function () {}).then(showFu);
+      }
+      function showFu() {
         var img = $('tdFu'), src = day.calm.img;
         if (window.ZFTheme && window.ZFTheme.isDark()) src += (src.indexOf('?') < 0 ? '?' : '&') + 'theme=dark';   /* 深色版，同占卜結果頁 */
-        if (img.getAttribute('src') !== src || !$('tdFuNo').hidden) {
+        if (img.getAttribute('src') !== src || img.hidden) {
           img.hidden = false; $('tdFuNo').hidden = true;
           img.src = src;
         }
-        $('tdDlg').showModal();
       }
       $('tdFu').onerror = function () { $('tdFu').hidden = true; $('tdFuNo').hidden = false; };
       $('tdCalm').addEventListener('click', calm);
@@ -209,11 +220,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             if (booked.length) render();
           }).catch(function () {});
       }
+      function todayUrl() { return API + '/today' + (mem(noonKey()) === 'yes' ? '?noon=1' : ''); }
       function load() {
+        var h = hourNo();
         auth = login();
         if (!auth) { askLogin(!!(mem('winds_google_token') || mem('winds_line_token'))); return; }
         shareNoon(); shareRel();
-        fetch(API + '/today' + (mem(noonKey()) === 'yes' ? '?noon=1' : ''), { headers: auth.headers, cache: 'no-store' })
+        fetch(todayUrl(), { headers: auth.headers, cache: 'no-store' })
           .then(function (r) {
             if (r.status === 401) {
               try { if (localStorage.getItem(auth.key) === auth.token) localStorage.removeItem(auth.key); } catch (e) {}
@@ -227,7 +240,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           .then(function (d) {
             if (!d) return;
             if (d.need_birth) { message('還沒有你的生日', '起一卦時會問你的生日和時辰，留過一次，這裡就看得到今天。', '去起一卦', '/divination'); return; }
-            day = d; loadedFor = d.date; booked = [];
+            day = d; castHour = h; loadedFor = d.date; booked = [];
             render(); loadBookings();
           }).catch(failed);
       }
