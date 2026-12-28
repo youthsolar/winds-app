@@ -41,9 +41,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <ol class="zf-card td-line" id="tdLine"></ol>
 
+      <button type="button" class="td-ask td-calm" id="tdCalm" aria-haspopup="dialog" hidden><span>想靜一靜</span><i class="ph-thin ph-flower-lotus" aria-hidden="true"></i></button>
       <a class="td-ask" href="/teachers/"><span>今天的事想找人說？</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
       <p class="td-foot"><span id="tdHour" hidden>你沒有留出生時辰，先用年月日推算，補上會更準。</span>內容供參考，重要的決定請照自己的狀況安排。健康是生活提醒，不能代替看醫生。</p>
     </div>
+
+    <!-- 「想靜一靜」（2026-12-28 老師選）：隨時看一張老師畫的卦符。免費，不放價格、不提化解，圖只有當天看得到 -->
+    <dialog class="td-dlg" id="tdDlg" aria-labelledby="tdDlgH">
+      <button type="button" class="td-x" id="tdDlgX" aria-label="關閉"><i class="ph ph-x" aria-hidden="true"></i></button>
+      <h2 id="tdDlgH">先靜一靜</h2>
+      <div class="td-fu"><img id="tdFu" alt="風易揚老師親手畫的卦符" width="180" height="320" draggable="false" /><p id="tdFuNo" hidden>圖還沒準備好，等一下再打開看看。</p></div>
+      <p class="td-dlg-p">風易揚老師親手畫的卦符。<br />看著它，慢慢呼吸三次，<br />再回到手邊的事。</p>
+      <a class="td-dlg-a" href="/divination">想問一件事，起一卦<i class="ph ph-caret-right" aria-hidden="true"></i></a>
+      <p class="td-dlg-s">圖像供靜心參考，不代表今天會發生什麼。</p>
+    </dialog>
   </main>
 
   <style is:global>
@@ -72,6 +83,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .td-more{display:flex;align-items:center;gap:4px;margin-top:6px;font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--accent-press);}
     .td-sw{display:inline-block;width:14px;height:14px;border-radius:999px;border:1px solid var(--border-strong);vertical-align:-2px;margin-right:7px;}
     .td-ask{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:20px;padding:10px 0;border-top:1px solid var(--border-soft);font-family:var(--font-serif);font-size:17px;color:var(--accent-press);text-decoration:none;}
+    .td-calm{width:100%;background:none;border-width:1px 0 0;cursor:pointer;text-align:left;}
+    .td-calm + .td-ask{margin-top:0;}
+    .td-calm > i{font-size:24px;}
+    .td-dlg{box-sizing:border-box;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:28px 22px 18px;border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:var(--surface-card);color:var(--text-primary);text-align:center;box-shadow:var(--shadow-lg);}
+    .td-dlg::backdrop{background:rgba(46,40,35,.5);}
+    .td-dlg h2{margin:0;font-family:var(--font-serif);font-size:24px;font-weight:500;line-height:1.4;}
+    .td-x{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:999px;color:var(--text-secondary);font-size:18px;cursor:pointer;}
+    .td-fu{width:180px;height:320px;margin:16px auto 14px;border-radius:var(--radius-md);overflow:hidden;background:var(--surface-page);display:flex;align-items:center;justify-content:center;}
+    .td-fu img{display:block;width:180px;height:320px;object-fit:cover;-webkit-user-select:none;user-select:none;}
+    .td-fu p{margin:0;padding:0 20px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--text-secondary);}
+    .td-dlg-p{margin:0 0 14px;font-family:var(--font-sans);font-size:15.5px;line-height:1.8;}
+    .td-dlg-a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:15px;color:var(--accent-press);text-decoration:none;}
+    .td-dlg-s{margin:0;font-family:var(--font-sans);font-size:12.5px;line-height:1.6;color:var(--text-secondary);}
+    .td-main :is(.td-x,.td-calm,.td-dlg-a):focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
     .td-foot{margin:8px 0 0;font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted);}
     @media (max-width:760px){.td-main{padding-top:30px;}.td-h1{font-size:28px;}}
   </style>
@@ -144,8 +169,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           timed.map(function (x) { return x[1]; }).join('') + quiet +
           (day.move ? row('搬家日', 'house-simple', esc(day.move.text), '好宅', '', '', esc(day.move.url)) : '') +
           (day.wine ? row('晚上', 'moon-stars', esc(day.wine.text), day.wine.warning, '', '', esc(day.wine.url)) : '');
+        $('tdCalm').hidden = !(day.calm && day.calm.img);
         show('tdDay');
       }
+
+      /* 想靜一靜：打開才讀圖。圖片讀不到就說一聲，文字照看 */
+      function calm() {
+        var img = $('tdFu');
+        if (img.getAttribute('src') !== day.calm.img || !$('tdFuNo').hidden) {
+          img.hidden = false; $('tdFuNo').hidden = true;
+          img.src = day.calm.img;
+        }
+        $('tdDlg').showModal();
+      }
+      $('tdFu').onerror = function () { $('tdFu').hidden = true; $('tdFuNo').hidden = false; };
+      $('tdCalm').addEventListener('click', calm);
+      $('tdDlgX').addEventListener('click', function () { $('tdDlg').close(); });
+      $('tdDlg').addEventListener('click', function (e) { if (e.target === $('tdDlg')) $('tdDlg').close(); });
 
       /* 當天有約才排在最上面；讀不到就不顯示，不影響今天的內容 */
       function loadBookings() {
