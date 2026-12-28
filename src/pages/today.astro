@@ -1,16 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// 「今天」（2026-12-28 老師同意動工）：登入後看自己今天的財運、感情、健康、吃、穿，資料來自 api.winds.tw/today，
+// 「今日命書」（2026-12-29 老師改名，原名「今天」；2026-12-28 老師同意動工）：登入後看自己今天的財運、感情、健康、吃、穿，資料來自 api.winds.tw/today，
 // 規則和文案都在後端（ai-divination cloudflare-worker/src/today*.ts），這裡只排版。手機 APP 的「今日」分頁吃同一支。
 ---
 <BaseLayout
-  title="今天 · 找風問幸福"
+  title="今日命書 · 找風問幸福"
   description="依你的生辰，看今天財運和感情適合的時段、健康提醒，還有今天吃什麼、穿什麼顏色。"
   noindex={true}
 >
   <main class="td-main">
-    <div class="td-state" id="tdLoading"><p>正在看你的今天…</p></div>
+    <div class="td-state" id="tdLoading"><p>正在看你的今日命書…</p></div>
 
     <div class="td-state" id="tdMsg" hidden>
       <i class="ph-thin ph-sun-horizon" aria-hidden="true"></i>
@@ -22,7 +22,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div id="tdDay" hidden>
       <header class="zf-page-header md">
         <span class="zf-ph-eyebrow" id="tdDate"></span>
-        <h1 class="zf-ph-title">今天</h1>
+        <h1 class="zf-ph-title">今日命書</h1>
         <p class="zf-ph-lede">依你的生辰，對照今天的日子推算。</p>
       </header>
 
@@ -122,7 +122,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function mem(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
       function show(id) { ['tdLoading', 'tdMsg', 'tdDay'].forEach(function (k) { $(k).hidden = k !== id; }); }
       function message(h, p, label, href) { $('tdMsgH').textContent = h; $('tdMsgP').textContent = p; $('tdMsgA').textContent = label; $('tdMsgA').href = href; show('tdMsg'); }
-      function askLogin(expired) { message(expired ? '登入過期了' : '看看你的今天', expired ? '再登入一次就好，你的資料都還在。' : '每個人的今天都不一樣。登入後，依你的生辰推算。', '登入', '/login?return=/today'); }
+      function askLogin(expired) { message(expired ? '登入過期了' : '看看你的今日命書', expired ? '再登入一次就好，你的資料都還在。' : '每個人的今天都不一樣。登入後，依你的生辰推算。', '登入', '/login?return=/today'); }
       function failed() { message('暫時讀不到', '系統剛好沒回應，等一下再重新整理這一頁。', '重新整理', '/today'); }
 
       /* Google 先、再 LINE，跟會員中心其他頁同順序 */
@@ -241,7 +241,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           })
           .then(function (d) {
             if (!d) return;
-            if (d.need_birth) { message('還沒有你的生日', '起一卦時會問你的生日和時辰，留過一次，這裡就看得到今天。', '去起一卦', '/divination'); return; }
+            if (d.need_birth) { message('還沒有你的生日', '起一卦時會問你的生日和時辰，留過一次，這裡就看得到今日命書。', '去起一卦', '/divination'); return; }
             day = d; loadedFor = d.date; booked = [];
             render(); loadBookings();
           }).catch(failed);
