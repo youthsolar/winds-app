@@ -11,20 +11,21 @@
   if (window.__todayCard) return;
   window.__todayCard = true;
 
-  var CSS = '.td-card{display:block;margin:0 0 20px;text-align:left;box-sizing:border-box;padding:16px 18px 4px;border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-sm);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.5}' +
+  /* 間隔走 DS 的 4／8／12／16／20，字級走 DS 字級表（2026-12-28 老師：高度、間隔也要對齊） */
+  var CSS = '.td-card{display:block;margin:0 0 20px;text-align:left;box-sizing:border-box;padding:20px 20px 4px;border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-sm);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.5}' +
     '.td-card-h{display:flex;align-items:center;justify-content:space-between;gap:12px}' +
     '.td-card-d{font-size:13px;color:var(--text-secondary);font-variant-numeric:tabular-nums}' +
-    '.td-card-t{margin-top:2px;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1.4}' +
-    '.td-card-b{flex:none;width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1}' +
-    '.td-card-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border-soft)}' +
-    '.td-card-h+.td-card-r{margin-top:14px}' +
+    '.td-card-t{margin-top:4px;font-family:var(--font-serif);font-size:20px;font-weight:500;line-height:1.4}' +
+    '.td-card-b{flex:none;width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:20px;font-weight:500;line-height:1}' +
+    '.td-card-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border-soft)}' +
+    '.td-card-h+.td-card-r{margin-top:16px}' +
     '.td-card-l{flex:none;width:2.3em;white-space:nowrap;font-size:13px;color:var(--text-secondary)}' +
     '.td-card-v{min-width:0;overflow-wrap:anywhere}' +
     '.td-card-s{display:inline-block;width:16px;height:16px;box-sizing:border-box;border-radius:999px;border:1px solid var(--border-strong);margin-right:8px;vertical-align:-2px}' +
     '.td-card-r.top{align-items:flex-start}' +
     '.td-card-r.top .td-card-l{line-height:24px}' +
     '.td-card-k{display:block;line-height:24px}' +
-    '.td-card-k+.td-card-k{margin-top:6px}' +
+    '.td-card-k+.td-card-k{margin-top:8px}' +
     '.td-card-k b{font-weight:500;font-variant-numeric:tabular-nums}' +
     '.td-card-k b.good{color:var(--el-wood-tx)}' +
     '.td-card-k b.bad{color:var(--critical,var(--accent-press))}' +
@@ -36,8 +37,8 @@
     '.td-card-c b{display:block;font-family:var(--font-serif);font-size:16px;font-weight:500;line-height:1.5}' +
     '.td-card-c svg{flex:none;color:var(--accent-press)}' +
     '.td-card a.td-card-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}' +
-    '.td-card-f{margin:0;padding:10px 0;border-top:1px solid var(--border-soft);font-size:12.5px;line-height:1.6;color:var(--text-secondary)}' +
-    '.td-card-p{margin:10px 0 12px;font-size:14.5px;line-height:1.7;color:var(--text-secondary)}' +
+    '.td-card-f{margin:0;padding:12px 0;border-top:1px solid var(--border-soft);font-size:13px;line-height:1.6;color:var(--text-secondary)}' +
+    '.td-card-p{margin:12px 0;font-size:14px;line-height:1.7;color:var(--text-secondary)}' +
     '.td-card a.td-card-m{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:14px;color:var(--accent-press);text-decoration:none}' +
     '.td-card a.td-card-m:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}';
   var EL = { '木': 'wood', '火': 'fire', '土': 'earth', '金': 'metal', '水': 'water' };
