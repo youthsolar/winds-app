@@ -166,6 +166,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           (day.wine ? row('晚上', 'moon-stars', esc(day.wine.text), day.wine.warning, '', '', esc(day.wine.url)) : '');
         $('tdCalm').hidden = !(day.calm && day.calm.img);
         show('tdDay');
+        /* 從「今日」小卡的卦符點進來：直接打開，只開一次（重整、換選項不再跳出來） */
+        if (/[?&]calm=1(&|$)/.test(location.search)) {
+          history.replaceState(null, '', location.pathname);
+          if (!$('tdCalm').hidden) calm();
+        }
       }
 
       /* 想靜一靜：打開才讀圖。圖片讀不到就說一聲，文字照看 */
