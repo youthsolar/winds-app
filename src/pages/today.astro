@@ -84,7 +84,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .td-sw{display:inline-block;width:14px;height:14px;border-radius:999px;border:1px solid var(--border-strong);vertical-align:-2px;margin-right:7px;}
     .td-ask{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:20px;padding:10px 0;border-top:1px solid var(--border-soft);font-family:var(--font-serif);font-size:17px;color:var(--accent-press);text-decoration:none;}
     .td-calm{width:100%;background:none;border-width:1px 0 0;cursor:pointer;text-align:left;}
-    .td-calm + .td-ask{margin-top:0;}
+    .td-calm:not([hidden]) + .td-ask{margin-top:0;}
     .td-calm > i{font-size:24px;}
     .td-dlg{box-sizing:border-box;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:28px 22px 18px;border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:var(--surface-card);color:var(--text-primary);text-align:center;box-shadow:var(--shadow-lg);}
     .td-dlg::backdrop{background:rgba(46,40,35,.5);}
