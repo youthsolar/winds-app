@@ -52,7 +52,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <dialog class="td-dlg" id="tdDlg" aria-labelledby="tdDlgH">
       <button type="button" class="td-x" id="tdDlgX" aria-label="關閉"><i class="ph ph-x" aria-hidden="true"></i></button>
       <h2 id="tdDlgH">先靜一靜</h2>
-      <div class="td-fu"><img id="tdFu" alt="風易揚老師親手畫的卦符" width="180" height="320" draggable="false" /><p id="tdFuNo" hidden>圖還沒準備好，等一下再打開看看。</p></div>
+      <div class="td-fu"><img id="tdFu" alt="風易揚老師親手畫的卦符" width="270" height="480" draggable="false" /><p id="tdFuNo" hidden>圖還沒準備好，等一下再打開看看。</p></div>
       <p class="td-dlg-p">風易揚老師親手畫的卦符。<br />看著它，慢慢呼吸三次，<br />再回到手邊的事。</p>
       <a class="td-dlg-a" href="/divination">想問一件事，起一卦<i class="ph ph-caret-right" aria-hidden="true"></i></a>
       <p class="td-dlg-s">圖像供靜心參考，不代表今天會發生什麼。</p>
@@ -93,8 +93,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .td-dlg::backdrop{background:var(--scrim,rgba(46,40,35,.34));}
     .td-dlg h2{margin:0;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1.4;}
     .td-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:999px;color:var(--text-secondary);font-size:18px;cursor:pointer;}
-    .td-fu{width:180px;height:320px;margin:16px auto;border-radius:var(--radius-md);overflow:hidden;background:var(--surface-page);display:flex;align-items:center;justify-content:center;}
-    .td-fu img{display:block;width:180px;height:320px;object-fit:cover;-webkit-user-select:none;user-select:none;}
+    /* 卦符圖＝卦符卡同一套版型（後端出圖，9:16、亮暗兩版），外框照占卜結果頁的 .tframe。螢幕矮就等比縮小，整個視窗不用捲 */
+    .td-fu{aspect-ratio:9/16;height:min(480px,calc(100dvh - 332px));min-height:320px;box-sizing:border-box;margin:16px auto;border:1px solid var(--rose-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);overflow:hidden;background:var(--surface-page);display:flex;align-items:center;justify-content:center;}
+    .td-fu img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-select:none;user-select:none;}
     .td-fu p{margin:0;padding:0 20px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--text-secondary);}
     .td-dlg-p{margin:0 0 16px;font-family:var(--font-serif);font-weight:var(--w-light);font-size:var(--t-body);line-height:var(--lh-body);color:var(--text-secondary);}
     .td-dlg-a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:var(--t-body-sm);color:var(--accent-press);text-decoration:none;}
@@ -183,10 +184,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       /* 想靜一靜：打開才讀圖。圖片讀不到就說一聲，文字照看 */
       function calm() {
-        var img = $('tdFu');
-        if (img.getAttribute('src') !== day.calm.img || !$('tdFuNo').hidden) {
+        var img = $('tdFu'), src = day.calm.img;
+        if (window.ZFTheme && window.ZFTheme.isDark()) src += (src.indexOf('?') < 0 ? '?' : '&') + 'theme=dark';   /* 深色版，同占卜結果頁 */
+        if (img.getAttribute('src') !== src || !$('tdFuNo').hidden) {
           img.hidden = false; $('tdFuNo').hidden = true;
-          img.src = day.calm.img;
+          img.src = src;
         }
         $('tdDlg').showModal();
       }
