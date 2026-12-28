@@ -80,6 +80,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .td-t{font-family:var(--font-sans);font-size:16px;line-height:24px;}
     .td-s{font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--text-secondary);}
     .td-why{font-family:var(--font-sans);font-size:12px;line-height:1.6;color:var(--text-secondary);margin-top:2px;}
+    .td-more{display:flex;align-items:center;gap:4px;margin-top:6px;font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--accent-press);}
     .td-sw{display:inline-block;width:14px;height:14px;border-radius:999px;border:1px solid var(--border-strong);vertical-align:-2px;margin-right:7px;}
     .td-ask{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:20px;padding:10px 0;border-top:1px solid var(--border-soft);font-family:var(--font-serif);font-size:17px;color:var(--accent-press);text-decoration:none;}
     .td-calm{width:100%;background:none;border-width:1px 0 0;cursor:pointer;text-align:left;}
@@ -135,10 +136,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         try { document.cookie = 'winds_today_noon=' + (v ? (v === 'yes' ? 'yes' : 'no') + '; Max-Age=31536000' : '; Max-Age=0') + '; Domain=.winds.tw; Path=/; SameSite=Lax; Secure'; } catch (e) {}
       }
 
-      function row(when, icon, title, sub, why, tone, href) {
+      function row(when, icon, title, sub, why, tone, href, more) {
         var tag = href ? 'a' : 'div';
         return '<li class="td-row"><span class="td-when">' + when + '</span><' + tag + (href ? ' href="' + href + '"' : '') + ' class="td-box ' + (tone || '') + '"><i class="ph-thin ph-' + icon + '" aria-hidden="true"></i><div>' +
-          '<div class="td-t">' + title + '</div><div class="td-s">' + esc(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') + '</div></' + tag + '></li>';
+          '<div class="td-t">' + title + '</div><div class="td-s">' + esc(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') +
+          (more ? '<div class="td-more">' + esc(more) + '<i class="ph ph-caret-right" aria-hidden="true"></i></div>' : '') + '</div></' + tag + '></li>';
       }
       function render() {
         var r = rel(), d = day.date.split('-'), week = '日一二三四五六'[new Date(day.date + 'T00:00:00Z').getUTCDay()];
@@ -147,12 +149,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         $('tdHour').hidden = !day.no_hour || !$('tdNoon').hidden;
         Array.prototype.forEach.call(document.querySelectorAll('[data-rel]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rel') === r)); });
 
+        /* 加入好愛的人才有「今天有 N 位推薦」，放在感情適合的那一格；沒有就不顯示，也不放邀請加入的話 */
+        var recs = (day.rows || []).filter(function (x) { return x.key === 'love'; }).map(function (x) { return x.extra; })[0] || '';
         var timed = [], quiet = '';
         [['money', 'coins', '談錢', '財運'], ['love', 'heart', '感情', '感情']].forEach(function (k) {
           ['good', 'bad'].forEach(function (tone) {
             var s = day[k[0]][tone], text = s.text[r] || s.text, reason = s.reason && (s.reason[r] || s.reason);
-            if (s.from === null) quiet += row(k[3], k[1], tone === 'good' ? '沒有特別適合的時段' : '沒有要避開的時段', text);
-            else timed.push([s.from, row(s.from + '–' + s.to + ' 點', k[1], k[2] + (tone === 'good' ? '適合' : '先緩一緩'), text, s.hours + ' · ' + reason, tone)]);
+            var more = k[0] === 'love' && tone === 'good' ? recs : '', href = more ? 'https://love.winds.tw/recs' : '';
+            if (s.from === null) quiet += row(k[3], k[1], tone === 'good' ? '沒有特別適合的時段' : '沒有要避開的時段', text, '', '', href, more);
+            else timed.push([s.from, row(s.from + '–' + s.to + ' 點', k[1], k[2] + (tone === 'good' ? '適合' : '先緩一緩'), text, s.hours + ' · ' + reason, tone, href, more)]);
           });
         });
         timed.sort(function (a, b) { return a[0] - b[0]; });
