@@ -48,14 +48,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="td-foot"><span id="tdHour" hidden>你沒有留出生時辰，先用年月日推算，補上會更準。</span>內容供參考，重要的決定請照自己的狀況安排。健康是生活提醒，不能代替看醫生。</p>
     </div>
 
-    <!-- 「想靜一靜」（2026-12-28 老師選）：隨時看一張老師畫的卦符。免費，不放價格、不提化解，圖只有當天看得到 -->
+    <!-- 「想靜一靜」（2026-12-28 老師定）：入口每天都在。運勢比較低的日子給一張老師畫的卦符，其他日子說今天大致怎麼樣（句子在後端 today-copy.ts）。
+         免費，不放價格、不提化解，也不寫這是哪一卦；圖只有當天看得到 -->
     <dialog class="td-dlg" id="tdDlg" aria-labelledby="tdDlgH">
       <button type="button" class="td-x" id="tdDlgX" aria-label="關閉"><i class="ph ph-x" aria-hidden="true"></i></button>
       <h2 id="tdDlgH">先靜一靜</h2>
-      <div class="td-fu"><img id="tdFu" alt="風易揚老師親手畫的卦符" width="270" height="480" draggable="false" /><p id="tdFuNo" hidden>圖還沒準備好，等一下再打開看看。</p></div>
-      <p class="td-dlg-p">風易揚老師親手畫的卦符。<br />看著它，慢慢呼吸三次，<br />再回到手邊的事。</p>
+      <div class="td-say" id="tdSay" hidden><i class="ph-thin ph-flower-lotus" aria-hidden="true"></i><p id="tdSayT"></p></div>
+      <div class="td-fu" id="tdFuBox"><img id="tdFu" alt="風易揚老師親手畫的卦符" width="270" height="480" draggable="false" /><p id="tdFuNo" hidden>圖還沒準備好，等一下再打開看看。</p></div>
+      <p class="td-dlg-p" id="tdFuP">風易揚老師親手畫的卦符。<br />看著它，慢慢呼吸三次，<br />再回到手邊的事。</p>
+      <p class="td-dlg-p" id="tdSayP" hidden><span id="tdSayS"></span><br />慢慢呼吸三次，<br />再回到手邊的事。</p>
       <a class="td-dlg-a" href="/divination">想問一件事，起一卦<i class="ph ph-caret-right" aria-hidden="true"></i></a>
-      <p class="td-dlg-s">圖像供靜心參考，不代表今天會發生什麼。</p>
+      <p class="td-dlg-s"><span id="tdWhat">圖像</span>供靜心參考，不代表今天會發生什麼。</p>
     </dialog>
   </main>
 
@@ -97,6 +100,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .td-fu{aspect-ratio:9/16;height:min(480px,calc(100dvh - 332px));min-height:320px;box-sizing:border-box;margin:16px auto;border:1px solid var(--rose-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);overflow:hidden;background:var(--surface-page);display:flex;align-items:center;justify-content:center;}
     .td-fu img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-select:none;user-select:none;}
     .td-fu p{margin:0;padding:0 20px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--text-secondary);}
+    .td-fu[hidden]{display:none;}
+    .td-say{margin:24px 0 8px;}
+    .td-say > i{display:block;font-size:40px;line-height:1;color:var(--accent-press);}
+    .td-say p{margin:16px 0 0;font-family:var(--font-serif);font-size:19px;font-weight:500;line-height:1.5;color:var(--text-primary);}
     .td-dlg-p{margin:0 0 16px;font-family:var(--font-serif);font-weight:var(--w-light);font-size:var(--t-body);line-height:var(--lh-body);color:var(--text-secondary);}
     .td-dlg-a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:var(--t-body-sm);color:var(--accent-press);text-decoration:none;}
     .td-dlg-s{margin:0;font-family:var(--font-sans);font-size:var(--t-caption);line-height:var(--lh-ui);color:var(--text-secondary);}
@@ -173,7 +180,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           timed.map(function (x) { return x[1]; }).join('') + quiet +
           (day.move ? row('搬家日', 'house-simple', esc(day.move.text), '好宅', '', '', esc(day.move.url)) : '') +
           (day.wine ? row('晚上', 'moon-stars', esc(day.wine.text), day.wine.warning, '', '', esc(day.wine.url)) : '');
-        $('tdCalm').hidden = !(day.calm && day.calm.img);
+        $('tdCalm').hidden = !(day.calm && (day.calm.img || day.calm.title));
         show('tdDay');
         /* 從「今日」小卡的卦符點進來：直接打開，只開一次（重整、換選項不再跳出來） */
         if (/[?&]calm=1(&|$)/.test(location.search)) {
@@ -185,6 +192,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       /* 想靜一靜：打開才讀圖。圖片讀不到就說一聲，文字照看 */
       function calm() {
         var img = $('tdFu'), src = day.calm.img;
+        $('tdFuBox').hidden = $('tdFuP').hidden = !src;
+        $('tdSay').hidden = $('tdSayP').hidden = !!src;
+        $('tdWhat').textContent = src ? '圖像' : '內容';
+        if (!src) {
+          $('tdSayT').textContent = day.calm.title; $('tdSayS').textContent = day.calm.text;
+          $('tdDlg').showModal();
+          return;
+        }
         if (window.ZFTheme && window.ZFTheme.isDark()) src += (src.indexOf('?') < 0 ? '?' : '&') + 'theme=dark';   /* 深色版，同占卜結果頁 */
         if (img.getAttribute('src') !== src || !$('tdFuNo').hidden) {
           img.hidden = false; $('tdFuNo').hidden = true;
