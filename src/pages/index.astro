@@ -525,8 +525,8 @@ const homeJsonLd = {
 
   /* 手機（DS useMedia(900)）：單欄 hero → ① → ② → 社群證明（.hc-left 拆開用 order 排） */
   @media (max-width: 899px) {
-    .hc { padding: 28px 20px 40px; }
-    .hm-so { padding: 20px 20px 0; }
+    .hc { padding: 28px 32px 40px; }
+    .hm-so { padding: 20px 32px 0; }
     .hc-grid { display: flex; flex-direction: column; gap: 24px; align-items: stretch; }
     .hc-left { display: contents; }
     .hc-hero { order: 1; gap: 12px; }
@@ -551,6 +551,7 @@ const homeJsonLd = {
     .hc-daily-row { flex-direction: column; align-items: flex-start; gap: 4px; }
     .hc-daily p { font-size: 16px; }
   }
+  @media (max-width: 760px) { .hc, .hm-so { padding-left: 20px; padding-right: 20px; } }
 
 
   /* sections */
@@ -605,6 +606,7 @@ const homeJsonLd = {
 
   /* 預約對談 + 法器 */
   .deepen-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: stretch; }
+  @media (max-width: 899px) { .deepen-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 760px) { .deepen-grid { grid-template-columns: 1fr; gap: 16px; } }
   .talk-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
   .talk-banner { position: relative; }
@@ -623,6 +625,7 @@ const homeJsonLd = {
   .talk-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-soft); padding-top: 18px; flex-wrap: wrap; gap: 12px; }
   .talk-foot .price { font-size: 20px; }
   .shop-card { display: flex; flex-direction: column; padding: 28px 28px 24px; }
+  @media (max-width: 899px) { .shop-card { padding: 24px 20px; } }
   @media (max-width: 760px) { .shop-card { padding: 22px 20px; } }
   .shop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 10px; }
   .shop-head h3 { margin: 0; font-family: var(--font-serif); font-size: 21px; font-weight: 500; color: var(--ink-900); }

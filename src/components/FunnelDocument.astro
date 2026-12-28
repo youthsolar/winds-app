@@ -109,7 +109,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 
   <style is:global>
     #root{min-height:100vh}
-    .shell{max-width:var(--container);margin:0 auto;padding:48px 28px 88px}
+    .shell{max-width:var(--container);margin:0 auto;padding:48px 32px 88px}
     .shell.narrow{max-width:680px}
     @media(max-width:760px){.shell{padding:28px 18px 56px}}
 
@@ -181,6 +181,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
       .zf-burger{display:flex;}
       .zf-drawer:not([hidden]){display:flex;flex-direction:column;gap:2px;}
     }
+    @media (min-width:761px) and (max-width:980px){.zf-nav-row{padding:0 32px;}.zf-drawer{padding:8px 32px 18px;}}   /* 12/28 平板：頁首左右跟內文、頁尾同一條邊（DS：761 以上 32） */
     .zf-footer{margin-top:88px;border-top:1px solid var(--border-soft);}
     .zf-footer-in{max-width:var(--container);margin:0 auto;padding:52px 32px 104px;}
     .zf-footer-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:28px;}

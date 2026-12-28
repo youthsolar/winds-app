@@ -436,4 +436,6 @@ if (videoLd) jsonLd.push(videoLd);
     .bp-bar.hide { opacity: 0; transform: translateY(100%); pointer-events: none; }
     :global(body:has(#wcRoot)) .bp-bar { padding-right: 84px; }
   }
+  /* 12/28：601 以上風小編鈕帶四個字，多讓一點（同 lp/[teacher]） */
+  @media (min-width: 601px) and (max-width: 820px) { :global(body:has(#wcRoot)) .bp-bar { padding-right: 168px; } }
 </style>

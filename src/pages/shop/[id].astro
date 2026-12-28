@@ -293,7 +293,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
 
   <style>
     .lp { --lp-max: 1040px; }
-    .lp-wrap { max-width: var(--lp-max); margin: 0 auto; padding: 0 28px; box-sizing: border-box; }
+    .lp-wrap { max-width: var(--lp-max); margin: 0 auto; padding: 0 32px; box-sizing: border-box; }
     .lp-block { padding-top: 64px; padding-bottom: 8px; }
     .lp-empty { text-align: center; padding: 80px 20px; font-family: var(--font-serif); color: var(--text-muted); }
 
@@ -377,9 +377,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       .lp-h1 { font-size: 34px; }
       .lp-two, .lp-variants, .lp-notes, .lp-radios, .lp-form { grid-template-columns: 1fr; }
       .lp-steps { grid-template-columns: 1fr 1fr; }
-      .lp-wrap { padding: 0 18px; }
       .lp-block { padding-top: 48px; }
     }
+    @media (max-width: 760px) { .lp-wrap { padding-left: 18px; padding-right: 18px; } }
     .lp-hero-img.fit-contain > img { object-fit: contain; }
     .lp-media { margin-top: 12px; }
     .lp-media-stage :global(.lp-media-err) { margin: 0; padding: 24px; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; color: var(--text-muted); }
