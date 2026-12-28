@@ -100,7 +100,7 @@
   /* 卦符：不寫卦名，也不寫今天不順 */
   function calm(c, todayHref) {
     if (!c || !c.show || !/^https:\/\/api\.winds\.tw\/t\/q\//.test(c.img || '')) return '';
-    return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img) + '" alt="卦符" width="45" height="80"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
+    return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img + (document.documentElement.getAttribute('data-theme') === 'dark' ? (c.img.indexOf('?') < 0 ? '?' : '&') + 'theme=dark' : '')) + '" alt="卦符" width="45" height="80"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
   }
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need];
