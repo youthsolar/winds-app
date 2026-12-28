@@ -30,10 +30,10 @@
     '.td-card-k b.bad{color:var(--critical,var(--accent-press))}' +
     '.td-card-n{display:block;font-size:14px;line-height:1.6;color:var(--text-secondary)}' +
     '.td-card a.td-card-u{color:var(--accent-press);text-decoration:underline;text-underline-offset:4px}' +
-    '.td-card a.td-card-c{gap:14px;color:var(--text-primary);text-decoration:none}' +
-    '.td-card-c img{flex:none;display:block;width:50px;height:88px;object-fit:cover;border-radius:var(--radius-xs)}' +
+    '.td-card a.td-card-c{color:var(--text-primary);text-decoration:none}' +
+    '.td-card-c img{flex:none;display:block;width:45px;height:80px;object-fit:cover;border-radius:var(--radius-xs)}' +
     '.td-card-c .td-card-v{flex:1}' +
-    '.td-card-c b{display:block;font-family:var(--font-serif);font-size:18px;font-weight:500;line-height:1.5}' +
+    '.td-card-c b{display:block;font-family:var(--font-serif);font-size:16px;font-weight:500;line-height:1.5}' +
     '.td-card-c svg{flex:none;color:var(--accent-press)}' +
     '.td-card a.td-card-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}' +
     '.td-card-f{margin:0;padding:10px 0;border-top:1px solid var(--border-soft);font-size:12.5px;line-height:1.6;color:var(--text-secondary)}' +
@@ -100,7 +100,7 @@
   /* 卦符：不寫卦名，也不寫今天不順 */
   function calm(c, todayHref) {
     if (!c || !c.show || !/^https:\/\/api\.winds\.tw\/t\/q\//.test(c.img || '')) return '';
-    return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img) + '" alt="卦符" width="50" height="88"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
+    return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img) + '" alt="卦符" width="45" height="80"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
   }
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need];
