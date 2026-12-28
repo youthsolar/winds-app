@@ -4,6 +4,7 @@
  *   子站：由 decision-worker 的 todayCard() 產生標籤，data-src="/api/today"（子站自己的登入）。
  *   data-birth＝還沒留生辰的人要去哪一頁，沒給就去主站起卦。
  * 內容（2026-12-28 老師：都直接顯示，不用隱藏）：今天補哪一行、財運、感情、健康、穿、吃，遇到才有的搬家日、星期五六的好酒（附警語）。生辰和老師預約不放。
+ * 卦符（2026-12-28 老師：偶爾出現，平均 10 天一次、日子不固定）：後端 calm.show 才放，點了到「今天」頁打開大圖；圖讀不到整行拿掉。
  * 一律用後端給的，這裡不推算，後端沒給的那一行就不出現；只有干支照日曆算，讀不到資料時也有東西看。 */
 (function () {
   'use strict';
@@ -29,6 +30,12 @@
     '.td-card-k b.bad{color:var(--critical,var(--accent-press))}' +
     '.td-card-n{display:block;font-size:14px;line-height:1.6;color:var(--text-secondary)}' +
     '.td-card a.td-card-u{color:var(--accent-press);text-decoration:underline;text-underline-offset:4px}' +
+    '.td-card a.td-card-c{color:var(--text-primary);text-decoration:none}' +
+    '.td-card-c img{flex:none;display:block;width:45px;height:80px;object-fit:cover;border-radius:var(--radius-xs)}' +
+    '.td-card-c .td-card-v{flex:1}' +
+    '.td-card-c b{display:block;font-family:var(--font-serif);font-size:16px;font-weight:500;line-height:1.5}' +
+    '.td-card-c svg{flex:none;color:var(--accent-press)}' +
+    '.td-card a.td-card-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}' +
     '.td-card-f{margin:0;padding:10px 0;border-top:1px solid var(--border-soft);font-size:12.5px;line-height:1.6;color:var(--text-secondary)}' +
     '.td-card-p{margin:10px 0 12px;font-size:14.5px;line-height:1.7;color:var(--text-secondary)}' +
     '.td-card a.td-card-m{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:14px;color:var(--accent-press);text-decoration:none}' +
@@ -69,8 +76,9 @@
     return l ? { sub: l.p.sub, headers: { 'X-Line-Id-Token': l.token } } : null;
   }
 
+  var ARROW = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function link(href, label) {
-    return '<a class="td-card-m" href="' + esc(href) + '"><span>' + label + '</span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
+    return '<a class="td-card-m" href="' + esc(href) + '"><span>' + label + '</span>' + ARROW + '</a>';
   }
   /* 沒登入、沒生辰、讀不到：只有日期和干支，不拿別人的內容充數 */
   function plain(el, n, text, href, label) {
@@ -89,11 +97,17 @@
     }).join(''), true);
   }
   function more(x) { return /^https:\/\/[a-z]+\.winds\.tw\//.test(x.url || '') ? '<a class="td-card-u" href="' + esc(x.url) + '">' + esc(x.text) + '</a>' : esc(x.text); }
+  /* 卦符：不寫卦名，也不寫今天不順 */
+  function calm(c, todayHref) {
+    if (!c || !c.show || !/^https:\/\/api\.winds\.tw\/t\/q\//.test(c.img || '')) return '';
+    return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img) + '" alt="卦符" width="45" height="80"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
+  }
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need];
     var hex = /^#[0-9a-f]{3,8}$/i.test(d.wear.hex || '') ? d.wear.hex : '';
     el.innerHTML = '<div class="td-card-h"><div><div class="td-card-d">' + dayText(n) + ' · ' + esc(d.day_pillar) + '日</div><div class="td-card-t">今天補' + esc(d.need) + '</div></div>' +
       '<span class="td-card-b" aria-hidden="true" style="background:var(--el-' + k + '-bg);color:var(--el-' + k + '-tx)">' + esc(d.need) + '</span></div>' +
+      calm(d.calm, todayHref) +
       slots('財運', d.money) + slots('感情', d.love) +
       (d.health ? row('健康', esc(d.health.focus) + note(d.health.text), true) : '') +
       row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name)) +
@@ -102,6 +116,9 @@
       (d.wine ? row('好酒', more(d.wine) + note(d.wine.warning), true) : '') +
       (d.health ? '<p class="td-card-f">內容供參考。健康是生活提醒，不能代替看醫生。</p>' : '') +
       link(todayHref, '看完整的今天');
+    /* 圖讀不到（第一次出圖還沒好）就整行拿掉；下一行接在標題後面，間距由 CSS 自己補 */
+    var pic = el.querySelector('.td-card-c img');
+    if (pic) pic.onerror = function () { var a = pic.parentNode; if (a.parentNode) a.parentNode.removeChild(a); };
   }
 
   function load(el) {
