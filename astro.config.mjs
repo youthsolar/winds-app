@@ -175,6 +175,8 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // 2026-12-28：頁面 CSS 檔名預設帶 @（index@_@astro.xxx.css），Cloudflare 會先轉址到 %40 版才給檔，多一次往返。檔名把 @ 拿掉就直接拿得到
+    build: { rollupOptions: { output: { assetFileNames: (a) => `_astro/${(a.names?.[0] ?? 'asset').replace(/\.[^.]+$/, '').replace(/[^\w.-]/g, '_')}.[hash][extname]` } } },
   },
 
   integrations: [
