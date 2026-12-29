@@ -279,14 +279,19 @@
   }
   function mk(tag, cls, attrs) { var e = document.createElement(tag); if (cls) e.className = cls; for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; }
   /* 清楚的符卡由後端出圖（/t/w/ 閘道，同卦符卡版型）；清楚符令不再放公開檔。這裡只組「還沒開」那張的遮罩卡 */
-  /* 遮罩卡：同 hex-card.ts fuBlurCardHtml——同一張底圖、模糊符令，不放 logo／日期／名稱（鎖頭用網站 .fog，放在框外） */
+  /* 遮罩卡：同 hex-card.ts fuPaidCardHtml 的 blur（12/29 新版型）——節氣底圖收成圓角面板、五行色符紙放模糊符令、上下兩條資訊條；
+     不放日期／名稱／落款（鎖頭用網站 .fog，放在框外）。顏色走 DS 變數，明暗自動換 */
   function fuBlurCard(el, frame) {
     var c = mk('div', 'fc', { role: 'img', 'aria-label': el + '符（還沒解開）' });
-    var tal = mk('div', 'tal'); tal.append(mk('img', 'img', { src: '/assets/tarot/fu/tal-' + FU_EL[el] + '-blur.jpg', alt: '' }));
-    c.append(mk('img', 'frame', { src: frame, alt: '' }), tal); return c;
+    var tal = mk('div', 'fc-tal'); tal.append(mk('img', '', { src: '/assets/tarot/fu/tal-' + FU_EL[el] + '-blur.jpg?v=2', alt: '' }));
+    var ph = mk('div', 'fc-ph'), inn = mk('div', 'fc-in'), top = mk('div', 'fc-bar fc-top'), disc = mk('span', 'fc-disc'), lab = mk('span', ''), num = mk('span', 'fc-num'), bot = mk('div', 'fc-bar fc-bot');
+    c.style.setProperty('--fb', 'var(--el-' + FU_EL[el] + '-bg)'); c.style.setProperty('--ft', 'var(--el-' + FU_EL[el] + '-tx)');
+    disc.textContent = el; lab.textContent = '這組牌的靈符'; num.textContent = '2 / 2'; bot.textContent = '找風問幸福 · winds.tw';
+    ph.append(mk('img', 'fc-frame', { src: frame, alt: '' }), mk('div', 'fc-vl')); top.append(disc, lab, num); inn.append(top, tal, bot);
+    c.append(ph, inn); return c;
   }
   function fitFu() {
-    Array.prototype.forEach.call(document.querySelectorAll('.tframe>.fc'), function (c) { var w = c.parentNode.clientWidth; if (w) c.style.transform = 'scale(' + (w / 1080) + ')'; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tframe>.fc'), function (c) { var w = c.parentNode.clientWidth; if (w) c.style.transform = 'scale(' + (w / 405) + ')'; });
   }
   function fuParts() {
     var s = TS.state;
@@ -440,7 +445,7 @@
     /* 只有付費且第二張還鎖著，節氣到才有新符可通知（Astra 部署前審）*/
     var more = paid && T.talismans[1] && !T.talismans[1].url;
     var s = TS.state, f1 = T.talismans[0], J = (STATE.result || {}).jieqi, nx = J && J.next ? null : jieqiNext(s.at);
-    var inner = f1.url ? '<img src="' + esc(f1.url) + '" alt="' + esc(f1.element) + '符" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">' : '';
+    var inner = f1.url ? '<img data-fu="' + esc(f1.url) + '" src="' + esc(fuThemed(f1.url)) + '" alt="' + esc(f1.element) + '符" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">' : '';
     var cap = f1.expired ? '這組牌已過期，重新抽一次牌'
       : paid ? '法效期間 · ' + esc(f1.valid_until_label) + ' 止<br>長按存成手機桌布'
       /* 10/22 Jeffery 愛牌 12 改寫②：起訖用抽牌當天（台北）到 valid_until_label */
@@ -448,7 +453,7 @@
     return '<div class="zf-card sunken tal-hero-card"><div class="tal-hero">' +
       '<div class="tal-wrap" id="tsFu1"><div style="position:relative">' + tframe(inner, true) + '</div>' +
       '<div class="tal-caption">' + ic('device-mobile') + '<span style="text-align:center">' + cap + '</span></div>' +
-      ((f1.url && !f1.expired) ? '<div style="text-align:center;margin-top:10px"><a class="zf-btn secondary sm" href="' + esc(f1.url) + '" target="_blank" rel="noopener">' + ic('download-simple') + '存這張靈符</a></div>' : '') + '</div>' +
+      ((f1.url && !f1.expired) ? '<div style="text-align:center;margin-top:10px"><a class="zf-btn secondary sm" data-fu-link="' + esc(f1.url) + '" href="' + esc(fuThemed(f1.url)) + '" target="_blank" rel="noopener">' + ic('download-simple') + '存這張靈符</a></div>' : '') + '</div>' +
       '<div class="hexcol">' + tsBox('tsRes') +
       /* 10/19 Jeffery 截圖：牌在右欄置中，節氣框也跟著置中 */
       (J && J.next ? '<div style="text-align:center"><div class="season-tip">' + ic('leaf', 'thin') + '<span class="t">下一個節氣是 <b>' + esc(J.next) + '</b>（' + nbDate(J.next_date) + '）。' + (more ? '會通知你回來拿新的靈符。' : '') + '</span></div></div>'
@@ -460,7 +465,7 @@
   function nbDate(d) { return esc(String(d == null ? '' : d)).replace(/(\d+)\s*(年|月|日)/g, '<span style="white-space:nowrap">$1\u00a0$2</span>'); }
   function fuSecond(T, paid) {
     var f2 = T.talismans[1]; if (!f2) return '';
-    if (f2.url) return '<div class="tal5-grid"><div class="tal5"><div style="position:relative">' + tframe('<img src="' + esc(f2.url) + '" alt="' + esc(f2.element) + '符" decoding="async" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">', false, EL_GLOW[f2.element]) + '</div>' +
+    if (f2.url) return '<div class="tal5-grid"><div class="tal5"><div style="position:relative">' + tframe('<img data-fu="' + esc(f2.url) + '" src="' + esc(fuThemed(f2.url)) + '" alt="' + esc(f2.element) + '符" decoding="async" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">', false, EL_GLOW[f2.element]) + '</div>' +
       '<div class="nm">' + esc(f2.element) + '符</div><div class="ln">法效期間 · ' + esc(f2.valid_until_label) + ' 止</div></div></div>';
     /* 還鎖著就至少寫 1 天；真正開不開由後端決定（Astra front-r1 #6）。2026-10-14：用後端回的伺服器時間算，不靠客人手機時鐘（舊後端沒回就退回手機時間） */
     var ot = paid && f2.opens_at ? Date.parse(f2.opens_at) : NaN;

@@ -42,23 +42,19 @@
 /* 落地頁：抽牌區放在原本水鏡的位置（.lc-mirror 的淡化／選完才亮照舊） */
 .lc-mirror .ts{margin:4px 0 0}
 
-/* 靈符桌布卡（hex-card.ts cardHtml 逐值；外框沿用網站 .tframe，跟卦符卡同一個框） */
+/* 還沒開的靈符遮罩卡（12/29 換新版型：hex-card.ts fuPaidCardHtml 的 blur 逐值，畫 405×720 再縮放；外框沿用網站 .tframe） */
 .tframe>.fc{z-index:2}
-.fc{position:absolute;top:0;left:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#223A4C;font-family:var(--font-serif);color:#F6EFE6}
-.fc .frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.fc .tal{position:absolute;left:50%;top:50%;width:604px;height:1075px;transform:translate(-50%,-50%);border-radius:40px;overflow:hidden;box-shadow:0 24px 60px rgba(46,40,35,.34),0 2px 8px rgba(46,40,35,.18)}
-.fc .tal>img.img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.fc .logo{position:absolute;top:9px;left:50%;transform:translateX(-50%);height:69px;width:auto;display:block}
-.fc .data{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#000}
-.fc .icons{display:flex;gap:14px}.fc .icons img{width:58px;height:58px;display:block}
-.fc .date{font-family:var(--font-sans);font-size:16px;line-height:1.25;letter-spacing:.02em;white-space:nowrap}
-.fc .scrim-top{position:absolute;left:0;right:0;top:0;height:26%;background:linear-gradient(rgba(46,40,35,.42),transparent)}
-.fc .scrim-bot{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(46,40,35,.42))}
-.fc .top{position:absolute;left:84px;right:84px;top:84px;display:flex;align-items:flex-start;justify-content:space-between;text-shadow:0 2px 12px rgba(46,40,35,.30)}
-.fc .name{font-size:66px;font-weight:600;letter-spacing:.1em;line-height:1.2}
-.fc .line{font-size:34px;font-weight:300;opacity:.92;margin-top:16px;letter-spacing:.02em;line-height:1.5;max-width:760px}
-.fc .seal-img{flex:none;width:172px;height:172px;margin:-14px -10px 0 0;display:block;transform:rotate(-6deg);filter:drop-shadow(0 3px 10px rgba(46,40,35,.35))}
-.fc .bot{position:absolute;left:84px;right:84px;bottom:76px;display:flex;flex-direction:column;gap:14px;text-shadow:0 2px 12px rgba(46,40,35,.30)}
-.fc .by{font-size:44px;letter-spacing:.08em}
-.fc .exp{font-family:var(--font-sans);font-size:36px;letter-spacing:.04em;opacity:.92;line-height:1.5}
-.fc .tag{font-family:var(--font-sans);font-size:30px;letter-spacing:.06em;opacity:.75}
+.fc{position:absolute;top:0;left:0;width:405px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--fb);color:var(--text-primary)}
+.fc .fc-ph{position:absolute;inset:12px;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border-soft);box-shadow:var(--shadow-md)}
+.fc .fc-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fc .fc-vl{position:absolute;inset:0;padding:0;background:var(--fb);opacity:.18}
+[data-theme="dark"] .fc .fc-vl{opacity:.42}
+.fc .fc-in{position:absolute;inset:0;padding:32px;display:flex;flex-direction:column;justify-content:space-between}
+.fc .fc-bar{border-radius:var(--radius-lg);background:color-mix(in srgb,var(--fb) 84%,transparent);border:1px solid var(--border-soft);box-shadow:var(--shadow-md);font-family:var(--font-sans);font-size:16px;line-height:1.5}
+.fc .fc-top{height:56px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:12px;letter-spacing:.04em}
+.fc .fc-disc{width:32px;height:32px;border-radius:999px;background:var(--ft);color:#FFFDF8;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-weight:500;line-height:1}
+[data-theme="dark"] .fc .fc-disc{color:#2E2823}
+.fc .fc-num{margin-left:auto;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.fc .fc-tal{align-self:center;box-sizing:border-box;width:200px;height:352px;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border-soft);box-shadow:var(--shadow-md)}
+.fc .fc-tal>img{width:100%;height:100%;object-fit:cover;display:block}
+.fc .fc-bot{padding:16px 20px;color:var(--text-secondary);letter-spacing:.06em}

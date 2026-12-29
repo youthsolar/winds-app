@@ -38,10 +38,14 @@
       '<p class="sum-ask" style="margin:24px 0 10px">你這次問的是：「' + esc(q) + '」。</p>' +
       '<div style="margin-top:22px">' + hero + '</div></div>';
   }
+  /* 12/29：範例圖換新版型，亮暗各一張（暗色檔名多 -d），切換主題時一起換 */
+  function dmSrc(u) { return window.ZFTheme && ZFTheme.isDark() ? u.replace(/\.jpg/, '-d.jpg') : u; }
+  function dmImg(u) { return 'data-dm="' + u + '" src="' + dmSrc(u) + '"'; }
+  window.addEventListener('zf-theme-change', function () { document.querySelectorAll('img[data-dm]').forEach(function (i) { i.src = dmSrc(i.getAttribute('data-dm')); }); });
   /* 卦符卡／靈符卡（同 hexCardHero／fuHero 的放法；拿掉「存這張卦符」與節氣提醒） */
   function heroCard(img, alt, until, right) {
     return '<div class="zf-card sunken tal-hero-card"><div class="tal-hero">' +
-      '<div class="tal-wrap"><div style="position:relative">' + tframe('<img src="' + img + '" alt="' + alt + '" decoding="async" style="width:100%;height:100%;object-fit:cover">', true) + '</div>' +
+      '<div class="tal-wrap"><div style="position:relative">' + tframe('<img ' + dmImg(img) + ' alt="' + alt + '" decoding="async" style="width:100%;height:100%;object-fit:cover">', true) + '</div>' +
       '<div class="tal-caption">' + ic('device-mobile') + '<span style="text-align:center">法效期間 · ' + until + ' 止</span></div></div>' +
       '<div class="hexcol">' + right + '</div></div></div>';
   }
@@ -54,10 +58,10 @@
     h += '<div class="tal5-grid">' + FU.map(function (f, i) {
       var open = i === 0;
       var inner = open
-        ? '<img src="/assets/demo/gua-fu-1.jpg" alt="' + f[1] + '符" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">'
+        ? '<img ' + dmImg('/assets/demo/gua-fu-1.jpg?v=2') + ' alt="' + f[1] + '符" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">'
         : '<div class="blurred" style="width:100%;height:100%">' + fulu(f[1], f[1]) + '</div>';
       var fog = open ? '' : '<div class="fog"><span class="lk">' + ic('lock-simple', 'thin') + '</span><span class="fu-wait">' + f[0] + '開</span></div>';
-      return '<div class="tal5"><div style="position:relative">' + tframe(inner, false, EL_GLOW[f[1]]) + fog + '</div>' +
+      return '<div class="tal5 paid"><div style="position:relative">' + tframe(inner, false, EL_GLOW[f[1]]) + fog + '</div>' +
         '<div class="nm">' + f[0] + ' · ' + f[1] + '</div>' +
         '<div class="nm" style="margin-top:2px;color:var(--text-muted)">' + (open ? '已開' : f[0] + '（' + f[2] + '）開') + '</div></div>';
     }).join('') + '</div>';
@@ -106,7 +110,7 @@
     STATE.full = { hexagram_content: fullText(D.gua.text), ben_ming_tarots: D.gua.benMing };
     var right = '<span class="hex-name">此刻的運卦是<span style="white-space:nowrap">「水地比」</span></span>' +
       '<p class="hex-read" style="font-size:24px;letter-spacing:6px;color:var(--accent-press);margin:10px 0 0">' + GUA_UNI['水'] + GUA_UNI['地'] + '</p>';
-    var h = banner('林予晴') + summary('這段感情・他的心，離我有多近', heroCard('/assets/demo/gua-hexcard.jpg', '水地比 卦符', '12/22', right));
+    var h = banner('林予晴') + summary('這段感情・他的心，離我有多近', heroCard('/assets/demo/gua-hexcard.jpg?v=2', '水地比 卦符', '12/22', right));
     h += block('你的命卦與運卦', '', tianPair(R));
     h += block('完整解讀', '', paywall(true));
     h += ziweiBlockDemo();
@@ -121,7 +125,7 @@
     var T = window.TarotDemo;
     if (T) T.restore({ cast_at: '2026-10-22T18:58:00.609Z', needs_teacher: false, focus_ids: ['major-12', 'cups-9'], talismans: [{ n: 1, element: '土' }],
       cards: [{ id: 'swords-10', orientation: 'reversed', name: '寶劍十' }, { id: 'pentacles-3', orientation: 'reversed', name: '錢幣三' }, { id: 'major-12', orientation: 'upright', name: '倒吊人' }, { id: 'cups-9', orientation: 'upright', name: '聖杯九' }, { id: 'major-14', orientation: 'reversed', name: '節制' }] });
-    var h = banner('陳以安') + summary('這段感情・我們現在算什麼', heroCard('/assets/demo/tarot-fu-1.jpg', '土符', '10/23', T ? T.box() : ''));
+    var h = banner('陳以安') + summary('這段感情・我們現在算什麼', heroCard('/assets/demo/tarot-fu-1.jpg?v=2', '土符', '10/23', T ? T.box() : ''));
     h += block('完整解讀', '', paywall(true));
     return h;
   }
