@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 // 靈魂畫像（2026-12-30 老師同意動工）：依分靈體側寫畫一張畫像。資料和圖來自 api.winds.tw/portrait（ai-divination cloudflare-worker/src/portrait.ts），
 // 誰看得到由後端決定，這裡不放名單。圖是私人的，要帶登入憑證才拿得到，所以用 fetch 讀進來再放到畫面上。
-// 開始前要先同意（2026-12-31 老師同意）：說明改了意思，AGREE 和 portrait.ts 的 CONSENT 要一起加一號。沒帶同意，後端不會把資料送出去。
+// 開始前只看說明，不另外按同意（2026-12-31 老師按卡「改成說明，寫進條款」）；完整內容在使用條款 #portrait 和隱私權政策。
+// 說明改了意思，下面的 agree 和 portrait.ts 的 NOTICES 要一起加一號，後端會記下會員開始時看到的是哪一版。APP 要另外按同意（Apple 規定），不能照抄這頁。
 // 老師指定：全部畫好再一起出現，還在畫的時候不先給頭像。圖框大小固定，等的時候和畫好時版面不會跳。
 ---
 <BaseLayout
@@ -32,15 +33,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <div class="pt-body">
         <section class="zf-card pt-ask" id="ptAsk" aria-labelledby="ptAskH" hidden>
-          <h2 id="ptAskH">同意用 AI 畫你的靈魂畫像嗎？</h2>
-          <p>我們會把你的靈魂側寫、性別和年齡交給 AI 公司 Anthropic 和 Cloudflare，畫出一張想像的你。側寫是照你的生辰寫的，可能提到生肖、星座或八字。不會傳你的姓名和聯絡方式。</p>
-          <p>老師會看畫好的圖，確認品質，其他會員看不到。你可以隨時刪掉畫像。<a href="/privacy/" target="_blank" rel="noopener">隱私權政策</a></p>
+          <h2 id="ptAskH">畫你的靈魂畫像</h2>
+          <p>按「開始畫」後，我們會把你的靈魂側寫、性別和年齡交給 AI 公司 Anthropic 和 Cloudflare 畫圖，不會傳姓名和聯絡方式。詳見<a href="/terms/#portrait" target="_blank" rel="noopener">使用條款</a>與<a href="/privacy/" target="_blank" rel="noopener">隱私權政策</a>。</p>
           <dl class="pt-me">
             <div><dt>性別</dt><dd id="ptSex"></dd></div>
             <div><dt>生日</dt><dd id="ptBirth"></dd></div>
           </dl>
           <p class="pt-fix">資料不對的話先別畫，<a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用官方 LINE 告訴我們</a>，改好再來。</p>
-          <button type="button" class="zf-btn primary lg full" id="ptGo">同意，開始畫</button>
+          <button type="button" class="zf-btn primary lg full" id="ptGo">開始畫</button>
           <a class="zf-btn ghost lg full" href="/account">先不要</a>
           <p class="pt-err" id="ptErr" role="alert" hidden>現在沒辦法開始畫，等一下再按一次。</p>
         </section>
@@ -66,7 +66,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <button type="button" class="zf-btn quiet md" id="ptDel" hidden>刪掉我的畫像</button>
         <section class="zf-card pt-ask" id="ptSure" aria-labelledby="ptSureH" hidden>
           <h2 id="ptSureH" tabindex="-1">要刪掉這張畫像嗎？</h2>
-          <p>刪掉就找不回來，也會收回你的同意。之後想再畫，要重新同意，畫出來的臉會不一樣。30 天內最多畫 3 次。</p>
+          <p>刪掉就找不回來。之後再畫，畫出來的臉會不一樣。30 天內最多畫 3 次。</p>
           <button type="button" class="zf-btn primary lg full" id="ptYes">刪掉</button>
           <button type="button" class="zf-btn ghost lg full" id="ptKeep">留著</button>
           <p class="pt-err" id="ptDelErr" role="alert" hidden>現在刪不掉，等一下再按一次。</p>
@@ -257,7 +257,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           .catch(function () { $(err).hidden = false; })
           .then(function () { btn.disabled = false; busy = false; next(wait()); });
       }
-      $('ptGo').addEventListener('click', function () { act($('ptGo'), 'ptErr', '', JSON.stringify({ agree: '1' })); });
+      $('ptGo').addEventListener('click', function () { act($('ptGo'), 'ptErr', '', JSON.stringify({ agree: '2' })); });
       $('ptDel').addEventListener('click', function () { $('ptDel').hidden = true; $('ptSure').hidden = false; $('ptSureH').focus(); $('ptSure').scrollIntoView({ block: 'nearest' }); });
       $('ptKeep').addEventListener('click', function () { $('ptSure').hidden = true; $('ptDel').hidden = false; $('ptDel').focus(); });
       $('ptYes').addEventListener('click', function () { act($('ptYes'), 'ptDelErr', '/delete'); });
