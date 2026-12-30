@@ -148,7 +148,7 @@
   /* 主站自動跑：登入流程中的頁面（登入頁、LINE 回呼、SSO 中繼）不跳，避免打斷 */
   if (document.currentScript && document.currentScript.hasAttribute('data-auto')) {
     var path = location.pathname;
-    if (/^\/(login|auth\/|sso\/)/.test(path)) return;
+    if (/^\/(login|auth\/|sso\/|portrait)/.test(path)) return;   /* 靈魂畫像那頁自己在頁面裡問（portrait.astro） */
     var run = function () { setTimeout(function () { check().then(function (lg) { if (lg && !document.querySelector('.zg-bg')) sheet(lg); }); }, 800); };
     if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
   }
