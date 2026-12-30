@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // 入口卡 → winds-app 真路由。我的訂單：shop.winds.tw 9/3 起已 301，9/30 先連站內商店；WP 商城上線後換成訂單查詢頁。
-const entries: { icon: string; title: string; line: string; href: string; ext?: boolean; wide?: boolean; id?: string }[] = [
+const entries: { icon: string; title: string; line: string; href: string; ext?: boolean; wide?: boolean; id?: string; hidden?: boolean }[] = [
   { icon: 'cards',          title: '占卜紀錄', line: '回看你問過的事情。', href: '/history' },
   { icon: 'calendar-heart', title: '預約', line: '和老師約好的時間都在這。',   href: '/bookings' },
   // 2026-11-25 選單重整：拿掉「我的」、購買紀錄改「訂單」（頁面標題已是會員中心）
@@ -10,6 +10,8 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
   { icon: 'receipt',        title: '訂單', line: '法器和課程的付款、出貨狀態。', href: 'https://wp.winds.tw/my-account/orders/' },
   { icon: 'book-open-text', title: '課程', line: '上課進度和測驗紀錄都在這。', href: 'https://wp.winds.tw/%e6%8e%a7%e5%88%b6%e5%8f%b0/' },
   { icon: 'sparkle',        title: '紫微命盤', line: '排好的本命盤，隨時回來看。', href: '/ziwei' },
+  // 2026-12-30 靈魂畫像：先只有老師看得到，後端說可以才顯示（下方腳本）
+  { icon: 'spiral',         title: '靈魂畫像', line: '依你的分靈體側寫畫成。', href: '/portrait', id: 'acPortrait', hidden: true },
   // 2026-11-26 Jeffery：加合作分潤入口（Annie 以為 LINE 登入會員中心就算申請）；已是夥伴時下方腳本改字
   { icon: 'share-network',  title: '合作分潤', line: '分享專屬連結，一起分潤。', href: '/partner', id: 'acPartner' },
 ];
@@ -57,7 +59,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
     <!-- 我的內容入口（2026-11-25 Jeffery 拍板：常用入口移到個人卡正下方，老師工作區、已連結的帳號放後面） -->
     <div class="ac-entries">
       {entries.map((e) => (
-        <a href={e.href} id={e.id} class={e.wide ? "ac-entry-link ac-wide" : "ac-entry-link"} target={e.ext ? '_blank' : undefined} rel={e.ext ? 'noopener' : undefined}>
+        <a href={e.href} id={e.id} hidden={e.hidden} class={e.wide ? "ac-entry-link ac-wide" : "ac-entry-link"} target={e.ext ? '_blank' : undefined} rel={e.ext ? 'noopener' : undefined}>
           <div class="ac-card ac-entry">
             <span class="ac-entry-icon"><i class={`ph-thin ph-${e.icon}`}></i></span>
             <div class="ac-entry-body">
@@ -258,6 +260,22 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
         if (st === 'approved') { t.textContent = '我的分潤'; ln.textContent = '專屬連結和分潤都在這。'; }
         else if (st === 'pending') { ln.textContent = '申請送出了，有結果會通知你。'; }
         if (st && st !== 'none') return;
+      }
+    })();
+  </script>
+  <script is:inline>
+    /* 靈魂畫像入口：後端說這個帳號看得到才顯示 */
+    (async function () {
+      var hs = [];
+      try {
+        var g = localStorage.getItem('winds_google_token'), l = localStorage.getItem('winds_line_token');
+        if (g) hs.push({ 'X-Google-Id-Token': g });
+        if (l) hs.push({ 'X-Line-Id-Token': l });
+      } catch (e) {}
+      for (var i = 0; i < hs.length; i++) {
+        var r = await fetch('https://api.winds.tw/portrait', { headers: hs[i], cache: 'no-store' }).catch(function () { return null; });
+        var d = r && r.ok ? await r.json().catch(function () { return null; }) : null;
+        if (d && d.allowed) { document.getElementById('acPortrait').hidden = false; return; }
       }
     })();
   </script>
