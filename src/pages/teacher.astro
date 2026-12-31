@@ -2,15 +2,15 @@
 import FacebookLoginButton from '../components/FacebookLoginButton.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// 老師面板（2026-12-31，把預約搬離 Amelia 第 3 步）：取代 wp.winds.tw/teacher/。
-// 用網站登入認人（teacher_links → teacher_bk_scope，跟會員中心「老師工作區」同一套），老師只看得到自己的。
+// 老師工作區（2026-12-31，把預約搬離 Amelia 第 3 步）：取代 wp.winds.tw/teacher/。
+// 用網站登入認人（teacher_links → teacher_bk_scope，跟會員中心「老師工作區」卡同一套），老師只看得到自己的。
 // 三頁：預約（改時間、取消、確認完成）、班表（每週固定、只改某一天）、請假。資料都在 api.winds.tw/teacher/*。
 // 頁面有客人的電話和信箱 → noTracking，不載 GA／Pixel。
 ---
-<BaseLayout title="老師面板 · 找風問幸福" description="老師看自己的預約、改班表和請假。" noindex={true} noTracking={true}>
+<BaseLayout title="老師工作區 · 找風問幸福" description="老師看自己的預約、改班表和請假。" noindex={true} noTracking={true}>
   <main class="tp" id="tp">
     <a href="/account/" class="tp-back"><i class="ph ph-arrow-left"></i>會員中心</a>
-    <h1 class="tp-h1">老師面板</h1>
+    <h1 class="tp-h1">老師工作區</h1>
 
     <section class="tp-state" id="tpLoading"><span class="tp-spin"></span><p>正在讀你的預約…</p></section>
 
