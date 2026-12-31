@@ -176,7 +176,7 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
         if (!ok) { if (hint) { hint.textContent = '這個瀏覽器存不了登入資料。請改用 Safari 或 Chrome 打開，或用領取信裡的連結回到你的卦。'; hint.hidden = false; } return; }
         if (hint) hint.hidden = false;
         /* 2026-12-22 主站 30 天登入：等 30 天登入開好再跳（最多 2.5 秒；開不成照舊） */
-        var go = function () { if (window.WindsLine && dest === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(dest); };
+        var go = function () { location.replace(dest); };
         if (window.WindsLine && WindsLine.settle) WindsLine.settle().then(go, go); else go();
       }
       /* 2026-09-27：原本 init() 每 150ms 無限重試，3.5 秒後就算已經換成外開引導也不會停；

@@ -23,7 +23,7 @@ import LineAuthCard from '../../components/LineAuthCard.astro';
         lcShow('app'); location.replace(go);
         return;
       }
-      WindsLine.finish(params).then(function (ret) { if (ret === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(ret); }, function (e) {   /* 2026-10-29 SSO：換人時先繞 WP 登出頁（規格 §11） */
+      WindsLine.finish(params).then(function (ret) { location.replace(ret); }, function (e) {
         var kind = e && e.kind;
         lcShow(kind === 'cancel' ? 'cancel' : kind === 'storage' ? 'storage' : 'fail', e && e.ret);
       });

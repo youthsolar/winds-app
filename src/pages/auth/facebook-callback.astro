@@ -23,7 +23,7 @@ import FacebookAuthCard from '../../components/FacebookAuthCard.astro';
       }
       /* code 不要留在網址列與瀏覽紀錄裡 */
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
-      function go(dest) { if (dest === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(dest); }
+      function go(dest) { location.replace(dest); }
       function fail(e) {
         var k = e && e.kind;
         fcShow(k === 'cancel' ? 'cancel' : k === 'storage' ? 'storage' : k === 'off' ? 'off' : k === 'expired' ? 'expired' : 'fail', e && e.ret);
