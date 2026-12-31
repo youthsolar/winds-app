@@ -1,0 +1,367 @@
+---
+import FacebookLoginButton from '../../components/FacebookLoginButton.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// 線上課程上課頁（2026-12-31，準備取代 wp.winds.tw 的 Tutor LMS）。
+// 後端：ai-divination cloudflare-worker/src/course.ts（COURSE_NATIVE 沒開＝整組 404，這頁顯示「還在準備」）。
+// 入口還沒改：/course 的兩張卡、會員中心、頁首選單都還連到 wp.winds.tw，切換那天才改。
+//   /course/learn                 我的課程
+//   /course/learn?course=rumen    一門課（沒報名＝介紹＋報名；報名了＝接著上次看）
+//   /course/learn?course=&unit=   某個單元（影片或小測驗）
+//   &paid=CR…                     從綠界付完款回來
+---
+<BaseLayout title="我的課程 · 找風問幸福" description="登入後繼續上你的線上課程。" noindex={true}>
+  <div class="cl-root">
+    <main class="cl-shell" id="clMain" aria-live="polite"><div class="cl-load"><span class="zf-spinner"></span><p>正在打開課程…</p></div></main>
+
+    <template id="clLogin">
+      <div class="cl-login zf-card">
+        <h2 class="cl-h2">先登入，才記得你上到哪裡</h2>
+        <p class="cl-p">用你平常在找風問幸福的帳號登入就好。以前買過課的，登入後課程直接就在這裡。</p>
+        <p class="cl-expired" hidden><i class="ph ph-info"></i><span>登入已經過期了，再登入一次就好。</span></p>
+        <div class="cl-auth">
+          <a class="cl-gbtn" data-ret="/login?return="><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>用 Google 登入</a>
+          <a class="zf-line-btn" data-ret="/auth/line-start?return="><span class="ic"><img src="/assets/line-btn-base.png" alt="" width="32" height="32"></span><span class="tx">用 LINE 登入</span></a>
+          <FacebookLoginButton ret="/course/learn" />
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <style is:global>
+    .cl-root{background:var(--surface-page);}
+    .cl-shell{max-width:var(--container);margin:0 auto;padding:44px 32px 76px;box-sizing:border-box;min-height:60vh;}
+    .cl-load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:50vh;font-family:var(--font-serif);font-weight:300;color:var(--text-secondary);}
+    .cl-bc{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--font-sans);font-size:13px;color:var(--text-muted);margin-bottom:22px;}
+    .cl-bc a{color:var(--text-muted);text-decoration:none;}
+    .cl-bc a:hover{color:var(--accent-press);}
+    .cl-bc .ph{font-size:11px;color:var(--rose-200);}
+    .cl-h1{margin:0;font-family:var(--font-serif);font-size:33px;font-weight:500;line-height:1.3;color:var(--ink-900);}
+    .cl-h2{margin:0;font-family:var(--font-serif);font-size:23px;font-weight:500;line-height:1.45;color:var(--ink-900);}
+    .cl-p{margin:10px 0 0;font-family:var(--font-serif);font-weight:300;font-size:16.5px;line-height:1.9;color:var(--text-secondary);overflow-wrap:anywhere;}
+    .cl-bar{height:6px;border-radius:999px;background:var(--rose-100);overflow:hidden;}
+    .cl-bar>span{display:block;height:100%;border-radius:999px;background:var(--accent);}
+    .cl-prog{display:flex;align-items:center;gap:14px;margin-top:14px;font-family:var(--font-sans);font-size:13px;color:var(--text-muted);max-width:420px;}
+    .cl-prog .cl-bar{flex:1;}
+    /* 我的課程 */
+    .cl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:30px;}
+    .cl-card{display:flex;flex-direction:column;padding:0;overflow:hidden;text-decoration:none;color:inherit;}
+    .cl-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--surface-sunken);}
+    .cl-card-b{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1;gap:8px;}
+    .cl-card-b .cl-p{margin:0;font-size:15px;line-height:1.8;}
+    .cl-card-f{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;}
+    .cl-card-f .cl-prog{margin:0;flex:1;}
+    .cl-card .zf-btn{pointer-events:none;flex:none;}
+    .cl-price{font-family:var(--font-serif);font-size:22px;font-weight:500;color:var(--ink-900);}
+    .cl-tags{display:flex;gap:8px;flex-wrap:wrap;}
+    /* 上課 */
+    .cl-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;margin-top:28px;}
+    .cl-stage{position:relative;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-sunken);box-shadow:var(--shadow-md);}
+    .cl-stage iframe,.cl-stage img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;}
+    .cl-unit-h{margin-top:24px;}
+    .cl-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;}
+    .cl-side{padding:8px 0;overflow:hidden;}
+    .cl-ch{padding:16px 20px 6px;font-family:var(--font-sans);font-size:12.5px;font-weight:500;letter-spacing:.02em;color:var(--text-muted);}
+    .cl-u{display:flex;align-items:flex-start;gap:11px;padding:11px 20px;min-height:44px;box-sizing:border-box;text-decoration:none;font-family:var(--font-serif);font-size:15.5px;line-height:1.5;color:var(--ink-700);border-left:3px solid transparent;}
+    a.cl-u:hover{background:var(--accent-quiet);}
+    .cl-u.on{background:var(--accent-quiet);border-left-color:var(--accent);color:var(--ink-900);font-weight:500;}
+    .cl-u i{flex:none;font-size:19px;line-height:23px;color:var(--rose-400);}
+    .cl-u.done i{color:var(--sage-500);}
+    .cl-u.lock i{color:var(--ink-400,var(--text-muted));}
+    .cl-u .t{flex:1;min-width:0;}
+    .cl-u .s{flex:none;font-family:var(--font-sans);font-size:12.5px;line-height:23px;color:var(--text-muted);}
+    /* 報名 */
+    .cl-buy{margin-top:26px;}
+    .cl-buy .cl-price{font-size:28px;}
+    .cl-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;}
+    .cl-form .wide{grid-column:1/-1;}
+    .cl-fine{margin:14px 0 0;font-family:var(--font-sans);font-size:13px;line-height:1.7;color:var(--text-muted);}
+    .cl-fine a{color:var(--accent-press);}
+    .cl-err{margin-top:16px;}
+    /* 登入 */
+    .cl-login{max-width:520px;box-sizing:border-box;margin:26px 0 0;}
+    .cl-login.mid{margin:40px auto 0;text-align:center;}
+    .cl-expired{display:flex;gap:8px;margin:14px 0 0;font-family:var(--font-sans);font-size:13.5px;color:var(--accent-press);}
+    .cl-expired[hidden]{display:none;}
+    .cl-auth{margin-top:22px;display:flex;flex-direction:column;gap:12px;}
+    .cl-gbtn{height:54px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-pill);text-decoration:none;box-shadow:var(--shadow-xs);}
+    .cl-gbtn:hover{background:var(--rice-100);}
+    /* 小測驗 */
+    .cl-q{border:0;padding:0;margin:26px 0 0;min-width:0;}
+    .cl-q legend{padding:0;font-family:var(--font-serif);font-size:18px;font-weight:500;line-height:1.7;color:var(--ink-900);}
+    .cl-opts{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+    .cl-o{display:flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;padding:10px 16px;cursor:pointer;font-family:var(--font-serif);font-size:16px;line-height:1.6;color:var(--ink-700);background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-md);}
+    .cl-o:hover{border-color:var(--rose-200);}
+    .cl-o:has(input:checked){border-color:var(--accent);background:var(--accent-quiet);color:var(--ink-900);}
+    .cl-o:has(input:focus-visible){box-shadow:0 0 0 4px var(--focus-ring);}
+    .cl-o input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--accent);}
+    .cl-o .m{margin-left:auto;font-family:var(--font-sans);font-size:13px;white-space:nowrap;}
+    .cl-o.right,.cl-o.right:has(input:checked){border-color:var(--sage-300);background:var(--tint-sage-hi);}
+    .cl-o.right .m{color:var(--sage-500);}
+    .cl-o.wrong,.cl-o.wrong:has(input:checked){border-color:var(--critical);background:var(--tint-critical-soft);}
+    .cl-o.wrong .m{color:var(--critical);}
+    .cl-score{margin-top:24px;}
+    /* 手機、平板：右下角的預約圓鈕會壓到「繼續上課」「前往付款」「用 LINE 登入」，這頁收起來；
+       預約老師在右上選單裡還在（980 以下頁首才有選單鈕，斷點跟 SiteNav 一致）。行為跟其他頁一樣 */
+    @media (max-width:980px){
+      body .wc-root .wc-fab{display:none;}
+    }
+    @media (max-width:900px){
+      .cl-grid{grid-template-columns:minmax(0,1fr);gap:28px;}
+    }
+    @media (max-width:760px){
+      .cl-shell{padding:28px 20px 52px;}
+      .cl-bc{margin-bottom:16px;}
+      .cl-h1{font-size:27px;}
+      .cl-h2{font-size:20px;}
+      .cl-p{font-size:15.5px;}
+      .cl-cards{grid-template-columns:1fr;gap:16px;margin-top:22px;}
+      .cl-card-b{padding:18px 18px 20px;}
+      .cl-grid{margin-top:20px;}
+      .cl-stage{border-radius:var(--radius-md);}
+      .cl-form{grid-template-columns:1fr;}
+      .cl-act .zf-btn{flex:1 1 100%;}
+      .cl-login{padding:22px 20px;}
+    }
+  </style>
+
+  <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline src="/assets/fb-login.js?v=1"></script>
+  <script is:inline>
+    (function () {
+      var API = 'https://api.winds.tw', main = document.getElementById('clMain');
+      var q = new URLSearchParams(location.search), COURSE = q.get('course') || '', UNIT = Number(q.get('unit')) || 0, PAID = q.get('paid') || '';
+      var courses = [], me = null, expired = false, player = null;
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function nf(n) { return (Number(n) || 0).toLocaleString('en-US'); }
+      function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+      function url(c, u) { return '/course/learn?course=' + encodeURIComponent(c) + (u ? '&unit=' + u : ''); }
+      function $(s) { return main.querySelector(s); }
+
+      /* ---------- 登入與連線 ---------- */
+      function cred() {
+        var t = ''; try { t = localStorage.getItem('winds_google_token') || ''; } catch (e) {}
+        if (t) {
+          try { var p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (p.exp * 1000 > Date.now()) return { k: 'winds_google_token', h: 'X-Google-Id-Token', t: t }; } catch (e) {}
+          expired = true;
+        }
+        var l = window.WindsLine && WindsLine.session();
+        if (l) return { k: 'winds_line_token', h: 'X-Line-Id-Token', t: l.token };
+        try { if (localStorage.getItem('winds_line_token')) expired = true; } catch (e) {}
+        return null;
+      }
+      function api(path, body, keep) {
+        var c = cred(), h = {}; if (c) h[c.h] = c.t;
+        if (body) h['Content-Type'] = 'application/json';
+        return fetch(API + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined, keepalive: !!keep, cache: 'no-store' }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (r.status === 401 && c) {
+              try { if (localStorage.getItem(c.k) === c.t) localStorage.removeItem(c.k); } catch (e) {}
+              expired = true; if (window.__refreshNavAuth) window.__refreshNavAuth();
+            }
+            d.status = r.status; return d;
+          });
+        });
+      }
+
+      /* ---------- 共用畫面 ---------- */
+      function crumb(items) {
+        return '<nav class="cl-bc" aria-label="你在這裡"><a href="/course">課程</a>' + items.map(function (x) { return '<i class="ph ph-caret-right"></i>' + (x[1] ? '<a href="' + x[1] + '">' + esc(x[0]) + '</a>' : '<span>' + esc(x[0]) + '</span>'); }).join('') + '</nav>';
+      }
+      function notice(kind, icon, html) { return '<div class="zf-notice ' + kind + '" role="status"><i class="ph ph-' + icon + '" aria-hidden="true"></i><div class="zf-notice-body">' + html + '</div></div>'; }
+      function say(title, text, btn, href) {
+        main.innerHTML = crumb([['線上課程']]) + '<h1 class="cl-h1">' + title + '</h1><p class="cl-p">' + text + '</p><div class="cl-act"><a class="zf-btn primary md" href="' + href + '">' + btn + '</a></div>';
+      }
+      function broken() { say('課程暫時讀不到', '你的課程和進度都還在，只是系統剛好沒回應。等一下再重新整理就好。', '重新整理', esc(location.pathname + location.search)); }
+      function login(mid) {
+        var n = document.getElementById('clLogin').content.cloneNode(true), box = n.querySelector('.cl-login'), ret = encodeURIComponent(location.pathname + location.search);
+        if (mid) box.classList.add('mid');
+        box.querySelectorAll('[data-ret]').forEach(function (a) { a.href = a.getAttribute('data-ret') + ret; });
+        box.querySelector('.cl-expired').hidden = !expired;
+        return n;
+      }
+      function has(id) { return !!me && me.courses.indexOf(id) >= 0; }
+      function done(u) { return !!me && (u.kind === 'quiz' ? !!(me.quiz[u.id] && me.quiz[u.id].passed) : !!(me.progress[u.id] && me.progress[u.id].done)); }
+      function prog(c) {
+        var n = c.units.filter(done).length, all = c.units.length || 1;
+        return '<div class="cl-prog"><div class="cl-bar" role="progressbar" aria-label="課程進度" aria-valuemin="0" aria-valuemax="' + all + '" aria-valuenow="' + n + '"><span style="width:' + Math.round(n * 100 / all) + '%"></span></div><span>完成 ' + n + ' / ' + all + '</span></div>';
+      }
+      function cover(c, eager) { return '<img class="cl-cover" src="/assets/course/' + esc(c.id) + '.webp" alt="" width="1280" height="720"' + (eager ? '' : ' loading="lazy"') + ' onerror="this.style.visibility=\'hidden\'">'; }
+
+      /* ---------- 我的課程 ---------- */
+      function vHome() {
+        main.innerHTML = crumb([['我的課程']]) + '<h1 class="cl-h1">我的課程</h1>' + (me ? '' : '<div id="clAuth"></div>') +
+          '<div class="cl-cards">' + courses.map(function (c) {
+            var mine = has(c.id);
+            return '<a class="zf-card interactive cl-card" href="' + url(c.id) + '">' + cover(c) + '<div class="cl-card-b"><div class="cl-tags"><span class="zf-tag sage outline"><i class="ph ph-play-circle"></i>' + esc(c.subtitle) + '</span></div>' +
+              '<h2 class="cl-h2">' + esc(c.title) + '</h2><p class="cl-p">' + esc(c.summary) + '</p><div class="cl-card-f">' +
+              (mine ? prog(c) + '<span class="zf-btn primary sm">繼續上課</span>' : '<span class="cl-price">' + (c.price ? 'NT$ ' + nf(c.price) : '免費') + '</span><span class="zf-btn secondary sm">看課程</span>') + '</div></div></a>';
+          }).join('') + '</div>';
+        if (!me) $('#clAuth').appendChild(login());
+      }
+
+      /* ---------- 一門課 ---------- */
+      function side(c, cur) {
+        var h = '', ch = null, mine = has(c.id);
+        c.units.forEach(function (u) {
+          if (u.chapter !== ch) { ch = u.chapter; h += '<div class="cl-ch">' + esc(ch) + '</div>'; }
+          var d = done(u), ic = !mine ? 'ph ph-lock-simple' : d ? 'ph-fill ph-check-circle' : u.kind === 'quiz' ? 'ph ph-pencil-simple' : 'ph ph-play-circle';
+          var b = me && me.quiz[u.id], s = u.kind === 'quiz' ? (b ? b.best + ' 分' : '') : mmss(u.seconds);
+          var inner = '<i class="' + ic + '" aria-hidden="true"></i><span class="t">' + esc(u.title) + (d ? '<span class="sr-only" style="position:absolute;left:-9999px">（完成）</span>' : '') + '</span><span class="s">' + s + '</span>';
+          h += mine ? '<a class="cl-u' + (d ? ' done' : '') + (u === cur ? ' on" aria-current="page' : '') + '" href="' + url(c.id, u.id) + '">' + inner + '</a>' : '<div class="cl-u lock">' + inner + '</div>';
+        });
+        return '<aside class="zf-card cl-side" aria-label="課程單元">' + h + '</aside>';
+      }
+      function vCourse(c) {
+        document.title = c.title + ' · 找風問幸福';
+        if (!has(c.id)) return vEnroll(c);
+        var cur = c.units.filter(function (u) { return u.id === UNIT; })[0] || c.units.filter(function (u) { return !done(u); })[0] || c.units[0];
+        var next = c.units[c.units.indexOf(cur) + 1];
+        main.innerHTML = crumb([['我的課程', '/course/learn'], [c.title]]) + '<h1 class="cl-h1">' + esc(c.title) + '</h1><div id="clProg">' + prog(c) + '</div>' +
+          '<div class="cl-grid"><section id="clUnit"></section>' + side(c, cur) + '</div>';
+        if (cur.kind === 'quiz') quiz(c, cur, next); else lesson(c, cur, next);
+      }
+      function refresh(c, cur) { $('#clProg').innerHTML = prog(c); $('.cl-side').outerHTML = side(c, cur); }
+      function nextBtn(c, next, cls) { return next ? '<a class="zf-btn ' + cls + ' md" href="' + url(c.id, next.id) + '">下一個：' + esc(next.title) + '<i class="ph ph-arrow-right"></i></a>' : '<a class="zf-btn ' + cls + ' md" href="/course/learn">回我的課程</a>'; }
+
+      function lesson(c, u, next) {
+        var box = $('#clUnit');
+        box.innerHTML = '<div class="cl-stage">' + cover(c, true) + '</div><h2 class="cl-h2 cl-unit-h">' + esc(u.title) + '</h2>' + (u.body ? '<p class="cl-p">' + esc(u.body) + '</p>' : '') + '<div class="cl-act" id="clAct"></div><div class="cl-err" id="clErr"></div>';
+        function act() {
+          $('#clAct').innerHTML = (done(u) ? '' : '<button type="button" class="zf-btn primary md" id="clDone"><i class="ph ph-check-circle"></i>看完了</button>') + nextBtn(c, next, done(u) ? 'primary' : 'secondary');
+          var b = $('#clDone'); if (b) b.onclick = function () { b.disabled = true; finish(); };
+        }
+        var pos = 0, saved = 0, busy = false;
+        function save(fin, keep) {
+          return api('/course/progress', { unit: u.id, seconds: Math.floor(pos), done: !!fin }, keep);
+        }
+        function finish() {
+          if (busy || done(u)) return; busy = true;
+          save(true).then(function (d) {
+            busy = false;
+            if (!d.ok) { $('#clErr').innerHTML = notice('error', 'info', '這次沒有記到，再按一次「看完了」。'); act(); return; }
+            $('#clErr').innerHTML = ''; me.progress[u.id] = { seconds: pos, done: true }; act(); refresh(c, u);
+          }).catch(function () { busy = false; $('#clErr').innerHTML = notice('error', 'info', '網路斷了一下，再按一次「看完了」。'); act(); });
+        }
+        act();
+        api('/course/play?unit=' + u.id).then(function (d) {
+          if (!d.ok) { $('#clErr').innerHTML = notice('error', 'info', d.status === 401 ? '登入過期了，<a href="' + esc(location.href) + '">重新登入</a>再看。' : '影片暫時打不開，等一下再重新整理。'); return; }
+          var f = document.createElement('iframe');
+          f.src = d.embed; f.title = u.title; f.allow = 'accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen'; f.allowFullscreen = true;
+          $('.cl-stage').appendChild(f);
+          /* Bunny 播放器的 player.js：記看到哪裡、播完自動標完成。載不到也不影響看影片，還有「看完了」可以按 */
+          var s = document.createElement('script'); s.src = 'https://assets.mediadelivery.net/playerjs/playerjs-latest.min.js';
+          s.onload = function () {
+            try {
+              player = new playerjs.Player(f);
+              player.on('ready', function () {
+                player.on('timeupdate', function (t) { pos = t.seconds || 0; if (Math.abs(pos - saved) >= 15) { saved = pos; save(false); } });
+                player.on('ended', finish);
+              });
+            } catch (e) {}
+          };
+          document.head.appendChild(s);
+          window.addEventListener('pagehide', function () { if (Math.abs(pos - saved) >= 3) save(false, true); });
+        }).catch(function () { $('#clErr').innerHTML = notice('error', 'info', '網路斷了一下，重新整理就好。'); });
+      }
+
+      function quiz(c, u, next) {
+        var box = $('#clUnit'), b = me.quiz[u.id];
+        box.innerHTML = '<h2 class="cl-h2">' + esc(u.title) + '</h2><p class="cl-p">' + esc(u.body) + '</p>' + (b ? '<div class="cl-score">' + notice(b.passed ? 'success' : '', b.passed ? 'check-circle' : 'info', '你考過 ' + b.tries + ' 次，最高 ' + b.best + ' 分' + (b.passed ? '，已經過關。' : '。')) + '</div>' : '') + '<form id="clQuiz"></form>';
+        api('/course/quiz?unit=' + u.id).then(function (d) {
+          if (!d.ok) { box.insertAdjacentHTML('beforeend', '<div class="cl-err">' + notice('error', 'info', '題目暫時讀不到，等一下再重新整理。') + '</div>'); return; }
+          var form = $('#clQuiz');
+          form.innerHTML = d.questions.map(function (x, i) {
+            return '<fieldset class="cl-q"><legend>' + (i + 1) + '. ' + esc(x.q) + '</legend><div class="cl-opts">' + x.o.map(function (o, j) { return '<label class="cl-o" data-o="' + i + '-' + j + '"><input type="radio" name="q' + i + '" value="' + j + '"><span>' + esc(o) + '</span></label>'; }).join('') + '</div></fieldset>';
+          }).join('') + '<div class="cl-err" id="clErr"></div><div class="cl-act" id="clAct"><button class="zf-btn primary md" type="submit">交卷</button></div>';
+          form.onsubmit = function (ev) {
+            ev.preventDefault();
+            var ans = d.questions.map(function (_, i) { var r = form.querySelector('input[name=q' + i + ']:checked'); return r ? Number(r.value) : -1; }), miss = ans.indexOf(-1);
+            if (miss >= 0) { $('#clErr').innerHTML = notice('warning', 'info', '第 ' + (miss + 1) + ' 題還沒選。'); form.querySelector('input[name=q' + miss + ']').focus(); return; }
+            var btn = form.querySelector('button[type=submit]'); btn.disabled = true; $('#clErr').innerHTML = '';
+            api('/course/quiz', { unit: u.id, answers: ans }).then(function (r) {
+              if (!r.ok) throw new Error(r.error);
+              var pct = Math.round(r.correct * 100 / r.total), old = me.quiz[u.id] || { tries: 0, best: 0, passed: false };
+              me.quiz[u.id] = { tries: old.tries + 1, best: Math.max(old.best, pct), passed: old.passed || r.passed };
+              form.querySelectorAll('input').forEach(function (x) { x.disabled = true; });
+              r.right.forEach(function (a, i) {
+                function mark(j, cls, t) { var l = form.querySelector('[data-o="' + i + '-' + j + '"]'); l.classList.add(cls); l.insertAdjacentHTML('beforeend', '<span class="m">' + t + '</span>'); }
+                mark(a, 'right', ans[i] === a ? '答對了' : '正確答案'); if (ans[i] !== a) mark(ans[i], 'wrong', '你選的');
+              });
+              $('#clErr').innerHTML = notice(r.passed ? 'success' : 'warning', r.passed ? 'check-circle' : 'info', '答對 ' + r.correct + ' 題，共 ' + r.total + ' 題' + (r.passed ? '，過關了。' : '。答對八成就過關，看一下上面的答案，隨時可以再考。'));
+              $('#clAct').innerHTML = (r.passed ? '' : '<button type="button" class="zf-btn primary md" id="clAgain">再考一次</button>') + nextBtn(c, next, r.passed ? 'primary' : 'secondary');
+              var g = $('#clAgain'); if (g) g.onclick = function () { vCourse(c); window.scrollTo(0, 0); };
+              refresh(c, u);
+            }).catch(function () { btn.disabled = false; $('#clErr').innerHTML = notice('error', 'info', '沒有送出去，再按一次「交卷」。'); });
+          };
+        }).catch(broken);
+      }
+
+      /* ---------- 報名 ---------- */
+      function vEnroll(c) {
+        var free = !c.price;
+        main.innerHTML = crumb([['我的課程', '/course/learn'], [c.title]]) + '<div class="cl-grid" style="margin-top:0"><section><div class="cl-stage">' + cover(c, true) + '</div>' +
+          '<div class="cl-unit-h"><div class="cl-tags"><span class="zf-tag sage outline"><i class="ph ph-play-circle"></i>' + esc(c.subtitle) + '</span></div><h1 class="cl-h1" style="margin-top:12px">' + esc(c.title) + '</h1><p class="cl-p">' + esc(c.summary) + '</p></div><div id="clBuy" class="cl-buy"></div></section>' + side(c) + '</div>';
+        var box = $('#clBuy');
+        if (!me) { box.innerHTML = free ? '' : '<span class="cl-price">NT$ ' + nf(c.price) + '</span>'; box.appendChild(login()); return; }
+        if (free) {
+          box.innerHTML = '<button type="button" class="zf-btn primary lg" id="clGo">開始學習</button><div class="cl-err" id="clErr"></div>';
+          $('#clGo').onclick = function () { var b = this; b.disabled = true; api('/course/enroll', { course: c.id }).then(function (d) { if (!d.ok) throw 0; location.href = url(c.id); }).catch(function () { b.disabled = false; $('#clErr').innerHTML = notice('error', 'info', '剛才沒有成功，再按一次。'); }); };
+          return;
+        }
+        box.innerHTML = '<form class="zf-card" id="clForm" novalidate><span class="cl-price">NT$ ' + nf(c.price) + '</span><div class="cl-form">' +
+          '<label class="zf-field"><span class="zf-field-label">姓名</span><input class="zf-input" name="name" autocomplete="name" maxlength="40" required></label>' +
+          '<label class="zf-field"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>' +
+          '<label class="zf-field wide"><span class="zf-field-label">Email</span><input class="zf-input" name="email" type="email" autocomplete="email" maxlength="120" required><span class="zf-field-hint">付款有問題時，我們用這個信箱找你。</span></label></div>' +
+          '<div class="cl-err" id="clErr"></div><div class="cl-act"><button class="zf-btn primary lg" type="submit">前往付款</button></div>' +
+          '<p class="cl-fine">在綠界付款，完成後課程馬上開通，永久觀看。線上課程開通後不適用七天猶豫期，<a href="/terms" target="_blank" rel="noopener">看完整說明</a>。</p></form>';
+        var f = $('#clForm'), rid = '';
+        if (window.ZFContact) ZFContact.autofill({ name: { full: f.elements.name }, phone: f.elements.phone, email: f.elements.email });
+        f.oninput = function () { rid = ''; };
+        f.onsubmit = function (ev) {
+          ev.preventDefault();
+          var v = { name: f.elements.name.value.trim(), phone: f.elements.phone.value.trim(), email: f.elements.email.value.trim() }, bad = !v.name ? '姓名還沒填。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? 'Email 看起來不完整。' : '';
+          if (bad) { $('#clErr').innerHTML = notice('warning', 'info', bad); return; }
+          var b = f.querySelector('button'); b.disabled = true; $('#clErr').innerHTML = '';
+          rid = rid || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random().toString(36).slice(2, 12));
+          var ft = null; try { ft = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}
+          api('/course/order', { course: c.id, price: c.price, client_req_id: rid, name: v.name, phone: v.phone, email: v.email, first_touch: ft }).then(function (d) {
+            if (d.ok) { location.href = d.pay_url; return; }
+            b.disabled = false;
+            if (d.error === 'already_enrolled') { location.href = url(c.id); return; }
+            if (d.error === 'price_changed') { c.price = d.price; vEnroll(c); $('#clErr').innerHTML = notice('warning', 'info', '價格剛剛更新了，請看過新的金額再按一次。'); return; }
+            $('#clErr').innerHTML = notice('error', 'info', d.error === 'bad_phone' ? '手機號碼看起來不對，可以先留空。' : d.status === 401 ? '登入過期了，重新整理後再登入一次。' : '剛才沒有成功，再按一次。');
+          }).catch(function () { b.disabled = false; $('#clErr').innerHTML = notice('error', 'info', '網路斷了一下，再按一次。'); });
+        };
+      }
+
+      /* ---------- 付完款回來 ---------- */
+      function vPaid(c) {
+        var n = 0;
+        main.innerHTML = '<div class="cl-load"><span class="zf-spinner"></span><p>正在確認付款…</p></div>';
+        (function poll() {
+          api('/course/order/' + encodeURIComponent(PAID)).then(function (d) {
+            if (d.status === 401) { main.innerHTML = ''; main.appendChild(login(true)); return; }
+            if (d.error === 'not_found') { location.replace(url(c.id)); return; }
+            if (d.ok && has(c.id)) { location.replace(url(c.id)); return; }
+            if (++n >= 10) {
+              say('還沒收到付款結果', '如果你已經付款，課程會在幾分鐘內自動開通，不用再付一次。還沒付款的話，可以回課程頁重新報名。', '回課程頁', url(c.id)); return;
+            }
+            setTimeout(function () { api('/course/me').then(function (m) { if (m.ok) me = m; poll(); }).catch(poll); }, 3000);
+          }).catch(function () { if (++n >= 10) broken(); else setTimeout(poll, 3000); });
+        })();
+      }
+
+      Promise.all([api('/course/catalog'), cred() ? api('/course/me') : null]).then(function (r) {
+        if (r[0].status === 404) { say('線上課程還在準備', '這裡很快就會開放。現在要上課，請先從課程頁進去。', '看課程', '/course'); return; }
+        if (!r[0].ok) return broken();
+        courses = r[0].courses; me = r[1] && r[1].ok ? r[1] : null;
+        if (r[1] && !r[1].ok && r[1].status !== 401) return broken();
+        if (!COURSE) return vHome();
+        var c = courses.filter(function (x) { return x.id === COURSE; })[0];
+        if (!c) { say('找不到這門課', '可能已經下架，看看其他課程。', '看我的課程', '/course/learn'); return; }
+        if (PAID) vPaid(c); else vCourse(c);
+      }).catch(broken);
+    })();
+  </script>
+</BaseLayout>
