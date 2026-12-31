@@ -17,7 +17,7 @@ const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;',
 
 export function siteFooterHtml(opts: { year?: number } = {}): string {
   const d = SITE_FOOTER;
-  const year = opts.year ?? new Date().getFullYear();
+  const year = opts.year ?? new Date(Date.now() + 8 * 3600e3).getUTCFullYear();
   const cols = d.columns
     .map((c) => `<div class="zf-fcol"><div class="zf-fh">${esc(c.title)}</div>${c.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div>`)
     .join('');
