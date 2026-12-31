@@ -58,6 +58,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     .cl-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;margin-top:28px;}
     .cl-stage{position:relative;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-sunken);box-shadow:var(--shadow-md);}
     .cl-stage iframe,.cl-stage img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;}
+    .cl-stage iframe{color-scheme:light;}   /* 播放器還沒載好時保持透明，深色才不會先閃一塊白，看得到後面的封面 */
     .cl-unit-h{margin-top:24px;}
     .cl-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;}
     .cl-side{padding:8px 0;overflow:hidden;}
