@@ -3,21 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { ORG_JSONLD } from '../data/org';
 // 品牌故事頁 — 值對齊 handoff brand-story-page.jsx + DS SectionHeading/IconDisc/GlyphDisc/Card
 const BELIEFS = [
-  { icon: 'feather', title: '決定留給自己', body: '命理給你多一個角度看事情，接下來怎麼走，還是你自己決定。' },
-  { icon: 'ear', title: '心事值得細聽', body: '難開口的事可以慢慢說，還沒想清楚的感覺，也值得花時間聊。' },
-  { icon: 'sun-horizon', title: '方向可以重想', body: '走累了，可以停下來看看，現在這條路還適不適合你。' },
+  { icon: 'feather', title: '你的事，你決定', body: '命理給你多一個角度，怎麼走還是看你。' },
+  { icon: 'ear', title: '慢慢講，我們聽', body: '難開口的事，從最小的那句講起就好。' },
+  { icon: 'sun-horizon', title: '想換方向也可以', body: '走累了，就停下來看看。' },
 ];
 const MARKS = [
   { g: '通', name: '通靈', note: '與無形溝通', href: '/booking' },
   { g: '易', name: '易經', note: '問一件具體的事', href: '/' },
   { g: '塔', name: '塔羅', note: '看現在的心境', href: '/' },
   { g: '紫', name: '紫微', note: '讀一生的命盤', href: '/ziwei' },
-  { g: '名', name: '姓名學', note: '名字裡的能量', href: '/' },
+  { g: '名', name: '姓名學', note: '看名字合不合你', href: '/' },
   { g: '靈', name: '分靈體', note: '和自己對話', href: '/spirit' },
 ];
 const ORIGIN = [
-  '對談時常發現，一個難開口的問題背後，還有很多沒說完的心事。所以我們想多留點時間，聽懂生活裡的困擾，也聊聊靈魂層次的疑問。',
-  '先慢慢聽你說，再用易經、塔羅、紫微、姓名學，一起看清楚卡在哪裡。希望每次對談，都讓心裡的疑問更清楚一些。',
+  '難開口的事，後面通常還有一串沒講完的。所以我們會多留一點時間，先聽你說。',
+  '再用易經、塔羅、紫微、姓名學，一起看卡在哪裡。',
   '不用先想好怎麼說。就算只是「最近心裡怪怪的」，我們也從這一句開始聽。',
 ];
 const aboutJsonLd = {
@@ -57,7 +57,7 @@ const pageDesc = '找風問幸福是風易揚老師創立的命理與心靈品�
 
     <!-- Beliefs -->
     <section class="wrap block">
-      <div class="zf-section-heading"><span class="zf-sh-eyebrow">我們相信</span><h2 class="zf-sh-title cjk">每個決定，都值得先好好理解自己。</h2></div>
+      <div class="zf-section-heading"><span class="zf-sh-eyebrow">我們相信</span><h2 class="zf-sh-title cjk">做決定之前，先聽聽自己。</h2></div>
       <div class="beliefs">
         {BELIEFS.map(b => (
           <article class="zf-card belief-card">
@@ -71,7 +71,7 @@ const pageDesc = '找風問幸福是風易揚老師創立的命理與心靈品�
 
     <!-- Practices -->
     <section class="wrap block">
-      <div class="zf-section-heading"><span class="zf-sh-eyebrow">我們的命理</span><h2 class="zf-sh-title cjk">從你想問的事，找到適合的探索方式。</h2></div>
+      <div class="zf-section-heading"><span class="zf-sh-eyebrow">我們的命理</span><h2 class="zf-sh-title cjk">看你想問什麼，選一種方式。</h2></div>
       <div class="marks">
         {MARKS.map(m => {
           const Tag = m.href ? 'a' : 'div';
@@ -84,16 +84,6 @@ const pageDesc = '找風問幸福是風易揚老師創立的命理與心靈品�
           );
         })}
       </div>
-    </section>
-
-    <!-- Ink quote -->
-    <section class="wrap block">
-      <figure class="quote-card">
-        <span class="qc-glow" aria-hidden="true"></span>
-        <i class="ph-thin ph-quotes" aria-hidden="true"></i>
-        <blockquote class="qc-line cjk">陪你理解心裡的事，決定自己的方向。</blockquote>
-        <figcaption class="qc-sign">找風問幸福</figcaption>
-      </figure>
     </section>
 
     <!-- CTA -->
@@ -166,20 +156,6 @@ const pageDesc = '找風問幸福是風易揚老師創立的命理與心靈品�
   @media (max-width: 820px) { .glyph-disc { width: 50px; height: 50px; font-size: 24px; } }
   .mark-name { font-family: var(--font-serif); font-size: 16px; font-weight: var(--w-medium); color: var(--ink-900); margin-top: 14px; }
   .mark-note { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
-
-  /* Ink quote */
-  /* 金句卡＝DS QuoteCard（components/quote-card，2026-10-15）；暗版仍深色卡，走 --surface-quote 系 token */
-  .quote-card { margin: 0; position: relative; overflow: hidden; background: var(--surface-quote); border: 1px solid var(--border-quote); border-radius: var(--radius-xl); padding: 64px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .qc-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(520px 260px at 50% -10%, var(--quote-glow), transparent 70%); }
-  .quote-card > i { position: relative; font-size: 36px; line-height: 1; color: var(--quote-mark); }
-  .qc-line { position: relative; margin: 22px 0 0; font-family: var(--font-serif); font-weight: 400; font-size: 26px; line-height: 1.6; letter-spacing: 0.02em; color: var(--text-on-quote); max-width: 24em; text-wrap: pretty; }
-  .qc-sign { position: relative; margin-top: 20px; font-family: var(--font-sans); font-size: 12.5px; letter-spacing: 0.04em; color: var(--text-quote-sign); }
-  @media (max-width: 760px) {
-    .quote-card { padding: 40px 24px; }
-    .quote-card > i { font-size: 30px; }
-    .qc-line { margin-top: 18px; font-size: 20px; }
-    .qc-sign { margin-top: 16px; }
-  }
 
   /* CTA */
   /* 結尾卡＝DS Card tint 組成（2026-10-15）：radius-xl、無陰影、標題 t-h3、說明 Prose sm 置中 cap 28em */

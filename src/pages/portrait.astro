@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// 靈魂畫像（2026-12-30 老師同意動工）：依分靈體側寫畫一張畫像。資料和圖來自 api.winds.tw/portrait（ai-divination cloudflare-worker/src/portrait.ts），
+// 誰看得到由後端決定，這裡不放名單。圖是私人的，要帶登入憑證才拿得到，所以用 fetch 讀進來再放到畫面上。
+// 開始前只看說明，不另外按同意（2026-12-31 老師按卡「改成說明，寫進條款」）；完整內容在使用條款 #portrait 和隱私權政策。
+// 說明改了意思，下面的 agree 和 portrait.ts 的 NOTICES 要一起加一號，後端會記下會員開始時看到的是哪一版。APP 要另外按同意（Apple 規定），不能照抄這頁。
+// 老師指定：全部畫好再一起出現，還在畫的時候不先給頭像。圖框大小固定，等的時候和畫好時版面不會跳。
+---
+<BaseLayout
+  title="靈魂畫像 · 找風問幸福"
+  description="AI 依你的側寫，畫出你靈魂的樣子。"
+  noindex={true}
+>
+  <main class="pt-main">
+    <div class="pt-state" id="ptLoading"><p>正在打開…</p></div>
+
+    <div class="pt-state" id="ptMsg" hidden>
+      <i class="ph-thin ph-spiral" aria-hidden="true"></i>
+      <h1 id="ptMsgH"></h1>
+      <p id="ptMsgP"></p>
+      <a class="zf-btn primary lg" id="ptMsgA" href="/login?return=/portrait">登入</a>
+    </div>
+
+    <div class="pt-gender" id="ptGender" hidden></div>
+
+    <div id="ptPage" hidden>
+      <header class="zf-page-header md">
+        <span class="zf-ph-eyebrow">會員中心</span>
+        <h1 class="zf-ph-title">靈魂畫像</h1>
+        <p class="zf-ph-lede">AI 依你的側寫，畫出你靈魂的樣子。</p>
+      </header>
+
+      <div class="pt-body">
+        <section class="zf-card pt-ask" id="ptAsk" aria-labelledby="ptAskH" hidden>
+          <h2 id="ptAskH">畫你的靈魂畫像</h2>
+          <p>按「開始畫」後，我們會把你的靈魂側寫、性別和年齡交給 AI 公司 Anthropic 和 Cloudflare 畫圖，不會傳姓名和聯絡方式。詳見<a href="/terms/#portrait" target="_blank" rel="noopener">使用條款</a>與<a href="/privacy/" target="_blank" rel="noopener">隱私權政策</a>。</p>
+          <dl class="pt-me">
+            <div><dt>性別</dt><dd id="ptSex"></dd></div>
+            <div><dt>生日</dt><dd id="ptBirth"></dd></div>
+          </dl>
+          <p class="pt-fix">資料不對的話先別畫，<a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用官方 LINE 告訴我們</a>，改好再來。</p>
+          <button type="button" class="zf-btn primary lg full" id="ptGo">開始畫</button>
+          <a class="zf-btn ghost lg full" href="/account">先不要</a>
+          <p class="pt-err" id="ptErr" role="alert" hidden>現在沒辦法開始畫，等一下再按一次。</p>
+        </section>
+
+        <div class="pt-frame" id="ptFrame">
+          <div class="pt-shim" aria-hidden="true"></div>
+          <img id="ptImg" alt="" hidden draggable="false" />
+          <div class="pt-in" id="ptIn" role="status">
+            <span class="zf-spinner" id="ptSpin" aria-hidden="true"></span>
+            <i class="ph-thin ph-spiral" id="ptIcon" aria-hidden="true"></i>
+            <p id="ptH"></p>
+            <small id="ptP"></small>
+          </div>
+        </div>
+
+        <div class="pt-sw" id="ptSw" hidden>
+          <button type="button" class="zf-btn secondary md" id="ptPrev">上一套</button>
+          <span id="ptNo" aria-live="polite"></span>
+          <button type="button" class="zf-btn secondary md" id="ptNext">下一套</button>
+        </div>
+        <p class="pt-note" id="ptNote" hidden></p>
+        <p class="pt-foot" id="ptFoot">畫像是 AI 依你的側寫畫的，是想像的樣子。<br />其他會員看不到，老師會確認品質。</p>
+        <button type="button" class="zf-btn quiet md" id="ptDel" hidden>刪掉我的畫像</button>
+        <section class="zf-card pt-ask" id="ptSure" aria-labelledby="ptSureH" hidden>
+          <h2 id="ptSureH" tabindex="-1">要刪掉這張畫像嗎？</h2>
+          <p>刪掉就找不回來。之後再畫，畫出來的臉會不一樣。30 天內最多畫 3 次。</p>
+          <button type="button" class="zf-btn primary lg full" id="ptYes">刪掉</button>
+          <button type="button" class="zf-btn ghost lg full" id="ptKeep">留著</button>
+          <p class="pt-err" id="ptDelErr" role="alert" hidden>現在刪不掉，等一下再按一次。</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <style is:global>
+    /* 頁寬、左右留白同會員中心其他頁；間隔走 4／8／12／16／20／24 */
+    .pt-main{max-width:var(--container-narrow);width:100%;margin:0 auto;box-sizing:border-box;padding:52px 32px 72px;}
+    .pt-main [hidden]{display:none;}
+    .pt-state{min-height:46vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+    .pt-state > i{font-size:44px;line-height:1;color:var(--accent-press);margin-bottom:16px;}
+    .pt-state h1{margin:0;font-family:var(--font-serif);font-size:27px;font-weight:500;line-height:1.4;color:var(--text-primary);}
+    .pt-state p{margin:12px 0 0;max-width:22em;font-family:var(--font-serif);font-weight:300;font-size:16.5px;line-height:1.85;color:var(--text-secondary);text-wrap:balance;}
+    .pt-state .zf-btn{margin-top:24px;}
+    .pt-gender{max-width:420px;margin:0 auto;padding-top:24px;}
+    .pt-body{width:100%;max-width:400px;margin:24px auto 0;}
+    .pt-frame{position:relative;height:480px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-soft);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-card);}
+    .pt-frame.pic{background:#F6F2E9;}   /* 跟畫像的紙色一樣，深色模式也不變 */
+    .pt-frame img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-select:none;user-select:none;}
+    .pt-shim{position:absolute;inset:0;display:none;background:linear-gradient(90deg,var(--rice-100),var(--rice-50),var(--rice-100));background-size:200% 100%;animation:ptShim 1.4s linear infinite;}
+    .pt-frame.wait .pt-shim{display:block;}
+    @keyframes ptShim{from{background-position:200% 0}to{background-position:0 0}}
+    .pt-in{position:relative;padding:0 32px;text-align:center;}
+    .pt-in .zf-spinner{width:36px;height:36px;}
+    .pt-in > i{display:block;font-size:44px;line-height:1;color:var(--accent-press);}
+    .pt-in p{margin:16px 0 4px;font-family:var(--font-serif);font-size:18px;font-weight:500;line-height:1.5;color:var(--text-primary);}
+    .pt-in small{display:block;white-space:pre-line;font-family:var(--font-sans);font-size:var(--t-caption);line-height:1.7;color:var(--text-secondary);text-wrap:balance;}
+    .pt-body > .zf-btn{width:100%;margin-top:16px;}
+    .pt-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-family:var(--font-sans);font-size:var(--t-caption);color:var(--text-secondary);font-variant-numeric:tabular-nums;}
+    .pt-note{margin:16px 0 0;font-family:var(--font-sans);font-size:var(--t-body-sm);line-height:1.7;text-align:center;color:var(--text-secondary);}
+    .pt-foot{margin:16px 0 0;font-family:var(--font-sans);font-size:var(--t-caption);line-height:1.7;text-align:center;color:var(--text-muted);text-wrap:balance;}
+    .pt-ask{text-align:left;}
+    .pt-ask h2{margin:0;font-family:var(--font-serif);font-size:20px;font-weight:500;line-height:1.5;color:var(--text-primary);text-wrap:balance;}
+    .pt-ask h2:focus{outline:none;}
+    .pt-ask p{margin:12px 0 0;font-family:var(--font-sans);font-size:var(--t-body-sm);line-height:1.8;color:var(--text-secondary);text-wrap:pretty;}
+    .pt-ask p a{color:var(--accent-press);text-decoration:none;border-bottom:1px solid var(--rose-200);}
+    .pt-ask .zf-btn{margin-top:12px;}
+    .pt-ask p + .zf-btn{margin-top:20px;}
+    .pt-ask .pt-err{color:var(--critical);text-align:center;}
+    .pt-me{margin:16px 0 0;padding:12px 16px;border-radius:var(--radius-md);background:var(--surface-sunken);font-family:var(--font-sans);font-size:var(--t-body-sm);line-height:1.8;}
+    .pt-me div{display:flex;gap:16px;}
+    .pt-me dt{color:var(--text-muted);}
+    .pt-me dd{margin:0;color:var(--text-primary);font-variant-numeric:tabular-nums;}
+    #ptSure{margin-top:16px;}
+    @media (max-width:760px){.pt-main{padding:32px 20px 48px;}.pt-frame{height:440px;}.pt-state h1{font-size:23px;}.pt-state p{font-size:15.5px;}}
+    @media (prefers-reduced-motion:reduce){.pt-shim,.pt-in .zf-spinner{animation:none;}}
+  </style>
+
+  <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline>
+    (function () {
+      var API = 'https://api.winds.tw/portrait';
+      var auth = null, cur = null, at = 0, pics = {}, timer = 0, busy = false, seq = 0;
+      function $(id) { return document.getElementById(id); }
+      function mem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function show(id) { ['ptLoading', 'ptMsg', 'ptGender', 'ptPage'].forEach(function (k) { $(k).hidden = k !== id; }); }
+      function message(h, p, label, href) { $('ptMsgH').textContent = h; $('ptMsgP').textContent = p; $('ptMsgA').textContent = label; $('ptMsgA').href = href; show('ptMsg'); }
+      function askLogin(expired) { message(expired ? '登入過期了' : '看看你的靈魂畫像', expired ? '再登入一次就好，你的畫像還在。' : '畫像是 AI 依你的側寫畫的，要先登入。', '登入', '/login?return=/portrait'); }
+      function failed() { message('暫時讀不到', '系統剛好沒回應，等一下再重新整理這一頁。', '重新整理', '/portrait'); }
+
+      /* Google 先、再 LINE，跟會員中心其他頁同順序 */
+      function login() {
+        var t = mem('winds_google_token');
+        if (t) {
+          try {
+            var p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (p.exp * 1000 > Date.now()) return { key: 'winds_google_token', token: t, headers: { 'X-Google-Id-Token': t } };
+          } catch (e) {}
+        }
+        var l = window.WindsLine && WindsLine.session();
+        return l ? { key: 'winds_line_token', token: l.token, headers: { 'X-Line-Id-Token': l.token } } : null;
+      }
+      /* 登入失效就請他再登入，回 null */
+      function call(path, method, body) {
+        auth = login();
+        if (!auth) { askLogin(!!(mem('winds_google_token') || mem('winds_line_token'))); return Promise.resolve(null); }
+        var used = auth;
+        return fetch(API + path, { method: method || 'GET', headers: used.headers, body: body, cache: 'no-store' }).then(function (r) {
+          if (r.status !== 401) return r;
+          try { if (localStorage.getItem(used.key) === used.token) localStorage.removeItem(used.key); } catch (e) {}
+          if (window.__refreshNavAuth) window.__refreshNavAuth();
+          askLogin(true);
+          return null;
+        });
+      }
+
+      var TEXT = {
+        drawing: ['正在畫你的靈魂畫像', '大約一分鐘，你可以先去逛逛，\n回來就看得到'],
+        slow: ['再多等一下', '比平常久一點，畫好就會出現在這裡'],
+        review: ['老師正在為你確認畫像', '確認好就會出現在這裡，不用一直等'],
+        full: ['今天畫的人比較多', '明天再來畫你的靈魂畫像'],
+        closed: ['這一批先畫到這裡', '下一批開放時，再來畫你的靈魂畫像'],
+        limit: ['先休息一下', '30 天內最多畫 3 次，過一陣子再來'],
+        broken: ['畫像暫時讀不到', '畫像還在，等一下再重新整理這一頁']
+      };
+      function text(k) {
+        var wait = k === 'drawing' || k === 'slow';
+        $('ptFrame').className = 'pt-frame' + (wait ? ' wait' : '');
+        $('ptImg').hidden = true; $('ptIn').hidden = false;
+        $('ptSpin').hidden = !wait; $('ptIcon').hidden = wait;
+        $('ptH').textContent = TEXT[k][0]; $('ptP').textContent = TEXT[k][1];
+      }
+
+      /* 讀一張圖；同一張只讀一次 */
+      function pic(f) {
+        var v = cur.v;
+        if (!pics[v + f]) {
+          pics[v + f] = call('/file?f=' + f).then(function (r) { if (!r) return null; if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
+            .then(function (b) { return b && URL.createObjectURL(b); });
+          pics[v + f].catch(function () { delete pics[v + f]; });
+        }
+        return pics[v + f];
+      }
+      function put(f, alt) {
+        var my = ++seq;
+        $('ptPrev').disabled = $('ptNext').disabled = true;
+        return pic(f).then(function (src) {
+          if (!src || my !== seq) return;
+          var img = $('ptImg');
+          img.src = src; img.alt = alt; img.hidden = false;
+          $('ptIn').hidden = true; $('ptFrame').className = 'pt-frame pic';
+        }).catch(function () { if (my === seq) text('broken'); })
+          .then(function () { if (my === seq) $('ptPrev').disabled = $('ptNext').disabled = false; });
+      }
+      function outfit() {
+        var n = cur.sets.length;
+        $('ptNo').textContent = (at + 1) + ' / ' + n;
+        put(cur.sets[at], '你的靈魂畫像，第 ' + (at + 1) + ' 套衣服').then(function () { if (n > 1) pic(cur.sets[(at + 1) % n]).catch(function () {}); });
+      }
+
+      function render(d) {
+        var same = cur && cur.state === d.state && cur.v === d.v;
+        cur = d;
+        if (same) return;
+        if (d.state === 'need_gender') { gender(); return; }
+        if (d.state === 'need_profile') { message('先認識你的分靈體', '畫像是 AI 依你的側寫畫的。先去和你的分靈體打聲招呼，側寫寫好就能畫。', '去找我的分靈體', '/spirit'); return; }
+        if (d.state === 'underage') { message('滿 18 歲才能畫', '靈魂畫像只開放給滿 18 歲的會員，到時候再來找我們。', '回會員中心', '/account'); return; }
+        seq++;
+        show('ptPage');
+        var ask = d.state === 'none';
+        $('ptAsk').hidden = !ask; $('ptFrame').hidden = $('ptFoot').hidden = ask;
+        $('ptErr').hidden = $('ptDelErr').hidden = $('ptSure').hidden = true;
+        $('ptDel').hidden = ['done', 'avatar_only', 'review'].indexOf(d.state) < 0;
+        $('ptSw').hidden = d.state !== 'done' || d.sets.length < 2;
+        $('ptNote').hidden = d.state !== 'avatar_only';
+        $('ptNote').textContent = '全身圖老師還在確認，好了會出現在這裡。';
+        if (ask) { $('ptSex').textContent = d.me ? d.me.gender : ''; $('ptBirth').textContent = d.me ? d.me.birth.split('-').map(Number).join(' / ') : ''; return; }
+        if (d.state === 'done') { text('drawing'); at = 0; outfit(); }
+        else if (d.state === 'avatar_only') { text('drawing'); put('avatar', '你的靈魂畫像，頭像'); }
+        else text(TEXT[d.state] ? d.state : 'review');
+      }
+      /* 缺性別：用全站同一張補填卡，存好接著畫 */
+      function gender() {
+        var ask = window.ZFGenderAsk;
+        try { var m = JSON.parse(localStorage.getItem('winds_gender_ask') || '{}'); delete m.skip; localStorage.setItem('winds_gender_ask', JSON.stringify(m)); } catch (e) {}
+        if (!ask) { if (document.readyState !== 'complete') window.addEventListener('load', gender, { once: true }); else failed(); return; }   /* 那支是 defer，可能還沒載好 */
+        show('ptGender');
+        ask.inline($('ptGender'), '這一頁').then(function (r) {
+          cur = null;
+          if (r === 'saved') load(); else message('還缺性別', '男女的身形和衣服不一樣，補了才能畫。', '補性別', '/portrait');
+        });
+      }
+
+      /* 還在畫就每 3 秒問一次；切到別的分頁就停，回來馬上問 */
+      function next(ms) { clearTimeout(timer); if (ms) timer = setTimeout(function () { if (!document.hidden) load(); }, ms); }
+      function wait() { return !cur ? 0 : cur.state === 'drawing' || cur.state === 'slow' ? 3000 : cur.late ? 15000 : 0; }
+      function load() {
+        if (busy) return;
+        busy = true; clearTimeout(timer);
+        call('').then(function (r) { if (!r) { cur = null; return null; } if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+          .then(function (d) {
+            if (!d) return;
+            if (!d.allowed) { cur = null; message('還沒開放', '靈魂畫像還在準備，好了會在會員中心出現。', '回會員中心', '/account'); return; }
+            render(d); next(wait());
+          })
+          .catch(function () { if (cur) next(10000); else failed(); })
+          .then(function () { busy = false; });
+      }
+      /* 開始畫、刪掉共用：按了先鎖住，成功換畫面，失敗留在原地說一聲 */
+      function act(btn, err, path, body) {
+        if (btn.disabled) return;
+        btn.disabled = true; $(err).hidden = true; busy = true; clearTimeout(timer);
+        call(path, 'POST', body).then(function (r) { if (!r) return null; if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+          .then(function (d) { if (d) { render(d); scrollTo(0, 0); } })
+          .catch(function () { $(err).hidden = false; })
+          .then(function () { btn.disabled = false; busy = false; next(wait()); });
+      }
+      $('ptGo').addEventListener('click', function () { act($('ptGo'), 'ptErr', '', JSON.stringify({ agree: '2' })); });
+      $('ptDel').addEventListener('click', function () { $('ptDel').hidden = true; $('ptSure').hidden = false; $('ptSureH').focus(); $('ptSure').scrollIntoView({ block: 'nearest' }); });
+      $('ptKeep').addEventListener('click', function () { $('ptSure').hidden = true; $('ptDel').hidden = false; $('ptDel').focus(); });
+      $('ptYes').addEventListener('click', function () { act($('ptYes'), 'ptDelErr', '/delete'); });
+      $('ptPrev').addEventListener('click', function () { at = (at + cur.sets.length - 1) % cur.sets.length; outfit(); });
+      $('ptNext').addEventListener('click', function () { at = (at + 1) % cur.sets.length; outfit(); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && cur && (wait() || cur.state === 'review' || cur.state === 'avatar_only')) load(); });
+      load();
+    })();
+  </script>
+</BaseLayout>

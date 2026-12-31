@@ -5,6 +5,7 @@
  *   data-birth＝還沒留生辰的人要去哪一頁，沒給就去主站起卦。
  * 內容（2026-12-28 老師：都直接顯示，不用隱藏）：今天補哪一行、財運、感情、健康、穿、吃，遇到才有的搬家日、星期五六的好酒（附警語）。生辰和老師預約不放。
  * 卦符（2026-12-28 老師：偶爾出現，平均 10 天一次、日子不固定）：後端 calm.show 才放，點了到「今天」頁打開大圖；圖讀不到整行拿掉。
+ * 吃、穿、搬家日下面各有一行帶路（2027-01-01 老師選「先做這六條連結」）：到好食今天這一行的菜、好美今天這一行的顏色、好宅「我家風水」。六站同一份，改字改這裡。
  * 一律用後端給的，這裡不推算，後端沒給的那一行就不出現；只有干支照日曆算，讀不到資料時也有東西看。 */
 (function () {
   'use strict';
@@ -32,6 +33,8 @@
     '.td-card-k b.bad{color:var(--critical,var(--accent-press))}' +
     '.td-card-n{display:block;font-size:14px;line-height:1.6;color:var(--text-secondary)}' +
     '.td-card a.td-card-u{color:var(--accent-press);text-decoration:underline;text-underline-offset:4px}' +
+    '.td-card a.td-card-g{display:table;font-size:14px;line-height:24px;color:var(--accent-press);text-decoration:underline;text-underline-offset:4px}' +
+    '.td-card a.td-card-g:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}' +
     '.td-card a.td-card-c{color:var(--text-primary);text-decoration:none}' +
     '.td-card-c img{flex:none;display:block;width:45px;height:80px;object-fit:cover;border-radius:var(--radius-xs)}' +
     '.td-card-c .td-card-v{flex:1}' +
@@ -100,22 +103,27 @@
     }).join(''), true);
   }
   function more(x) { return /^https:\/\/[a-z]+\.winds\.tw\//.test(x.url || '') ? '<a class="td-card-u" href="' + esc(x.url) + '">' + esc(x.text) + '</a>' : esc(x.text); }
+  /* 帶路：go('food', '/cook?wx=土', '想自己煮，看屬土的菜')。?utm 放在 # 前面，好美色卡靠 # 停在那一行 */
+  function go(site, path, text) {
+    var h = path.split('#');
+    return '<a class="td-card-g" href="https://' + site + '.winds.tw' + esc(h[0] + (h[0].indexOf('?') < 0 ? '?' : '&') + 'utm_source=today&utm_medium=cross_link' + (h[1] ? '#' + h[1] : '')) + '">' + esc(text) + '</a>';
+  }
   /* 卦符：不寫卦名，也不寫今天不順 */
   function calm(c, todayHref) {
     if (!c || !c.show || !/^https:\/\/api\.winds\.tw\/t\/q\//.test(c.img || '')) return '';
     return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img + (document.documentElement.getAttribute('data-theme') === 'dark' ? (c.img.indexOf('?') < 0 ? '?' : '&') + 'theme=dark' : '')) + '" alt="卦符" width="45" height="80"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
   }
   function full(el, d, todayHref) {
-    var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need];
+    var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need], wx = encodeURIComponent(d.need);
     var hex = /^#[0-9a-f]{3,8}$/i.test(d.wear.hex || '') ? d.wear.hex : '';
     el.innerHTML = '<div class="td-card-h"><div><div class="td-card-d">' + NAME + dayText(n) + ' · ' + esc(d.day_pillar) + '日</div><div class="td-card-t">今天補' + esc(d.need) + '</div></div>' +
       '<span class="td-card-b" aria-hidden="true" style="background:var(--el-' + k + '-bg);color:var(--el-' + k + '-tx)">' + esc(d.need) + '</span></div>' +
       calm(d.calm, todayHref) +
       slots('財運', d.money) + slots('感情', d.love) +
       (d.health ? row('健康', esc(d.health.focus) + note(d.health.text), true) : '') +
-      row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name)) +
-      row('吃', esc(d.eat.name)) +
-      (d.move ? row('好宅', more(d.move)) : '') +
+      row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name) + go('beauty', '/colors#wx-' + wx, '看更多屬' + d.need + '的顏色'), true) +
+      row('吃', esc(d.eat.name) + go('food', '/cook?wx=' + wx, '想自己煮，看屬' + d.need + '的菜'), true) +
+      (d.move ? row('好宅', esc(d.move.text) + go('home', '/my', '先看我家風水'), true) : '') +
       (d.wine ? row('好酒', more(d.wine) + note(d.wine.warning), true) : '') +
       (d.health ? '<p class="td-card-f">內容供參考。健康是生活提醒，不能代替看醫生。</p>' : '') +
       link(todayHref, '看完整的今日命書');

@@ -18,6 +18,8 @@ async function servicePages() {
     ...(es.products || []).filter((x) => x && x.name).map((x) => `https://winds.tw/shop/${x.id}/`),
     // 2026-10-15：老師介紹頁＋六位老師預約頁改成即時讀、開放收錄（文案檢驗第 4 頁），一起補
     'https://winds.tw/teachers/',
+    // 2026-12-31：常見問題改成打開時才產生（價格跨年自動換），一起補
+    'https://winds.tw/faq/',
     ...['fengyiyang', 'xuanqi', 'qianlan', 'fengciling', 'yiziliang', 'zhuyun'].map((t) => `https://winds.tw/lp/${t}/`),
   ];
 }
@@ -186,8 +188,8 @@ export default defineConfig({
       // 舊 customPages 的無斜線版本會造成重複條目，已移除
       // 2026-09-02：私人／功能頁不進 sitemap（登入牆後或無獨立內容，屬稀薄頁）
       filter: (page) => ![
-        '/auth/', '/history', '/today/', '/account/', '/login/',
-        '/report/', '/share/', '/bookings/', '/booking-chat/',
+        '/auth/', '/history', '/today/', '/portrait/', '/account/', '/login/',
+        '/report/', '/share/', '/bookings/', '/booking-chat/', '/course/learn/',
         // 這兩頁掛 noindex（JS 殼、可爬內容不足），留在 sitemap 等於自己跟自己打架
         '/divination/', '/spirit/', '/teacher-ziwei/',
         // 內部 CRM（2026-09-03），密碼閘＋noindex，絕不進 sitemap

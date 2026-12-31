@@ -33,6 +33,9 @@ export const BLOG_REDIRECTS: Record<string, string> = {
   foxfairyspell: '/services/sb-23/',
   marrypalace: '/services/sb-25/',
   psychictarot: '/services/sb-52/',
+  // 2026-12-31 老師：財庫保固（sb-33）、劍風門（sb-55）先收起來，介紹文一起下架。要恢復：這裡和 public/_redirects、es-redirects.json 各拿掉，後台兩項再打開
+  'cooperation-maintenance': '/services/',
+  realestatetroubleshooting: '/services/',
   // 2026-11-22 第三批：標題寫著過期年份的運勢文（整篇講那一年），Jeffery 拍板下架轉星座運勢分類頁
   'blog-261': '/blog/category/星座運勢/',
   'blog-248': '/blog/category/星座運勢/',
