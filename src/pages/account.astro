@@ -87,6 +87,14 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
     <!-- need_link 卡（DS SSO-介面字-1028 A4，2026-10-29）：Google 登入、這個 Gmail 之前只用信箱題驗過的人，跟 /sso/wp 同一張 -->
     <div class="ac-needlink" id="amNeedLink" hidden><div id="amNeedLinkCard"></div></div>
 
+    <!-- 登記的生辰（老師 2026-12-31）：填過就不能更改，填錯找客服；時辰沒確認過或不確定的，可以在這裡填一次 -->
+    <div class="ac-card ac-linked" id="birth" style="scroll-margin-top:90px" hidden>
+      <h2 class="am-h2">我的生辰</h2>
+      <p class="am-body" id="acBirthLine"></p>
+      <p class="bf-lock" id="acBirthLock"></p>
+      <button type="button" class="zf-btn secondary sm" id="acBirthBtn" style="margin-top:14px" hidden></button>
+    </div>
+
     <!-- 已連結的帳號（DS account-merge v1 ①，2026-10-17）：連在一起的帳號，占卜紀錄和預約合在一起看 -->
     <div class="ac-card ac-linked" id="amCard" hidden>
       <h2 class="am-h2">已連結的帳號</h2>
@@ -260,6 +268,32 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
         if (st === 'approved') { t.textContent = '我的分潤'; ln.textContent = '專屬連結和分潤都在這。'; }
         else if (st === 'pending') { ln.textContent = '申請送出了，有結果會通知你。'; }
         if (st && st !== 'none') return;
+      }
+    })();
+  </script>
+  <script is:inline>
+    /* 我的生辰：只讀自己登記的那份；年份遮掉，跟占卜頁、子站一樣 */
+    (async function () {
+      var hs = [];
+      try {
+        var g = localStorage.getItem('winds_google_token'), l = localStorage.getItem('winds_line_token');
+        if (g) hs.push({ 'X-Google-Id-Token': g });
+        if (l) hs.push({ 'X-Line-Id-Token': l });
+      } catch (e) {}
+      for (var i = 0; i < hs.length; i++) {
+        var r = await fetch('https://api.winds.tw/my-birth', { headers: hs[i], cache: 'no-store' }).catch(function () { return null; });
+        var d = r && r.ok ? await r.json().catch(function () { return null; }) : null;
+        if (!d || !d.found) continue;
+        var b = d.birth, a = b.date.split('-'), card = document.getElementById('birth'), btn = document.getElementById('acBirthBtn');
+        document.getElementById('acBirthLine').textContent = ['○○年 ' + (+a[1]) + ' 月 ' + (+a[2]) + ' 日', b.hour == null ? '時辰不確定' : ZFBirth.SHI[Math.floor(((b.hour + 1) % 24) / 2)], b.gender === 'F' ? '女生' : b.gender === 'M' ? '男生' : ''].filter(Boolean).join('・');
+        document.getElementById('acBirthLock').innerHTML = ZFBirth.LOCK;
+        if (d.hour_state !== 'locked' && b.gender) {
+          btn.hidden = false; btn.textContent = d.hour_state === 'open' ? '查到時辰了，補填一次' : '時辰還沒確認，選一次';
+          btn.onclick = function () { ZFGenderAsk.askHour(b, d.hour_state, function (x) { if (x === 'saved') location.reload(); }); };
+        }
+        card.hidden = false;
+        if (location.hash === '#birth') card.scrollIntoView();
+        return;
       }
     })();
   </script>

@@ -75,7 +75,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <script src="/assets/nav-auth.js?v=18" defer></script>
   <script is:inline src="/assets/email-verify.js?v=6" defer></script>
   <script is:inline set:html={BIRTH_FIELDS_JS}></script>
-  <script is:inline src="/assets/contact-memory.js?v=2"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
+  <script is:inline src="/assets/contact-memory.js?v=3"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：價格以後端為準 -->
 
   <!-- 2026-10-13 塔羅頁恢復 GA4／Meta Pixel（10/12 試做期間關掉過） -->
@@ -988,10 +988,10 @@ var TOPICS=[
           {q:"常做惡夢、容易驚醒，為什麼會這樣？",desc:"看看是壓力，還是有別的影響。",service:"karma"},
           {q:"我壓力大到睡不好，該怎麼調整？",desc:"事情一直掛在心上，休息時間也放不下。",service:"fortune"},
           {q:"我心裡一直有個結，該怎麼慢慢放下？",desc:"有件事放在心裡很久了，想找個方向慢慢調整。",service:"event"}]},
-   {key:"luck",name:"運勢與炁場",desc:"諸事不順、卡到、空間炁場、家人運勢。",
+   {key:"luck",name:"運勢與炁場",desc:"諸事不順、卡到、空間炁場、近期運勢。",
     qs:[{q:"最近運氣很差，是不是哪裡需要調整？",desc:"看看炁場與運勢的狀態。",service:"karma"},
           {q:"去過某個地方後一直不舒服，是不是卡到了？",desc:"想看看是不是沾到不好的東西，求個安心。",service:"karma"},
-          {q:"我擔心家人最近的運勢，想幫他們看看。",desc:"看看家人運勢上需要留意的地方。",service:"event"},
+          {q:"接下來半年，我的運勢會怎麼走？",desc:"看看哪幾個月順、哪裡要留意。",service:"fortune"},
           {q:"想知道家裡或某個空間，炁場適不適合我？",desc:"想看看這個空間和我的炁場合不合。",service:"fortune"}]},
    {key:"family",name:"家人與寵物",desc:"孩子受驚、寵物溝通、過世的親人。",
     qs:[{q:"孩子最近容易受驚、常哭鬧，是不是嚇到了？",desc:"想了解孩子是不是受了驚，該怎麼安撫。",service:"karma"},
@@ -1166,7 +1166,7 @@ function pickQ(el,qt){
 
 /* ===== Step 2 起卦（水鏡）→ 看到卦 → 老師逐題問／回訪一行（2026-09-10 去表單化；DS 真值 ui_kits/free-flow/page.jsx＋water-mirror.jsx）===== */
 var SHI=[["子","23–01","00:00"],["丑","01–03","02:00"],["寅","03–05","04:00"],["卯","05–07","06:00"],["辰","07–09","08:00"],["巳","09–11","10:00"],["午","11–13","12:00"],["未","13–15","14:00"],["申","15–17","16:00"],["酉","17–19","18:00"],["戌","19–21","20:00"],["亥","21–23","22:00"]];
-var ASK=["year","month","day","shi","gender","name","phone","email"];   /* home 模式的「家的情形」放在看到卦那一頁，不進逐題問 */
+var ASK_ALL=["year","month","day","shi","gender","name","phone","email"],ASK=ASK_ALL;   /* home 模式的「家的情形」放在看到卦那一頁，不進逐題問 */
 var FF_STARS=(function(){var s=7;function rnd(){s=(s*9301+49297)%233280;return s/233280;}var pts=[];for(var i=0;i<26;i++){var a=rnd()*Math.PI*2,r=0.18+Math.sqrt(rnd())*0.72;pts.push({x:0.5+r*0.5*Math.cos(a),y:0.5+r*0.5*Math.sin(a),r:0.6+rnd()*1.3,o:0.22+rnd()*0.5,d:rnd()*6});}return pts;})();
 var FF_REDUCE=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 function ffStars(size){return '<svg class="ff-stars" viewBox="0 0 '+size+' '+size+'">'+FF_STARS.map(function(p,i){return '<circle cx="'+(p.x*size).toFixed(1)+'" cy="'+(p.y*size).toFixed(1)+'" r="'+p.r.toFixed(2)+'" opacity="'+p.o.toFixed(2)+'"'+(FF_REDUCE?'':' style="animation:ffTwinkle '+(5+(i%4))+'s ease-in-out '+p.d.toFixed(2)+'s infinite alternate"')+'/>'}).join("")+'</svg>';}
@@ -1359,10 +1359,11 @@ function viewAsk(){
   var QS={year:"這一卦我看到了。接著要搭配你的命盤來解讀。你是哪一年出生的？",
     month:"幾月？",day:"幾號？",shi:"那天幾點出生的？不確定的話，先用午時來看。",gender:"你是女生，還是男生？",name:"留一下你的本名，等等會搭配姓名學一起看。",phone:"留個手機，之後找回帳號才能確認是你。",
     email:STATE.ffEmailQ||"你想用哪個 Gmail 信箱取回解讀，並接收靈符的使用提醒？"};   /* 2026-10-21 信箱題登入：登入前後換句（ffEmailQ），Jeffery 定稿 */
+  if(STATE.retHour)QS.shi=(STATE.retInfo||{}).hour_state==="open"?"查到時辰了嗎？你那天是幾點出生的？":"你的時辰以前記成午時，可能是還沒選過。你那天是幾點出生的？選一次就好。";
   function ansOf(key){switch(key){case "year":return d.year+" 年";case "month":return d.month+" 月";case "day":return d.month+" 月 "+d.day+" 日";case "shi":return shiName(d.shi);case "gender":return d.gender?esc(d.gender)+"生":"";case "name":return esc((String(d.surname||"").trim()+String(d.given||"").trim())||"—");case "phone":return esc(d.phone);}return "";}
   var all=[];
   for(var qi=0;qi<=STATE.ask;qi++){if(qi>0)all.push(ffBub(ansOf(ASK[qi-1]),1));all.push(ffBub(QS[ASK[qi]]));}
-  var bubbles=STATE.retPhone?ffBub(QS.phone):all.slice(-3).join("");
+  var one=STATE.retPhone||STATE.retHour,bubbles=one?ffBub(QS[k]):all.slice(-3).join("");
   var ctl="";
   if(k==="year")ctl=ffMirror("dial",{year:d.year,size:216});
   if(k==="month"){ctl='<div class="ff-petals">';for(var m=1;m<=12;m++){var a=(m-3)*30*Math.PI/180;var x=100+78*Math.cos(a),yv=100+78*Math.sin(a);ctl+='<button type="button" class="'+(d.month===m?'on':'')+'" style="left:'+x.toFixed(1)+'px;top:'+yv.toFixed(1)+'px" onclick="ffSet(\'month\','+m+')">'+m+'</button>';}ctl+='<div class="c">'+(d.month?d.month+' 月':'—')+'<small>國曆</small></div></div>';}
@@ -1382,10 +1383,10 @@ function viewAsk(){
     '<div class="ff-hint" id="ffEmailHint">'+ffEmailBadText(d.email)+'</div>'+'<p class="ff-login-note">目前只收 Gmail 信箱</p>'+(STATE.retPhone?'':ffLoginBlock());}
   var canNext=!((k==="month"&&!d.month)||(k==="day"&&!d.day)||(k==="shi"&&d.shi===null)||(k==="gender"&&!d.gender)||(k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));
   return '<main class="shell narrow ff">'+
-    '<p class="ff-qn">'+(STATE.retPhone?'第 1 題，共 1 題':'第 '+(STATE.ask+1)+' 題，共 '+ASK.length+' 題')+'</p>'+   /* DS 第 6 輪：8 段細進度換一行字；回訪只補問手機時只有這一題 */
+    '<p class="ff-qn">'+(one?'第 1 題，共 1 題':'第 '+(STATE.ask+1)+' 題，共 '+ASK.length+' 題')+'</p>'+   /* DS 第 6 輪：8 段細進度換一行字；回訪只補問手機時只有這一題 */
     '<div class="ff-chat'+(still?' still':'')+'">'+ffWho()+bubbles+'<div class="ff-ctl">'+ctl+ffAfLine(k)+'</div>'+
-    '<div class="ff-next">'+(STATE.ask>0?'<button class="zf-btn secondary sm" onclick="ffPrev()">上一題</button>':'')+
-    '<button class="zf-btn primary sm" id="ffNext" '+(canNext?'':'disabled')+' onclick="ffNext()">'+(STATE.ask===ASK.length-1||STATE.retPhone?'排命盤':'下一題')+'</button></div></div></main>';
+    '<div class="ff-next">'+(STATE.ask>0||one?'<button class="zf-btn secondary sm" onclick="ffPrev()">上一題</button>':'')+
+    '<button class="zf-btn primary sm" id="ffNext" '+(canNext?'':'disabled')+' onclick="ffNext()">'+(STATE.ask===ASK.length-1||one?'排命盤':'下一題')+'</button></div></div></main>';
 }
 /* ── 2026-10-21 信箱題加 Google／LINE 登入（DS d677a9a4 login-email-step 第 2 輪＋SYNC-信箱題登入定稿；Astra 審 astra-plan-1021）──
    ・Google 在上、LINE 在下；IG／Threads／FB 等 App 內建瀏覽器整個登入區不顯示（跳 LINE 常回到另一個瀏覽器，答過的接不回來）
@@ -1484,12 +1485,13 @@ function ffPickSex(g){STATE.data.gender=g;ffTouch("gender");var b=document.getEl
 function ffNextState(){var b=document.getElementById("ffNext");if(!b)return;var d=STATE.data,k=ASK[STATE.ask];var ok=!((k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));b.disabled=!ok;ffPhoneHint();var h=document.getElementById("ffEmailHint"),inp=document.getElementById("ffEmail");if(h){var bad=!!d.email&&!validGmail(d.email);h.textContent=ffEmailBadText(d.email);if(inp)inp.classList.toggle("bad",bad);}}
 /* 10/22 第 3 批（三 11）：好愛／家裡的符把「格式不對」跟「不是 Gmail」分開說；一般模式照舊一句 */
 function ffEmailBadText(e){if(!e||validGmail(e))return '';return (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))?'信箱格式好像不對，再看一下。':'目前只收 Gmail 信箱，再看一下拼法';}
-function ffPrev(){if(STATE.retPhone){STATE.retPhone=false;go("ret");return;}if(STATE.ask>0){STATE.ask--;render();}}
+function ffPrev(){if(STATE.retPhone||STATE.retHour){STATE.retPhone=STATE.retHour=false;go("ret");return;}if(STATE.ask>0){STATE.ask--;render();}}
 function ffNext(){
   STATE.afClearedAt=-1;   /* 「已清空」只留在按清除的那一題 */
   var k=ASK[STATE.ask],d=STATE.data;
   if(k==="day"&&d.month&&d.day>new Date(d.year,d.month,0).getDate()){showFfErr(d.month+" 月沒有 "+d.day+" 日，再選一次。");return;}
   if(k==="phone"&&STATE.retPhone){if(!phoneE164(d.phone)){ffNextState();return;}submitFree();return;}
+  if(k==="shi"&&STATE.retHour){submitFree();return;}
   if(k==="email"){if(!validGmail(d.email)){ffNextState();return;}if(EMAILV.email===d.email&&EMAILV.verdict==="bad"){showFfErr("請再看一下信箱有沒有填對，再送出一次。");return;}submitFree();return;}
   STATE.ask++;render();
 }
@@ -1513,7 +1515,8 @@ function viewRet(){
   var line=[(r.last_name||"")+(r.first_name||""),ymd.length===3?"○○年 "+(+ymd[1])+" 月 "+(+ymd[2])+" 日":"",shiName(shi),r.gender?r.gender+"生":""].filter(Boolean).join("・"),em=r.email?ffMaskOne(r.email):(r.email_masked||""),mm=STATE.afReady?ffRetMismatch():"";if(mm)STATE.retPair=ffMaskPair(r.email,mm);   /* 信箱另外包一段：不在 @ 中間斷行，換成新信箱時標色（DS v1 ③） */
   return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>老師開口</span></div>'+
     '<div class="ff-chat">'+ffWho()+ffBub("接著要看你的命盤，這次用上次填的出生資料嗎？")+
-    '<div class="ff-chip"><span>'+esc(line)+(ffRetChipEm(em,mm)?(line?'・':'')+'<span style="white-space:nowrap">'+ffRetChipEm(em,mm)+'</span>':'')+'</span><a href="#" onclick="ffEditRet();return false;">改</a></div>'+
+    '<div class="ff-chip"><span>'+esc(line)+(ffRetChipEm(em,mm)?(line?'・':'')+'<span style="white-space:nowrap">'+ffRetChipEm(em,mm)+'</span>':'')+'</span><a href="#" onclick="ffEditRet();return false;">'+(r.hour_state?'改聯絡資料':'改')+'</a></div>'+
+    (r.hour_state?'<p class="bf-lock">'+ZFBirth.LOCK+(r.hour_state==="open"?'<br><a href="#" onclick="ffRetHour();return false;">查到時辰了，補填一次</a>':'')+'</p>':'')+
     '<div class="zf-af-inline" style="margin-top:10px">不是你？<button type="button" class="zf-af-link" onclick="ffAfClear()">清除</button></div>'+
     /* DS v1 ③：信箱跟最近填的不一樣 → 老師多問一句，兩個選擇不分主次；選之前不出現〔就用這個〕（免得沒選就送出、信寄錯） */
     (mm?ffRetAsk(STATE.retPair)
@@ -1521,7 +1524,14 @@ function viewRet(){
 }
 function ffEditRet(){var r=STATE.retInfo||{};var dob=String(r.date_of_birth||"").split(" ");var ymd=(dob[0]||"").split("-");
   STATE.data={year:+ymd[0]||1990,month:+ymd[1]||null,day:+ymd[2]||null,shi:dobShi(dob[1]),gender:r.gender||"",surname:r.last_name||"",given:r.first_name||"",phone:r.phone||"",email:r.email||"",home:STATE.data.home||"",loveWho:STATE.data.loveWho||"",loveAngle:STATE.data.loveAngle||""}; /* 2026-09-26 Codex 抓到：原本只留 home，好愛兩題被清掉 → 送出時被踢回重選 */
-  STATE.ret=false;STATE.retPhone=false;STATE.ask=0;go("ask");}
+  /* 登記過的生日、時辰、性別不再問（老師 2026-12-31：不能更改），只問缺的和聯絡資料；時辰還沒確認或不確定的可以補一次 */
+  STATE.reg=r.hour_state?r:null;if(r.hour_state==="confirm"||r.hour_state==="open")STATE.data.shi=null;
+  ASK=!r.hour_state?ASK_ALL:ASK_ALL.filter(function(k){return !(k==="year"||k==="month"||k==="day"||(k==="shi"&&r.hour_state==="locked")||(k==="gender"&&r.gender));});
+  STATE.ret=false;STATE.retPhone=STATE.retHour=false;STATE.ask=0;go("ask");}
+function ffRetHour(){STATE.data.shi=null;STATE.retHour=true;STATE.ask=ASK.indexOf("shi");go("ask");}
+/* 第一次存生日、時辰、性別之前先給他看一次；同一份看過就不再問 */
+function ffBirthOk(v){var key=v.birth+"|"+v.shi+"|"+v.gender;if(STATE.birthOk===key)return true;
+  ZFBirth.confirm(v,function(){STATE.birthOk=key;submitFree();},function(){STATE.ask=0;if(STATE.retHour)STATE.ask=ASK.indexOf("shi");render();});return false;}
 
 /* ===== Step 3 interpreting ===== */
 var interpTimer=null;
@@ -2463,19 +2473,28 @@ function submitFree(){
     /* 2026-10-09 起卦補問手機（必填）：回訪的人沒留過手機，只補問手機這一題（STATE.retPhone），其餘照上次原樣送。
        不走 ffEditRet：那會把出生時間換成時辰代表時間，誤觸「改生日要確認」（Astra 抓到） */
     var needPhone=!(r.has_phone||r.phone);
-    if(needPhone&&!phoneE164(d.phone)){STATE.retPhone=true;STATE.ask=ASK.indexOf("phone");go("ask");return;}
-    payload={date_of_birth:r.date_of_birth||"",last_name:r.last_name||"",first_name:r.first_name||"",gender:r.gender||"",email:r.email||""};
+    if(needPhone&&!phoneE164(d.phone)){STATE.retPhone=true;STATE.retHour=false;STATE.ask=ASK.indexOf("phone");go("ask");return;}
+    /* 時辰還沒確認過（以前沒選也會記成午時）：請本人選一次，存了就不能再改 */
+    if(r.hour_state==="confirm"&&!STATE.retHour){ffRetHour();return;}
+    if(STATE.retHour&&d.shi===null){go("ask");return;}
+    var rDay=String(r.date_of_birth||"").split(" ")[0];
+    if(STATE.retHour&&!ffBirthOk({birth:rDay,shi:d.shi,gender:r.gender||""}))return;
+    payload={date_of_birth:STATE.retHour?rDay+(d.shi>=0?" "+SHI[d.shi][2]:""):r.date_of_birth||"",last_name:r.last_name||"",first_name:r.first_name||"",gender:r.gender||"",email:r.email||""};
+    if(STATE.retHour)payload.birth_ok=1;
     if((needPhone||STATE.retPhone)&&phoneE164(d.phone))payload.phone=phoneE164(d.phone);   /* 補問過手機就一定送（改用新信箱後，後端可能另外要手機；Astra v2 #3） */
     STATE.userName={surname:r.last_name||"",given:r.first_name||""};
-    if(window.ZFContact){var _rd=String(r.date_of_birth||"").split(" ");   /* 2026-10-18 回訪一行按「就用這個」也記下來（畫面上確認過的才記；手機只有這次補問才記，沒顯示的舊手機不刷新時間） */
+    if(window.ZFContact){var _rd=String(payload.date_of_birth||"").split(" ");   /* 2026-10-18 回訪一行按「就用這個」也記下來（畫面上確認過的才記；手機只有這次補問才記，沒顯示的舊手機不刷新時間） */
       ZFContact.save({last:r.last_name,first:r.first_name,phone:(needPhone||STATE.retPhone)?d.phone:"",email:r.email,birth:_rd[0],shi:dobShi(_rd[1])});}
   }else{
     if(HOME&&!d.home){showFfErr("先選一種居家情況，再按水鏡起卦。");go("hex");return;}
     if(LOVE&&!lvReady()){showFfErr("先回到上一步，把兩個選項選完。");go("landing");return;}
     if(!d.month||!d.day||d.shi===null||!d.gender||!phoneE164(d.phone)||!validGmail(d.email)){showFfErr("老師還有幾題沒問完。");go("ask");return;}
-    payload={date_of_birth:d.year+"-"+pad2(d.month)+"-"+pad2(d.day)+(d.shi>=0?" "+SHI[d.shi][2]:""),last_name:String(d.surname||"").trim(),first_name:String(d.given||"").trim(),gender:d.gender,phone:phoneE164(d.phone),email:d.email};
+    var g=STATE.reg,gLock=g&&g.hour_state==="locked";   /* 登記過的整串原樣送，不換成時辰代表時間 */
+    if(!(gLock&&g.gender)&&!ffBirthOk({birth:d.year+"-"+d.month+"-"+d.day,shi:d.shi,gender:d.gender}))return;
+    payload={date_of_birth:gLock?g.date_of_birth:d.year+"-"+pad2(d.month)+"-"+pad2(d.day)+(d.shi>=0?" "+SHI[d.shi][2]:""),last_name:String(d.surname||"").trim(),first_name:String(d.given||"").trim(),gender:d.gender,phone:phoneE164(d.phone),email:d.email};
     /* 2026-09-29 Jeffery 拍板：有分靈體的人改了生日或時辰要先確認。2026-10-06（Astra V73→V99）改由後端判斷：會清掉分靈體時回 409 spirit_reset_confirm，
        下面接到就問，按確定帶 confirm_spirit_reset 再送一次；前端自己比對猜不準最後寫進哪個帳號（換信箱可能落到另一個有分靈體的帳號）。 */
+    if(!(gLock&&g.gender))payload.birth_ok=1;   /* 時辰是他自己在新版頁面選的，也看過「存了就不能改」 */
     STATE.userName={surname:payload.last_name,given:payload.first_name};
     if(window.ZFContact)ZFContact.save({last:payload.last_name,first:payload.first_name,phone:d.phone,email:d.email,birth:payload.date_of_birth.split(" ")[0],shi:d.shi});   /* 2026-10-18 記下來，預約、商城帶入 */
   }
@@ -2534,6 +2553,10 @@ function submitFree(){
          return null;}
        if(d.error==="phone_invalid"){STATE.submitting=false;if(STATE.ret)STATE.retPhone=true;STATE.ask=ASK.indexOf("phone");go("ask");setTimeout(function(){showFfErr(d.message||"手機號碼格式不對，再看一下。");},60);return null;}
        if(d.error==="email_duplicate"){STATE.submitting=false;var _dupRet=STATE.ret;STATE.retPhone=false;if(!_dupRet)STATE.ask=ASK.length-1;go(_dupRet?"ret":"ask");setTimeout(function(){showFfErr(d.message||"這個信箱已被其他帳號使用。");},60);return null;}   /* 2026-10-09（Astra）：回訪的人（含補手機）信箱重複時留在回訪那一行按「改」；原本 ret=false 會掉進沒帶資料的逐題問答 */
+       /* 帳號登記過的生日、時辰、性別不能改（老師 2026-12-31）：說清楚，讓他選用登記的那份來看 */
+       if(d.error==="birth_locked"){STATE.submitting=false;go(STATE.ret?"ret":"ask");
+         ZFBirth.ask({title:"跟你登記的資料不一樣",html:"<p>"+esc(d.message||"")+"</p>",yes:"用登記的資料看",no:"先不要"},function(){
+           if(window.ZFContact)ZFContact.dropBirth();payload.use_registered_birth=true;sendFree(payload.ev_token||"");});return null;}
        if(d.error==="spirit_reset_confirm"){STATE.submitting=false;if(confirm("用新的出生資料，命盤和分靈體也會跟著更新，確定嗎？")){payload.confirm_spirit_reset=true;sendFree(payload.ev_token||"");}else{go(STATE.ret?"ret":"ask");}return null;}
        var er=new Error(d.message||d.error||("HTTP "+resp.status));er.srv=!!(d.message||d.error);throw er;
      });}
@@ -2547,8 +2570,10 @@ function submitFree(){
      if(data.success===false){STATE.submitting=false;go(STATE.ret?"ret":"ask");setTimeout(function(){showFfErr(data.message||"發生錯誤，請再試一次。");},60);return;}
      /* 2026-10-06（Astra V73，同 LINE 版 1f23f00）：按「改」送出成功後，回訪那一行換成剛送出的資料（確認與否已交給後端判斷） */
      if(STATE.ret&&STATE.retInfo&&payload.phone)STATE.retInfo.has_phone=true;STATE.retPhone=false;
+     if(STATE.retHour){STATE.retHour=false;STATE.retInfo.date_of_birth=payload.date_of_birth;STATE.retInfo.hour_state=/ /.test(payload.date_of_birth)?"locked":"open";}
+     if(payload.use_registered_birth){STATE.ret=false;STATE.retInfo=null;}   /* 登記的那份這裡沒有，下一卦重新讀 */
      if(STATE.retInfo&&!STATE.ret){var _at=String(payload.email||"").indexOf("@");
-       STATE.retInfo={last_name:payload.last_name,first_name:payload.first_name,date_of_birth:payload.date_of_birth,gender:payload.gender,phone:payload.phone||"",email:payload.email,email_masked:_at>0?payload.email.slice(0,Math.min(2,_at))+"***"+payload.email.slice(_at):""};}
+       STATE.retInfo={hour_state:/ /.test(payload.date_of_birth)?"locked":"open",last_name:payload.last_name,first_name:payload.first_name,date_of_birth:payload.date_of_birth,gender:payload.gender,phone:payload.phone||"",email:payload.email,email_masked:_at>0?payload.email.slice(0,Math.min(2,_at))+"***"+payload.email.slice(_at):""};}
      if(data.k){STATE.k=data.k;STATE.logId=String(data.log_id||"");STATE.castHere=true;var lsOk=false;try{localStorage.setItem("winds_ff_log",STATE.logId);localStorage.setItem("winds_ff_k",STATE.k);lsOk=true;}catch(e){}rememberK(STATE.logId,STATE.k);markUrl(STATE.logId,lsOk?"":STATE.k);}
      if(data.pending){if(data.warm_urls&&data.warm_urls.length){warmCards(data.warm_urls.slice());}pollStatus(data.log_id||"",true);return;}
      finishResult(data);
@@ -2821,7 +2846,7 @@ function doPrefill(){
      if(!d||!d.found||STATE.afCleared||STATE.submitting||STATE.askSeen)return;   /* 2026-10-21（Astra 第 2 步）：已經開始逐題回答（例如走到信箱題才登入）就不切回訪一行，不然送出的是帳號裡的舊資料、這次答的被換掉 */   /* 按過「不是你？清除」：晚到的回訪資料不再接上（Astra v2 #1）；已經送出（含等 Google 憑證那幾秒）也不接，免得重送時換成舊資料（10/19 Astra） */
      /* Google 老用戶：資料還在就走「回訪一行」，不再看表單 */
      var em=String(d.email||""),at=em.indexOf("@");
-     if(d.date_of_birth){STATE.retInfo={last_name:d.last_name||"",first_name:d.first_name||"",date_of_birth:d.date_of_birth||"",gender:d.gender||"",has_spirit:!!d.personality_profile,phone:d.phone||"",email:em,email_masked:at>0?em.slice(0,Math.min(2,at))+"***"+em.slice(at):""};STATE.ret=true;}
+     if(d.date_of_birth){STATE.retInfo={hour_state:d.hour_state||"",last_name:d.last_name||"",first_name:d.first_name||"",date_of_birth:d.date_of_birth||"",gender:d.gender||"",has_spirit:!!d.personality_profile,phone:d.phone||"",email:em,email_masked:at>0?em.slice(0,Math.min(2,at))+"***"+em.slice(at):""};STATE.ret=true;}
      if(STATE.step==="hex")render();
    }).catch(function(){});
 }
@@ -2999,6 +3024,7 @@ function ffAfClear(){
   if(d.day&&d.day>ffDaysIn(d.year,d.month))d.day=null;
   STATE.ffAuto={};STATE.afCleared=true;STATE.afEmail="";
   STATE.ret=false;STATE.retInfo=null;STATE.retLog="";STATE.retToken="";STATE.retPhone=false;STATE.retEmailPick="";
+  STATE.reg=null;STATE.retHour=false;ASK=ASK_ALL;
   STATE.ask=0;STATE.afClearedAt=0;go("ask");}   /* 老師從第一題開始逐題問 */
 /* DS v1 ③：回訪一行的信箱跟最近一次填的不一樣，回傳最近填的那個（客人選過就不再問） */
 /* ── DS 表單自動帶入 v1.1（10/18 Jeffery 定字）：回訪一行兩個信箱要分得出來，而且不露太多 ──
@@ -3076,7 +3102,7 @@ var pending_k="";
 /* 對外（onclick handlers 需 global）*/
 window.pickDir=pickDir;window.pickSub=pickSub;window.pickQ=pickQ;
 window.go=go;window.back=back;window.exitFlow=exitFlow;window.openOA=openOA;window.askAnother=askAnother;
-window.submitFree=submitFree;window.ffSet=ffSet;window.ffNext=ffNext;window.ffPrev=ffPrev;window.ffNextState=ffNextState;window.ffEditRet=ffEditRet;window.shareCard=shareCard;window.createOrder=createOrder;window.shareResult=shareResult;window.loadFullContent=loadFullContent;window.genSpirit=genSpirit;
+window.submitFree=submitFree;window.ffSet=ffSet;window.ffNext=ffNext;window.ffPrev=ffPrev;window.ffNextState=ffNextState;window.ffEditRet=ffEditRet;window.ffRetHour=ffRetHour;window.shareCard=shareCard;window.createOrder=createOrder;window.shareResult=shareResult;window.loadFullContent=loadFullContent;window.genSpirit=genSpirit;
 window.STATE=STATE;
 
 /* 塔羅試做頁（data-tarot）不跑 boot：不打後端（回訪預填、量測事件、Google 登入），改由 tarot-funnel.js 自己開機 */
