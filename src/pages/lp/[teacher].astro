@@ -86,8 +86,8 @@ const districts = physLocs.map(districtOf).filter(Boolean);
 const whereShort = districts.join('、');   /* 大安、信義 */
 const whereLong = districts.map((d) => d + '區').join('或');   /* 大安區或信義區 */
 const eyebrowWhere = hasPhysical && hasOnline ? `台北${whereShort} 或 遠端通話` : hasOnline ? '遠端通話' : `台北${whereShort}`;
-const balanceNote = hasPhysical && hasOnline ? (remoteFull ? '現場的餘額當天結清；遠端一次付清，沒有餘額。' : '餘額當天現場結清；遠端依老師指示結清。') : hasOnline ? (remoteFull ? '遠端一次付清，沒有餘額。' : '餘額依老師指示結清。') : '餘額當天現場結清。';
-const faqBalance = hasPhysical && hasOnline && !remoteFull ? '餘額當天現場結清，遠端依老師指示結清。' : balanceNote;   // 風易揚原文 FAQ 用逗號，照舊
+const balanceNote = hasPhysical && hasOnline ? (remoteFull ? '現場剩下的當天付；遠端線上一次付清。' : '剩下的當天付。') : hasOnline ? (remoteFull ? '遠端線上一次付清。' : '剩下的當天付。') : '剩下的當天付。';
+const faqBalance = balanceNote;
 const description = cfg.metaDesc || (LP_LEDE.join('') + eyebrowWhere.replace(/ /g, '') + '一對一，線上付訂金保留時段。').slice(0, 155);
 const jsonLd = prov ? [
   {
@@ -153,7 +153,7 @@ const jsonLd = prov ? [
             <p class="lp-p">{prov.desc}</p>
           </div>
           <div class="lp-tintcard">
-            <p class="lp-skillmain">{LP_SKILL_MAIN}</p>
+            {LP_SKILL_MAIN && <p class="lp-skillmain">{LP_SKILL_MAIN}</p>}
             <div class="lp-chips">{String(prov.style || '').split(/\s*[・·]\s*/).filter(Boolean).map((t: string) => <span class="zf-tag rose">{t}</span>)}</div>
           </div>
         </div></section>
@@ -247,7 +247,7 @@ const jsonLd = prov ? [
             <h2 class="lp-h2">來之前想知道的</h2>
           </div>
           <div class="lp-faq-list">
-            <details><summary>訂金是多少？餘額什麼時候付？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>每個項目的訂金寫在上面項目旁邊，線上付款就幫你留時段。{faqBalance}</p></details>
+            <details><summary>訂金是多少？剩下的什麼時候付？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>每個項目的訂金寫在上面項目旁邊，線上付款就幫你留時段。{faqBalance}</p></details>
             {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>打開確認信或前一天提醒裡的連結，用預約時的 Gmail 收驗證碼，就能進等候室。開始前 30 分鐘開放，時間到了老師會接通。</p></details>)}
             <!-- 2026-10-01（廣告前全站掃描）：遠端那題原本寫「自動開啟會議室連結」，實際沒有程式會產生；照確認信的說法 -->
             <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到你填的信箱。為了讓通知順利寄到，目前只收 Gmail，請填你平常會看的帳號。</p></details>
@@ -692,7 +692,7 @@ const jsonLd = prov ? [
           (W.fields.topic ? row('想聊的主題', W.fields.topic) : '') + (W.fields.note ? row('想先讓老師知道的事', W.fields.note) : '') +
           (W.fields.heard ? row('從哪裡知道', HEARD_LABEL[W.fields.heard] + (W.fields.heardNote ? '（' + W.fields.heardNote + '）' : '')) : '') + '</dl>' +
           '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +
-          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。線上先付訂金保留時段，餘額' + (online ? '依老師指示' : '現場') + '結清。' : '線上付清，就幫你留時段。') + (payFull() ? '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。' : '要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。') + '</p>' +
+          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。先在線上付訂金留住時段，剩下的當天付。' : '線上付清，就幫你留時段。') + (payFull() ? '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。' : '開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。') + '</p>' +
           (window.ZFAiAsk ? ZFAiAsk.html(W.fields.email) : '') +
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         shell(5, '確認預約資料', inner, BACK + nextBtn('data-go', goLabel));

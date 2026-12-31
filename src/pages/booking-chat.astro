@@ -257,7 +257,7 @@ import SiteNav from '../components/SiteNav.astro';
         var p=document.createElement('div'); p.className='wc-pay';
         p.innerHTML='<div class="wc-pay-amt">本次付款 NT$ '+(ui.amount||'')+' <small>確認內容和金額再付款</small></div>'+
           '<a class="wc-pay-btn" href="'+ui.url+'" target="_blank" rel="noopener">前往付款 →</a>'+
-          '<div class="wc-pay-note">'+(ui.pay_mode==='deposit'?(ui.online?'線上付訂金就幫你留時段，剩下的照老師說的方式付。':'線上付訂金就幫你留時段，剩下的到現場再付。'):ui.pay_mode==='promo_full'?'已套用優惠碼，這次要在線上一次付清折扣後的全額。':'付完款，預約就成立了。')+'</div>';
+          '<div class="wc-pay-note">'+(ui.pay_mode==='deposit'?'線上付訂金就幫你留時段，剩下的當天付。':ui.pay_mode==='promo_full'?'已套用優惠碼，這次要在線上一次付清折扣後的全額。':'付完款，預約就成立了。')+'</div>';
         msgsEl.appendChild(p); msgsEl.scrollTop=msgsEl.scrollHeight;
       } else if(ui.kind==='mybookings' && ui.bookings && ui.bookings.length){
         ui.bookings.forEach(function(bk){

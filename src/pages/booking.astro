@@ -269,7 +269,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           (W.fields.heard?row('從哪裡知道',(HEARD_LABEL[W.fields.heard]||'')+(W.fields.heardNote?'（'+W.fields.heardNote+'）':'')):'')+
           '<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>'+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
-          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。')+'</p>'+
+          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的當天付。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。')+'</p>'+
           (window.ZFAiAsk?ZFAiAsk.html(W.fields.email):'')+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
