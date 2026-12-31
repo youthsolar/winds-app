@@ -51,7 +51,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         food: { name: '找風問好食', url: 'https://food.winds.tw' },
         beauty: { name: '找風問好美', url: 'https://beauty.winds.tw' },
         home: { name: '找風問好宅', url: 'https://home.winds.tw' },   /* 12/19 晚：好宅（原好窩）也接主站入口 */
-        app: { name: '找風問幸福 APP', url: 'winds://auth', app: true },   /* 2026-12-23 手機 APP：登入完用 winds:// 跳回 APP */
+        app: { name: '找風 APP', url: 'winds://auth', app: true },   /* 2026-12-23 手機 APP：登入完用 winds:// 跳回 APP */
       };
       function cbOf(k) { return SITES[k].app ? SITES[k].url : SITES[k].url + '/auth/winds/cb'; }
       function homeOf(k) { return SITES[k].app ? SITES[k].url : SITES[k].url + '/'; }
