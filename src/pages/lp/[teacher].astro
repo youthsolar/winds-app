@@ -251,6 +251,7 @@ const jsonLd = prov ? [
             {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>打開確認信或前一天提醒裡的連結，用預約時的 Gmail 收驗證碼，就能進等候室。開始前 30 分鐘開放，時間到了老師會接通。</p></details>)}
             <!-- 2026-10-01（廣告前全站掃描）：遠端那題原本寫「自動開啟會議室連結」，實際沒有程式會產生；照確認信的說法 -->
             <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到你填的信箱。為了讓通知順利寄到，目前只收 Gmail，請填你平常會看的帳號。</p></details>
+            <details><summary>可以幫家人或朋友預約嗎？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>預約只限本人。家人朋友想問，請他用自己的帳號來約，這是尊重當事人的隱私。</p></details>
             <details><summary>要準備什麼？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>準備好本人的姓名和西元生日。知道出生時辰的話，也一起告訴老師。</p><p>先想好最想問的一兩件事，來了直接說就好。</p></details>
           </div>
         </div></section>
@@ -530,6 +531,7 @@ const jsonLd = prov ? [
     }
   </style>
 
+  <script is:inline src="/assets/member-profile.js?v=1"></script>   <!-- 2026-12-31 登入會員的資料帶進表單 -->
   <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
   <script is:inline>
     (function () {
@@ -614,6 +616,9 @@ const jsonLd = prov ? [
             if (W.svc !== reqSvc || seq !== W.slotSeq || W.step !== 3) return;
             var slots = (d && d.slots) || {}; var dates = Object.keys(slots).sort();
             if (!dates.length) { shell(3, '選時間', '<p class="bw-none">這位老師接下來四週都約滿了，可以換一位老師，或過幾天再來看看。</p>', BACK); on('[data-back]', stepService); return; }
+            var bk0 = W.back; W.back = null;   // 登入回來：原本選的時段還在就直接回到填資料那一步
+            if (bk0 && (slots[bk0.date] || []).indexOf(bk0.time) >= 0) { W.date = bk0.date; W.time = bk0.time; stepInfo(); return; }
+            if (bk0) W.notice = '你剛才選的時間被約走了，再選一個時間，填好的資料都還在。';
             W.date = W.date && slots[W.date] ? W.date : dates[0]; W.time = null;
             renderTime(slots, dates);
           }).catch(function () { if (W.svc !== reqSvc || seq !== W.slotSeq || W.step !== 3) return; shell(3, '選時間', '<p class="bw-none">有空的時間讀不到，等一下再試一次。</p>', BACK); on('[data-back]', stepService); });
@@ -631,7 +636,8 @@ const jsonLd = prov ? [
           '<div class="bw-tl second"><i class="ph ph-clock"></i><span class="t">' + (sd.getMonth() + 1) + '/' + sd.getDate() + '（週' + WKD.charAt(sd.getDay()) + '）可預約時段</span></div>';
         var times = '<div class="bw-times">' + (slots[W.date] || []).map(function (t) { return '<button class="bw-time' + (t === W.time ? ' on' : '') + '" data-t="' + t + '" type="button">' + t + '</button>'; }).join('') + '</div>';
         var keepX = (card.querySelector('.bw-dates') || {}).scrollLeft || 0;
-        shell(3, '選時間', dchips + times, BACK + nextBtn('data-next', '下一步', !W.time));
+        var nt = W.notice ? '<p class="bw-err" style="margin-bottom:14px">' + esc(W.notice) + '</p>' : ''; W.notice = null;
+        shell(3, '選時間', nt + dchips + times, BACK + nextBtn('data-next', '下一步', !W.time));
         var dts = card.querySelector('.bw-dates'); if (dts) dts.scrollLeft = keepX;
         on('[data-d]', function (b) { W.date = b.dataset.d; W.time = null; renderTime(slots, dates); });
         on('[data-t]', function (b) { W.time = b.dataset.t; renderTime(slots, dates); });
@@ -647,6 +653,7 @@ const jsonLd = prov ? [
         /* 2026-10-06 DS：（姓名改分兩格：姓｜名 一列、手機｜Email 一列；手機版姓名仍並排、手機與 Email 各一列） → 「從哪裡知道」（必選）獨立一塊 → 想聊的主題（選填，安靜外框標籤）→ 想先讓老師知道的事；錯誤提示在各格底下 */
         var inner = '<div class="bw-form">' + fld('姓', 'wzLast', f.last || '') + fld('名', 'wzFirst', f.first || '') + fld('手機', 'wzPhone', f.phone || '', 'tel', 'mwide') + fld('Email（限 Gmail）', 'wzEmail', f.email || '', 'email', 'mwide') + '</div>' +
           '<p class="bw-note">確認信和前一天的提醒，會寄到這個 Gmail 信箱。</p>' +
+          '<div id="wzBirth" style="grid-column:1/-1"></div>' +
           '<div class="bw-src" id="wzSrc"><div class="bw-lbl">你是從哪裡知道' + esc(prov.name) + '的？<span class="bw-req">必選</span></div><div class="bw-topics">' + HEARD.map(function (h) { return '<button class="zf-chip sm' + (f.heard === h[0] ? ' selected' : '') + '" data-heard="' + h[0] + '" type="button">' + h[1] + '</button>'; }).join('') + '</div>' +
           '<label class="bw-fld" id="wzHeardNoteWrap"' + (f.heard === 'friend' || f.heard === 'other' ? '' : ' hidden') + '><span class="bw-lbl" id="wzHeardNoteLabel">' + (f.heard === 'other' ? '是哪裡呢？（選填）' : '介紹人（選填）') + '</span><input class="bw-in" id="wzHeardNote" type="text" maxlength="60" value="' + esc(f.heardNote || '') + '"></label>' +
           '<span class="bw-ferr" data-err="heard" hidden></span></div>' +
@@ -654,7 +661,11 @@ const jsonLd = prov ? [
           '<label class="bw-fld"><span class="bw-lbl">想先讓老師知道的事（選填）</span><textarea class="bw-in" id="wzNote" rows="3" maxlength="300" placeholder="簡單寫下想聊的事，或留白當天再聊。">' + esc(f.note || '') + '</textarea></label>';
         shell(4, '留下聯絡方式', inner, BACK + nextBtn('data-next', '下一步'));
         /* 2026-10-18 全站自動帶入：第一次打開這一步，帶入在別張表單填過的姓名、手機、Gmail（只補空格，客人可改；見 contact-memory.js） */
-        if (!W.fields && window.ZFContact) ZFContact.autofill({ name: { last: document.getElementById('wzLast'), first: document.getElementById('wzFirst') }, phone: document.getElementById('wzPhone'), email: document.getElementById('wzEmail') }, { notice: document.getElementById('wzLast').closest('label, .bw-fld'), noticeSpan: true });   // DS v1 ①：帶入時「姓」上方出現「不是你？清除」（格線表單，跨兩欄）
+        if (!W.fields || W.fields.refill) ZFMember.fill({ name: { last: document.getElementById('wzLast'), first: document.getElementById('wzFirst') }, phone: document.getElementById('wzPhone'), email: document.getElementById('wzEmail') }, { notice: document.getElementById('wzLast').closest('label, .bw-fld'), noticeSpan: true });   // DS v1 ①：帶入時「姓」上方出現「不是你？清除」（格線表單，跨兩欄）
+        var BR = ZFMember.birth(document.getElementById('wzBirth'), f.birth, { loginHref: function () {
+          return '/login?return=' + encodeURIComponent(location.pathname.replace(/\/*$/, '/') + '?resume=' + ZFMember.keep({ svc: W.svc.id, loc: W.loc.id, date: W.date, time: W.time,
+            f: { last: ZFMember.typed('wzLast'), first: ZFMember.typed('wzFirst'), phone: ZFMember.typed('wzPhone'), email: ZFMember.typed('wzEmail'), topic: W.topicPick, heard: W.heardPick, heardNote: val('wzHeardNote'), note: val('wzNote'), birth: BR.raw(), refill: true } }));
+        } });
         W.topicPick = f.topic || '';
         on('[data-topic]', function (b) { W.topicPick = W.topicPick === b.dataset.topic ? '' : b.dataset.topic; q('[data-topic]').forEach(function (c) { c.classList.toggle('on', c.dataset.topic === W.topicPick); }); });
         W.heardPick = f.heard || '';
@@ -676,8 +687,9 @@ const jsonLd = prov ? [
             if (errs[k]) bad = true;
           });
           if (bad) { var first = card.querySelector('.bad'); if (first && first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-          W.fields = { name: name, last: last, first: first, phone: phone, email: email, topic: W.topicPick, note: val('wzNote'), heard: W.heardPick, heardNote: (W.heardPick === 'friend' || W.heardPick === 'other') ? val('wzHeardNote') : '' };
-          if (window.ZFContact) ZFContact.save({ last: last, first: first, phone: phone, email: email });   // 2026-10-18 記下來，下一張表單帶入
+          var bi = BR.read(); if (!bi) return;
+          W.fields = { birth: BR.raw(), birthInfo: bi, name: name, last: last, first: first, phone: phone, email: email, topic: W.topicPick, note: val('wzNote'), heard: W.heardPick, heardNote: (W.heardPick === 'friend' || W.heardPick === 'other') ? val('wzHeardNote') : '' };
+          ZFMember.remember({ last: last, first: first, phone: phone, email: email });   // 2026-10-18 記下來，下一張表單帶入
           stepConfirm();
         });
       }
@@ -692,6 +704,7 @@ const jsonLd = prov ? [
         var isDep = depOf(W.svc) > 0 && depOf(W.svc) < (Number(W.svc.price) || 0), goLabel = os ? '確認預約' : isDep ? '確認並付訂金' : '確認並付款';
         var pmsg = W.priceMsg; W.priceMsg = null;   // 價格剛更新：DS 的金色提示框（字沿用現行）
         var inner = '<div class="bw-confirm">' + (pmsg ? '<div class="bw-price"><i class="ph ph-info"></i><span>' + esc(pmsg) + '</span></div>' : '') + '<dl class="bw-dl">' + row('老師', prov.name) + row('項目', clean(W.svc.name)) + row('見面方式', locLabel(W.loc) + '：' + (online ? '用我們的通話頁，不用裝 APP。' : (W.loc.note || W.loc.name))) + row('預約時間', mdw(W.date) + W.time) + (W.svc.duration ? row('預約長度', W.svc.duration + ' 分鐘') : '') + row('聯絡資料', W.fields.name + ' · ' + W.fields.phone + ' · ' + W.fields.email) +
+          (W.fields.birthInfo.text ? row('生辰', W.fields.birthInfo.text) : '') +
           (W.fields.topic ? row('想聊的主題', W.fields.topic) : '') + (W.fields.note ? row('想先讓老師知道的事', W.fields.note) : '') +
           (W.fields.heard ? row('從哪裡知道', HEARD_LABEL[W.fields.heard] + (W.fields.heardNote ? '（' + W.fields.heardNote + '）' : '')) : '') + '</dl>' +
           (os ? '<div class="bw-dep"><span>當天現場付</span><b>' + ntd(W.svc.price) + '</b></div>' +
@@ -723,7 +736,7 @@ const jsonLd = prov ? [
              不一樣就回 price_changed、不開單；這裡更新畫面請客人再按一次。20 秒沒回應就解鎖。 */
           var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 20000);
           /* 送單冪等（gpt-6-astra 金流第四輪複核）：同一份預約資料重送帶同一個識別碼，逾時後重按拿回原單；資料有改就換新的 */
-          var payload = { service: W.svc.id, provider: prov.id, datetime: W.date + ' ' + W.time + ':00', location: W.loc.id, name: W.fields.name, last_name: W.fields.last, first_name: W.fields.first, phone: W.fields.phone, email: W.fields.email, topic: W.fields.topic || null, note: W.fields.note || null, heard_from: W.fields.heard || null, heard_from_note: W.fields.heardNote || null };
+          var payload = { service: W.svc.id, provider: prov.id, datetime: W.date + ' ' + W.time + ':00', location: W.loc.id, name: W.fields.name, last_name: W.fields.last, first_name: W.fields.first, phone: W.fields.phone, email: W.fields.email, topic: W.fields.topic || null, note: W.fields.note || null, with_birth: true, birth_date: W.fields.birthInfo.birth_date, birth_shi: W.fields.birthInfo.birth_shi, gender: W.fields.birthInfo.gender, heard_from: W.fields.heard || null, heard_from_note: W.fields.heardNote || null };
           /* 識別碼存在這個分頁的 sessionStorage：重新整理後資料沒改、一小時內還是同一個（gpt-6-astra 金流第五輪複核） */
           var REQ_KEY = 'winds-req-lp-' + (D.slug || 'fengyiyang'), fp = JSON.stringify(payload), st = null, rid = '';
           try { st = JSON.parse(sessionStorage.getItem(REQ_KEY) || 'null'); } catch (e) {}
@@ -736,7 +749,8 @@ const jsonLd = prov ? [
           if (evTok) payload.ev_token = evTok;   // 放在識別碼算完之後：憑證不影響「同一份預約資料」的判斷
           try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源（BaseLayout 記的）
           try { payload.this_touch = JSON.parse(sessionStorage.getItem('winds_this_touch') || 'null'); } catch (e) {}   // 這次從哪個廣告／連結進來（2026-12-08：worker 接到結帳網址，Woo 訂單來源記得到）
-          fetch(API + '/sb-book', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json' },
+          /* 2026-12-31 登入中預約就帶登入憑證（同 /booking）：原本這頁沒帶，「我的預約」看不到、下次也帶不出來 */
+          fetch(API + '/sb-book', { method: 'POST', signal: ac.signal, headers: Object.assign({ 'Content-Type': 'application/json' }, ZFMember.headers()),
             body: JSON.stringify(payload) })
             .then(function (r) { return r.json(); }).then(function (d) {
               clearTimeout(to);
@@ -860,7 +874,13 @@ const jsonLd = prov ? [
         checkPaid(paidNo, 0);
         setTimeout(function () { var bk = document.getElementById('book'); if (bk) bk.scrollIntoView({ block: 'start' }); }, 0);   // 結果在頁尾預約區，回來時直接捲過去
       } else {
-        stepLocation();
+        ZFMember.load();   // 先讀好，走到填資料那一步就能直接帶入
+        var rs = ZFMember.resume();   // 先選時段、後登入：回來接著填
+        var rsvc = rs && svcs.filter(function (s) { return String(s.id) === String(rs.svc); })[0], rloc = rs && LOCS.filter(function (l) { return String(l.id) === String(rs.loc); })[0];
+        if (rsvc && rloc && okAt(rsvc, rloc)) {
+          W.svc = rsvc; W.loc = rloc; W.fields = rs.f; W.back = { date: rs.date, time: rs.time }; stepTime();
+          setTimeout(function () { document.getElementById('book').scrollIntoView({ block: 'start' }); }, 0);
+        } else stepLocation();
       }
     })();
   </script>

@@ -68,6 +68,10 @@
       var cs = co.toString();
       return path + (cs ? '?' + cs : '');
     }
+    if (path === '/booking' || /^\/lp\/[a-z]{1,30}$/.test(path)) {   // 2026-12-31 預約：先選時段、後登入，回來接著填（member-profile.js keep／resume）
+      var bq = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), br = bq.get('resume') || '';
+      return path + '/' + (/^[a-f0-9]{32}$/.test(br) ? '?resume=' + br : '');
+    }
     if (FUNNELS.indexOf(path) >= 0) {
       var q = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), o = new URLSearchParams();
       if (/^[0-9]{1,12}$/.test(q.get('log_id') || '')) o.set('log_id', q.get('log_id'));

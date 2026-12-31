@@ -5,6 +5,8 @@
  *   1. 主站每一頁（BaseLayout 載入）：登入中、而且後端說缺性別 → 底部彈出小卡（桌機置中），樣式同會員中心「取消連結」那張卡。
  *   2. 子站登入中繼頁 /sso/sub：ZFGenderAsk.inline(卡片) 在同一張卡裡問，選完或「先不要」就接著回子站。
  * 「先不要」：這次登入不再問，下次登入（換新的登入憑證）再問一次。補好或本來就有：這個帳號在這台不再問。
+ * 2026-12-31 老師：生日、時辰、性別填過就不能再改。以前沒選時辰也會記成午時，所以時辰還沒確認的人，登入後用同一張卡請他選一次，
+ *   選完就鎖住（後端 /my-birth 的 hour_state：confirm＝要確認、open＝不確定可補一次、locked＝不能改）。會員中心的「補時辰」也用這張卡（askHour）。
  * 選項樣式同起卦表單的性別題（女生、男生兩顆長按鈕，ZFBirth.sex；老師 2026-12-31 六站統一），存回去的值照舊是「女／男」。 */
 (function () {
   if (window.ZFGenderAsk) return;
@@ -52,6 +54,25 @@
       .then(function (d) { if (d && d.ok) { markOk(lg); return true; } return false; });
   }
 
+  /* 時辰要不要請他確認：回 Promise<{lg, birth} 或 null>。確認過、鎖住的，這個帳號在這台不再問 */
+  var BIRTH = 'https://api.winds.tw/my-birth';
+  function checkHour() {
+    var lg = login();
+    if (!lg) return Promise.resolve(null);
+    var m = mem();
+    if ((m.hok || []).indexOf(lg.sub) >= 0 || m.skip === lg.once || m.hnone === lg.once) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var done = false; function end(v) { if (!done) { done = true; resolve(v); } }
+      setTimeout(function () { end(null); }, 3500);
+      fetch(BIRTH, { headers: lg.headers, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && d.found && d.hour_state !== 'confirm') hourOk(lg);
+        if (d && d.found === false) remember(function (x) { x.hnone = lg.once; });   /* 還沒填過生日：這次登入不再查 */
+        end(d && d.found && d.hour_state === 'confirm' && d.birth.gender ? { lg: lg, birth: d.birth, state: 'confirm' } : null);
+      }, function () { end(null); });
+    });
+  }
+  function hourOk(lg) { remember(function (m) { m.hok = (m.hok || []).filter(function (s) { return s !== lg.sub; }).concat(lg.sub).slice(-8); }); }
+
   function injectCss() {
     if (document.getElementById('zg-css')) return;
     var st = document.createElement('style'); st.id = 'zg-css';
@@ -63,6 +84,7 @@
       '.zg-h{margin:0;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1.4;color:var(--text-primary);letter-spacing:.02em}' +
       '.zg-p{margin:10px auto 0;max-width:22em;font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.85;color:var(--text-secondary);word-break:normal;overflow-wrap:anywhere;text-wrap:pretty}' +
       '.zg-seals{margin-top:22px}' +
+      '.zg-l{display:block;margin:22px 0 8px;text-align:left;font-family:var(--font-serif);font-size:16px;font-weight:500;color:var(--text-primary)}' +
       '.zg-err{margin:14px 0 0;font-family:var(--font-sans);font-size:13.5px;color:var(--critical)}' +
       '.zg-err[hidden]{display:none}' +
       '.zg-actions{margin-top:24px;display:flex;flex-direction:row-reverse;gap:10px;justify-content:center}' +
@@ -104,7 +126,7 @@
       busy = true; btn.disabled = true; btn.textContent = '儲存中…';
       save(lg, pick).then(function (ok) {
         busy = false; btn.textContent = '儲存';
-        if (ok) { onEnd('saved'); return; }
+        if (ok) { if (window.ZFMember) ZFMember.reload(); onEnd('saved'); return; }
         btn.disabled = false;
         err.textContent = '沒有存成功，等一下再按一次。'; err.hidden = false;
       });
@@ -112,15 +134,41 @@
     box.querySelector('#zgSkip').onclick = function () { if (busy) return; markSkip(lg); onEnd('skip'); };
   }
 
+  /* 選一次出生時辰（h＝{lg, birth, state}）。不預選：一定要本人選 */
+  function buildHour(box, h, tail, onEnd) {
+    var d = h.birth.date.split('-'), day = '○○年 ' + (+d[1]) + ' 月 ' + (+d[2]) + ' 日';
+    box.innerHTML =
+      '<h2 class="zg-h" id="zgH">' + (h.state === 'open' ? '補填出生時辰' : '確認一次出生時辰') + '</h2>' +
+      '<p class="zg-p">你登記的生日是' + day + (h.state === 'open' ? '，時辰記的是不確定。' : '，時辰記的是午時。以前沒選時辰的人也會記成午時，所以請你選一次。') + '<b>存好以後就不能自己更改。</b>' + tail + '</p>' +
+      '<div data-bf><label class="zg-l" for="zgHour">出生時辰</label><div class="zf-select-wrap"><select class="zf-select" id="zgHour"><option value="">請選擇</option>' + (h.state === 'open' ? '' : '<option value="x">不確定</option>') +
+        window.ZFBirth.SHI.map(function (s, i) { return '<option value="' + i * 2 + '">' + s + '</option>'; }).join('') + '</select><i class="ph-thin ph-caret-down caret" aria-hidden="true"></i></div></div>' +
+      '<p class="zg-err" id="zgErr" role="alert" hidden></p>' +
+      '<div class="zg-actions"><button type="button" class="zf-btn primary lg" id="zgSave" disabled>儲存</button><button type="button" class="zf-btn secondary lg" id="zgSkip">先不要</button></div>';
+    var sel = box.querySelector('#zgHour'), btn = box.querySelector('#zgSave'), err = box.querySelector('#zgErr'), busy = false;
+    sel.onchange = function () { btn.disabled = busy || !sel.value; err.hidden = true; };
+    function fail(t) { busy = false; btn.textContent = '儲存'; btn.disabled = false; err.textContent = t; err.hidden = false; }
+    function send(ok) {
+      busy = true; btn.disabled = true; btn.textContent = '儲存中…';
+      fetch(BIRTH, { method: 'POST', headers: h.lg.headers, body: JSON.stringify({ hour: sel.value === 'x' ? null : +sel.value, confirm_spirit_reset: ok || undefined }) })
+        .then(function (r) { return r.json(); }).then(function (r) {
+          if (r.ok || r.error === 'locked') { hourOk(h.lg); if (window.ZFMember) ZFMember.reload(); if (r.ok) onEnd('saved'); else { fail(r.message); btn.disabled = true; } return; }
+          if (r.error === 'spirit_reset_confirm') { busy = false; btn.textContent = '儲存'; btn.disabled = false; window.ZFBirth.ask({ title: '時辰換了，再確認一次', html: '<p>' + r.message + '</p>', yes: '確定，存起來', no: '回去改' }, function () { send(true); }); return; }
+          fail(r.message || '沒有存成功，等一下再按一次。');
+        }).catch(function () { fail('沒有存成功，等一下再按一次。'); });
+    }
+    btn.onclick = function () { if (!busy && sel.value) send(false); };
+    box.querySelector('#zgSkip').onclick = function () { if (busy) return; if (h.state !== 'open') markSkip(h.lg); onEnd('skip'); };
+  }
+
   /* 主站：底部彈出卡 */
-  function sheet(lg) {
+  function sheet(lg, draw, onEnd) {
     injectCss();
     var bg = document.createElement('div'); bg.className = 'zg-bg';
     bg.innerHTML = '<div class="zg-sheet" role="dialog" aria-modal="true" aria-labelledby="zgH" tabindex="-1"><div class="zg-handle"></div><div class="zg-box"></div></div>';
     var prevFocus = document.activeElement;
     function close() { bg.remove(); document.removeEventListener('keydown', onKey); try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) {} }
-    function onKey(e) { if (e.key === 'Escape') { markSkip(lg); close(); } }
-    build(bg.querySelector('.zg-box'), lg, '', function () { close(); });
+    function onKey(e) { if (e.key === 'Escape' && !document.querySelector('.bf-ask')) { markSkip(lg); close(); } }
+    draw(bg.querySelector('.zg-box'), function (r) { close(); if (onEnd) onEnd(r); });
     document.body.appendChild(bg);
     document.addEventListener('keydown', onKey);
     try { bg.querySelector('.zg-sheet').focus({ preventScroll: true }); } catch (e) {}   /* 焦點放卡片本身，不預先框住「女生」，免得看起來像已經選了 */
@@ -128,24 +176,43 @@
 
   /* /sso/sub：在既有卡片裡問；回 Promise，問完（或不用問）才 resolve，呼叫端再接著回子站 */
   function inline(mount, siteName) {
-    return check().then(function (lg) {
-      if (!lg) return 'none';
+    var tail = '存好就回到' + (siteName || '剛才的頁面') + '。';
+    function card(draw) {
       injectCss();
       return new Promise(function (resolve) {
         var box = document.createElement('div'); box.className = 'zg-inline';
         mount.innerHTML = ''; mount.appendChild(box);
-        build(box, lg, '存好就回到' + (siteName || '剛才的頁面') + '。', resolve);
+        draw(box, resolve);
       });
+    }
+    return check().then(function (lg) {
+      return lg ? card(function (box, end) { build(box, lg, tail, end); }) : 'none';
+    }).then(function (r) {
+      return r === 'skip' ? r : checkHour().then(function (h) { return h ? card(function (box, end) { buildHour(box, h, tail, end); }) : r; });
     });
   }
+  /* 會員中心按「補時辰」「確認時辰」：birth＝/my-birth 回的那份 */
+  function askHour(birth, state, onEnd) {
+    var lg = login(); if (!lg) return;
+    sheet(lg, function (box, end) { buildHour(box, { lg: lg, birth: birth, state: state }, '', end); }, onEnd);
+  }
+  /* 主站登入後：先問性別，再問時辰（時辰要有性別才存得進去） */
+  function auto() {
+    check().then(function (lg) {
+      if (document.querySelector('.zg-bg')) return;
+      if (lg) { sheet(lg, function (box, end) { build(box, lg, '', end); }, function (r) { if (r === 'saved') hour(); }); return; }
+      hour();
+    });
+    function hour() { checkHour().then(function (h) { if (h && !document.querySelector('.zg-bg')) sheet(h.lg, function (box, end) { buildHour(box, h, '', end); }); }); }
+  }
 
-  window.ZFGenderAsk = { check: check, inline: inline };
+  window.ZFGenderAsk = { check: check, inline: inline, askHour: askHour };
 
   /* 主站自動跑：登入流程中的頁面（登入頁、LINE 回呼、SSO 中繼）不跳，避免打斷 */
   if (document.currentScript && document.currentScript.hasAttribute('data-auto')) {
     var path = location.pathname;
     if (/^\/(login|auth\/|sso\/|portrait)/.test(path)) return;   /* 靈魂畫像那頁自己在頁面裡問（portrait.astro） */
-    var run = function () { setTimeout(function () { check().then(function (lg) { if (lg && !document.querySelector('.zg-bg')) sheet(lg); }); }, 800); };
+    var run = function () { setTimeout(auto, 800); };
     if (document.readyState === 'complete') run(); else window.addEventListener('load', run);
   }
 })();
