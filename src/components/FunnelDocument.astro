@@ -14,6 +14,8 @@ import '../styles/phosphor-thin.css';
 import '../styles/phosphor-bold.css';
 import '../styles/phosphor-fill.css';
 import '../styles/global.css';
+import '../styles/site-more.css';   /* 選單「更多找風」 */
+import { siteMoreHtml } from '../lib/site-more';
 import '../styles/cast-landing.css';   /* 水鏡＋起卦區塊，與首頁共用 */
 import ConciergeWidget from './ConciergeWidget.astro';
 import { BIRTH_FIELDS_JS } from '../lib/birth-fields';   /* 生日、時辰、性別全站共用規格（ZFBirth） */
@@ -802,7 +804,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 <ConciergeWidget />
 
 <!-- 2026-12-20 全站共用頁尾：編譯時從 public/site-footer.json 排好，下面 siteFooter() 只負責換成今年年份 -->
-<script is:inline set:html={"window.ZF_FOOTER_HTML=" + JSON.stringify(siteFooterHtml({ year: 1900 })).replace(/</g, "\\u003c") + ";"}></script>
+<script is:inline set:html={"window.ZF_FOOTER_HTML=" + JSON.stringify(siteFooterHtml({ year: 1900 })).replace(/</g, "\\u003c") + ";window.ZF_MORE_HTML=" + JSON.stringify(siteMoreHtml()).replace(/</g, "\\u003c") + ";"}></script>
 
 <script is:inline>
 /* ===== 後端設定（一律以現行 production 為準，原樣搬自 live index.html）===== */
@@ -2256,7 +2258,7 @@ function siteHeader(){
   return '<nav class="zf-nav"><div class="zf-nav-row">'+
     '<a href="/" aria-label="找風問幸福 · 回首頁" class="zf-logo"><img src="/assets/logo-nav.webp" width="162" height="162" alt="找風問幸福"></a>'+
     '<div class="zf-nav-links">'+
-      '<a href="/">首頁</a><a href="/divination">問事</a><a href="/blog">案例</a><a href="/teachers/">老師介紹</a><a href="/course">通靈課程</a><a href="/shop">法器選物</a>'+
+      '<a href="/">首頁</a><a href="/blog">案例</a><a href="/teachers/">老師介紹</a><a href="/course">通靈課程</a><a href="/shop">法器選物</a>'+(window.ZF_MORE_HTML||'')+
       '<a href="/divination" class="zf-btn ghost sm">占卜</a><a href="/booking" class="zf-btn primary sm" data-wc-open>預約老師</a>'+
       (window.ZFTheme&&ZFTheme.tt?ZFTheme.tt(false):'')+
       '<div id="auth-button" class="zf-account"></div>'+
@@ -2264,7 +2266,7 @@ function siteHeader(){
     '<button class="zf-burger" id="zfBurger" aria-label="選單"><i class="ph-thin ph-list"></i></button>'+
     '</div>'+
     '<div class="zf-drawer" id="zfDrawer" hidden>'+
-      '<a href="/">首頁</a><a href="/divination">問事</a><a href="/blog">案例</a><a href="/teachers/">老師介紹</a><a href="/course">通靈課程</a><a href="/shop">法器選物</a>'+
+      '<a href="/">首頁</a><a href="/blog">案例</a><a href="/teachers/">老師介紹</a><a href="/course">通靈課程</a><a href="/shop">法器選物</a>'+(window.ZF_MORE_HTML||'')+
       '<a href="/divination" class="zf-btn primary md full">占卜</a><a href="/booking" class="zf-btn ghost md full" data-wc-open>預約老師</a>'+
       (window.ZFTheme&&ZFTheme.tt?ZFTheme.tt(true):'')+
       '<div id="auth-button-m" class="zf-account-m"></div>'+
@@ -2275,6 +2277,9 @@ function siteFooter(){
   return String(window.ZF_FOOTER_HTML||'').replace('&copy; 1900 ','&copy; '+new Date().getFullYear()+' ');
 }
 function wireSiteChrome(){
+  if(!window.__zfMore){window.__zfMore=1;   /* 「更多找風」：點旁邊或按 Esc 收起來 */
+    var shut=function(e){document.querySelectorAll('.zf-nav-links .zf-more[open]').forEach(function(m){if(e.type==='keydown'?e.key==='Escape':!m.contains(e.target))m.removeAttribute('open');});};
+    document.addEventListener('click',shut);document.addEventListener('keydown',shut);}
   if(window.__refreshNavAuth)window.__refreshNavAuth();
   var b=document.getElementById('zfBurger'),d=document.getElementById('zfDrawer');
   if(b&&d&&!b.__wired){b.__wired=true;b.addEventListener('click',function(){
