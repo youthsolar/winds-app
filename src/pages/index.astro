@@ -135,7 +135,7 @@ const homeJsonLd = {
           <!-- 10/7 DS：八卦照活動頁 .hg-bagua（48px、opacity .9、純裝飾），放量尺之後＝換選項不跳；手機桌機都置中（10/7 Jeffery）；手機上下間距相等 -->
           <div class="hc-bagua" aria-hidden="true"><img src="/assets/bagua-nav.png" alt="" width="48" height="48"></div>
           <section class="hc-step1">
-            <div class="hc-step"><span class="hc-num done" id="hmN1" aria-hidden="true">1</span><div class="hc-step-txt"><h3>現在的你，比較像——</h3></div></div>
+            <div class="hc-step"><span class="hc-num done" id="hmN1" aria-hidden="true">1</span><div class="hc-step-txt"><h3>現在的你，比較像</h3></div></div>
             <div class="hc-opts" role="group" id="hmOpts">
               {SCENARIOS.map((m, i) => (
                 <button type="button" aria-pressed={i === DEFAULT ? 'true' : 'false'} class={`hc-opt${i === DEFAULT ? ' on' : ''}`} data-i={i}><span class="hc-radio" aria-hidden="true"><i class="ph-bold ph-check"></i></span><span>{m.key}</span></button>

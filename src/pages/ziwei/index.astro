@@ -1,12 +1,12 @@
 ---
-// 紫微斗數 — 人生藍圖
+// 紫微斗數命盤
 // 入口：/ziwei
 // 流程：使用者填表 → 呼叫 api.winds.tw/ziwei-chart → 渲染 ZiweiChart 元件
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BirthFields from '../../components/BirthFields.astro';
 
-const pageTitle = '紫微斗數命盤 — 人生藍圖｜找風問幸福';
+const pageTitle = '紫微斗數命盤｜找風問幸福';
 const pageDesc = '線上排紫微斗數命盤，列出 12 宮主星和副星。在國外出生的可以照出生地校正時間，排完還能接著看完整解讀。';
 
 ---
@@ -156,7 +156,7 @@ const pageDesc = '線上排紫微斗數命盤，列出 12 宮主星和副星。�
       const h = cta?.querySelector('h3');
       const p0 = cta?.querySelector('p');
       if (h) h.textContent = '命盤看完了，那它在說什麼？';
-      if (p0) p0.textContent = '每一宮在講你哪一塊人生、今年走到哪裡——完整解讀包含在：';
+      if (p0) p0.textContent = '每一宮在講你哪一塊人生、今年走到哪裡。完整解讀包含在：';
     }
 
     // 承接語（Jeffery 2026-08-02 定稿）＋姓名/性別預填（token 即身份的最後一哩）：

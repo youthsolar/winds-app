@@ -18,6 +18,8 @@ async function servicePages() {
     ...(es.products || []).filter((x) => x && x.name).map((x) => `https://winds.tw/shop/${x.id}/`),
     // 2026-10-15：老師介紹頁＋六位老師預約頁改成即時讀、開放收錄（文案檢驗第 4 頁），一起補
     'https://winds.tw/teachers/',
+    // 2026-12-31：常見問題改成打開時才產生（價格跨年自動換），一起補
+    'https://winds.tw/faq/',
     ...['fengyiyang', 'xuanqi', 'qianlan', 'fengciling', 'yiziliang', 'zhuyun'].map((t) => `https://winds.tw/lp/${t}/`),
   ];
 }

@@ -21,21 +21,21 @@ import '../styles/global.css';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>分靈體對話 · 找風問幸福</title>
-  <meta name="description" content="與你靈魂深處的另一個自己對話——不預測、不評判，把你說的話說回給你聽。" />
+  <meta name="description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://winds.tw/spirit/" />
   <!-- AGO（2026-09-02）：本頁不走 BaseLayout，OG 要自己帶。
        這頁是 noindex，但分享到 LINE/FB/Threads 仍需要預覽卡，兩者無關。 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="分靈體對話 · 找風問幸福" />
-  <meta property="og:description" content="與你靈魂深處的另一個自己對話——不預測、不評判，把你說的話說回給你聽。" />
+  <meta property="og:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
   <meta property="og:image" content="https://winds.tw/og-default.jpg" />
   <meta property="og:url" content="https://winds.tw/spirit/" />
   <meta property="og:site_name" content="找風問幸福" />
   <meta property="og:locale" content="zh_TW" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="分靈體對話 · 找風問幸福" />
-  <meta name="twitter:description" content="與你靈魂深處的另一個自己對話——不預測、不評判，把你說的話說回給你聽。" />
+  <meta name="twitter:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
   <meta name="twitter:image" content="https://winds.tw/og-default.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
@@ -320,7 +320,7 @@ import '../styles/global.css';
       if(S.targetConfirmed||S.lockedBirthday){
         var lab=(S.lockedBirthday||(S.targetDate+" "+(S.targetTime||"12:00"))).split(" ")[0].replace(/-/g," / ");
         el.innerHTML='<div class="sp-target locked">'+ic(S.subscribed?"lock-simple":"sparkle","fill")+
-          '<span style="flex:1;min-width:0;font-family:var(--font-sans);font-size:13px;color:var(--ink-700)">'+(S.subscribed?"訂閱期間已鎖定對象 · ":"感應對象 · ")+'<strong style="font-family:var(--font-serif);font-weight:500;letter-spacing:.04em">'+esc(lab)+'</strong></span>'+
+          '<span style="flex:1;min-width:0;font-family:var(--font-sans);font-size:13px;color:var(--ink-700)">'+(S.subscribed?"這 7 天陪你看的是 ":"感應對象 · ")+'<strong style="font-family:var(--font-serif);font-weight:500;letter-spacing:.04em">'+esc(lab)+'</strong></span>'+
           (S.subscribed||S.lockedBirthday?"":'<button onclick="editTarget()" style="all:unset;cursor:pointer;font-family:var(--font-sans);font-size:12.5px;color:var(--rose-600);border-bottom:1px solid var(--rose-200);padding-bottom:1px">修改</button>')+'</div>';
         return;
       }
@@ -437,7 +437,7 @@ import '../styles/global.css';
     /* ===== messages ===== */
     function welcomeText(){
       if(S.mode==="self")return "你找到我了。\n最近心裡在轉什麼？想聊什麼都可以。";
-      if(S.lockedBirthday)return "跟我聊吧——訂閱期間已鎖定你選的對象（"+S.lockedBirthday+"）。";
+      if(S.lockedBirthday)return "這 7 天陪你看的是 "+S.lockedBirthday+"，想聊什麼都可以。";
       return "先把對象的生日告訴我，我才能接收他的頻率。";
     }
     function showWelcome(){document.getElementById("spMsgs").innerHTML="";appendMsg("spirit",welcomeText(),nowHM())}
@@ -540,9 +540,9 @@ import '../styles/global.css';
          if(o.status===403&&d.needSubscribe){applySubState(false,null);openPaywall();return}   // 到期且免費額度用完：也要同步解除鎖定（gpt-6-astra 會員第七輪複核）
          if(o.status===401){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);reLogin(msg);return}   // 2026-10-01（廣告前全站掃描）：後端認不得這張憑證（過期、被撤銷）：原本只跳 toast、這句就丟了；現在撤回氣泡、放回這句、帶去重新登入
          if(!d.success){
-           if(d.error==="no_profile"){appendMsg("spirit","我還不認識你呢。先拿到老師的靈符解方，讓我感應你的頻率，再回來好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
+           if(d.error==="no_profile"){appendMsg("spirit","我還不認識你。先拿老師的靈符解方，我們再好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
            if(d.error==="daily_limit"){appendMsg("spirit",d.message||"今天聊得夠多了，讓彼此沉澱一下，明天再來。",nowHM());ta.disabled=true;ta.placeholder="分靈體已休息，明天再來";return}
-           if(d.error==="target_locked"){toast("訂閱期間已鎖定對象（"+d.locked_birthday+"）");S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
+           if(d.error==="target_locked"){toast("這 7 天陪你看的是 "+d.locked_birthday);S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
              if(!S.sessionId&&loadSess()){S.sessionId=loadSess();rehydrate();}   // 剛才換人時清掉的那段對話接回來
              return}
            if(d.error==="ai_failed"){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);toast(d.message||"分靈體暫時沒辦法回話，等一下再試一次");return}

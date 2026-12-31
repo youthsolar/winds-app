@@ -21,13 +21,13 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
 ---
 <BaseLayout
   title="找風問幸福 合作分潤計畫"
-  description="你分享找風問幸福的水鏡愛情、塔羅愛情，有人透過你的專屬連結付款，你就拿得到分潤。每月轉帳，隨時看得到自己的成績。"
+  description="分享你的專屬連結，有人付款，你就拿得到分潤。每月轉帳。"
 >
   <main class="pt-main is-guest is-wide">
     <!-- 開頭（規則頁與申請表共用） -->
     <header class="pt-head" id="ptHead">
       <h1 class="pt-h1">找風問幸福 合作分潤計畫</h1>
-      <p class="pt-lede">把找風問幸福分享給你的朋友和粉絲。有人透過你的專屬連結起卦、付款，每一筆你都拿得到分潤。</p>
+      <p class="pt-lede">分享你的專屬連結，有人付款，你就拿得到分潤。每月轉帳。</p>
       <div class="pt-hstats"><!-- 10/26 DS 改版：開頭數字格，只在沒登入時出現；10/26 晚 Jeffery 拿掉「7 天內」那格 -->
         <div class="pt-stat" data-cut-old hidden={NEW_RATE}><div class="pt-lbl">每一筆</div><div class="n">NT$30</div><div class="pt-sub">IG 粉絲 5 萬以上的帳號，每一筆 NT$50</div></div>
         <div class="pt-stat" data-cut-new hidden={!NEW_RATE}><div class="pt-lbl">每一筆</div><div class="n">NT$100 起</div><div class="pt-sub">IG 粉絲 3 萬以上每一筆 NT$120，5 萬以上 NT$150</div></div>
@@ -138,7 +138,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
         <div class="pt-card pt-rulecard">
           <ul class="pt-dots">
             <li>有人點了你的連結，<b>7 天內</b>付款拿到靈符解方，這一筆就算你的。</li>
-            <li>客人付款才有分潤。點連結、免費起卦沒有分潤，但次數都會顯示在你的成績頁。</li>
+            <li>付款才有分潤。點連結和免費起卦只算次數。</li>
           </ul>
           <h3 class="pt-h3">什麼時候拿到錢</h3>
           <ul class="pt-dots">
@@ -162,7 +162,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
         <i class="ph ph-info"></i>
         <div class="b">
           <span class="h">分享時請注意</span>
-          <p>建議在貼文標示「合作」，讓看的人知道這是分享計畫。</p>
+          <p>貼文請標示「合作」。</p>
           <p>這些情況會停止合作，已經累積的分潤也不會轉帳：灌單或刷單、冒用找風問幸福或風易揚老師的名義、在別人的貼文底下大量留連結。</p>
         </div>
       </div>
