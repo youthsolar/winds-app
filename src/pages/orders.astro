@@ -180,6 +180,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       .hr-q{font-size:15.5px;}
       .hr-rec-foot{padding-top:13px;}
     }
+    /* 手機、平板：右下角的預約圓鈕會壓到訂單狀態和寄件編號，這頁收起來；預約老師在右上選單裡還在（跟上課頁同一個做法） */
+    @media (max-width:980px){
+      body .wc-root .wc-fab{display:none;}
+    }
     .or-ship{display:flex;flex-direction:column;gap:4px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--ink-700);}
     .or-ship b{font-weight:500;}
     .or-help{margin:26px 0 0;text-align:center;font-family:var(--font-sans);font-size:13.5px;line-height:1.7;color:var(--text-muted);}
