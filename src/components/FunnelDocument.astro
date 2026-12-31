@@ -114,8 +114,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <style is:global>
     #root{min-height:100vh}
     .shell{max-width:var(--container);margin:0 auto;padding:48px 32px 88px}
-    .shell.narrow{max-width:680px}
-    .shell.narrow.ff{max-width:720px}   /* 逐題問：內容 656，同五個子站 */
+    .shell.narrow{max-width:720px}   /* 選題、逐題問：內容 656，同五個子站的填表頁 */
     @media(max-width:760px){.shell{padding:28px 20px 56px}}
 
     /* eyebrow（中文 → 不大寫、窄字距 0.02em，依新設計）*/
@@ -1144,7 +1143,7 @@ function viewTopic(){
   }
   // 選方向那一步是三欄卡片，塞進 680px narrow 只剩每行 9 個中文字（實測 137px／15px），
   // 「那個人」「收入」「壓力」都被拆行、末行還空掉 78% 的寬度。只有這一步放寬到 1120px
-  // （每行 ~19 字）；後面的問題清單與補述框仍走 narrow——那是閱讀／填寫欄，680px 才對。
+  // （每行 ~19 字）；後面的問題清單與補述框仍走 narrow——那是閱讀／填寫欄，內容 656 才對。
   return '<main class="shell'+(dir?' narrow':'')+'">'+h+'</main>';
 }
 function pickDir(k){STATE.qtype="";STATE.dir=k;STATE.sub=null;STATE.q=null;STATE.text="";render()}
