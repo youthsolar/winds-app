@@ -92,7 +92,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     .cl-login{max-width:520px;box-sizing:border-box;margin:26px 0 0;}
     .cl-login.mid{margin:40px auto 0;text-align:center;}
     .cl-expired{display:flex;gap:8px;margin:14px 0 0;font-family:var(--font-sans);font-size:13.5px;color:var(--accent-press);}
-    .cl-expired[hidden]{display:none;}
+    .cl-expired[hidden],#clFilled[hidden]{display:none;}
     .cl-auth{margin-top:22px;display:flex;flex-direction:column;gap:12px;}
     .cl-gbtn{height:54px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-pill);text-decoration:none;box-shadow:var(--shadow-xs);}
     .cl-gbtn:hover{background:var(--rice-100);}
@@ -137,6 +137,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   <script is:inline src="/assets/line-login.js"></script>
   <script is:inline src="/assets/fb-login.js?v=1"></script>
+  <script is:inline src="/assets/member-profile.js?v=1"></script>   <!-- 登入會員的資料帶進報名表 -->
   <script is:inline>
     (function () {
       var API = 'https://api.winds.tw', main = document.getElementById('clMain');
@@ -334,7 +335,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           $('#clGo').onclick = function () { var b = this; b.disabled = true; api('/course/enroll', { course: c.id }).then(function (d) { if (!d.ok) throw 0; location.href = url(c.id); }).catch(function () { b.disabled = false; $('#clErr').innerHTML = notice('error', 'info', '剛才沒有成功，再按一次。'); }); };
           return;
         }
-        box.innerHTML = lost(true) + '<form class="zf-card" id="clForm" novalidate><span class="cl-price">NT$ ' + nf(c.price) + '</span><div class="cl-form">' +
+        box.innerHTML = lost(true) + '<form class="zf-card" id="clForm" novalidate><span class="cl-price">NT$ ' + nf(c.price) + '</span><div class="cl-form"><p class="zf-field-hint wide" id="clFilled" hidden>已帶入你的會員資料，換了就直接改。</p>' +
           '<label class="zf-field"><span class="zf-field-label">姓</span><input class="zf-input" name="last_name" autocomplete="family-name" maxlength="10" required></label>' +
           '<label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="first_name" autocomplete="given-name" maxlength="30" required></label>' +
           '<label class="zf-field wide"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>' +
@@ -343,20 +344,28 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           '<div class="cl-err" id="clErr"></div><div class="cl-act"><button class="zf-btn primary lg" type="submit">前往付款</button></div>' +
           '<p class="cl-fine">在綠界付款，完成後課程馬上開通，永久觀看。線上課程開通後不適用七天猶豫期，<a href="/terms" target="_blank" rel="noopener">看完整說明</a>。</p></form>';
         var f = $('#clForm'), rid = '';
-        /* 自動帶入用全站共用的 contact-memory.js（這支手機記的＋會員資料 /my-contact）。會員資料還沒有的，先放登入的 Gmail、以前報名留的手機；
-           記成「自動帶的」，共用那份有更新的會換掉、按「清除」也會清掉。typed＝價格更新重畫時，客人剛才填的原樣放回去 */
-        var con = (me && me.contact) || {};
-        if (typed) ['last_name', 'first_name', 'phone', 'email'].forEach(function (k) { f.elements[k].value = typed[k]; });
+        /* 自動帶入只用這個登入帳號的資料：會員資料（member-profile.js），沒有的手機、Email 再看以前報名留的（/course/me 的 contact）。
+           不帶、也不記這支手機上次填的（contact-memory.js）：可能是家人填的，而這張表單送出後會存回會員（2026-12-31 老師「課程先改，再上本名 #401」）。
+           real_name＝false：會員還沒有本名，名字可能是以前預約單上的，留空請本人填一次（#401 上線後才有這個欄位）。
+           typed＝價格更新重畫時，客人剛才填的原樣放回去 */
+        var con = (me && me.contact) || {}, touched = {}, KEYS = ['last_name', 'first_name', 'phone', 'email'];
+        if (typed) KEYS.forEach(function (k) { f.elements[k].value = typed[k]; });
         else {
-          ['phone', 'email'].forEach(function (k) { if (con[k]) { f.elements[k].value = con[k]; f.elements[k].setAttribute('data-zf-auto', f.elements[k].value); } });
-          if (window.ZFContact) ZFContact.autofill({ name: { last: f.elements.last_name, first: f.elements.first_name }, phone: f.elements.phone, email: f.elements.email }, { notice: f.querySelector('.cl-form').firstChild, noticeClass: 'wide' });
+          KEYS.forEach(function (k) { f.elements[k].addEventListener('input', function () { touched[k] = true; }); });
+          (window.ZFMember ? ZFMember.load() : Promise.resolve(null)).then(function (m) {
+            if (!f.isConnected || rid) return;
+            m = m || {};
+            var any = false, put = function (k, v) { var el = f.elements[k]; if (v && !el.value && !touched[k]) { el.value = v; any = true; } };
+            if (m.real_name !== false && m.last_name && m.first_name && !touched.last_name && !touched.first_name) { put('last_name', m.last_name); put('first_name', m.first_name); }
+            put('phone', m.phone || con.phone); put('email', m.email || con.email);
+            if (any) $('#clFilled').hidden = false;
+          });
         }
         f.oninput = function () { rid = ''; };
         f.onsubmit = function (ev) {
           ev.preventDefault();
           var v = { last_name: f.elements.last_name.value.trim(), first_name: f.elements.first_name.value.trim(), phone: f.elements.phone.value.trim(), email: f.elements.email.value.trim() }, bad = !v.last_name || !v.first_name ? '姓名還沒填完。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? 'Email 看起來不完整。' : '';
           if (bad) { $('#clErr').innerHTML = notice('warning', 'info', bad); return; }
-          if (window.ZFContact) ZFContact.save({ last: v.last_name, first: v.first_name, phone: v.phone, email: v.email });   // 也記在這支手機，別張表單帶得到
           var b = f.querySelector('button[type=submit]'); b.disabled = true; $('#clErr').innerHTML = '';
           rid = rid || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random().toString(36).slice(2, 12));
           var ft = null; try { ft = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}
