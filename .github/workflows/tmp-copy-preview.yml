@@ -4,7 +4,7 @@ on:
   push:
     branches: [preview/copy-270101]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,12 +29,8 @@ jobs:
           for i in $ID; do P="$P shop/$i"; done; for i in $SV; do P="$P services/$i"; done
           for p in $P; do mkdir -p snap/$p; c=$(curl -s -L -o snap/$p/index.html -w '%{http_code}' localhost:4321/$p/); echo "$p $c"; done
           tail -20 preview.log
-      - uses: actions/upload-artifact@v4
-        with:
-          name: site
-          retention-days: 7
-          path: |
-            dist
-            snap
-            !dist/**/_worker.js/**
-            !dist/client/blog/**/*.html
+      - name: 推到另一個臨時分支（只有建好的檔案）
+        run: |
+          mkdir out && cp -r dist/client out/site && rm -rf out/site/blog && cp -r snap out/snap && du -sh out out/site/* | sort -h | tail -15
+          cd out && git init -q -b preview/copy-270101-out && git add -A && git -c user.name=preview -c user.email=noreply@anthropic.com commit -qm "臨時：建好的網站"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview/copy-270101-out
