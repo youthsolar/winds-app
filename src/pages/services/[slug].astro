@@ -96,9 +96,12 @@ const body = item.desc && item.desc !== lede ? item.desc : '';
 // 拆成上方的數字格（費用／時間／方式）和地點膠囊，導言只留前面那句人話。解析不到就照舊整句顯示。
 const LOGI = isSB ? /\s*\d+\s*分鐘，([^。]*)。?\s*$/.exec(lede || '') : null;
 const where = LOGI ? LOGI[1] : '';
-const modeTxt = /遠端|通話|視訊/.test(where) ? '遠端' : /現場/.test(where) ? '現場' : '';
+// 2027-01-01 老師：元辰宮代觀、通靈水鏡法「兩個都可以遠端」→ 介紹最後一句寫「…現場，或遠端視訊」就顯示「現場或遠端」
+const hasRemote = /遠端|通話|視訊/.test(where), hasOnsite = /現場/.test(where);
+const modeTxt = hasRemote && hasOnsite ? '現場或遠端' : hasRemote ? '遠端' : hasOnsite ? '現場' : '';
 const places: string[] = [...where.matchAll(/(?:市|縣)?([\u4e00-\u9fff]{2})區（捷運([\u4e00-\u9fff]+站)）/g)].map((m) => `${m[1]}・${m[2]}`);
 if (!places.length) for (const m of where.matchAll(/(?:市|縣)?([\u4e00-\u9fff]{2})區/g)) places.push(m[1]);
+if (places.length && hasRemote) places.push('遠端視訊');
 if (!places.length && /視訊/.test(where)) places.push('視訊');   // 2026-12-31 老師：命書籤詩問事寫視訊（介紹最後一句「用視訊」才會走這裡）
 if (!places.length && /LINE|遠端|通話/.test(where)) places.push('網頁通話');
 const showStats = Boolean(LOGI && modeTxt);
