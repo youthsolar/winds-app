@@ -616,6 +616,8 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .hg-card p{font-family:var(--font-serif);font-weight:300;font-size:16px;line-height:1.85;color:var(--ink-700);margin:0}
     .hg-card p+p{margin-top:8px}
     .hg-guide.hg-q{margin-top:18px}
+    .ff-free{margin:14px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--text-secondary);text-align:center;max-width:none}
+    .ff-free b{font-size:15px;font-weight:500;color:var(--text-primary)}
     .hg-list{list-style:none;padding:0;margin:8px 0 0;font-family:var(--font-serif);font-size:16px;line-height:1.9;color:var(--ink-700)}
     .hg-teacher{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-soft);border-radius:var(--radius-lg,16px);margin-bottom:30px}
     .hg-teacher .ff-av{margin:0}
@@ -1135,7 +1137,7 @@ function viewTopic(){
         '<textarea class="f-textarea" maxlength="300" rows="'+Math.max(4,Math.min(10,Math.ceil(STATE.text.length/22)+1))+'" oninput="STATE.text=this.value;this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" style="font-size:18px">'+esc(STATE.text)+'</textarea>'+
         '<p class="hint" style="margin-top:8px">'+ic("sparkle")+'心裡想著你相信的神明或天使，再開始。</p>'+
         '<p class="hint" style="margin-top:4px">'+ic("heart")+'一次問一件事，解讀會更清楚。</p>'+
-        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="go(\'cast\')">就問這個 '+ic("arrow-right")+'</button></div></div>';
+        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="go(\'cast\')">就問這個 '+ic("arrow-right")+'</button>'+ffFreeLine()+'</div></div>';
     }
     h+='</div>';
   }
@@ -1217,7 +1219,7 @@ function lpHero(eyebrow,h1,lede){
 }
 function lpMirror(){
   return '<div class="lc-mirror">'+ffMirror("cast",{size:window.innerWidth<900?216:256,hint:"按住水鏡起卦",code:(STATE.cast&&STATE.cast.code)||"000000",rising:0,name:(STATE.cast&&STATE.cast.name)||""})+
-    '<div class="ff-clock" id="ffClock"></div></div>';
+    '<div class="ff-clock" id="ffClock"></div>'+ffFreeLine()+'</div>';
 }
 function lpFolds(cards){
   return '<section class="lpd-folds">'+cards.map(function(c){
@@ -1261,8 +1263,10 @@ function viewCast(){
   return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>起卦</span><h1 class="ff-h">'+esc(STATE.q||"")+'</h1>'+
     '<p class="lede">把心裡的事想一遍，按住鏡面讓漣漪靜下來，卦象就出來了。</p></div>'+
     ffMirror("cast",{code:(STATE.cast&&STATE.cast.code)||"000000",rising:0,name:(STATE.cast&&STATE.cast.name)||""})+
-    '<div class="ff-clock" id="ffClock"></div></main>';
+    '<div class="ff-clock" id="ffClock"></div>'+ffFreeLine()+'</main>';
 }
+/* 起卦免費、按多久、什麼時候才付錢（2027-01-01 老師：客人以為按下去就要付錢）。價格交給 zf-price.js 依後端改；首頁 index.astro 的 .hc-free 是同一句 */
+function ffFreeLine(){return '<p class="ff-free"><b>起卦免費，按住 3 秒</b><span>想看完整解讀再付 <span data-zf-price="num">NT$'+TALISMAN_PRICE+'</span></span></p>';}
 function ffCastWire(){
   var m=document.getElementById("ffMirror");if(!m)return;
   /* 2026-10-04（Astra 10/2 順帶抓到、Jeffery 選項卡「現在修」）：起卦動畫跑到一半按上一步、再回到起卦畫面，

@@ -152,6 +152,7 @@ const homeJsonLd = {
             <div class="hc-step"><span class="hc-num" id="hmN2" aria-hidden="true">2</span><div class="hc-step-txt"><h3>把手指放在水鏡上</h3><p>按著三秒，卦會自己浮上來。</p></div></div>
             <div class="hc-guide"><p>按的時候，心裡想著這件事。</p><p>起卦後，送你一張這一卦的卦符，可以當手機桌布。</p></div>
             <div class="hc-mirror" id="hmMirror"></div>
+            <p class="hc-free"><b>起卦免費，按住 3 秒</b><span>想看完整解讀再付 <span data-zf-price="num">NT$360</span></span></p>
           </div>
         </div>
       </div>
@@ -497,6 +498,8 @@ const homeJsonLd = {
   .hc-guide { background: var(--accent-quiet); border-radius: var(--radius-md); padding: 16px 20px; display: flex; flex-direction: column; gap: 2px; }
   .hc-guide :global(p) { margin: 0; font-family: var(--font-serif); font-size: 16px; font-weight: 300; line-height: 1.8; color: var(--text-secondary); max-width: none; }
   .hc-card.ready .hc-guide :global(p) { color: var(--text-primary); }
+  .hc-free { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--font-sans); font-size: 14px; line-height: 1.7; color: var(--text-secondary); text-align: center; }
+  .hc-free b { font-size: 15px; font-weight: 500; color: var(--text-primary); }
   .hc-mirror { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0.4; filter: saturate(.5); pointer-events: none; transition: opacity var(--dur-slow, .42s) var(--ease-soft), filter var(--dur-slow, .42s) var(--ease-soft); }
   .hc-card.ready .hc-mirror { opacity: 1; filter: none; pointer-events: auto; }
   .hc-mirror :global(.ff-mirrorwrap) { margin-top: 0; }
