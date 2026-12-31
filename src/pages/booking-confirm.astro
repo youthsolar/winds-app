@@ -77,22 +77,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function fail(msg) { card.innerHTML = '<p class="bw-err">' + esc(msg) + '</p>' + backLink(); }
       function showErr(msg) { var e = document.getElementById('bcErr'); if (e) { e.textContent = msg; e.hidden = false; } }
       function render() {
-        var isDep = D.pay_mode === 'deposit';
+        var isDep = D.pay_mode === 'deposit', os = D.pay_mode === 'onsite';   // onsite＝現場付款項目，線上不付錢（2026-12-31）
         card.innerHTML = '<div class="bw-confirm">' +
           row('老師', D.provider_name) + row('項目', D.service_name) +
           (D.location_name ? row('方式', D.location_name) : '') +
           row('時間', fmtTime(D.datetime)) +
           row('聯絡', (D.name || '') + ' · ' + (D.phone || '')) +
           row('信箱', D.email) +
+          (os ? '<div class="bw-dep"><span>當天現場付</span><b>' + ntd(D.total) + '</b></div>' +
+            '<p class="bw-note">線上不用先付。按下確認，會先寄 6 位數驗證碼到上面的信箱，驗證後預約就成立，費用當天到現場付。</p>' :
           '<div class="bw-dep"><span>' + (isDep ? '線上付訂金' : D.pay_mode === 'promo_full' ? '線上付清（優惠價）' : '線上付清') + '</span><b>' + ntd(D.amount) + '</b></div>' +
-          '<p class="bw-note">按下確認，會先寄 6 位數驗證碼到上面的信箱，驗證後才幫你留時段、前往付款。' + (isDep ? '付完訂金，時段就幫你留著。' : '付完款，時段就幫你留著。') + '</p>' +
+          '<p class="bw-note">按下確認，會先寄 6 位數驗證碼到上面的信箱，驗證後才幫你留時段、前往付款。' + (isDep ? '付完訂金，時段就幫你留著。' : '付完款，時段就幫你留著。') + '</p>') +
           (window.ZFAiAsk ? ZFAiAsk.html(D.email) : '') +
           '<p class="bw-err" id="bcErr" hidden></p></div>' +
-          '<button class="bc-go" id="bcGo" type="button">' + (isDep ? '確認並付訂金' : '確認並付款') + '</button>' + backLink();
+          '<button class="bc-go" id="bcGo" type="button">' + goLabel() + '</button>' + backLink();
         document.getElementById('bcGo').addEventListener('click', function () { go(''); });
         if (window.ZFAiAsk) ZFAiAsk.wire(card, D.email);
       }
-      function unlock() { creating = false; var b = document.getElementById('bcGo'); if (b) { b.disabled = false; b.textContent = D.pay_mode === 'deposit' ? '確認並付訂金' : '確認並付款'; } }
+      function goLabel() { return D.pay_mode === 'onsite' ? '確認預約' : D.pay_mode === 'deposit' ? '確認並付訂金' : '確認並付款'; }
+      function unlock() { creating = false; var b = document.getElementById('bcGo'); if (b) { b.disabled = false; b.textContent = goLabel(); } }
       function go(evGiven) {
         if (creating || !D) return;
         var btn = document.getElementById('bcGo');
@@ -112,6 +115,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); })
           .then(function (o) {
             clearTimeout(to); var j = o.j || {};
+            if (j.ok && j.booked) { if (window.ZFAiAsk) ZFAiAsk.done(D.email);   // 現場付款項目：預約已成立，沒有付款頁（2026-12-31）
+              card.innerHTML = '<div class="bw-confirm">' + row('老師', D.provider_name) + row('項目', D.service_name) + row('時間', fmtTime(D.datetime)) +
+                '<p class="bw-note">' + esc(j.message || '預約成立了。費用當天到現場付，線上不用先付。確認信會寄到你的信箱。') + '</p></div>' + backLink(); return; }
             if (j.ok && j.payment_url) { if (window.ZFAiAsk) ZFAiAsk.done(D.email); /* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */
               window.addEventListener('pageshow', function (e) { if (e.persisted) unlock(); }, { once: true });
               location.href = j.payment_url; return; }
