@@ -78,6 +78,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     .cl-fine{margin:14px 0 0;font-family:var(--font-sans);font-size:13px;line-height:1.7;color:var(--text-muted);}
     .cl-fine a{color:var(--accent-press);}
     .cl-err{margin-top:16px;}
+    .cl-lost{margin:22px 0;}
+    .cl-buy .cl-lost{margin:0 0 22px;}
+    .cl-buy .cl-err + .cl-lost{margin:22px 0 0;}
+    .cl-lost .cl-act{margin-top:12px;}
+    .cl-lost summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-sans);font-size:14.5px;color:var(--accent-press);list-style:none;}
+    .cl-lost summary::-webkit-details-marker{display:none;}
+    .cl-lost summary::after{content:'＋';}
+    .cl-lost[open] summary::after{content:'－';}
+    .cl-lost summary:focus-visible{outline:none;box-shadow:0 0 0 4px var(--focus-ring);border-radius:var(--radius-sm);}
+    .cl-lost a{color:var(--accent-press);}
     /* 登入 */
     .cl-login{max-width:520px;box-sizing:border-box;margin:26px 0 0;}
     .cl-login.mid{margin:40px auto 0;text-align:center;}
@@ -178,8 +188,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         if (mid) box.classList.add('mid');
         box.querySelectorAll('[data-ret]').forEach(function (a) { a.href = a.getAttribute('data-ret') + ret; });
         box.querySelector('.cl-expired').hidden = !expired;
+        var fb = box.querySelector('[data-fb-login]');   // Facebook 鈕：放進畫面後才掛得上，回來也回同一堂
+        if (fb) { fb.setAttribute('data-return', location.pathname + location.search); setTimeout(function () { if (window.WindsFacebook) WindsFacebook.mount(); }, 0); }
         return n;
       }
+      /* 登入了卻看不到課：多半是跟以前買課的不是同一個帳號。先說清楚，免得再付一次 */
+      function lost(paid) {
+        var c = cred(), how = c && c.k === 'winds_line_token' ? 'LINE' : 'Google', name = me && me.name ? '「' + esc(me.name) + '」' : '';
+        var t = '你現在是用 ' + how + ' 帳號' + name + '登入，可能跟以前上課的不是同一個。先登出，再用以前那個帳號登入，課和進度就會回來。還是看不到的話，<a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用官方 LINE 告訴我們</a>，我們幫你接上。';
+        var b = '<div class="cl-act"><button type="button" class="zf-btn secondary sm" data-relogin>登出，換帳號</button></div>';
+        /* 付款頁多半是新學員：收成一行，點開才看，不擋報名 */
+        if (paid) return '<details class="cl-lost"><summary>以前買過這門課？先不要付款</summary>' + notice('info', 'info', t) + b + '</details>';
+        return '<div class="cl-lost">' + notice('info', 'info', '<b>以前報名過，這裡卻沒看到課？</b>' + t) + b + '</div>';
+      }
+      main.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-relogin]'); if (!b) return;
+        b.disabled = true; if (window.WindsSignOut) WindsSignOut(); else location.href = '/account';
+      });
       function has(id) { return !!me && me.courses.indexOf(id) >= 0; }
       function done(u) { return !!me && (u.kind === 'quiz' ? !!(me.quiz[u.id] && me.quiz[u.id].passed) : !!(me.progress[u.id] && me.progress[u.id].done)); }
       function prog(c) {
@@ -190,7 +215,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       /* ---------- 我的課程 ---------- */
       function vHome() {
-        main.innerHTML = crumb([['我的課程']]) + '<h1 class="cl-h1">我的課程</h1>' + (me ? '' : '<div id="clAuth"></div>') +
+        main.innerHTML = crumb([['我的課程']]) + '<h1 class="cl-h1">我的課程</h1>' + (me ? (me.courses.length ? '' : lost(false)) : '<div id="clAuth"></div>') +
           '<div class="cl-cards">' + courses.map(function (c) {
             var mine = has(c.id);
             return '<a class="zf-card interactive cl-card" href="' + url(c.id) + '">' + cover(c) + '<div class="cl-card-b"><div class="cl-tags"><span class="zf-tag sage outline"><i class="ph ph-play-circle"></i>' + esc(c.subtitle) + '</span></div>' +
@@ -305,11 +330,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         var box = $('#clBuy');
         if (!me) { box.innerHTML = free ? '' : '<span class="cl-price">NT$ ' + nf(c.price) + '</span>'; box.appendChild(login()); return; }
         if (free) {
-          box.innerHTML = '<button type="button" class="zf-btn primary lg" id="clGo">開始學習</button><div class="cl-err" id="clErr"></div>';
+          box.innerHTML = '<button type="button" class="zf-btn primary lg" id="clGo">開始學習</button><div class="cl-err" id="clErr"></div>' + (me.courses.length ? '' : lost(false));
           $('#clGo').onclick = function () { var b = this; b.disabled = true; api('/course/enroll', { course: c.id }).then(function (d) { if (!d.ok) throw 0; location.href = url(c.id); }).catch(function () { b.disabled = false; $('#clErr').innerHTML = notice('error', 'info', '剛才沒有成功，再按一次。'); }); };
           return;
         }
-        box.innerHTML = '<form class="zf-card" id="clForm" novalidate><span class="cl-price">NT$ ' + nf(c.price) + '</span><div class="cl-form">' +
+        box.innerHTML = lost(true) + '<form class="zf-card" id="clForm" novalidate><span class="cl-price">NT$ ' + nf(c.price) + '</span><div class="cl-form">' +
           '<label class="zf-field"><span class="zf-field-label">姓名</span><input class="zf-input" name="name" autocomplete="name" maxlength="40" required></label>' +
           '<label class="zf-field"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>' +
           '<label class="zf-field wide"><span class="zf-field-label">Email</span><input class="zf-input" name="email" type="email" autocomplete="email" maxlength="120" required><span class="zf-field-hint">付款有問題時，我們用這個信箱找你。</span></label></div>' +

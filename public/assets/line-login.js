@@ -60,6 +60,14 @@
     if (raw.charAt(0) !== '/') return '/account';
     var path = (i < 0 ? raw : raw.slice(0, i)).replace(/\/+$/, '');
     if (RETURNS.indexOf(path) >= 0) return path;
+    if (path === '/course/learn') {   // 2026-12-31 上課頁：回到同一門課、同一堂（只收這三個參數；原本不在名單，用 LINE 登入會跑到會員中心）
+      var cq = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), co = new URLSearchParams();
+      if (/^[a-z0-9-]{1,40}$/.test(cq.get('course') || '')) co.set('course', cq.get('course'));
+      if (/^[0-9]{1,9}$/.test(cq.get('unit') || '')) co.set('unit', cq.get('unit'));
+      if (/^CR[A-Za-z0-9]{6,20}$/.test(cq.get('paid') || '')) co.set('paid', cq.get('paid'));
+      var cs = co.toString();
+      return path + (cs ? '?' + cs : '');
+    }
     if (FUNNELS.indexOf(path) >= 0) {
       var q = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), o = new URLSearchParams();
       if (/^[0-9]{1,12}$/.test(q.get('log_id') || '')) o.set('log_id', q.get('log_id'));
