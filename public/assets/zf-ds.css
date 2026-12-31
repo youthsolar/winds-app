@@ -178,21 +178,6 @@
 .zf-line-btn.md .tx{padding-right:20px}
 .zf-line-btn.inline{display:inline-flex;width:auto}
 .zf-line-btn.inline .tx{padding:0 20px}
-/* 2026-12-22 Facebook 登入鈕：跟 LINE 鈕同一個骨架（左邊標誌、右邊字、膠囊形），顏色用 Facebook 官方藍 #1877F2、白色 f 標誌（Meta 品牌規範）。
-   後端還沒設好（老師在 Cloudflare 放應用程式編號與密鑰之前）鈕是 hidden，fb-login.js 問過後端才顯示 */
-.zf-fb-btn{position:relative;display:flex;width:100%;height:54px;box-sizing:border-box;align-items:center;padding:0;border:none;border-radius:var(--radius-pill);background:#1877F2;color:#fff;overflow:hidden;white-space:nowrap;text-decoration:none;cursor:pointer;font-family:var(--font-sans);font-size:17px;font-weight:700;line-height:1}
-.zf-fb-btn[hidden]{display:none}
-.zf-fb-btn::after{content:"";position:absolute;inset:0;background:transparent;pointer-events:none;transition:background var(--dur-fast) var(--ease-soft)}
-.zf-fb-btn:hover::after{background:rgba(0,0,0,.1)}
-.zf-fb-btn:active::after{background:rgba(0,0,0,.3)}
-.zf-fb-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring)}
-.zf-fb-btn .ic{flex:none;width:54px;height:100%;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.18)}
-.zf-fb-btn .ic svg{display:block;width:28px;height:28px}
-.zf-fb-btn .tx{flex:1;text-align:center;padding-right:27px;color:#fff}
-.zf-fb-btn.md{height:40px;font-size:15px}
-.zf-fb-btn.md .ic{width:40px}
-.zf-fb-btn.md .ic svg{width:22px;height:22px}
-.zf-fb-btn.md .tx{padding-right:20px}
 
 /* ===== 加入官方 LINE 提示 FriendPrompt（DS line-login v1，ui_kits 片段，尚未收進元件庫）=====
  * 只給「確定不是好友」的 LINE 登入者看；手機直排、電腦橫排（左文字、右按鈕）。 */
