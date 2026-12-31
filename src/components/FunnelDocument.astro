@@ -789,9 +789,9 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <main class="shell narrow ff hg">
     <section class="hg-hero"><span class="eyebrow"><span class="dot"></span>找風問幸福 · 想問一件事</span><h1 class="hg-h1">今天，想聊聊哪件事？</h1><p class="lede">先選一個主題，我陪你找個最接近心事的問題</p></section>
     <section class="hg-cols">
-      <div class="zf-card hg-card"><h3>感情與婚姻</h3><p>心裡有在意的人，或正為相處煩惱，想看清彼此的心意。</p></div>
-      <div class="zf-card hg-card"><h3>事業與財富</h3><p>工作要做選擇，或正為收支煩心，想理清下一步。</p></div>
-      <div class="zf-card hg-card"><h3>身心與平安</h3><p>身體不舒服，或心裡有說不出的不安，想讓自己安定下來。</p></div>
+      <div class="zf-card hg-card"><h3>感情與婚姻</h3><p>他到底怎麼想、還要不要走下去。</p></div>
+      <div class="zf-card hg-card"><h3>事業與財富</h3><p>該不該換工作、錢怎麼都留不住。</p></div>
+      <div class="zf-card hg-card"><h3>身心與平安</h3><p>睡不好、心不安，又說不上來。</p></div>
     </section>
     <section class="hg-teacher"><span class="ff-av">風</span><div><b>風易揚老師</b><span>通靈水鏡法 · 元辰宮代觀 · 靈符親繪</span></div></section>
     <section class="hg-cast"><span class="eyebrow"><span class="dot"></span>怎麼走</span><p class="hg-guide">選好方向，挑一個最接近你的問題，手指放上水鏡按著三秒，卦會自己浮上來。</p><p class="hg-situ">卦出來，老師先解卦，再依卦配一張親筆卦符。設成手機桌布七天，幫你改善當下的炁場。算半天，你就缺風易揚老師一張符令。</p><p class="hg-situ">起卦要按住水鏡，請用手機或電腦瀏覽器開啟這一頁。</p></section>
@@ -922,7 +922,7 @@ function lcSync(){
 
 /* ===== 前端漏斗內容（TOPICS 48 題＝新設計 shared-fortune-data.jsx 權威版；含 service 軟性提示）===== */
 var TOPICS=[
- {key:"love",mark:"情",title:"感情與婚姻",tone:"rose",sub:"心裡有在意的人，或正為相處煩惱，想看清彼此的心意。",
+ {key:"love",mark:"情",title:"感情與婚姻",tone:"rose",sub:"他到底怎麼想、還要不要走下去。",
   subs:[
    {key:"reunion",name:"復合與舊愛",desc:"分手後想知道是否還有機會，或好好放下。",
     qs:[{q:"我們分手了，還有沒有復合的可能？",desc:"想看清這段關係是真的結束，還是還有轉機。",service:"fortune"},
@@ -944,7 +944,7 @@ var TOPICS=[
           {q:"為什麼我總是遇到不對的人？",desc:"幾段感情都卡在相似的地方，想找出背後的原因。",service:"karma"},
           {q:"我想擺脫爛桃花，怎麼做才能遇到對的人？",desc:"想找到調整感情運、招來好緣分的方法。",service:"event"},
           {q:"接下來幾個月，我有機會遇到新對象嗎？",desc:"看看近期的桃花與緣分。",service:"fortune"}]}]},
- {key:"work",mark:"財",title:"事業與財富",tone:"clay",sub:"工作要做選擇，或正為收支煩心，想理清下一步。",
+ {key:"work",mark:"財",title:"事業與財富",tone:"clay",sub:"該不該換工作、錢怎麼都留不住。",
   subs:[
    {key:"job",name:"求職與換工作",desc:"轉職評估、去留抉擇、面試運勢。",
     qs:[{q:"現在這份工作做得好累，該轉職，還是繼續？",desc:"面臨留或去的抉擇，需要一個方向。",service:"event"},
@@ -966,7 +966,7 @@ var TOPICS=[
           {q:"最近一直破財，錢總是留不住，為什麼？",desc:"找出漏財的原因。",service:"karma"},
           {q:"我想投資這個項目，適不適合？",desc:"投入前先看看時機，和要多留意的地方。",service:"event"},
           {q:"我最近手頭很緊，接下來半年會好轉嗎？",desc:"收入不太夠應付開銷，想看看什麼時候能緩過來。",service:"fortune"}]}]},
- {key:"self",mark:"靈",title:"身心與平安",tone:"sage",sub:"身體不舒服，或心裡有說不出的不安，想讓自己安定下來。",
+ {key:"self",mark:"靈",title:"身心與平安",tone:"sage",sub:"睡不好、心不安，又說不上來。",
   subs:[
    {key:"body",name:"身體健康",desc:"不明原因的不適、手術平安、健康運勢。",
     qs:[{q:"檢查都正常，但身體就是不舒服，為什麼？",desc:"醫生查不出原因，想從另一個角度看看。",service:"karma"},
@@ -975,7 +975,7 @@ var TOPICS=[
           {q:"快要動手術了，想求個順利平安。",desc:"為即將到來的手術祈福，讓心安定下來。",service:"event"}]},
    {key:"mind",name:"心理與情緒",desc:"低落焦慮、睡不好、情緒起伏。",
     qs:[{q:"我最近常低落、焦慮，卻說不出原因。",desc:"想找到情緒起伏的來源和出口。",service:"fortune"},
-          {q:"常做惡夢、容易驚醒，為什麼會這樣？",desc:"看看是壓力，還是有別的影響。",service:"karma"},
+          {q:"常做惡夢、容易驚醒，為什麼會這樣？",desc:"看看是不是壓力太大，該休息了。",service:"karma"},
           {q:"我壓力大到睡不好，該怎麼調整？",desc:"事情一直掛在心上，休息時間也放不下。",service:"fortune"},
           {q:"我心裡一直有個結，該怎麼慢慢放下？",desc:"有件事放在心裡很久了，想找個方向慢慢調整。",service:"event"}]},
    {key:"luck",name:"運勢與炁場",desc:"諸事不順、卡到、空間炁場、近期運勢。",
@@ -1204,7 +1204,7 @@ function viewLanding(){
     lpFolds([
       ["家裡哪裡卡住",["住得不順、剛搬進去、想備符或還在挑房，都可以起卦。"]],
       ["老師如何看卦",["卦怎麼走，我就照著卦給符，每一張都是我親手畫的。"]],
-      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，可以存成手機桌布。","想往下看，我再照你的卦配五張靈符。"]]])+
+      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，可以存成手機桌布。","想看完整的是 <span data-zf-price=\"num\">NT$"+TALISMAN_PRICE+"</span>：完整解讀，加五張照你的卦配的靈符。要不要看，你看完免費的再決定。"]]])+
     '</main>'+siteFooter();
 }
 /* 落地頁 D 案共用小件（/home-gua、/love） */
@@ -1249,7 +1249,7 @@ function viewLoveLanding(){
     lpFolds([
       ["最難的，是放不下",["對話重看好多次，還是猜不透？","有對象看關係，沒對象看桃花，先起一卦。"]],
       ["老師如何看卦",["按住水鏡三秒，先起卦看感情；老師依卦給符，每張都親手畫。"]],
-      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，可以存成手機桌布。","想往下看，我再照你的卦配五張靈符。"]]])+
+      ["這次會拿到什麼",["先送你一張這一卦的【卦符】，可以存成手機桌布。","想看完整的是 <span data-zf-price=\"num\">NT$"+TALISMAN_PRICE+"</span>：完整解讀，加五張照你的卦配的靈符。要不要看，你看完免費的再決定。"]]])+
     '</main>'+siteFooter();
 }
 
@@ -1326,7 +1326,7 @@ function viewHex(){
       : LOVE ? '<p class="ff-p" style="margin-top:14px">卦起好了。接著老師要合你的命盤，才能往下看。</p>'
       : '<p class="ff-p" style="margin-top:14px">這一卦有張卦符要送你。留個生日，配得更準。</p>')+
     yunguaCard(c)+
-    (STATE.ret?'':'<div class="six"><div class="six-claim"><span>只要 <em>6 個</em> 基本資料</span><span class="plus">＋</span><span><em>30 秒</em> 開始</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>電子郵件</span></div></div>')+
+    (STATE.ret?'':'<div class="six"><div class="six-claim"><span><em>6 樣</em>資料，分 '+ASK.length+' 小題問</span><span class="plus">＋</span><span><em>一兩分鐘</em>就好</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>Gmail</span></div></div>')+
     '<button class="zf-btn primary lg" style="width:100%" '+(((HOME&&!STATE.data.home)||(LOVE&&!lvReady()))?'disabled ':'')+'onclick="go(\''+(STATE.ret?'ret':'ask')+'\')">'+(STATE.ret?'好，用上次的資料':'好，讓老師認識我')+'</button></main>';
 }
 
@@ -1346,9 +1346,9 @@ function viewAsk(){
     if(STATE.userId&&STATE.gEmail&&validGmail(STATE.gEmail)){if(!d.email)d.email=STATE.gEmail;STATE.ffEmailQ="提醒信就寄到你登入的這個 Gmail，要換也可以改。";}
     else if(window.WindsLine&&WindsLine.session())STATE.ffEmailQ="提醒信要寄到哪個信箱呢？";}
   /* 問句照 ASK 順序長出來；home 模式多了第一題「家的情形」，年份那題的開場跟著改口 */
-  var QS={year:"看到你的卦了。你是哪一年生的？",
+  var QS={year:"看到你的卦了。你自己是哪一年生的？左右滑就能換年份。",
     month:"幾月？",day:"幾號？",shi:"大概幾點出生？忘了就按「不確定」。",gender:"你是女生，還是男生？",name:"怎麼稱呼你？寫本名，連名字也幫你看。",phone:"留個手機，換手機時才找得回這次的結果。",
-    email:STATE.ffEmailQ||"要留哪個 Gmail？之後用它找回解讀，靈符快到期也會寄信提醒你。"};   /* 2026-10-21 信箱題登入：登入前後換句（ffEmailQ），Jeffery 定稿 */
+    email:STATE.ffEmailQ||"要留哪個 Gmail？之後用它找回解讀，卦符快到期也會寄信提醒你。"};   /* 2026-10-21 信箱題登入：登入前後換句（ffEmailQ），Jeffery 定稿 */
   if(STATE.retHour)QS.shi=(STATE.retInfo||{}).hour_state==="open"?"查到時辰了嗎？你那天是幾點出生的？":"你的時辰以前記成午時，可能是還沒選過。你那天是幾點出生的？選一次就好。";
   function ansOf(key){switch(key){case "year":return d.year+" 年";case "month":return d.month+" 月";case "day":return d.month+" 月 "+d.day+" 日";case "shi":return shiName(d.shi);case "gender":return d.gender?esc(d.gender)+"生":"";case "name":return esc((String(d.surname||"").trim()+String(d.given||"").trim())||"—");case "phone":return esc(d.phone);}return "";}
   var all=[];
@@ -1373,7 +1373,7 @@ function viewAsk(){
     '<p class="ff-qn">'+(one?'第 1 題，共 1 題':'第 '+(STATE.ask+1)+' 題，共 '+ASK.length+' 題')+'</p>'+   /* DS 第 6 輪：8 段細進度換一行字；回訪只補問手機時只有這一題 */
     '<div class="ff-chat'+(still?' still':'')+'">'+ffWho()+bubbles+'<div class="ff-ctl">'+ctl+ffAfLine(k)+'</div>'+
     '<div class="ff-next">'+(STATE.ask>0||one?'<button class="zf-btn secondary sm" onclick="ffPrev()">上一題</button>':'')+
-    '<button class="zf-btn primary sm" id="ffNext" '+(canNext?'':'disabled')+' onclick="ffNext()">'+(STATE.ask===ASK.length-1||one?'排命盤':'下一題')+'</button></div></div></main>';
+    '<button class="zf-btn primary sm" id="ffNext" '+(canNext?'':'disabled')+' onclick="ffNext()">'+(STATE.ask===ASK.length-1||one?'看我的卦':'下一題')+'</button></div></div></main>';
 }
 /* ── 2026-10-21 信箱題加 Google／LINE 登入（DS d677a9a4 login-email-step 第 2 輪＋SYNC-信箱題登入定稿；Astra 審 astra-plan-1021）──
    ・Google 在上、LINE 在下；IG／Threads／FB 等 App 內建瀏覽器整個登入區不顯示（跳 LINE 常回到另一個瀏覽器，答過的接不回來）
@@ -2136,7 +2136,7 @@ function paywall(paid){
             ?'完整解讀要本人才看得到：請從付款後收到的信裡的連結打開，或<a href="'+loginReturnUrl()+'" style="color:var(--rose-600)">用付款時的 Google 帳號登入</a>。 <button class="zf-btn ghost sm" onclick="STATE.fullPolls=0;loadFullContent(true)">再試一次</button>'
             :'<button class="zf-btn ghost sm" onclick="STATE.fullPolls=0;loadFullContent(true)">沒載入，再試一次</button>')
           :STATE.fullGenerating
-          ?ic("circle-notch")+'老師正在寫你的完整解讀，這頁會自己更新…'
+          ?ic("circle-notch")+'正在準備你的完整解讀，這頁會自己更新…'
           :ic("circle-notch")+'完整解讀載入中…')+'</div>')+
       '</div></div>';
   }
@@ -3095,8 +3095,8 @@ window.STATE=STATE;
 if(document.body.getAttribute("data-tarot")!=="1"&&!document.body.hasAttribute("data-demo"))boot();
 </script>
 {tarot && <script is:inline src="/assets/tarot/engine.js?v=1"></script>}
-{tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=12"></script>}
-{demo && <script is:inline src="/assets/demo/paid-demo.js?v=2"></script>}
+{tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=13"></script>}
+{demo && <script is:inline src="/assets/demo/paid-demo.js?v=3"></script>}
 <!-- 帶 utm 進站記點（2026-09-06 補）：占卜頁沒用 BaseLayout，之前從活動頁／社群帶 utm 進來的人 D1 一列都沒有，
      漏斗第四站是瞎的。與 BaseLayout 那段逐字相同：sendBeacon → api.winds.tw/hit → D1 link_hits。 -->
 <script is:inline>
