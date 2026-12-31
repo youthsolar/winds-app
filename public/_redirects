@@ -1,8 +1,6 @@
-/share/:uid    /share/    302
 # 2026-11-25 Jeffery：舊老師預約後台（SB 停付過渡版）收掉，轉到老師工作區（同會員中心入口，走網站登入）
 /teacher-booking    https://wp.winds.tw/winds-sso/start?to=%2Fteacher%2F&v=1125c    302
 /teacher-booking/    https://wp.winds.tw/winds-sso/start?to=%2Fteacher%2F&v=1125c    302
-/ziwei/share/:token    https://api.winds.tw/ziwei-share?token=:token    302
 /blog/reconciliation-ritual-spiritual-case    /blog/blog-344/    301
 /blog/reconciliation-ritual-spiritual-case/    /blog/blog-344/    301
 /blog/lifebook    /lp/yiziliang/    301
@@ -107,3 +105,7 @@
 /guide/spell/    /services/    301
 /guide/psychic    /services/    301
 /guide/psychic/    /services/    301
+
+# 帶參數（:uid、*）的規則一定放最後：Cloudflare 看到第一條之後，後面每一行都算「動態規則」，上限 100 條，超過就整站部署失敗（2026-12-31 遇到）
+/share/:uid    /share/    302
+/ziwei/share/:token    https://api.winds.tw/ziwei-share?token=:token    302
