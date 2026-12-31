@@ -368,7 +368,7 @@
     return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>你的牌</span></div>' +
       tsBox('tsHex') +
       '<p class="ff-p" style="margin-top:14px">牌已經抽好了。接下來，老師要合你的命盤，才能繼續往下看。</p>' +
-      '<div class="six"><div class="six-claim"><span><em>6 樣</em>資料，分 ' + ASK.length + ' 小題問</span><span class="plus">＋</span><span><em>一兩分鐘</em>就好</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>Gmail</span></div></div>' +
+      '<div class="six"><div class="six-claim"><span><em>6 樣</em>資料，分 ' + ASK.length + ' 小題問，</span><span><em>一兩分鐘</em>就好</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>Gmail</span></div></div>' +
       '<button class="zf-btn primary lg" style="width:100%" onclick="go(\'ask\')">好，讓老師認識我</button></main>';
   };
   /* 逐題問照舊，只改第一題開場那句的「卦」 */
