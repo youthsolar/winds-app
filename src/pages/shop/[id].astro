@@ -213,6 +213,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <div><b id="lpMineTx"></b><span>你填過的生辰和性別，不能在這裡更改。填錯了請<a class="zf-text-link" href="https://lin.ee/tQHsgWB">用 LINE 告訴我們</a>。</span></div>
                 </div>
                 <label class="zf-field wide" id="lpOther" data-bf hidden><span class="zf-field-label">使用人的姓名</span><input class="zf-input" name="oname" type="text" autocomplete="off" maxlength="20" /><span class="zf-field-hint" data-bf-err role="alert" hidden></span><span class="zf-field-hint">下面填使用人的生辰和性別。只用在這張訂單，不會改到你的會員資料。</span></label>
+                <p class="zf-field-hint wide lp-once" id="lpOnce" hidden>生辰和性別送出後會記住，之後不能自己更改，送出前再看一次。</p>
                 <BirthFields names={['byear', 'bmonth', 'bday', 'bhour']} unsure="不確定" sex="bsex" />
 
                 <label class="zf-field wide"><span class="zf-field-label">{note.label}</span><textarea class="zf-textarea" name="note" rows="3" maxlength="300" placeholder={note.ph} required={note.req} data-label={note.label}></textarea></label>
@@ -432,7 +433,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), name: f.last.value.trim() + f.first.value.trim(), phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
       }
       /* ── 生辰：本人一份、對方一份，切換時各放各的。登入的人填過的（lock）只顯示、不能改；缺時辰或性別才露出那一格 ── */
-      var who = 'self', kept = { self: null, other: null }, lock = null;
+      var who = 'self', kept = { self: null, other: null }, lock = null, signedIn = false;
       var SHI0 = 2;   // 時辰下拉：請選擇、不確定、子時…
       function bbox(n) { return form.querySelector('[name=' + n + ']').closest('[data-bf]'); }
       function bget() { var f = form.elements; return { y: f.byear.value, m: f.bmonth.value, d: f.bday.value, h: f.bhour.value, s: fields().bsex }; }
@@ -453,6 +454,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         document.getElementById('lpMine').hidden = !L;
         document.getElementById('lpOther').hidden = who !== 'other';
         bbox('byear').hidden = !!L; bbox('bhour').hidden = !!L && L.shi !== null; bbox('bsex').hidden = !!L && !!L.gender;
+        document.getElementById('lpOnce').hidden = who !== 'self' || !signedIn || !!(L && L.shi !== null && L.gender);   // 登入的人第一次填：先提醒
       }
       function setWho(w) {
         if (w !== who) { kept[who] = bget(); who = w; bset(kept[w]); [bbox('byear'), bbox('bhour'), bbox('bsex')].forEach(ZFBirth.clear); }
@@ -523,7 +525,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       var known = {}, filledFor = null, storeTouched = !!store;
       function prefill() {
         var h = window.ZFContact ? ZFContact.authHeaders() : null, id = h ? JSON.stringify(h) : 'guest', fe = form.elements;
-        document.getElementById('lpLogin').hidden = !!h;
+        document.getElementById('lpLogin').hidden = !!h; signedIn = !!h; drawWho();
         if (id === filledFor) return;   // 同一個登入只帶一次
         filledFor = id;
         if (!window.ZFContact || noFill) { if (h) info(h); return; }
@@ -621,7 +623,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         var shown = shownAmount();
         lockForm(true); btn.textContent = '建立訂單中…';
         function unlock() { lockForm(false); btn.innerHTML = '確認並付款<i class="ph ph-lock-key"></i>'; }
-        var payload = { product_id: D.id, variant: f.variant, name: f.name, birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: f.oname, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
+        var payload = { product_id: D.id, variant: f.variant, name: f.name, last_name: f.last, first_name: f.first, self: who === 'self', birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: f.oname, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
         try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源，跟預約同一套
         // 2026-10-21 Jeffery：商城付款前也要收 6 位數碼確認信箱（同預約；這個瀏覽器 30 天內驗過就跳過）
         var evRetried = false;
