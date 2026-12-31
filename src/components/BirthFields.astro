@@ -1,0 +1,38 @@
+---
+// 生日三欄＋出生時辰（＋性別），下拉式表單共用（紫微、老師排盤、法器結帳）。規格與前端檢查在 lib/birth-fields.ts。
+import { birthYears, SHI, sexButtons } from '../lib/birth-fields';
+interface Props {
+  /** 年、月、日、時辰的欄位名；id 也用同一個（idToo） */
+  names: [string, string, string, string];
+  idToo?: boolean;
+  /** 十二時辰送出的值（子時起）；不給就送「子時 23–01」這行字 */
+  hours?: (string | number)[];
+  /** 「不確定」送出的值 */
+  unsure?: string;
+  /** 性別欄位名；不給就不問 */
+  sex?: string;
+}
+const { names: [y, m, d, h], idToo = false, hours, unsure = 'x', sex } = Astro.props;
+const id = (n: string) => (idToo ? n : undefined);
+const run = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+---
+<div class="zf-field" data-bf role="group" aria-label="生日（國曆）">
+  <span class="zf-field-label">生日（國曆）</span>
+  <div class="zf-select-row bf-ymd">
+    <div class="zf-select-wrap"><select class="zf-select" id={id(y)} name={y} aria-label="出生年" data-bf-year><option value="" disabled selected>年</option>{birthYears().map((v) => <option value={v}>{v} 年</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
+    <div class="zf-select-wrap"><select class="zf-select" id={id(m)} name={m} aria-label="出生月"><option value="" disabled selected>月</option>{run(12).map((v) => <option value={v}>{v} 月</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
+    <div class="zf-select-wrap"><select class="zf-select" id={id(d)} name={d} aria-label="出生日"><option value="" disabled selected>日</option>{run(31).map((v) => <option value={v}>{v} 日</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
+  </div>
+  <span class="zf-field-hint" data-bf-err role="alert" hidden></span>
+</div>
+<label class="zf-field" data-bf><span class="zf-field-label">出生時辰</span>
+  <div class="zf-select-wrap"><select class="zf-select" id={id(h)} name={h}><option value="" disabled selected>請選擇</option><option value={unsure}>不確定</option>{SHI.map((t, i) => <option value={hours ? hours[i] : t}>{t}</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
+  <span class="zf-field-hint" data-bf-err role="alert" hidden></span>
+</label>
+{sex && (
+  <div class="zf-field" data-bf>
+    <span class="zf-field-label">性別</span>
+    <Fragment set:html={sexButtons(sex)} />
+    <span class="zf-field-hint" data-bf-err role="alert" hidden></span>
+  </div>
+)}
