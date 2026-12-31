@@ -1,0 +1,6 @@
+---
+// 選單「更多找風」：SiteNav、分靈體頁共用；起卦頁（FunnelDocument）是用字串組選單，直接拿 siteMoreHtml()
+import '../styles/site-more.css';
+import { siteMoreHtml } from '../lib/site-more';
+---
+<Fragment set:html={siteMoreHtml()} />

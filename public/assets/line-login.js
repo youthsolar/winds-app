@@ -71,6 +71,7 @@
       var bq = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), br = bq.get('resume') || '';
       return path + '/' + (/^[a-f0-9]{32}$/.test(br) ? '?resume=' + br : '');
     }
+    if (path === '/spirit' || path === '/today' || path === '/portrait') return path;   // 2027-01-01 分靈體、今日、靈魂畫像：原本不在名單，用 LINE 登入會跑到會員中心
     if (FUNNELS.indexOf(path) >= 0) {
       var q = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), o = new URLSearchParams();
       if (/^[0-9]{1,12}$/.test(q.get('log_id') || '')) o.set('log_id', q.get('log_id'));
