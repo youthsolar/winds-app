@@ -135,7 +135,7 @@ const jsonLd = prov ? [
                 <a class="zf-btn secondary lg" href="#items">看項目與價格</a>
               </div>
               <!-- 2026-10-01（廣告前全站掃描）：金額「NT$ 3,040」在手機上被折成「NT$ 3,⏎040」→ 金額整段包 nowrap＋不給斷行程式處理 -->
-              <p class="lp-meta">{remoteFull && hasOnline ? '線上付款' : '線上付訂金'}即保留時段 · 項目 <span data-nocjk style="white-space:nowrap">{ntd(minPrice)}</span> 起 · 共 {services.length} 個項目</p>
+              <p class="lp-meta">{remoteFull && hasOnline ? '線上付款' : '線上付訂金'}，時間就幫你留著 · 項目 <span data-nocjk style="white-space:nowrap">{ntd(minPrice)}</span> 起 · 共 {services.length} 個項目</p>
             </div>
             <figure class="lp-hero-photo">
               <img src={prov.photo} alt={prov.name} width="400" height="500" loading="eager" />
@@ -163,7 +163,7 @@ const jsonLd = prov ? [
           <div class="lp-head">
             <span class="lp-eyebrow">項目與價格</span>
             <h2 class="lp-h2">{featured.length === 1 ? '從這一項開始' : '先從這幾項開始'}</h2>   {/* 10/07 Jeffery 選項卡：只有 1 個項目的老師換字 */}
-            <p class="lp-lede-s">{featured.length === 1 ? '第一次找老師，可以直接選這一項。' : '第一次找老師，先看哪個項目符合你想問的事，再選時間。'}價格是全額{remoteFull && hasOnline ? (hasPhysical ? '。現場先付訂金、遠端一次付清' : '，線上一次付清') : '，線上先付訂金'}，就幫你留時段。</p>
+            <p class="lp-lede-s">{featured.length === 1 ? '第一次找老師，可以直接選這一項。' : '第一次找老師，先看哪個項目符合你想問的事，再選時間。'}這是全部的價格{remoteFull && hasOnline ? (hasPhysical ? '。現場先付訂金、遠端一次付清' : '，線上一次付清') : '，線上先付訂金'}，就幫你留時段。</p>
           </div>
           <div class={'lp-featured n' + featured.length}>
             {featured.map((s: any) => (
