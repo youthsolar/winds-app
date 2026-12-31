@@ -304,6 +304,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           else if (had) { $('tpLoginT').textContent = '請重新登入'; $('tpLoginP').textContent = '登入可能過期了，或這個帳號還沒設定成老師。重新登入還是進不來，請跟風易揚老師說。'; }
           return;
         }
+        var main = cat.providers.filter(function (p) { return p.current; });   // 選單只列現在有接預約的老師
+        if (main.length) cat.providers = main;
         cat.scopedAll = !cat.scoped;
         var ids = cat.providers.map(function (p) { return String(p.id); }), last = '';
         try { last = localStorage.getItem('winds_teacher_provider') || ''; } catch (e) {}
