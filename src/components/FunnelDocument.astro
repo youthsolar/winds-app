@@ -78,6 +78,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <script is:inline src="/assets/email-verify.js?v=6" defer></script>
   <script is:inline set:html={BIRTH_FIELDS_JS}></script>
   <script is:inline src="/assets/contact-memory.js?v=3"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
+  <script is:inline src="/assets/care-card.js?v=1" defer></script>   <!-- 2027-01-01 想不開的客人先關心：六站同一支 -->
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：價格以後端為準 -->
 
   <!-- 2026-10-13 塔羅頁恢復 GA4／Meta Pixel（10/12 試做期間關掉過） -->
@@ -1042,6 +1043,7 @@ function buildResult(d){
     talismanImg:d.talisman_image_url||"",talismanElements:d.talisman_elements||[],talismanCards:d.talisman_cards||[],jieqi:d.jieqi||null,shengKe:d.sheng_ke||"",
     hexCode:d.hexagram_code||"",hexCard:d.hex_card||null,
     tian:d.tian||null,tianPending:!!d.tian_pending,ask:d.ask||"",   /* 2026-10-06 天卦（命）：付款後才有 tian；付款前只有 tianPending */
+    careNote:d.care_note||"",comfort:d.comfort||"",   /* 2027-01-01：很難受的人先放一句關心和 1925；感情卦不好先安撫一句（後端給，六站和 LINE 同一份） */
     nextStep:d.next_step||null,   /* 2026-09-24：{focus,talisman_reason,needs_teacher,teacher_line}，舊紀錄 null */
     wuxing:wr?(function(){var ks=["木","火","土","金","水"],vs=ks.map(function(k){return +wr[k]||0}),mx=Math.max.apply(null,vs);return ks.map(function(k,i){return{k:k,v:mx>0?Math.round(vs[i]/mx*100):0}})})():[],
     fortuneLine:a.fortune_line||d.fortune_line||[],
@@ -1137,7 +1139,7 @@ function viewTopic(){
         '<textarea class="f-textarea" maxlength="300" rows="'+Math.max(4,Math.min(10,Math.ceil(STATE.text.length/22)+1))+'" oninput="STATE.text=this.value;this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" style="font-size:18px">'+esc(STATE.text)+'</textarea>'+
         '<p class="hint" style="margin-top:8px">'+ic("sparkle")+'心裡想著你相信的神明或天使，再開始。</p>'+
         '<p class="hint" style="margin-top:4px">'+ic("heart")+'一次問一件事，解讀會更清楚。</p>'+
-        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="go(\'cast\')">就問這個 '+ic("arrow-right")+'</button>'+ffFreeLine("l")+'</div></div>';
+        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="askFirst(this)">就問這個 '+ic("arrow-right")+'</button>'+ffFreeLine("l")+'</div></div>';
     }
     h+='</div>';
   }
@@ -1146,6 +1148,14 @@ function viewTopic(){
   // （每行 ~19 字）；後面的問題清單與補述框仍走 narrow——那是閱讀／填寫欄，內容 656 才對。
   return '<main class="shell'+(dir?' narrow':'')+'">'+h+'</main>';
 }
+/* 2027-01-01 老師「想不開的客人，全站先改」：寫到想死、想傷害自己，起卦前就先關心、給電話，不起卦。問不到後端就照常走，送出時還會再看一次 */
+function askFirst(b){
+  if(!window.ZFCare)return go("cast");
+  b.disabled=true;ZFCare.check(STATE.text).then(function(d){b.disabled=false;if(STATE.step!=="topic")return;if(d.care)ZFCare.show(d.care_card);else go("cast");});
+}
+/* 送出或讀結果時後端說要先關心：整頁換成關心和電話，沒有卦、沒有付款 */
+function showCare(d){STATE.submitting=false;STATE.result=null;if(!window.ZFCare||!d.care_card){alert(d.message||d.summary||"");return;}STATE.careCard=d.care_card;go("care");}
+function viewCare(){return '<main class="shell narrow ff"><div class="zf-card">'+ZFCare.html(STATE.careCard)+'</div></main>';}
 function pickDir(k){STATE.qtype="";STATE.dir=k;STATE.sub=null;STATE.q=null;STATE.text="";render()}
 function pickSub(k){STATE.qtype="";STATE.sub=k;STATE.q=null;STATE.text="";render()}
 function pickQ(el,qt){
@@ -1648,9 +1658,11 @@ function tianPair(R){
     '</div>'+
     (T.same?'<p style="font-family:var(--font-serif);font-weight:300;font-size:14.5px;line-height:1.8;color:var(--text-secondary);margin:14px 0 0"><b style="font-weight:500;color:var(--text-primary)">命與運落在同一卦：</b>這件事的方向很清楚。</p>':'');
 }
+/* 結果最前面那一句：關心優先，沒有才是安撫 */
+function careLine(R){var t=R.careNote||R.comfort;return !t?"":window.ZFCare?ZFCare.note(t):'<div class="zf-notice zf-care-note"><div class="zf-notice-body">'+esc(t)+'</div></div>';}
 function viewReportPaid(R,q){
   var F=STATE.full||{};
-  var h='<div class="summary"><span class="eyebrow"><span class="dot"></span>已拿到靈符解方</span>'+
+  var h=careLine(R)+'<div class="summary"><span class="eyebrow"><span class="dot"></span>已拿到靈符解方</span>'+
     '<h1 class="q">'+(LOVE?'你的完整感情解讀':HOME?'你的完整居家解讀':'你的完整命理報告')+'</h1>'+
     (q?'<p class="sum-ask" style="margin:24px 0 10px">'+(LOVE?'你這次問的是：「'+esc(q)+'」。':'你問的是「'+esc(q)+'」')+'</p>':'')+
     /* 2026-10-06 Jeffery：卦符卡免費、付費都放最上面（同 9/25 免費頁的位置）；下面靈符解方區只留五張符 */
@@ -1684,7 +1696,7 @@ function viewResult(){
   if(LOVE){var la0=loveAngle(STATE.data.loveWho,STATE.data.loveAngle);q=(lvSingle()?"我的桃花":"這段感情")+(la0?"・"+la0.l:"");}
   if(paid)return viewReportPaid(R,q);
   /* 第一眼那句大字（9/9 拍板：Jeffery 親寫，逐字照用；放這一頁不放首頁）。2026-09-26：好愛改用規格 06A／06B 那兩句 */
-  var h='<div class="summary"><span class="eyebrow"><span class="dot"></span>為你讀好了</span><h1 class="ff-main">'+
+  var h=careLine(R)+'<div class="summary"><span class="eyebrow"><span class="dot"></span>為你讀好了</span><h1 class="ff-main">'+
     (LOVE?(lvSingle()?'這一卦，看見的是你現在的桃花狀態':'這一卦，看見的是你們現在的關係'):HOME?homeHead('這一卦'):'先看看這一卦怎麼說')+'</h1>';
   /* 10/10 Jeffery：家裡的符結果頁開頭比照好愛（大標＋一段說明），草稿待 Jeffery 改 */
   if(HOME)h+='<p class="lede" style="margin:10px 0 4px">剛搬進去，人和房子都要磨合。先看看這一卦怎麼說。</p>';
@@ -1707,7 +1719,7 @@ function viewResult(){
   h+=teacherFirstBlock();
   if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("完整解讀與你的靈符",(LOVE?(lvSingle()?"看懂你現在的桃花，也看看現在還能為自己做些什麼。":"看懂這段感情，也看看現在還能為自己做些什麼。"):HOME?"接著看這次居家問題的完整解讀，整理值得留意的方向。":"看了這一卦的簡答，也看看接下來能為自己做些什麼。"),hexTalismans(paid)+'<div style="margin-top:20px">'+paywall(paid)+'</div>',true);
   else h+=block("完整解讀","",paywall(paid));
-  h+=recsSection();
+  if(!R.careNote)h+=recsSection();   /* 很難受的人不推商品 */
   h+=blogSection();
   h+=socialCta();
   /* 10/10 Jeffery 選項卡：好愛結尾「還有另一個人…」那段拿掉，好愛／家結尾一致 */
@@ -2325,8 +2337,8 @@ function render(){
   if(STATE.step==="gone"){showGone(STATE.goneKind);return;}
   // 完整報告模式：以 log_id 回訪、已渲染結果頁 → 套站台 Nav/Footer（取代 funnel 進度條）。
   /* 10/10 Jeffery 選項卡：結果頁一律套網站導覽列＋頁尾（原本只有回訪才套，剛算完是起卦進度列、沒頁尾） */
-  if(STATE.step==="result"){
-    root.innerHTML=siteHeader()+viewResult()+siteFooter();
+  if(STATE.step==="result"||STATE.step==="care"){
+    root.innerHTML=siteHeader()+(STATE.step==="care"?viewCare():viewResult())+siteFooter();
     cjkWrap(root);
     wireSiteChrome();
     renderScroll();
@@ -2334,7 +2346,7 @@ function render(){
     return;
   }
   var showHdr=STATE.step!=="landing"&&STATE.step!=="cooldown"&&STATE.step!=="interpreting";
-  var fn={landing:viewLanding,topic:viewTopic,cast:viewCast,hex:viewHex,ask:viewAsk,ret:viewRet,interpreting:viewInterp,result:viewResult,cooldown:viewCooldown,ffexpired:viewFfExpired,ffresume:viewFfResume}[STATE.step]||((HOME||LOVE)?viewLanding:viewTopic);
+  var fn={landing:viewLanding,topic:viewTopic,cast:viewCast,hex:viewHex,ask:viewAsk,ret:viewRet,interpreting:viewInterp,care:viewCare,result:viewResult,cooldown:viewCooldown,ffexpired:viewFfExpired,ffresume:viewFfResume}[STATE.step]||((HOME||LOVE)?viewLanding:viewTopic);
   root.innerHTML=(showHdr?header():"")+fn();
   cjkWrap(root);
   if((HOME||LOVE)&&STATE.step==="landing")wireSiteChrome();
@@ -2533,6 +2545,7 @@ function submitFree(){
   fetch(API.submit,{method:"POST",headers:_sh,body:JSON.stringify(payload)})
    .then(function(resp){
      if(!resp.ok){return resp.json().catch(function(){return{};}).then(function(d){
+       if(d.care){showCare(d);return null;}
        if(d.recast){STATE.submitting=false;STATE.cast=null;go("cast");setTimeout(function(){showFfErr(d.message||"回到水鏡重新按一次。");},60);return null;}
        if(resp.status===429||d.blocked){STATE.cooldown={message:d.message,available_at:d.available_at,last_log_id:d.last_log_id||null};STATE.submitting=false;go("cooldown");return null;}
        if(d.error==="email_verify_required"){STATE.submitting=false;go(STATE.ret?"ret":"ask");
@@ -2558,6 +2571,7 @@ function submitFree(){
    })
    .then(function(data){
      if(!data)return;
+     if(data.care){showCare(data);return;}
      if(data.blocked){STATE.cooldown={message:data.message,available_at:data.available_at,last_log_id:data.last_log_id||null};STATE.submitting=false;go("cooldown");return;}
      STATE.evAsked=false;
      if(data.success!==false&&STATE.ffDraftId){ffDraftDrop(STATE.ffDraftId);STATE.ffDraftId="";}   /* 2026-10-21：這一頁接回的那份進度，送出成功就刪（有生日手機，不留） */
@@ -2691,6 +2705,7 @@ function startPayConfirm(){
   },3000);
 }
 function finishResult(d,logId){
+  if(d.care&&!d.purchased){STATE.logId=d.log_id||logId||"";showCare(d);return;}
   STATE.submitting=false;
   STATE.logId=d.log_id||d.reading_id||logId||"";
   markUrl(STATE.logId);   /* 2026-10-01：保底（沒有 k 的回應、只回 reading_id 時），見 markUrl 註解 */
@@ -2777,6 +2792,7 @@ function createOrder(shown,gsSnap){
     body:JSON.stringify({gift_aware:true,gift_shown:_gs?true:undefined,use_gift:_gs&&_gs.t==="acct"?true:undefined,partner_pk:(function(){try{return localStorage.getItem("winds_partner_pk")||undefined;}catch(e){return undefined;}})(),google_sub:STATE.userId||undefined,divination_log_id:Number(STATE.logId)||0,talisman_name:STATE.talismanName,press_token:_pressToken,k:STATE.k||undefined,ev_token:_ev||undefined,surface:"web"})})
    .then(function(r){return r.json();}).then(function(d){
      STATE.ordering=false;
+     if(d&&d.care){ffOrderEnd(btn,_gs);if(window.ZFCare)ZFCare.show(d.care_card);else alert(d.message);return;}   /* 題目寫到想不開：不收錢，先關心 */
      if(d&&d.error==="email_verify_required"){
        ffOrderEnd(btn,_gs);
        STATE.evToken="";
