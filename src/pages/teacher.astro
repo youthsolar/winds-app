@@ -47,7 +47,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .tp-h1{margin:0 0 24px;font-family:var(--font-serif);font-size:33px;font-weight:500;line-height:1.2;color:var(--ink-900);}
     .tp-h2{margin:0;font-family:var(--font-serif);font-size:20px;font-weight:500;line-height:1.4;color:var(--ink-900);}
     .tp-h3{margin:0;font-family:var(--font-serif);font-size:17px;font-weight:500;line-height:1.5;color:var(--ink-900);}
-    .tp-p{margin:6px 0 0;font-family:var(--font-sans);font-size:14.5px;line-height:1.7;color:var(--text-secondary);}
+    .tp-p{margin:6px 0 0;font-family:var(--font-sans);font-size:14.5px;line-height:1.7;color:var(--text-secondary);text-wrap:pretty;}
     .tp-card{background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:22px 24px;box-sizing:border-box;}
     .tp-state{display:flex;flex-direction:column;align-items:center;gap:16px;padding:72px 0;font-family:var(--font-serif);color:var(--text-secondary);}
     .tp-state p{margin:0;}
@@ -64,28 +64,30 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .tp-day{margin:14px 0 0;font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--accent-press);}
     .tp-day:first-child{margin-top:0;}
     .tp-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;}
+    .tp-row > div{min-width:0;}
+    .tp-row > .zf-badge{flex:none;white-space:nowrap;}
     .tp-time{font-family:var(--font-serif);font-size:20px;font-weight:500;line-height:1.4;color:var(--ink-900);}
     .tp-name{font-family:var(--font-serif);font-size:17px;color:var(--ink-900);margin-top:2px;overflow-wrap:anywhere;}
     .tp-meta{margin:8px 0 0;font-family:var(--font-sans);font-size:14px;line-height:1.75;color:var(--text-secondary);overflow-wrap:anywhere;}
     .tp-meta a{color:var(--accent-press);}
     .tp-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
-    .tp-acts .zf-btn{min-height:44px;}
+    .tp .tp-acts .zf-btn{min-height:44px;}
     .tp-panel{margin-top:16px;padding-top:16px;border-top:1px solid var(--border-soft);}
     .tp-panel .zf-notice{margin-top:14px;}
     .tp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
     .tp .zf-input,.tp .zf-select{min-height:48px;min-width:0;}
     .tp .zf-input[type=date]{-webkit-appearance:none;appearance:none;}
     .tp-locs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
-    .tp-locs .zf-chip{height:44px;font-size:15px;padding:0 16px;}
+    .tp .tp-locs .zf-chip{height:44px;font-size:15px;padding:0 16px;}
     .tp-seg{padding:14px 0;border-top:1px solid var(--border-soft);}
     .tp-seg:first-child{border-top:0;padding-top:0;}
-    .tp-seg .tp-del{margin-top:8px;min-height:44px;padding-inline:0;}
+    .tp .tp-seg .tp-del{margin-top:8px;min-height:44px;padding-inline:0;}
     .tp-weekrow{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--border-soft);}
     .tp-weekrow:first-child{border-top:0;padding-top:0;}
     .tp-weekrow:last-child{padding-bottom:0;}
     .tp-weekrow > b{flex:none;width:3.2em;font-family:var(--font-serif);font-size:16px;font-weight:500;line-height:1.7;color:var(--ink-900);}
     .tp-weekrow > div{flex:1;min-width:0;}
-    .tp-weekrow > .zf-btn{flex:none;min-height:44px;margin-top:-8px;padding-right:0;}
+    .tp .tp-weekrow > .zf-btn{flex:none;min-height:44px;margin-top:-8px;padding-right:0;}
     .tp-shift{font-family:var(--font-sans);font-size:15px;line-height:1.8;color:var(--ink-700);}
     .tp-shift small{display:block;font-size:13px;line-height:1.6;color:var(--text-muted);}
     .tp-shift + .tp-shift{margin-top:6px;}
@@ -99,8 +101,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       .tp-h1{font-size:27px;margin-bottom:20px;}
       .tp-card{padding:18px;}
       .tp .zf-input[type=date]{padding-inline:12px 8px;}
-      .tp-acts .zf-btn{flex:1 1 calc(50% - 5px);}
-      .tp-acts .zf-btn.wide,.tp-foot .zf-btn,.tp-form > .zf-btn{flex:1 1 100%;width:100%;}
+      .tp .tp-acts .zf-btn{flex:1 1 calc(50% - 5px);}
+      .tp .tp-acts .zf-btn.wide,.tp .tp-foot .zf-btn,.tp .tp-form > .zf-btn{flex:1 1 100%;width:100%;}
     }
   </style>
 
