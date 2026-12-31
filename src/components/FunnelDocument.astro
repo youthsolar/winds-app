@@ -16,6 +16,7 @@ import '../styles/phosphor-fill.css';
 import '../styles/global.css';
 import '../styles/cast-landing.css';   /* 水鏡＋起卦區塊，與首頁共用 */
 import ConciergeWidget from './ConciergeWidget.astro';
+import { BIRTH_FIELDS_JS } from '../lib/birth-fields';   /* 生日、時辰、性別全站共用規格（ZFBirth） */
 import { siteFooterHtml } from '../lib/site-footer';   /* 2026-12-20 全站共用頁尾：內容只在 public/site-footer.json */
 /* tarot：2026-10-12 /love-tarot、/home-tarot 試做（水鏡換成五行通靈塔羅抽牌）；不帶就跟原本一模一樣。塔羅的流程全在 public/assets/tarot/tarot-funnel.js */
 /* demo：2026-10-23 付費版範例頁（/demo/gua、/demo/tarot）：不跑 boot、不打後端，由 public/assets/demo/paid-demo.js 用固定範例資料畫付費後結果頁；不帶就跟原本一模一樣 */
@@ -73,7 +74,8 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：結果頁也認網站 LINE 登入（boot 要用，不能 defer） -->
   <script src="/assets/nav-auth.js?v=18" defer></script>
   <script is:inline src="/assets/email-verify.js?v=6" defer></script>
-  <script is:inline src="/assets/contact-memory.js?v=1"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
+  <script is:inline set:html={BIRTH_FIELDS_JS}></script>
+  <script is:inline src="/assets/contact-memory.js?v=2"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：價格以後端為準 -->
 
   <!-- 2026-10-13 塔羅頁恢復 GA4／Meta Pixel（10/12 試做期間關掉過） -->
@@ -111,7 +113,8 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     #root{min-height:100vh}
     .shell{max-width:var(--container);margin:0 auto;padding:48px 32px 88px}
     .shell.narrow{max-width:680px}
-    @media(max-width:760px){.shell{padding:28px 18px 56px}}
+    .shell.narrow.ff{max-width:720px}   /* 逐題問：內容 656，同五個子站 */
+    @media(max-width:760px){.shell{padding:28px 20px 56px}}
 
     /* eyebrow（中文 → 不大寫、窄字距 0.02em，依新設計）*/
     .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--accent-press)}
@@ -610,9 +613,6 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .ff-arc .dot.on text{fill:var(--ink-900);font-weight:600}
     .ff-shilabel{font-family:var(--font-serif);font-size:15px;text-align:center;color:var(--text-primary);margin-top:2px}
     .ff-shilabel small{color:var(--text-muted);font-size:12px;margin-left:6px}
-    .ff-seals{display:flex;gap:10px;justify-content:center}
-    .ff-seals button{width:64px;height:64px;border-radius:14px;border:1.5px solid var(--border-strong);background:var(--surface-card);color:var(--text-secondary);font-family:var(--font-serif);font-size:20px;cursor:pointer;transition:all .15s}
-    .ff-seals button.on{background:var(--rose-600);color:var(--text-on-accent);border-color:transparent;transform:rotate(-3deg)}
     /* 家的情形四選一（home 模式，看到卦那一頁）：DS chip 膠囊，兩行置中 */
     .paywall .veil .ns-line{font-family:var(--font-serif);font-weight:300;font-size:16px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px;text-align:left}
     .paywall .veil .ns-line b{font-weight:500;color:var(--ink-900)}
@@ -634,7 +634,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 
     .hg-foot{margin-top:56px;padding-top:22px;border-top:1px solid var(--border-soft);text-align:center}
     .hg-foot p{font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 12px}
-    .ff-inp{width:100%;box-sizing:border-box;padding:12px 16px;font-family:var(--font-serif);font-size:16px;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-xs);outline:none;transition:border-color .15s,box-shadow .15s}
+    .ff-inp{width:100%;box-sizing:border-box;padding:12px 16px;line-height:1.4;font-family:var(--font-serif);font-size:16px;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-xs);outline:none;transition:border-color .15s,box-shadow .15s}
     .ff-inp:focus{border-color:var(--rose-300);box-shadow:0 0 0 4px var(--focus-ring,var(--accent-quiet))}
     .ff-inp.bad{border-color:var(--critical)}
     .ff-name{display:grid;grid-template-columns:1fr 2fr;gap:8px} /* 2026-10-09 Jeffery：姓、名分兩格（CRM 不再猜拆） */
@@ -1003,7 +1003,7 @@ var READING_LINES=["老師正在看你的卦……","再看你的命盤和節氣
 
 /* ===== state ===== */
 var STATE={step:"topic",paid:false,dir:null,sub:null,q:null,text:"",gender:"",service:"",
- cast:null,ask:0,data:{year:1990,month:null,day:null,shi:6,gender:"",surname:"",given:"",phone:"",email:"",home:"",loveWho:"",loveAngle:""},ret:false,retInfo:null,retLog:"",retToken:"",k:"",ref:"",shareUrl:"",
+ cast:null,ask:0,data:{year:1990,month:null,day:null,shi:null,gender:"",surname:"",given:"",phone:"",email:"",home:"",loveWho:"",loveAngle:""},ret:false,retInfo:null,retLog:"",retToken:"",k:"",ref:"",shareUrl:"",
  lineUserId:"",logId:"",talismanName:"量能靈符",
  submitting:false,ordering:false,soulConfirmed:false,reportMode:false,
  prefill:null,cooldown:null,result:null,error:""};
@@ -1182,7 +1182,7 @@ function ffMirror(mode,o){
      起卦／轉輪鏡兩種可操作的鏡子補 tabindex，轉輪鏡補 aria-valuenow／min／max（上下限同 setY）。鍵盤事件在 ffCastWire／ffDialWire。 */
   var kb=mode==="cast"||mode==="dial";
   return '<div class="ff-mirrorwrap">'+
-    '<div class="ff-mirror'+(mode==="dial"?' dial':mode==="cast"?' cast':'')+'" id="ffMirror" style="width:'+size+'px;height:'+size+'px" role="'+(mode==="dial"?'slider':'button')+'"'+(kb?' tabindex="0"':'')+(mode==="dial"?' aria-valuenow="'+o.year+'" aria-valuemin="1940" aria-valuemax="'+new Date().getFullYear()+'"':'')+' aria-label="'+(mode==="dial"?'轉輪鏡選年份':esc(o.hint||'按住鏡面'))+'">'+
+    '<div class="ff-mirror'+(mode==="dial"?' dial':mode==="cast"?' cast':'')+'" id="ffMirror" style="width:'+size+'px;height:'+size+'px" role="'+(mode==="dial"?'slider':'button')+'"'+(kb?' tabindex="0"':'')+(mode==="dial"?' aria-valuenow="'+o.year+'" aria-valuemin="'+ZFBirth.MIN+'" aria-valuemax="'+ZFBirth.maxYear()+'"':'')+' aria-label="'+(mode==="dial"?'轉輪鏡選年份':esc(o.hint||'按住鏡面'))+'">'+
     ffStars(inner)+'<span class="ff-sheen"></span><div class="ff-rips" id="ffRips"></div>'+body+'</div>'+
     (mode!=="dial"?'<div class="ff-hexname'+((o.rising||0)>=6&&o.name?' on':'')+'" id="ffHexName">'+esc(o.name||'')+'</div>':'')+
     '</div>';
@@ -1345,7 +1345,9 @@ function viewHex(){
    每則老師泡泡左邊帶頭像、底部對齊；使用者泡泡靠右、右邊留頭像寬的空位 */
 function ffWho(){return '<div class="ff-who">風易揚老師</div>';}
 function ffBub(t,me){return '<div class="ff-row'+(me?' me':'')+'">'+(me?'':'<span class="ff-bav" aria-hidden="true">風</span>')+'<div class="ff-bub'+(me?' me':'')+'">'+t+'</div>'+(me?'<span class="ff-bsp"></span>':'')+'</div>';}
-function shiName(i){return SHI[i][0]+"時";}
+function shiName(i){return i>=0?SHI[i][0]+"時":"時辰不確定";}
+/* 後端的生辰：有時分＝那個時辰；只有日期＝時辰不確定（排盤時才用午時） */
+function dobShi(hm){var h=parseInt(String(hm||"").split(":")[0],10);return isNaN(h)?-1:Math.floor(((h+1)%24)/2);}
 function viewAsk(){
   var k=ASK[STATE.ask],d=STATE.data;
   var still=!!STATE.ffStill;STATE.ffStill=false;
@@ -1355,9 +1357,9 @@ function viewAsk(){
     else if(window.WindsLine&&WindsLine.session())STATE.ffEmailQ="提醒信要寄到哪個信箱呢？";}
   /* 問句照 ASK 順序長出來；home 模式多了第一題「家的情形」，年份那題的開場跟著改口 */
   var QS={year:"這一卦我看到了。接著要搭配你的命盤來解讀。你是哪一年出生的？",
-    month:"幾月？",day:"幾號？",shi:"那天幾點出生的？不確定的話，先用午時來看。",gender:"排命盤需要知道你的性別。",name:"留一下你的本名，等等會搭配姓名學一起看。",phone:"留個手機，之後找回帳號才能確認是你。",
+    month:"幾月？",day:"幾號？",shi:"那天幾點出生的？不確定的話，先用午時來看。",gender:"你是女生，還是男生？",name:"留一下你的本名，等等會搭配姓名學一起看。",phone:"留個手機，之後找回帳號才能確認是你。",
     email:STATE.ffEmailQ||"你想用哪個 Gmail 信箱取回解讀，並接收靈符的使用提醒？"};   /* 2026-10-21 信箱題登入：登入前後換句（ffEmailQ），Jeffery 定稿 */
-  function ansOf(key){switch(key){case "year":return d.year+" 年";case "month":return d.month+" 月";case "day":return d.month+" 月 "+d.day+" 日";case "shi":return shiName(d.shi);case "gender":return esc(d.gender);case "name":return esc((String(d.surname||"").trim()+String(d.given||"").trim())||"—");case "phone":return esc(d.phone);}return "";}
+  function ansOf(key){switch(key){case "year":return d.year+" 年";case "month":return d.month+" 月";case "day":return d.month+" 月 "+d.day+" 日";case "shi":return shiName(d.shi);case "gender":return d.gender?esc(d.gender)+"生":"";case "name":return esc((String(d.surname||"").trim()+String(d.given||"").trim())||"—");case "phone":return esc(d.phone);}return "";}
   var all=[];
   for(var qi=0;qi<=STATE.ask;qi++){if(qi>0)all.push(ffBub(ansOf(ASK[qi-1]),1));all.push(ffBub(QS[ASK[qi]]));}
   var bubbles=STATE.retPhone?ffBub(QS.phone):all.slice(-3).join("");
@@ -1369,15 +1371,16 @@ function viewAsk(){
     var pts='';for(var i=0;i<12;i++){var day=i>=3&&i<=9,x2,y2;if(day){var ang=Math.PI-((i-3)/6)*Math.PI;x2=170-118*Math.cos(ang);y2=112-118*Math.sin(ang);}else{var kk=[10,11,0,1,2].indexOf(i);x2=170-104+kk*52;y2=138;}var on=d.shi===i;
       pts+='<g class="dot'+(on?' on':'')+'" onclick="ffSet(\'shi\','+i+')">'+(on?'<circle cx="'+x2+'" cy="'+y2+'" r="18" class="halo"/>':'')+'<circle cx="'+x2+'" cy="'+y2+'" r="'+(on?12:9)+'"/><text x="'+x2+'" y="'+(y2+3.5)+'">'+SHI[i][0]+'</text></g>';}
     ctl='<div class="ff-arc"><svg viewBox="0 -28 340 192"><line class="horizon" x1="10" y1="112" x2="330" y2="112"/><path class="path" d="M 52 112 A 118 118 0 0 1 288 112"/>'+pts+'</svg></div>'+
-      '<div class="ff-shilabel">'+shiName(d.shi)+'<small>'+SHI[d.shi][1]+'</small></div>';
+      '<div class="ff-shilabel">'+(d.shi===null?'選一個時辰<small>不知道就按「不確定」</small>':d.shi>=0?shiName(d.shi)+'<small>'+SHI[d.shi][1]+'</small>':'不確定<small>先用午時來看</small>')+'</div>'+
+      '<button type="button" class="bf-unsure'+(d.shi===-1?' on':'')+'" aria-pressed="'+(d.shi===-1)+'" onclick="ffSet(\'shi\',-1)">不確定</button>';
   }
-  if(k==="gender")ctl='<div class="ff-seals">'+["女","男"].map(function(g){return '<button type="button" class="'+(d.gender===g?'on':'')+'" onclick="ffSet(\'gender\',\''+g+'\')">'+g+'</button>'}).join("")+'</div>';
+  if(k==="gender")ctl=ZFBirth.sex("ffSex",d.gender,"ffPickSex(this.value)");
   if(k==="name")ctl='<div class="ff-name"><input class="ff-inp" id="ffSur" type="text" value="'+esc(d.surname)+'" placeholder="姓" aria-label="姓" autocomplete="family-name" oninput="STATE.data.surname=this.value;ffTouch(\'surname\')"><input class="ff-inp" id="ffGiven" type="text" value="'+esc(d.given)+'" placeholder="名" aria-label="名" autocomplete="given-name" oninput="STATE.data.given=this.value;ffTouch(\'given\')"></div>';
   if(k==="phone"){var pb=ffPhoneBad(d.phone);ctl='<input class="ff-inp'+(pb?' bad':'')+'" id="ffPhone" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(d.phone)+'" placeholder="0912345678" aria-label="手機" oninput="STATE.data.phone=this.value.trim();ffTouch(\'phone\');ffNextState()">'+
     '<div class="ff-hint" id="ffPhoneHint">'+(pb?'台灣手機請填 09 開頭 10 碼，國外號碼請加 + 國碼':'')+'</div>';}
   if(k==="email"){var bad=!!d.email&&!validGmail(d.email);ctl='<input class="ff-inp'+(bad?' bad':'')+'" id="ffEmail" type="email" inputmode="email" autocomplete="email" value="'+esc(d.email)+'" placeholder="信箱" oninput="STATE.data.email=this.value.trim();ffTouch(\'email\');ffNextState()">'+
     '<div class="ff-hint" id="ffEmailHint">'+ffEmailBadText(d.email)+'</div>'+'<p class="ff-login-note">目前只收 Gmail 信箱</p>'+(STATE.retPhone?'':ffLoginBlock());}
-  var canNext=!((k==="month"&&!d.month)||(k==="day"&&!d.day)||(k==="gender"&&!d.gender)||(k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));
+  var canNext=!((k==="month"&&!d.month)||(k==="day"&&!d.day)||(k==="shi"&&d.shi===null)||(k==="gender"&&!d.gender)||(k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));
   return '<main class="shell narrow ff">'+
     '<p class="ff-qn">'+(STATE.retPhone?'第 1 題，共 1 題':'第 '+(STATE.ask+1)+' 題，共 '+ASK.length+' 題')+'</p>'+   /* DS 第 6 輪：8 段細進度換一行字；回訪只補問手機時只有這一題 */
     '<div class="ff-chat'+(still?' still':'')+'">'+ffWho()+bubbles+'<div class="ff-ctl">'+ctl+ffAfLine(k)+'</div>'+
@@ -1477,6 +1480,7 @@ function ffGisMount(t){
 function ffDaysIn(y,m){return new Date(y||1990,m||1,0).getDate();}
 /* 10/10 Jeffery：選月份／日期／時辰會整頁重畫，泡泡的進場動畫跟著重播（看起來跳一下）→ 同一題裡的重畫不播 */
 function ffSet(key,val){STATE.data[key]=val;ffTouch(key);STATE.ffStill=true;var d=STATE.data;if((key==="month"||key==="year")&&d.day&&d.day>ffDaysIn(d.year,d.month))d.day=null;render();}
+function ffPickSex(g){STATE.data.gender=g;ffTouch("gender");var b=document.getElementById("ffNext");if(b)b.disabled=false;}   /* 不重畫：重畫會讓鍵盤焦點跑掉 */
 function ffNextState(){var b=document.getElementById("ffNext");if(!b)return;var d=STATE.data,k=ASK[STATE.ask];var ok=!((k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));b.disabled=!ok;ffPhoneHint();var h=document.getElementById("ffEmailHint"),inp=document.getElementById("ffEmail");if(h){var bad=!!d.email&&!validGmail(d.email);h.textContent=ffEmailBadText(d.email);if(inp)inp.classList.toggle("bad",bad);}}
 /* 10/22 第 3 批（三 11）：好愛／家裡的符把「格式不對」跟「不是 Gmail」分開說；一般模式照舊一句 */
 function ffEmailBadText(e){if(!e||validGmail(e))return '';return (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))?'信箱格式好像不對，再看一下。':'目前只收 Gmail 信箱，再看一下拼法';}
@@ -1493,7 +1497,7 @@ function ffNext(){
 function ffDialWire(){
   var m=document.getElementById("ffMirror");if(!m||!m.classList.contains("dial"))return;
   var sx=null,acc=0,moved=0;
-  function setY(y){y=Math.max(1940,Math.min(new Date().getFullYear(),y));if(y===STATE.data.year)return;STATE.data.year=y;ffTouch("year");if(STATE.data.day&&STATE.data.day>ffDaysIn(y,STATE.data.month))STATE.data.day=null;var t=m.querySelector(".ff-ticks");if(t)t.outerHTML=ffDialTicks(m.clientWidth-20,y);var e=document.getElementById("ffDialY");if(e)e.textContent=y;var mm=document.getElementById("ffDialM");if(mm)mm.textContent="民國 "+(y-1911);m.setAttribute("aria-valuenow",y);}
+  function setY(y){y=Math.max(ZFBirth.MIN,Math.min(ZFBirth.maxYear(),y));if(y===STATE.data.year)return;STATE.data.year=y;ffTouch("year");if(STATE.data.day&&STATE.data.day>ffDaysIn(y,STATE.data.month))STATE.data.day=null;var t=m.querySelector(".ff-ticks");if(t)t.outerHTML=ffDialTicks(m.clientWidth-20,y);var e=document.getElementById("ffDialY");if(e)e.textContent=y;var mm=document.getElementById("ffDialM");if(mm)mm.textContent="民國 "+(y-1911);m.setAttribute("aria-valuenow",y);}
   m.addEventListener("pointerdown",function(e){sx=e.clientX;acc=0;moved=0;try{m.setPointerCapture(e.pointerId);}catch(x){}});
   m.addEventListener("pointermove",function(e){if(sx===null)return;var dx=e.clientX-sx;sx=e.clientX;acc+=dx;moved+=Math.abs(dx);var step=Math.trunc(acc/9);if(step){acc-=step*9;setY(STATE.data.year+step);}});
   m.addEventListener("pointerup",function(e){if(sx===null)return;if(moved<4){var r=m.getBoundingClientRect();setY(STATE.data.year+((e.clientX-r.left)<r.width/2?-1:1));}sx=null;});
@@ -1504,8 +1508,9 @@ function ffDialWire(){
 
 /* ── 4b 回訪一行 ── */
 function viewRet(){
-  var r=STATE.retInfo||{};var dob=String(r.date_of_birth||"").split(" ");var ymd=(dob[0]||"").split("-");var hh=parseInt((dob[1]||"12:00").split(":")[0],10);var shi=isNaN(hh)?6:Math.floor(((hh+1)%24)/2);
-  var line=[(r.last_name||"")+(r.first_name||""),ymd.length===3?(+ymd[0])+"/"+(+ymd[1])+"/"+(+ymd[2]):"",shiName(shi),r.gender||""].filter(Boolean).join("・"),em=r.email?ffMaskOne(r.email):(r.email_masked||""),mm=STATE.afReady?ffRetMismatch():"";if(mm)STATE.retPair=ffMaskPair(r.email,mm);   /* 信箱另外包一段：不在 @ 中間斷行，換成新信箱時標色（DS v1 ③） */
+  var r=STATE.retInfo||{};var dob=String(r.date_of_birth||"").split(" ");var ymd=(dob[0]||"").split("-");var shi=dobShi(dob[1]);
+  /* 已登記的生日一律遮年份，同五個子站（老師 2026-12-31 六站統一） */
+  var line=[(r.last_name||"")+(r.first_name||""),ymd.length===3?"○○年 "+(+ymd[1])+" 月 "+(+ymd[2])+" 日":"",shiName(shi),r.gender?r.gender+"生":""].filter(Boolean).join("・"),em=r.email?ffMaskOne(r.email):(r.email_masked||""),mm=STATE.afReady?ffRetMismatch():"";if(mm)STATE.retPair=ffMaskPair(r.email,mm);   /* 信箱另外包一段：不在 @ 中間斷行，換成新信箱時標色（DS v1 ③） */
   return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>老師開口</span></div>'+
     '<div class="ff-chat">'+ffWho()+ffBub("接著要看你的命盤，這次用上次填的出生資料嗎？")+
     '<div class="ff-chip"><span>'+esc(line)+(ffRetChipEm(em,mm)?(line?'・':'')+'<span style="white-space:nowrap">'+ffRetChipEm(em,mm)+'</span>':'')+'</span><a href="#" onclick="ffEditRet();return false;">改</a></div>'+
@@ -1514,8 +1519,8 @@ function viewRet(){
     (mm?ffRetAsk(STATE.retPair)
     :'<div class="ff-next"><button class="zf-btn primary sm" onclick="submitFree()"'+(STATE.afReady?'':' disabled')+'>就用這個</button></div>')+'</div></main>';   /* 最近的信箱還在比對（最多 4 秒）先不能按 */
 }
-function ffEditRet(){var r=STATE.retInfo||{};var dob=String(r.date_of_birth||"").split(" ");var ymd=(dob[0]||"").split("-");var hh=parseInt((dob[1]||"12:00").split(":")[0],10);
-  STATE.data={year:+ymd[0]||1990,month:+ymd[1]||null,day:+ymd[2]||null,shi:isNaN(hh)?6:Math.floor(((hh+1)%24)/2),gender:r.gender||"",surname:r.last_name||"",given:r.first_name||"",phone:r.phone||"",email:r.email||"",home:STATE.data.home||"",loveWho:STATE.data.loveWho||"",loveAngle:STATE.data.loveAngle||""}; /* 2026-09-26 Codex 抓到：原本只留 home，好愛兩題被清掉 → 送出時被踢回重選 */
+function ffEditRet(){var r=STATE.retInfo||{};var dob=String(r.date_of_birth||"").split(" ");var ymd=(dob[0]||"").split("-");
+  STATE.data={year:+ymd[0]||1990,month:+ymd[1]||null,day:+ymd[2]||null,shi:dobShi(dob[1]),gender:r.gender||"",surname:r.last_name||"",given:r.first_name||"",phone:r.phone||"",email:r.email||"",home:STATE.data.home||"",loveWho:STATE.data.loveWho||"",loveAngle:STATE.data.loveAngle||""}; /* 2026-09-26 Codex 抓到：原本只留 home，好愛兩題被清掉 → 送出時被踢回重選 */
   STATE.ret=false;STATE.retPhone=false;STATE.ask=0;go("ask");}
 
 /* ===== Step 3 interpreting ===== */
@@ -1623,7 +1628,7 @@ function qianBlockFull(R){
   return block("解籤","",qk+'</div>');
 }
 /* 2026-10-06 天卦制（Jeffery 定）：付款後揭曉命卦（依生辰＋起卦那一刻），運卦＝水鏡那一卦；完整解讀以命卦為主、運卦為輔。
-   同卦時特別點出（選項卡拍板）；沒填時辰的人前端預設中午＝午時起卦，這裡註明用的是哪個時辰（選項卡拍板）。文案待 Jeffery 改定。 */
+   同卦時特別點出（選項卡拍板）；時辰不確定的人用午時起卦（資料存「不確定」），這裡註明用的是哪個時辰（選項卡拍板）。文案待 Jeffery 改定。 */
 function tianPair(R){
   var T=R.tian;if(!T)return '';
   function one(label,name,up,lo,note){
@@ -2473,13 +2478,13 @@ function submitFree(){
     payload={date_of_birth:r.date_of_birth||"",last_name:r.last_name||"",first_name:r.first_name||"",gender:r.gender||"",email:r.email||""};
     if((needPhone||STATE.retPhone)&&phoneE164(d.phone))payload.phone=phoneE164(d.phone);   /* 補問過手機就一定送（改用新信箱後，後端可能另外要手機；Astra v2 #3） */
     STATE.userName={surname:r.last_name||"",given:r.first_name||""};
-    if(window.ZFContact){var _rd=String(r.date_of_birth||"").split(" "),_rh=parseInt((_rd[1]||"").split(":")[0],10);   /* 2026-10-18 回訪一行按「就用這個」也記下來（畫面上確認過的才記；手機只有這次補問才記，沒顯示的舊手機不刷新時間） */
-      ZFContact.save({last:r.last_name,first:r.first_name,phone:(needPhone||STATE.retPhone)?d.phone:"",email:r.email,birth:_rd[0],shi:isNaN(_rh)?-1:Math.floor(((_rh+1)%24)/2)});}
+    if(window.ZFContact){var _rd=String(r.date_of_birth||"").split(" ");   /* 2026-10-18 回訪一行按「就用這個」也記下來（畫面上確認過的才記；手機只有這次補問才記，沒顯示的舊手機不刷新時間） */
+      ZFContact.save({last:r.last_name,first:r.first_name,phone:(needPhone||STATE.retPhone)?d.phone:"",email:r.email,birth:_rd[0],shi:dobShi(_rd[1])});}
   }else{
     if(HOME&&!d.home){showFfErr("先選一種居家情況，再按水鏡起卦。");go("hex");return;}
     if(LOVE&&!lvReady()){showFfErr("先回到上一步，把兩個選項選完。");go("landing");return;}
-    if(!d.month||!d.day||!d.gender||!phoneE164(d.phone)||!validGmail(d.email)){showFfErr("老師還有幾題沒問完。");go("ask");return;}
-    payload={date_of_birth:d.year+"-"+pad2(d.month)+"-"+pad2(d.day)+" "+SHI[d.shi][2],last_name:String(d.surname||"").trim(),first_name:String(d.given||"").trim(),gender:d.gender,phone:phoneE164(d.phone),email:d.email};
+    if(!d.month||!d.day||d.shi===null||!d.gender||!phoneE164(d.phone)||!validGmail(d.email)){showFfErr("老師還有幾題沒問完。");go("ask");return;}
+    payload={date_of_birth:d.year+"-"+pad2(d.month)+"-"+pad2(d.day)+(d.shi>=0?" "+SHI[d.shi][2]:""),last_name:String(d.surname||"").trim(),first_name:String(d.given||"").trim(),gender:d.gender,phone:phoneE164(d.phone),email:d.email};
     /* 2026-09-29 Jeffery 拍板：有分靈體的人改了生日或時辰要先確認。2026-10-06（Astra V73→V99）改由後端判斷：會清掉分靈體時回 409 spirit_reset_confirm，
        下面接到就問，按確定帶 confirm_spirit_reset 再送一次；前端自己比對猜不準最後寫進哪個帳號（換信箱可能落到另一個有分靈體的帳號）。 */
     STATE.userName={surname:payload.last_name,given:payload.first_name};
@@ -2981,7 +2986,7 @@ function ffContactFill(){
     if(c.phone&&!mine("phone")){d.phone=A.phone=c.phone;}
     if(c.email&&!mine("email")){d.email=A.email=c.email;}
     var bfree=!d.month||(A.month===d.month&&A.day===d.day&&A.year===d.year&&A.shi===d.shi);
-    if(c.birth&&bfree&&(d.month||d.year===1990||A.year===d.year)){var y=c.birth.split("-");d.year=A.year=+y[0];d.month=A.month=+y[1];d.day=A.day=+y[2];d.shi=A.shi=c.shi>=0?c.shi:6;}
+    if(c.birth&&bfree&&(d.month||d.year===1990||A.year===d.year)){var y=c.birth.split("-");d.year=A.year=+y[0];d.month=A.month=+y[1];d.day=A.day=+y[2];d.shi=A.shi=c.shi>=0?c.shi:-1;}
   },function(){STATE.afReady=true;if(STATE.step==="ret")render();});
 }
 function ffTouch(f){var A=STATE.ffAuto;if(A&&f in A)delete A[f];}   /* 客人動過這一格：不再算自動帶的（清除時不會清掉，就算打的字一樣；Astra v2 #5） */
@@ -3000,7 +3005,7 @@ function ffAfLine(k){
 function ffAfClear(){
   if(window.ZFContact)ZFContact.forget();   /* 清掉這支手機記的，這一頁也不再從帳號帶入 */
   try{localStorage.removeItem("winds_ff_log");localStorage.removeItem("winds_ff_k");}catch(e){}   /* 回訪一行是這支手機上次留的那一卦；不是本人就不再用 */
-  var A=STATE.ffAuto||{},d=STATE.data,DEF={year:1990,month:null,day:null,shi:6,surname:"",given:"",phone:"",email:""};   /* 逐格清：只清還是自動帶的值、客人沒動過的格子 */
+  var A=STATE.ffAuto||{},d=STATE.data,DEF={year:1990,month:null,day:null,shi:null,surname:"",given:"",phone:"",email:""};   /* 逐格清：只清還是自動帶的值、客人沒動過的格子 */
   for(var f in DEF)if(f in A&&A[f]===d[f])d[f]=DEF[f];
   if(d.day&&d.day>ffDaysIn(d.year,d.month))d.day=null;
   STATE.ffAuto={};STATE.afCleared=true;STATE.afEmail="";
