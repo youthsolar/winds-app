@@ -69,7 +69,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           // 出貨進度（2026-12-31 法器搬離 WP）：客人從信或 LINE 再點進來時看現在到哪一步
           var store = esc(d.cvs_store_name || '你選的門市');
           var step = d.ship_status === 'shipped' ? { h: '法器已經寄出', t: '寄到 ' + store + '，到店時超商會傳簡訊通知你取貨。' + (d.ship_no ? '<br>寄件編號 <code>' + esc(d.ship_no) + '</code>' : '') }
-            : d.ship_status === 'done' ? { h: '這筆訂單已完成', t: '謝謝你的支持。使用上有問題，隨時跟我們說。' }
+            : d.ship_status === 'completed' ? { h: '這筆訂單已完成', t: '謝謝你的支持。使用上有問題，隨時跟我們說。' }
             : { h: '已收到你的訂單', t: '老師會依你填的資料親製，完成後寄到 ' + store + '。<br>到店會另行通知。' };
           box.innerHTML = '<div class="lp-paid"><i class="ph ph-check-circle"></i><h3>' + step.h + '</h3><p>' + esc(pname) + (d.variant ? '（' + esc(d.variant) + '）· ' : ' · ') + ntd(d.amount) + '<br>' + step.t + '<br>訂單編號 <code>' + esc(no) + '</code>' + (d.sandbox ? '<br><span style="color:var(--text-muted)">（測試訂單，未實際扣款）</span>' : '') + '</p></div>';
         } else if (d.status === 'Refunded') {

@@ -207,7 +207,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function badgeOf(o) {
         if (o.status === 'Refunded' || (o.refunded_amount && o.refunded_amount >= o.amount)) return { label: '已退款', cls: 'is-neutral' };
         if (o.kind === 'course') return { label: '已付款', cls: 'is-sage' };
-        return { pending: { label: '準備中', cls: 'is-gold' }, shipped: { label: '已寄出', cls: 'is-sage' }, done: { label: '已取貨', cls: 'is-neutral' } }[o.ship_status] || { label: '已付款', cls: 'is-sage' };
+        return { pending: { label: '準備中', cls: 'is-gold' }, shipped: { label: '已寄出', cls: 'is-sage' }, completed: { label: '已取貨', cls: 'is-neutral' } }[o.ship_status] || { label: '已付款', cls: 'is-sage' };
       }
       function shipLine(o) {
         if (o.kind === 'course' || badgeOf(o).label === '已退款') return '';
