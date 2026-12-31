@@ -1,0 +1,40 @@
+# 臨時：把改過文字的網站建出來給走查看畫面（2027-01-01）。只建置、不部署、不用任何密鑰；看完這個分支就刪。
+name: tmp-copy-preview
+on:
+  push:
+    branches: [preview/copy-270101]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WINDS_BLOG_SOURCE: crm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: 把打開時才產生的頁面也存成檔案
+        run: |
+          (npx astro preview --port 4321 > preview.log 2>&1 &) ; for i in $(seq 30); do curl -s -o /dev/null localhost:4321/ && break; sleep 2; done
+          mkdir -p snap
+          ID=$(curl -s https://api.winds.tw/shop-products | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log((JSON.parse(s).products||[]).slice(0,2).map(x=>x.id).join(' ')))")
+          SV=$(curl -s https://api.winds.tw/sb-services | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log((JSON.parse(s).services||[]).slice(0,3).map(x=>'sb-'+x.id).join(' ')))")
+          P="faq teachers shop love wealth-gua fortune-gua lp/fengyiyang lp/xuanqi lp/qianlan lp/fengciling lp/yiziliang lp/zhuyun"
+          for i in $ID; do P="$P shop/$i"; done; for i in $SV; do P="$P services/$i"; done
+          for p in $P; do mkdir -p snap/$p; c=$(curl -s -L -o snap/$p/index.html -w '%{http_code}' localhost:4321/$p/); echo "$p $c"; done
+          tail -20 preview.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          retention-days: 7
+          path: |
+            dist
+            snap
+            !dist/**/_worker.js/**
+            !dist/client/blog/**/*.html
