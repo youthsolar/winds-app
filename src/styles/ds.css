@@ -300,6 +300,5 @@
 
 /* 你選的（2026-12-31 預約各步固定在上面的小結：老師、項目、遠端或現場、時間、多少錢；預約頁、老師頁、子站、LINE 同一塊）
  * markup：<div class="zf-pick"><b>你選的</b><span>…</span><span>…</span></div>；每一項自己不拆開，太長才換行 */
-.zf-pick{display:flex;flex-wrap:wrap;gap:2px 0;padding:10px 14px;background:var(--surface-tint);border:1px solid var(--border-soft);border-radius:var(--radius-md);font-family:var(--font-sans);font-size:13.5px;line-height:1.6;color:var(--text-primary)}
-.zf-pick b{font-weight:500;color:var(--accent-press);margin-right:8px}
-.zf-pick span:not(:last-child)::after{content:"·";margin:0 6px;color:var(--text-muted)}
+.zf-pick{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 14px;background:var(--surface-tint);border:1px solid var(--border-soft);border-radius:var(--radius-md);font-family:var(--font-sans);font-size:13.5px;line-height:1.6;color:var(--text-primary)}
+.zf-pick b{font-weight:500;color:var(--accent-press)}
