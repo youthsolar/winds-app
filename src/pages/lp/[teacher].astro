@@ -710,7 +710,7 @@ const jsonLd = prov ? [
           (os ? '<div class="bw-dep"><span>當天現場付</span><b>' + ntd(W.svc.price) + '</b></div>' +
             '<p class="bw-note">線上不用先付。按「確認預約」就成立，確認信會寄到你的信箱，費用當天到現場付。要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。</p>' :
           '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +
-          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。先在線上付訂金留住時段，剩下的當天付。' : '線上付清，就幫你留時段。') + (payFull() ? '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。' : '開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。') + '</p>') +
+          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。先在線上付訂金留住時段，剩下的當天付。' : '線上付清，就幫你留時段。') + '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。</p>') +
           (window.ZFAiAsk ? ZFAiAsk.html(W.fields.email) : '') +
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         shell(5, '確認預約資料', inner, BACK + nextBtn('data-go', goLabel));
