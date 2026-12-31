@@ -177,8 +177,8 @@
       put(g.birth.y, String(+b[0])); put(g.birth.m, String(+b[1]));
       if (window.zfFixDays) window.zfFixDays();   // 先依年月重排「日」的選項（BaseLayout），不然 31 日可能選不到
       put(g.birth.d, String(+b[2]));
-      // 時辰下拉：第一個選項是「不確定」，後面依子丑寅…排；記的是「不確定」(-1) 就選回第一個
-      var h = g.birth.h; if (h) { var o = h.options[c.shi >= 0 ? c.shi + 1 : 0]; if (o) put(h, o.value); }
+      // 時辰下拉：最後 12 項依子丑寅…排，前一項是「不確定」；記的是「不確定」(-1) 就選那一項
+      var h = g.birth.h; if (h) { var o = h.options[h.options.length - 12 + (c.shi >= 0 ? c.shi : -1)]; if (o) put(h, o.value); }
     });
     function clearAll() {
       forget();
