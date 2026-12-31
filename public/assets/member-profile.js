@@ -134,7 +134,7 @@
       var names = [has.d && '生日', has.h && '時辰', has.g && '性別'].filter(Boolean).join('、');
       el.innerHTML = '<div class="zfm">' +
         (ready && !loggedIn() && opts.loginHref ? '<div class="zfm-tip">有會員的話，<a href="/login" data-zlogin>先登入</a>就會帶入你的資料，選好的時間會留著。</div>' : '') +
-        (ask && ready && loggedIn() ? '<div class="zfm-tip">' + [!has.d && '生日', !has.h && '時辰', !has.g && '性別'].filter(Boolean).join('、') + '填了會存進你的會員資料，之後不能自己更改，送出前再看一次。</div>' : '') +
+        (ask && ready && loggedIn() ? '<div class="zfm-tip">預約只限本人。' + [!has.d && '生日', !has.h && '時辰', !has.g && '性別'].filter(Boolean).join('、') + '填了會存進你的會員資料，之後不能自己更改，送出前再看一次。</div>' : '') +
         (rows ? '<div><div class="zfm-h" style="margin-bottom:8px">你的生辰</div><div class="zfm-box">' + rows + '<p class="zfm-n">' + names + '填過以後不能更改。填錯了，請到<a href="' + ASK + '" target="_blank" rel="noopener">官方 LINE</a> 告訴我們。</p></div></div>' : '') + ask + '</div>';
       [].forEach.call(el.querySelectorAll('[data-zm]'), function (s) { s.onchange = function () { cur[s.getAttribute('data-zm')] = s.value; dirty = true; clear(s); }; });
       [].forEach.call(el.querySelectorAll('[data-zg]'), function (b) { b.onclick = function () { var g = b.getAttribute('data-zg'); cur.g = cur.g === g ? '' : g; [].forEach.call(el.querySelectorAll('[data-zg]'), function (x) { x.setAttribute('aria-checked', String(x.getAttribute('data-zg') === cur.g)); }); }; });
