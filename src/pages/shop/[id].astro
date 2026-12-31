@@ -157,7 +157,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
             <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="wooTotal">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
             <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
             <button class="zf-btn primary lg full" type="submit">前往填資料與付款<i class="ph ph-arrow-right"></i></button>
-            <p class="lp-paynote">下一頁填本人姓名、生日與時辰、取貨門市，再付款。付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
+            <p class="lp-paynote">下一頁填本人姓名、生日與時辰、取貨門市，再付款。付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。我們不保存卡號。</p>
           </form>
         )}
         {!fromWp && (
@@ -205,7 +205,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
               <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="totalTxt">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
               <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
               <button class="zf-btn primary lg full" type="submit" id="payBtn">確認並付款<i class="ph ph-lock-key"></i></button>
-              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
+              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。我們不保存卡號。</p>
         </form>
         )}
       </div>
@@ -220,7 +220,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       <details><summary>多久會收到？</summary><p>老師依你的資料親手做好，7 天內寄出，全台超商店到店，到店會通知你。</p></details>
       <details><summary>可以寄海外嗎？</summary><p>目前台灣限定，僅提供超商店到店。</p></details>
       <details><summary>生辰不確定時辰怎麼辦？</summary><p>時辰選「不確定」就好，老師會另外處理。</p></details>
-      <details><summary>可以退換嗎？</summary><p>每一份都依個案親製，售出後不接受退換；收到時如有破損或寄錯，請聯絡我們。</p></details>
+      <details><summary>可以退換嗎？</summary><p>依你的資料親手做，不適用七天無理由退貨。有瑕疵、破損或寄錯，請聯絡我們，退換貨的運費我們付。</p></details>
     </section>
   </div>
 
