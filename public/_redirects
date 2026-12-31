@@ -86,3 +86,24 @@
 /blog/marrypalace/    /services/sb-25/    301
 /blog/psychictarot    /services/sb-52/    301
 /blog/psychictarot/    /services/sb-52/    301
+
+# 2026-12-31 老師：財庫保固（sb-33）、劍風門（sb-55）先收起來，舊網址到預約項目頁。用 302，之後要恢復比較快
+/services/sb-33    /services/    302
+/services/sb-33/    /services/    302
+/services/sb-55    /services/    302
+/services/sb-55/    /services/    302
+/blog/cooperation-maintenance    /services/    302
+/blog/cooperation-maintenance/    /services/    302
+/blog/realestatetroubleshooting    /services/    302
+/blog/realestatetroubleshooting/    /services/    302
+# 2026-12-31 老師同意：五頁舊說明頁和預約項目頁重複，直接轉過去
+/guide/palace    /services/    301
+/guide/palace/    /services/    301
+/guide/consultant    /services/    301
+/guide/consultant/    /services/    301
+/guide/divination    /services/    301
+/guide/divination/    /services/    301
+/guide/spell    /services/    301
+/guide/spell/    /services/    301
+/guide/psychic    /services/    301
+/guide/psychic/    /services/    301
