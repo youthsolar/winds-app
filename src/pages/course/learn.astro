@@ -101,6 +101,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     .cl-o.wrong,.cl-o.wrong:has(input:checked){border-color:var(--critical);background:var(--tint-critical-soft);}
     .cl-o.wrong .m{color:var(--critical);}
     .cl-score{margin-top:24px;}
+    /* 手機、平板：右下角的預約圓鈕會壓到「繼續上課」「前往付款」「用 LINE 登入」，這頁收起來；
+       預約老師在右上選單裡還在（980 以下頁首才有選單鈕，斷點跟 SiteNav 一致）。行為跟其他頁一樣 */
+    @media (max-width:980px){
+      body .wc-root .wc-fab{display:none;}
+    }
     @media (max-width:900px){
       .cl-grid{grid-template-columns:minmax(0,1fr);gap:28px;}
     }
