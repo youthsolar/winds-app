@@ -323,7 +323,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       }
 
       /* ---------- 報名 ---------- */
-      function vEnroll(c) {
+      function vEnroll(c, typed) {
         var free = !c.price;
         main.innerHTML = crumb([['我的課程', '/course/learn'], [c.title]]) + '<div class="cl-grid" style="margin-top:0"><section><div class="cl-stage">' + cover(c, true) + '</div>' +
           '<div class="cl-unit-h"><div class="cl-tags"><span class="zf-tag sage outline"><i class="ph ph-play-circle"></i>' + esc(c.subtitle) + '</span></div><h1 class="cl-h1" style="margin-top:12px">' + esc(c.title) + '</h1><p class="cl-p">' + esc(c.summary) + '</p></div><div id="clBuy" class="cl-buy"></div></section>' + side(c) + '</div>';
@@ -341,20 +341,28 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           '<div class="cl-err" id="clErr"></div><div class="cl-act"><button class="zf-btn primary lg" type="submit">前往付款</button></div>' +
           '<p class="cl-fine">在綠界付款，完成後課程馬上開通，永久觀看。線上課程開通後不適用七天猶豫期，<a href="/terms" target="_blank" rel="noopener">看完整說明</a>。</p></form>';
         var f = $('#clForm'), rid = '';
-        if (window.ZFContact) ZFContact.autofill({ name: { full: f.elements.name }, phone: f.elements.phone, email: f.elements.email });
+        /* 自動帶入用全站共用的 contact-memory.js（這支手機記的＋會員資料 /my-contact）。會員資料還沒有的，先放登入的 Gmail、以前報名留的手機；
+           記成「自動帶的」，共用那份有更新的會換掉、按「清除」也會清掉。typed＝價格更新重畫時，客人剛才填的原樣放回去 */
+        var con = (me && me.contact) || {};
+        if (typed) ['name', 'phone', 'email'].forEach(function (k) { f.elements[k].value = typed[k]; });
+        else {
+          ['phone', 'email'].forEach(function (k) { if (con[k]) { f.elements[k].value = con[k]; f.elements[k].setAttribute('data-zf-auto', f.elements[k].value); } });
+          if (window.ZFContact) ZFContact.autofill({ name: { full: f.elements.name }, phone: f.elements.phone, email: f.elements.email }, { notice: f.querySelector('.cl-form').firstChild, noticeClass: 'wide' });
+        }
         f.oninput = function () { rid = ''; };
         f.onsubmit = function (ev) {
           ev.preventDefault();
           var v = { name: f.elements.name.value.trim(), phone: f.elements.phone.value.trim(), email: f.elements.email.value.trim() }, bad = !v.name ? '姓名還沒填。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? 'Email 看起來不完整。' : '';
           if (bad) { $('#clErr').innerHTML = notice('warning', 'info', bad); return; }
-          var b = f.querySelector('button'); b.disabled = true; $('#clErr').innerHTML = '';
+          if (window.ZFContact) ZFContact.save({ name: v.name, phone: v.phone, email: v.email });   // 記在這支手機，下次和別張表單帶入；不改會員資料
+          var b = f.querySelector('button[type=submit]'); b.disabled = true; $('#clErr').innerHTML = '';
           rid = rid || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random().toString(36).slice(2, 12));
           var ft = null; try { ft = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}
           api('/course/order', { course: c.id, price: c.price, client_req_id: rid, name: v.name, phone: v.phone, email: v.email, first_touch: ft }).then(function (d) {
             if (d.ok) { location.href = d.pay_url; return; }
             b.disabled = false;
             if (d.error === 'already_enrolled') { location.href = url(c.id); return; }
-            if (d.error === 'price_changed') { c.price = d.price; vEnroll(c); $('#clErr').innerHTML = notice('warning', 'info', '價格剛剛更新了，請看過新的金額再按一次。'); return; }
+            if (d.error === 'price_changed') { c.price = d.price; vEnroll(c, v); $('#clErr').innerHTML = notice('warning', 'info', '價格剛剛更新了，請看過新的金額再按一次。'); return; }
             $('#clErr').innerHTML = notice('error', 'info', d.error === 'bad_phone' ? '手機號碼看起來不對，可以先留空。' : d.status === 401 ? '登入過期了，重新整理後再登入一次。' : '剛才沒有成功，再按一次。');
           }).catch(function () { b.disabled = false; $('#clErr').innerHTML = notice('error', 'info', '網路斷了一下，再按一次。'); });
         };
