@@ -212,7 +212,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <i class="ph ph-lock-simple" aria-hidden="true"></i>
                   <div><b id="lpMineTx"></b><span>你填過的生辰和性別，不能在這裡更改。填錯了請<a class="zf-text-link" href="https://lin.ee/tQHsgWB">用 LINE 告訴我們</a>。</span></div>
                 </div>
-                <label class="zf-field wide" id="lpOther" data-bf hidden><span class="zf-field-label">對方的姓名</span><input class="zf-input" name="oname" type="text" autocomplete="off" maxlength="20" /><span class="zf-field-hint" data-bf-err role="alert" hidden></span><span class="zf-field-hint">下面填對方的生辰和性別。只用在這張訂單，不會改到你的會員資料。</span></label>
+                <label class="zf-field wide" id="lpOther" data-bf hidden><span class="zf-field-label">使用人的姓名</span><input class="zf-input" name="oname" type="text" autocomplete="off" maxlength="20" /><span class="zf-field-hint" data-bf-err role="alert" hidden></span><span class="zf-field-hint">下面填使用人的生辰和性別。只用在這張訂單，不會改到你的會員資料。</span></label>
                 <BirthFields names={['byear', 'bmonth', 'bday', 'bhour']} unsure="不確定" sex="bsex" />
 
                 <label class="zf-field wide"><span class="zf-field-label">{note.label}</span><textarea class="zf-textarea" name="note" rows="3" maxlength="300" placeholder={note.ph} required={note.req} data-label={note.label}></textarea></label>
@@ -539,9 +539,11 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
           var fe = form.elements;
           if (d.birth && /^\d{4}-\d\d-\d\d$/.test(d.birth.date)) { lock = d.birth; drawWho(); }
           if (noFill) return;
-          setTimeout(function () {   // 讓 /my-contact 先帶，還空著才用這份補
-            if (d.email && !fe.email.value) fe.email.value = d.email;
-            var n = d.last && !fe.last.value && !fe.first.value ? realName({ name: d.last.name }) : null;
+          setTimeout(function () { if (noFill) return;   // 讓 /my-contact 先帶，還空著才用這份補
+            var L = d.last || {};
+            // 後端比過時間，給的是最後填的那份；客人自己打的不動
+            [['phone', d.phone], ['email', d.email]].forEach(function (x) { var el = fe[x[0]]; if (x[1] && (!el.value || el.value === el.getAttribute('data-zf-auto'))) { el.value = x[1]; el.setAttribute('data-zf-auto', x[1]); } });
+            var nm = String(L.name || ''), n = nm.length > 1 && !fe.last.value && !fe.first.value ? realName({ name: nm }) || { last: nm.slice(0, 1), first: nm.slice(1) } : null;   // 上次寄件用的名字，客人確認過是本名
             if (n) { fe.last.value = n.last; fe.first.value = n.first; }
           }, 1200);
           if (d.last && !store && !storeTouched && /^(UNIMARTC2C|FAMIC2C|HILIFEC2C)$/.test(d.last.cvs_type)) showStore({ type: d.last.cvs_type, id: d.last.cvs_store_id, name: d.last.cvs_store_name, addr: d.last.cvs_address || '' });
@@ -606,15 +608,15 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         });
         if (nameBad) { document.getElementById('lpNameRow').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
         if (!/^09\d{8}$/.test(f.phone)) return fail('請輸入正確手機（09xxxxxxxx）。');
-        var on = form.elements.oname; if (who === 'other' && !f.oname) { ZFBirth.err(on, '請填對方的姓名'); return; }
+        var on = form.elements.oname; if (who === 'other' && !f.oname) { ZFBirth.err(on, '請填使用人的姓名'); return; }
         if (!ZFBirth.date(form.elements.byear, form.elements.bmonth, form.elements.bday)) return;   // 沒選完或沒有這一天：在生日那一格下面標出來
         if (!ZFBirth.hour(form.elements.bhour)) return;   // 時辰必選（可以選「不確定」）
         if (!ZFBirth.pick(form, 'bsex')) return;
         if (!/^[^\s@]+@gmail\.com$/i.test(f.email)) return fail('請填 Gmail 信箱（@gmail.com 結尾）。');   // 10/21 Jeffery：商城也只收 Gmail（驗證碼只寄 Gmail，同預約）
         if (form.elements.note.required && !f.note) return fail('請填寫' + form.elements.note.dataset.label + '。');
         if (!store) return fail('請先選取貨門市。');
-        // 記下來給下一張表單帶。只記原本沒有的：這次改收件人、手機、信箱只算這張單；對方的生辰一律不記
-        if (window.ZFContact) ZFContact.save({ last: known.name ? '' : f.last, first: known.name ? '' : f.first, phone: known.phone ? '' : f.phone, email: known.email ? '' : f.email, birth: who === 'self' && !lock ? f.bdate : '', shi: form.elements.bhour.selectedIndex - SHI0 });
+        // 記下來給下一張表單帶。電話、Email 改過就記新的（老師 12/31）；收件人姓名原本有就不動。幫別人買的整張都不記
+        if (window.ZFContact && who === 'self') ZFContact.save({ last: known.name ? '' : f.last, first: known.name ? '' : f.first, phone: f.phone, email: f.email, birth: !lock ? f.bdate : '', shi: form.elements.bhour.selectedIndex - SHI0 });
         var btn = document.getElementById('payBtn');
         var shown = shownAmount();
         lockForm(true); btn.textContent = '建立訂單中…';
