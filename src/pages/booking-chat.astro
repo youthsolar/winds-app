@@ -20,7 +20,7 @@ import SiteNav from '../components/SiteNav.astro';
 <head>
   <meta charset="UTF-8" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
-  <script is:inline src="/assets/session-keep.js?v=2"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
+  <script is:inline src="/assets/session-keep.js?v=3"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
   <script is:inline src="/assets/cjk-wrap.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>風小編｜預約老師｜找風問幸福</title>
@@ -40,7 +40,7 @@ import SiteNav from '../components/SiteNav.astro';
     .bc-sub{font-family:var(--font-sans);font-size:11.5px;color:var(--text-muted)}
   </style>
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：認網站 LINE 登入 -->
-  <script src="/assets/nav-auth.js?v=17" defer></script>
+  <script src="/assets/nav-auth.js?v=18" defer></script>
 
   <style is:global>
     html,body{height:100%}
@@ -257,7 +257,7 @@ import SiteNav from '../components/SiteNav.astro';
         var p=document.createElement('div'); p.className='wc-pay';
         p.innerHTML='<div class="wc-pay-amt">本次付款 NT$ '+(ui.amount||'')+' <small>確認內容和金額再付款</small></div>'+
           '<a class="wc-pay-btn" href="'+ui.url+'" target="_blank" rel="noopener">前往付款 →</a>'+
-          '<div class="wc-pay-note">'+(ui.pay_mode==='deposit'?(ui.online?'線上付訂金就幫你留時段，剩下的照老師說的方式付。':'線上付訂金就幫你留時段，剩下的到現場再付。'):ui.pay_mode==='promo_full'?'已套用優惠碼，這次要在線上一次付清折扣後的全額。':'付完款，預約就成立了。')+'</div>';
+          '<div class="wc-pay-note">'+(ui.pay_mode==='deposit'?'線上付訂金就幫你留時段，剩下的當天付。':ui.pay_mode==='promo_full'?'已套用優惠碼，這次要在線上一次付清折扣後的全額。':'付完款，預約就成立了。')+'</div>';
         msgsEl.appendChild(p); msgsEl.scrollTop=msgsEl.scrollHeight;
       } else if(ui.kind==='mybookings' && ui.bookings && ui.bookings.length){
         ui.bookings.forEach(function(bk){

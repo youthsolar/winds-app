@@ -5,7 +5,7 @@
  *   1. 主站每一頁（BaseLayout 載入）：登入中、而且後端說缺性別 → 底部彈出小卡（桌機置中），樣式同會員中心「取消連結」那張卡。
  *   2. 子站登入中繼頁 /sso/sub：ZFGenderAsk.inline(卡片) 在同一張卡裡問，選完或「先不要」就接著回子站。
  * 「先不要」：這次登入不再問，下次登入（換新的登入憑證）再問一次。補好或本來就有：這個帳號在這台不再問。
- * 選項樣式照起卦表單的性別題（女、男兩顆方章，選中玫瑰色微轉）。 */
+ * 選項樣式同起卦表單的性別題（女生、男生兩顆長按鈕，ZFBirth.sex；老師 2026-12-31 六站統一），存回去的值照舊是「女／男」。 */
 (function () {
   if (window.ZFGenderAsk) return;
   var API = 'https://api.winds.tw/my-gender', KEY = 'winds_gender_ask';
@@ -62,10 +62,7 @@
       '.zg-handle{display:none;width:40px;height:4px;border-radius:999px;background:var(--border-strong);margin:0 auto 18px}' +
       '.zg-h{margin:0;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1.4;color:var(--text-primary);letter-spacing:.02em}' +
       '.zg-p{margin:10px auto 0;max-width:22em;font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.85;color:var(--text-secondary);word-break:normal;overflow-wrap:anywhere;text-wrap:pretty}' +
-      '.zg-seals{margin-top:22px;display:flex;gap:12px;justify-content:center}' +
-      '.zg-seals button{width:64px;height:64px;border-radius:14px;border:1.5px solid var(--border-strong);background:var(--surface-card);color:var(--text-secondary);font-family:var(--font-serif);font-size:20px;cursor:pointer;transition:all .15s;padding:0}' +
-      '.zg-seals button[aria-checked=true]{background:var(--rose-600);color:var(--text-on-accent);border-color:transparent;transform:rotate(-3deg)}' +
-      '.zg-seals button:focus-visible{outline:none;box-shadow:0 0 0 4px var(--focus-ring)}' +
+      '.zg-seals{margin-top:22px}' +
       '.zg-err{margin:14px 0 0;font-family:var(--font-sans);font-size:13.5px;color:var(--critical)}' +
       '.zg-err[hidden]{display:none}' +
       '.zg-actions{margin-top:24px;display:flex;flex-direction:row-reverse;gap:10px;justify-content:center}' +
@@ -88,17 +85,16 @@
     box.innerHTML =
       '<h2 class="zg-h" id="zgH">補一個資料：性別</h2>' +
       '<p class="zg-p">排命盤和解卦都會用到性別。你之前留資料時還沒有這一題，補一次就好，之後不會再問。' + tail + '</p>' +
-      '<div class="zg-seals" role="radiogroup" aria-labelledby="zgH">' +
-        ['女', '男'].map(function (g) { return '<button type="button" role="radio" aria-checked="false" data-g="' + g + '">' + g + '</button>'; }).join('') +
+      '<div class="zg-seals">' +
+        window.ZFBirth.sex('zgSex') +
       '</div>' +
       '<p class="zg-err" id="zgErr" role="alert" hidden></p>' +
       '<div class="zg-actions"><button type="button" class="zf-btn primary lg" id="zgSave" disabled>儲存</button><button type="button" class="zf-btn secondary lg" id="zgSkip">先不要</button></div>';
     var pick = '', busy = false;
-    var seals = box.querySelectorAll('.zg-seals button'), btn = box.querySelector('#zgSave'), err = box.querySelector('#zgErr');
+    var seals = box.querySelectorAll('.zg-seals input'), btn = box.querySelector('#zgSave'), err = box.querySelector('#zgErr');
     Array.prototype.forEach.call(seals, function (b) {
-      b.onclick = function () {
-        pick = b.getAttribute('data-g');
-        Array.prototype.forEach.call(seals, function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      b.onchange = function () {
+        pick = b.value;
         btn.disabled = busy;
         err.hidden = true;
       };
@@ -127,7 +123,7 @@
     build(bg.querySelector('.zg-box'), lg, '', function () { close(); });
     document.body.appendChild(bg);
     document.addEventListener('keydown', onKey);
-    try { bg.querySelector('.zg-sheet').focus({ preventScroll: true }); } catch (e) {}   /* 焦點放卡片本身，不預先框住「女」，免得看起來像已經選了 */
+    try { bg.querySelector('.zg-sheet').focus({ preventScroll: true }); } catch (e) {}   /* 焦點放卡片本身，不預先框住「女生」，免得看起來像已經選了 */
   }
 
   /* /sso/sub：在既有卡片裡問；回 Promise，問完（或不用問）才 resolve，呼叫端再接著回子站 */

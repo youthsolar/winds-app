@@ -1,0 +1,17 @@
+/* 性別兩顆長按鈕、生日欄位（老師 2026-12-31：六站統一，只差顏色）。
+   子站同一套在 ai-divination：decision-worker/src/birth-fields.ts，改一邊要改兩邊。說明見 src/lib/birth-fields.ts。 */
+.bf-sex{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.bf-sex label{position:relative;display:block;margin:0;cursor:pointer}
+.bf-sex input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.bf-sex span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface-card);color:var(--text-secondary);font-family:var(--font-serif);font-size:16px;font-weight:400;letter-spacing:0;line-height:1.4}
+.bf-sex input:checked+span{background:var(--accent);color:var(--text-on-accent);border-color:transparent}
+.bf-sex input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.invalid .bf-sex span{border-color:var(--critical)}
+/* 三個下拉並排：左右內距收小，手機窄欄才放得下「2026 年」 */
+.bf-ymd .zf-select{padding:12px 28px 12px 14px}
+.bf-ymd .zf-select-wrap{min-width:0}
+.bf-ymd .caret{right:10px}
+/* 時辰「不確定」那一顆（占卜逐題問的時辰題） */
+.bf-unsure{display:block;width:160px;max-width:100%;min-height:44px;margin:12px auto 0;padding:0;border-radius:var(--radius-pill);border:1px solid var(--border-strong);background:var(--surface-card);color:var(--text-secondary);font-family:var(--font-serif);font-size:16px;font-weight:400;cursor:pointer}
+.bf-unsure.on{background:var(--accent);color:var(--text-on-accent);border-color:transparent}
+.bf-unsure:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

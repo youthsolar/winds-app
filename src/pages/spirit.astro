@@ -7,6 +7,7 @@
  *   模式 self/target；錯誤路 no_profile/daily_limit/target_locked/ai_failed/needSubscribe。
  * paywall＝NT$360 併單模型：付費完整占卜報告即開通分靈體 7 天、每天 30 句（2026-07-14）。
  */
+import { BIRTH_FIELDS_JS } from '../lib/birth-fields';
 import '../styles/phosphor-regular.css';
 import '../styles/phosphor-thin.css';
 import '../styles/phosphor-bold.css';
@@ -20,29 +21,30 @@ import '../styles/global.css';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>分靈體對話 · 找風問幸福</title>
-  <meta name="description" content="與你靈魂深處的另一個自己對話——不預測、不評判，把你說的話說回給你聽。" />
+  <meta name="description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://winds.tw/spirit/" />
   <!-- AGO（2026-09-02）：本頁不走 BaseLayout，OG 要自己帶。
        這頁是 noindex，但分享到 LINE/FB/Threads 仍需要預覽卡，兩者無關。 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="分靈體對話 · 找風問幸福" />
-  <meta property="og:description" content="與你靈魂深處的另一個自己對話——不預測、不評判，把你說的話說回給你聽。" />
+  <meta property="og:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
   <meta property="og:image" content="https://winds.tw/og-default.jpg" />
   <meta property="og:url" content="https://winds.tw/spirit/" />
   <meta property="og:site_name" content="找風問幸福" />
   <meta property="og:locale" content="zh_TW" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="分靈體對話 · 找風問幸福" />
-  <meta name="twitter:description" content="與你靈魂深處的另一個自己對話——不預測、不評判，把你說的話說回給你聽。" />
+  <meta name="twitter:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
   <meta name="twitter:image" content="https://winds.tw/og-default.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
-  <script is:inline src="/assets/session-keep.js?v=2"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
+  <script is:inline src="/assets/session-keep.js?v=3"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
   <script is:inline src="/assets/cjk-wrap.js" defer></script>
 
   <link href="/fonts/5.3.1/all.css" rel="stylesheet" />   <!-- 2026-11-25 自架字型（scripts/fonts/build.mjs） -->
-  <script src="/assets/nav-auth.js?v=17" defer></script>
+  <script is:inline set:html={BIRTH_FIELDS_JS}></script>
+  <script src="/assets/nav-auth.js?v=18" defer></script>
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：本頁不走 BaseLayout，自己載（價格以後端為準） -->
 
   <style is:global>
@@ -99,7 +101,6 @@ import '../styles/global.css';
     /* 對象生日輸入 */
     .sp-target{flex:none;margin-bottom:10px;padding:14px 16px;background:var(--surface-sunken);border:1px solid var(--border-soft);border-radius:var(--radius-lg);display:flex;flex-direction:column;gap:12px}
     .sp-target.locked{background:var(--surface-tint);border-color:var(--rose-100);flex-direction:row;align-items:center;gap:10px;padding:10px 14px}
-    .sp-target .f-label{display:block;margin-bottom:8px;font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700);letter-spacing:.02em}
     .sp-target input{width:100%;box-sizing:border-box;padding:11px 14px;font-family:var(--font-serif);font-size:16px;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-md);outline:none}
     .sp-target input:focus{border-color:var(--rose-300);box-shadow:0 0 0 4px var(--focus-ring)}
 
@@ -319,7 +320,7 @@ import '../styles/global.css';
       if(S.targetConfirmed||S.lockedBirthday){
         var lab=(S.lockedBirthday||(S.targetDate+" "+(S.targetTime||"12:00"))).split(" ")[0].replace(/-/g," / ");
         el.innerHTML='<div class="sp-target locked">'+ic(S.subscribed?"lock-simple":"sparkle","fill")+
-          '<span style="flex:1;min-width:0;font-family:var(--font-sans);font-size:13px;color:var(--ink-700)">'+(S.subscribed?"訂閱期間已鎖定對象 · ":"感應對象 · ")+'<strong style="font-family:var(--font-serif);font-weight:500;letter-spacing:.04em">'+esc(lab)+'</strong></span>'+
+          '<span style="flex:1;min-width:0;font-family:var(--font-sans);font-size:13px;color:var(--ink-700)">'+(S.subscribed?"這 7 天陪你看的是 ":"感應對象 · ")+'<strong style="font-family:var(--font-serif);font-weight:500;letter-spacing:.04em">'+esc(lab)+'</strong></span>'+
           (S.subscribed||S.lockedBirthday?"":'<button onclick="editTarget()" style="all:unset;cursor:pointer;font-family:var(--font-sans);font-size:12.5px;color:var(--rose-600);border-bottom:1px solid var(--rose-200);padding-bottom:1px">修改</button>')+'</div>';
         return;
       }
@@ -337,24 +338,22 @@ import '../styles/global.css';
       var ymd=String(S.targetDate||"").split("-"),pY=+ymd[0]||"",pM=+ymd[1]||"",pD=+ymd[2]||"";
       var pT="";if(S.targetTime){var hh=parseInt(S.targetTime.split(":")[0],10);if(!isNaN(hh))pT=TG_SC[Math.floor(((hh+1)%24)/2)][1];}
       function selA(v,cur){return (cur!==""&&v==cur)?" selected":""}
-      var years="";for(var y=2026;y>=1920;y--)years+='<option value="'+y+'"'+selA(y,pY)+'>'+y+' 年</option>';
+      var years="";for(var y=ZFBirth.maxYear();y>=ZFBirth.MIN;y--)years+='<option value="'+y+'"'+selA(y,pY)+'>'+y+' 年</option>';
       var months="";for(var m=1;m<=12;m++)months+='<option value="'+m+'"'+selA(m,pM)+'>'+m+' 月</option>';
       var days="";for(var d=1;d<=31;d++)days+='<option value="'+d+'"'+selA(d,pD)+'>'+d+' 日</option>';
       var sco=TG_SC.map(function(x){return '<option value="'+x[1]+'"'+selA(x[1],pT)+'>'+x[0]+'</option>'}).join("");
       var caret='<span class="caret">'+ic("caret-down","bold")+'</span>';
-      return '<label style="display:block"><span class="f-label">對象西元生日</span><div class="zf-select-row">'+
+      return '<div class="zf-field" data-bf role="group" aria-label="對象生日（國曆）"><span class="zf-field-label">對象生日（國曆）</span><div class="zf-select-row bf-ymd">'+
         '<div class="zf-select-wrap"><select id="tgYear" class="zf-select"><option value="" disabled'+(pY?"":" selected")+'>年</option>'+years+'</select>'+caret+'</div>'+
         '<div class="zf-select-wrap"><select id="tgMonth" class="zf-select"><option value="" disabled'+(pM?"":" selected")+'>月</option>'+months+'</select>'+caret+'</div>'+
-        '<div class="zf-select-wrap"><select id="tgDay" class="zf-select"><option value="" disabled'+(pD?"":" selected")+'>日</option>'+days+'</select>'+caret+'</div></div></label>'+
-        '<label style="display:block"><span class="f-label">出生時間（不確定就用午時）</span><div class="zf-select-wrap"><select id="tgTime" class="zf-select"><option value=""'+(pT?"":" selected")+'>不確定（用午時）</option>'+sco+'</select>'+caret+'</div></label>';
+        '<div class="zf-select-wrap"><select id="tgDay" class="zf-select"><option value="" disabled'+(pD?"":" selected")+'>日</option>'+days+'</select>'+caret+'</div></div><span class="zf-field-hint" data-bf-err role="alert" hidden></span></div>'+
+        '<label class="zf-field" data-bf><span class="zf-field-label">對象出生時辰</span><div class="zf-select-wrap"><select id="tgTime" class="zf-select"><option value="" disabled'+(pT||pY?"":" selected")+'>請選擇</option><option value="x"'+(!pT&&pY?" selected":"")+'>不確定</option>'+sco+'</select>'+caret+'</div><span class="zf-field-hint" data-bf-err role="alert" hidden></span></label>';
     }
     function confirmTarget(){
       var y=document.getElementById("tgYear"),m=document.getElementById("tgMonth"),d=document.getElementById("tgDay"),t=document.getElementById("tgTime");
-      if(!y||!y.value||!m.value||!d.value){toast("請先選對象生日");return}
-      var v=y.value+"-"+("0"+m.value).slice(-2)+"-"+("0"+d.value).slice(-2);
-      var chk=new Date(v+"T12:00:00");if(isNaN(chk)||chk.toISOString().slice(0,10)!==v){toast("這一天不存在，請再確認");return}
+      var v=y?ZFBirth.date(y,m,d):"";if(!v||!ZFBirth.hour(t))return;
       /* 2026-09-28（gpt-6-astra 體檢）：換成另一個生日＝另一個人，前一位的對話與命盤不能留在畫面上、也不能接著用同一段對話 */
-      var nt=(t&&t.value)||"";
+      var nt=t.value==="x"?"":t.value;
       S.targetDate=v;S.targetTime=nt;S.targetConfirmed=true;S.unlockedFrom="";
       revalidateTarget();   // 畫面上那段對話如果屬於別的生日（含重開頁接回來的、按「修改」前的），清掉
       renderTarget();
@@ -438,7 +437,7 @@ import '../styles/global.css';
     /* ===== messages ===== */
     function welcomeText(){
       if(S.mode==="self")return "你找到我了。\n最近心裡在轉什麼？想聊什麼都可以。";
-      if(S.lockedBirthday)return "跟我聊吧——訂閱期間已鎖定你選的對象（"+S.lockedBirthday+"）。";
+      if(S.lockedBirthday)return "這 7 天陪你看的是 "+S.lockedBirthday+"，想聊什麼都可以。";
       return "先把對象的生日告訴我，我才能接收他的頻率。";
     }
     function showWelcome(){document.getElementById("spMsgs").innerHTML="";appendMsg("spirit",welcomeText(),nowHM())}
@@ -541,9 +540,9 @@ import '../styles/global.css';
          if(o.status===403&&d.needSubscribe){applySubState(false,null);openPaywall();return}   // 到期且免費額度用完：也要同步解除鎖定（gpt-6-astra 會員第七輪複核）
          if(o.status===401){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);reLogin(msg);return}   // 2026-10-01（廣告前全站掃描）：後端認不得這張憑證（過期、被撤銷）：原本只跳 toast、這句就丟了；現在撤回氣泡、放回這句、帶去重新登入
          if(!d.success){
-           if(d.error==="no_profile"){appendMsg("spirit","我還不認識你呢。先拿到老師的靈符解方，讓我感應你的頻率，再回來好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
+           if(d.error==="no_profile"){appendMsg("spirit","我還不認識你。先拿老師的靈符解方，我們再好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
            if(d.error==="daily_limit"){appendMsg("spirit",d.message||"今天聊得夠多了，讓彼此沉澱一下，明天再來。",nowHM());ta.disabled=true;ta.placeholder="分靈體已休息，明天再來";return}
-           if(d.error==="target_locked"){toast("訂閱期間已鎖定對象（"+d.locked_birthday+"）");S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
+           if(d.error==="target_locked"){toast("這 7 天陪你看的是 "+d.locked_birthday);S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
              if(!S.sessionId&&loadSess()){S.sessionId=loadSess();rehydrate();}   // 剛才換人時清掉的那段對話接回來
              return}
            if(d.error==="ai_failed"){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);toast(d.message||"分靈體暫時沒辦法回話，等一下再試一次");return}
