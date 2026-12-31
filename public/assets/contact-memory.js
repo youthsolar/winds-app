@@ -9,7 +9,6 @@
  *                         birth（YYYY-MM-DD）＋shi（0–11 時辰序；-1＝客人選了「不確定」）
  * ZFContact.get(cb, done) 先回手機記的；登入帳號的那份到了，若有更新的再回一次（cb 可能被叫兩次）；done＝兩份都比完
  * ZFContact.autofill(g)   一般表單用：g = { name: {last, first} 或 {full}, phone, email, birth: {y, m, d, h} }（都是欄位元素）
- *                         name.pick（選填）：拿到資料先過這一關，回 {last, first} 才帶、回 null 就留空（法器收件人只帶看起來是本名的）
  *                         客人動過的那一組就不再帶；還是自動帶的值（客人沒改）才會被更新的資料換掉
  * ZFContact.forget()      清掉這支手機記的，這一頁也不再從帳號帶入（客人按「不是你？清除」）
  * ZFContact.notice(onClear, inline)   「不是你？清除」那一列的元素（DS 10/18 v1）；inline＝占卜頁的一行小字版
@@ -177,7 +176,7 @@
     }
     function put(el, v) { el.value = v; el.setAttribute('data-zf-auto', el.value); }
     if (g.name && g.name.full) grp('name', [g.name.full], function (c) { var v = c.name || (c.last && c.first ? c.last + c.first : ''); if (!v) return false; put(g.name.full, v); });
-    else if (g.name) grp('name', [g.name.last, g.name.first], function (c) { if (g.name.pick) c = g.name.pick(c) || {}; if (!c.last || !c.first) return false; put(g.name.last, c.last); put(g.name.first, c.first); });
+    else if (g.name) grp('name', [g.name.last, g.name.first], function (c) { if (!c.last || !c.first) return false; put(g.name.last, c.last); put(g.name.first, c.first); });
     if (g.phone) grp('phone', [g.phone], function (c) { if (!c.phone) return false; put(g.phone, c.phone); });
     if (g.email) grp('email', [g.email], function (c) { if (!c.email) return false; put(g.email, c.email); });
     if (g.birth) grp('birth', [g.birth.y, g.birth.m, g.birth.d, g.birth.h], function (c) {
@@ -213,5 +212,5 @@
     });
   }
 
-  window.ZFContact = { authHeaders: authHeaders, save: save, get: get, autofill: autofill, forget: forget, dropBirth: dropBirth, notice: notice, cleared: cleared, css: css };
+  window.ZFContact = { save: save, get: get, autofill: autofill, forget: forget, dropBirth: dropBirth, notice: notice, cleared: cleared, css: css };
 })();

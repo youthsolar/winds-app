@@ -176,15 +176,38 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
           )}
               <div class="lp-form">
                 <p class="lp-login wide" id="lpLogin" hidden>登入後，填過的資料會自動帶入。<a class="zf-text-link" id="lpLoginA" href="/login">登入</a></p>
-                <h3 class="lp-sec wide">收件人</h3>
-                <div class="wide" id="lpNameRow">   {/* 2026-10-18 DS 表單自動帶入 v1 ②：姓名拆「姓」「名」兩格並排，同預約表單 */}
-                  <div class="zf-namerow">
-                    <label class="zf-field"><span class="zf-field-label">姓</span><input class="zf-input" name="last" type="text" autocomplete="family-name" required /><span class="zf-field-hint" data-err="last" hidden></span></label>
-                    <label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="first" type="text" autocomplete="given-name" required /><span class="zf-field-hint" data-err="first" hidden></span></label>
-                  </div>
-                  <p class="zf-field-hint lp-idname">請填身分證上的姓名，不然超商取不到貨。</p>
+                {/* 2026-12-31 老師：生辰性別填過就不能再改；幫別人買的另外填，不混進本人的資料 */}
+                <h3 class="lp-sec wide">這份是給誰的</h3>
+                <div class="bf-sex wide" role="radiogroup" aria-label="這份是給誰的">
+                  <label><input type="radio" name="who" value="self" checked /><span>買給自己</span></label>
+                  <label><input type="radio" name="who" value="other" /><span>幫別人買</span></label>
                 </div>
-                <label class="zf-field"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxx" required /></label>
+
+                {/* 付款人的本名（ai-divination docs/member-real-name.md）：會員有就直接用、旁邊放「改」，沒有才問一次。買給自己＝收件人；幫別人買＝只存回會員，收件人另外填 */}
+                <div class="lp-person wide" id="lpMe">
+                  <h3 class="lp-sec" id="lpMeT">收件人</h3>
+                  <div class="lp-mine" id="lpMeOk" hidden>
+                    <i class="ph ph-user" aria-hidden="true"></i>
+                    <div><b id="lpMeTx"></b><span id="lpMeHint"></span></div>
+                    <button class="zf-btn ghost sm" type="button" id="lpMeEdit">改</button>
+                  </div>
+                  <div id="lpNameRow">   {/* 2026-10-18 DS 表單自動帶入 v1 ②：姓名拆「姓」「名」兩格並排，同預約表單 */}
+                    <div class="zf-namerow">
+                    <label class="zf-field"><span class="zf-field-label">姓</span><input class="zf-input" name="last" type="text" autocomplete="family-name" maxlength="20" required /><span class="zf-field-hint" data-err="last" hidden></span></label>
+                    <label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="first" type="text" autocomplete="given-name" maxlength="30" required /><span class="zf-field-hint" data-err="first" hidden></span></label>
+                  </div>
+                    <p class="zf-field-hint lp-idname" id="lpIdHint"></p>
+                  </div>
+                </div>
+                <div class="lp-person wide" id="lpTo" hidden>
+                  <h3 class="lp-sec">收件人</h3>
+                  <div class="zf-namerow">
+                    <label class="zf-field"><span class="zf-field-label">姓</span><input class="zf-input" name="rlast" type="text" autocomplete="off" maxlength="20" required /><span class="zf-field-hint" data-err="rlast" hidden></span></label>
+                    <label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="rfirst" type="text" autocomplete="off" maxlength="30" required /><span class="zf-field-hint" data-err="rfirst" hidden></span></label>
+                  </div>
+                  <p class="zf-field-hint lp-idname">誰去超商取貨就填誰，要跟身分證上的姓名一樣。<button class="zf-text-link lp-self" type="button" id="lpSelf">我自己去取</button></p>
+                </div>
+                <label class="zf-field"><span class="zf-field-label" id="lpPhoneL">手機</span><input class="zf-input" name="phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxx" required /></label>
                 <label class="zf-field"><span class="zf-field-label">Email（限 Gmail）</span><input class="zf-input" name="email" type="email" autocomplete="email" required /><span class="zf-field-hint">出貨通知與門市取貨提醒會寄到這裡。</span></label>
 
                 <div class="zf-field wide">
@@ -202,12 +225,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <span class="zf-field-hint">點品牌會開啟綠界門市地圖，選好會自動回到這裡。</span>
                 </div>
 
-                {/* 2026-12-31 老師：生辰性別填過就不能再改；幫別人買的另外填，不混進本人的資料 */}
-                <h3 class="lp-sec wide">這份是給誰的</h3>
-                <div class="bf-sex wide" role="radiogroup" aria-label="這份是給誰的">
-                  <label><input type="radio" name="who" value="self" checked /><span>買給自己</span></label>
-                  <label><input type="radio" name="who" value="other" /><span>幫別人買</span></label>
-                </div>
+                <h3 class="lp-sec wide" id="lpBornT">你的生辰</h3>
                 <div class="lp-mine wide" id="lpMine" hidden>
                   <i class="ph ph-lock-simple" aria-hidden="true"></i>
                   <div><b id="lpMineTx"></b><span>你填過的生辰和性別，不能在這裡更改。填錯了請<a class="zf-text-link" href="https://lin.ee/tQHsgWB">用 LINE 告訴我們</a>。</span></div>
@@ -242,6 +260,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     </section>
   </div>
 
+  {!fromWp && <script is:inline src="/assets/member-profile.js?v=1"></script>}   {/* 登入會員的資料帶進表單 */}
   <script type="application/json" id="lpData" set:html={JSON.stringify({ id: PRODUCT_ID, name, variants, price: Number(prod.price) || 0 }).replace(/\x3c/g, '\\u003c')} />
   <!-- Woo 結帳版：換款式時更新總計；備註依商品必填（錯誤字同自家表單「請填寫○○。」）。下面原本那段看到沒有 orderForm 會直接結束 -->
   <script is:inline>
@@ -359,7 +378,12 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     .lp-mine i { flex: none; margin-top: 3px; font-size: 18px; color: var(--text-muted); }
     .lp-mine b { display: block; font-family: var(--font-serif); font-size: 16px; font-weight: var(--w-medium); line-height: 1.6; color: var(--ink-900); }
     .lp-mine span { display: block; margin-top: 4px; font-family: var(--font-sans); font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
-    .lp-login[hidden], .lp-mine[hidden], .lp-form :global([data-bf][hidden]) { display: none; }
+    .lp-mine div { flex: 1; min-width: 0; }
+    .lp-mine .zf-btn { flex: none; align-self: center; }
+    .lp-person { display: grid; gap: 14px; }
+    .lp-self { all: unset; box-sizing: border-box; cursor: pointer; margin-left: 4px; color: var(--accent-press); border-bottom: 1px solid var(--rose-200); }
+    .lp-self:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .lp-login[hidden], .lp-mine[hidden], .lp-person[hidden], .lp-self[hidden], #lpNameRow[hidden], .lp-form :global([data-bf][hidden]) { display: none; }
     .lp-cvs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
     .lp-store { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--sage-300); background: var(--tint-sage-disc); border-radius: var(--radius-md); }
     .lp-store i { font-size: 22px; color: var(--sage-500); }
@@ -430,10 +454,12 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function fail(m) { err.textContent = m; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       function fields() {
         var f = form.elements;
-        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), name: f.last.value.trim() + f.first.value.trim(), phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
+        var o = who === 'other', ln = f[o ? 'rlast' : 'last'].value.trim(), fn = f[o ? 'rfirst' : 'first'].value.trim();   // 收件人
+        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: ln + fn, phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
       }
       /* ── 生辰：本人一份、對方一份，切換時各放各的。登入的人填過的（lock）只顯示、不能改；缺時辰或性別才露出那一格 ── */
       var who = 'self', kept = { self: null, other: null }, lock = null, signedIn = false;
+      var mine = null, editName = false, keptPhone = '', keptStore = null;   // mine＝會員的本名；keptPhone、keptStore＝切換前那一邊的（收件人不同，手機和門市各放各的）
       var SHI0 = 2;   // 時辰下拉：請選擇、不確定、子時…
       function bbox(n) { return form.querySelector('[name=' + n + ']').closest('[data-bf]'); }
       function bget() { var f = form.elements; return { y: f.byear.value, m: f.bmonth.value, d: f.bday.value, h: f.bhour.value, s: fields().bsex }; }
@@ -442,8 +468,21 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         f.byear.value = v.y || ''; f.bmonth.value = v.m || ''; if (window.zfFixDays) window.zfFixDays(); f.bday.value = v.d || ''; f.bhour.value = v.h || '';
         form.querySelectorAll('[name=bsex]').forEach(function (r) { r.checked = r.value === v.s; });
       }
+      function drawName() {
+        var f = form.elements, gift = who === 'other', ok = !!mine && !editName;
+        if (ok) { f.last.value = mine.last; f.first.value = mine.first; document.getElementById('lpMeTx').textContent = mine.last + mine.first; }
+        document.getElementById('lpMe').hidden = gift && !signedIn;   // 沒登入又是幫別人買：不用問付款人
+        document.getElementById('lpMeT').textContent = gift ? '付款人' : '收件人';
+        document.getElementById('lpMeOk').hidden = !ok; document.getElementById('lpNameRow').hidden = ok;
+        document.getElementById('lpMeHint').textContent = gift ? '你的本名。' : '要跟身分證上的姓名一樣，不然超商取不到貨。';
+        document.getElementById('lpIdHint').textContent = gift ? '你的本名。會存進你的會員資料，下次不用再填。' : '請填你身分證上的姓名，不然超商取不到貨。';
+        document.getElementById('lpTo').hidden = !gift; document.getElementById('lpSelf').hidden = !signedIn;
+        document.getElementById('lpPhoneL').textContent = gift ? '收件人手機' : '手機';
+        document.getElementById('lpBornT').textContent = gift ? '使用人' : '你的生辰';
+      }
       function drawWho() {
         var L = who === 'self' ? lock : null, f = form.elements;
+        drawName();
         if (L) {
           var b = L.date.split('-'), v = bget(); v.y = String(+b[0]); v.m = String(+b[1]); v.d = String(+b[2]);
           if (L.shi !== null) v.h = f.bhour.options[SHI0 + L.shi].value;
@@ -457,10 +496,12 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         document.getElementById('lpOnce').hidden = who !== 'self' || !signedIn || !!(L && L.shi !== null && L.gender);   // 登入的人第一次填：先提醒
       }
       function setWho(w) {
-        if (w !== who) { kept[who] = bget(); who = w; bset(kept[w]); [bbox('byear'), bbox('bhour'), bbox('bsex')].forEach(ZFBirth.clear); }
+        if (w !== who) { var ph = form.elements.phone, t = ph.value; ph.value = keptPhone; keptPhone = t; t = store; showStore(keptStore); keptStore = t; kept[who] = bget(); who = w; bset(kept[w]); [bbox('byear'), bbox('bhour'), bbox('bsex')].forEach(ZFBirth.clear); }
         form.querySelector('[name=who][value=' + w + ']').checked = true; drawWho();
       }
       form.querySelectorAll('[name=who]').forEach(function (r) { r.addEventListener('change', function () { setWho(r.value); }); });
+      document.getElementById('lpMeEdit').addEventListener('click', function () { editName = true; drawName(); form.elements.last.focus(); });
+      document.getElementById('lpSelf').addEventListener('click', function () { var f = form.elements; f.rlast.value = f.last.value; f.rfirst.value = f.first.value; if (keptPhone) f.phone.value = keptPhone; if (!store && keptStore) showStore(keptStore); hideErr(['rlast', 'rfirst']); save(); });
 
       /* 草稿：邊填邊存。登入常會離開這頁、LINE 還可能換新分頁回來，所以 localStorage 也放一份（2 小時；winds_ 開頭，登出或換人登入會一起清） */
       var LKEY = 'winds_shop_draft_' + D.id, qv = new URLSearchParams(location.search).get('v') || '', noFill = false;
@@ -472,7 +513,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function restore() {
         try {
           var s = readDraft(); if (!s) return;
-          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.phone.value = s.phone || ''; f.email.value = s.email || ''; f.note.value = s.note || ''; f.oname.value = s.oname || '';
+          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.rlast.value = s.rlast || ''; f.rfirst.value = s.rfirst || ''; f.phone.value = s.phone || ''; keptPhone = s.keptPhone || ''; keptStore = s.keptStore || null; f.email.value = s.email || ''; f.note.value = s.note || ''; f.oname.value = s.oname || '';
           noFill = !!s.noFill; kept = s.kept || kept; who = s.who === 'other' ? 'other' : 'self'; bset(kept[who]); setWho(who);
           var r = !qv || qv === s.qv ? form.querySelector('[name=variant][value="' + (s.variant || '').replace(/"/g, '') + '"]') : null; if (r) r.checked = true;   // 從別的連結指定了款式，就用連結的
           if (s.store) showStore(s.store);
@@ -484,7 +525,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         } catch (e) {}
       }
       function save(v) {   // v：送單當下的草稿版本（付款成功只清這一版）
-        var f = fields(), o = { variant: f.variant, qv: qv, last: f.last, first: f.first, phone: f.phone, email: f.email, note: f.note, oname: f.oname, who: who, kept: { self: kept.self, other: kept.other }, store: store, noFill: noFill, _t: Date.now() };
+        var f = fields(), o = { variant: f.variant, qv: qv, last: f.last, first: f.first, rlast: f.rlast, rfirst: f.rfirst, phone: f.phone, keptPhone: keptPhone, keptStore: keptStore, email: f.email, note: f.note, oname: f.oname, who: who, kept: { self: kept.self, other: kept.other }, store: store, noFill: noFill, _t: Date.now() };
         o.kept[who] = bget(); if (v) o._v = v;
         try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
         try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) {}
@@ -508,48 +549,43 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       });
 
       var qs = new URLSearchParams(location.search);
-      ['last', 'first'].forEach(function (k) { form.elements[k].addEventListener('input', function () { var h = form.querySelector('[data-err="' + k + '"]'); h.hidden = true; h.parentNode.classList.remove('invalid'); }); });   // 打字就收起「請輸入姓／名。」
+      function hideErr(ks) { ks.forEach(function (k) { var h = form.querySelector('[data-err="' + k + '"]'); h.hidden = true; h.parentNode.classList.remove('invalid'); }); }
+      ['last', 'first', 'rlast', 'rfirst'].forEach(function (k) { form.elements[k].addEventListener('input', function () { hideErr([k]); }); });   // 打字就收起「請輸入姓／名。」
       restore();
 
       /* ── 帶入（2026-12-31 老師：買東西沒帶入登入的資料）──
-         姓名、手機、Email 走全站共用的 ZFContact（別張表單填過的＋登入帳號的），只補空格；有草稿也照補。
-         收件人要跟身分證一樣，Google／LINE 暱稱不帶：姓是常見姓氏、名是 1–2 個中文字才帶。
-         登入的人另外問 /my-shop-info：生辰性別（鎖住）、登入的 Gmail、上次的收件姓名和門市。 */
-      var XING = '陳林黃張李王吳劉蔡楊許鄭謝洪郭邱曾廖賴徐周葉蘇莊呂江何蕭羅高潘簡朱鍾游彭詹胡施沈余盧梁趙顏柯翁魏孫戴范方宋鄧杜傅侯曹薛丁卓阮馬董温溫唐藍蔣石古紀姚連馮歐程湯黎田康姜汪白鄒尤巫鐘涂龔嚴韓袁金童陸夏柳凃邵錢伍倪于譚駱熊任甘秦顧毛章史官萬俞雷粘饒闕凌崔尹孔辛武辜陶易段龍韋葛池孟褚殷麥賀賈莫文管關向包丘梅華裴樊房全佘左花魯安鮑郝穆塗蒲成谷常閻練盛鄔耿聶符申祝繆解應藺單喬焦車岳齊沙樂蓋談卞苗鳳季芮儲井封仇甯';
-      var XING2 = ['歐陽', '司馬', '諸葛', '上官', '范姜', '張簡', '司徒', '夏侯', '皇甫', '端木'];
-      function realName(c) {
-        var l = String(c.last || '').trim(), n = String(c.first || '').trim(), full = String(c.name || '').trim();
-        if (!l || !n) { l = XING2.indexOf(full.slice(0, 2)) >= 0 && full.length > 2 ? full.slice(0, 2) : full.slice(0, 1); n = full.slice(l.length); }
-        return (XING2.indexOf(l) >= 0 || (l.length === 1 && XING.indexOf(l) >= 0)) && /^[\u4e00-\u9fff]{1,2}$/.test(n) && n !== l ? { last: l, first: n } : null;
-      }
-      var known = {}, filledFor = null, storeTouched = !!store;
+         登入的人只用會員自己的資料：本名、手機、信箱（ZFMember），生辰性別、上次的門市（/my-shop-info）。不帶這支手機上次填的，可能是家人的，而這張表單會存回會員。
+         沒登入：照舊帶這支手機填過的（ZFContact），可以改、可以清除。只補空格，客人自己打的不動 */
+      var filledFor = null, storeTouched = !!store;
+      function put(el, v) { if (v && (!el.value || el.value === el.getAttribute('data-zf-auto'))) { el.value = v; el.setAttribute('data-zf-auto', v); } }
       function prefill() {
-        var h = window.ZFContact ? ZFContact.authHeaders() : null, id = h ? JSON.stringify(h) : 'guest', fe = form.elements;
-        document.getElementById('lpLogin').hidden = !!h; signedIn = !!h; drawWho();
+        var h = ZFMember.headers(), id = JSON.stringify(h), fe = form.elements; signedIn = id !== '{}';
+        document.getElementById('lpLogin').hidden = signedIn; drawWho();
         if (id === filledFor) return;   // 同一個登入只帶一次
-        filledFor = id;
-        if (!window.ZFContact || noFill) { if (h) info(h); return; }
-        ZFContact.get(function (c) { known = c; });
-        var g = { name: { last: fe.last, first: fe.first, pick: realName }, phone: fe.phone, email: fe.email }, o = form.querySelector('.zf-af') ? {} : { notice: document.getElementById('lpNameRow'), noticeSpan: true };
-        if (!h && who === 'self') g.birth = { y: fe.byear, m: fe.bmonth, d: fe.bday, h: fe.bhour };   // 沒登入：帶這支手機填過的，可以改
-        ZFContact.autofill(g, o);
-        if (h) info(h);
+        filledFor = id; mine = null; lock = null; drawWho();
+        if (signedIn) { form.querySelectorAll('.zf-af').forEach(function (x) { x.remove(); }); return info(h, id); }
+        if (!window.ZFContact || noFill || who === 'other') return;
+        ZFContact.autofill({ name: { last: fe.last, first: fe.first }, phone: fe.phone, email: fe.email, birth: { y: fe.byear, m: fe.bmonth, d: fe.bday, h: fe.bhour } }, form.querySelector('.zf-af') ? {} : { notice: document.getElementById('lpNameRow') });
       }
-      function info(h) {
-        fetch(API + '/my-shop-info', { headers: h, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-          if (!d || !d.found || filledFor !== JSON.stringify(h)) return;
-          var fe = form.elements;
-          if (d.birth && /^\d{4}-\d\d-\d\d$/.test(d.birth.date)) { lock = d.birth; drawWho(); }
-          if (noFill) return;
-          setTimeout(function () { if (noFill) return;   // 讓 /my-contact 先帶，還空著才用這份補
-            var L = d.last || {};
-            // 後端比過時間，給的是最後填的那份；客人自己打的不動
-            [['phone', d.phone], ['email', d.email]].forEach(function (x) { var el = fe[x[0]]; if (x[1] && (!el.value || el.value === el.getAttribute('data-zf-auto'))) { el.value = x[1]; el.setAttribute('data-zf-auto', x[1]); } });
-            var nm = String(L.name || ''), n = nm.length > 1 && !fe.last.value && !fe.first.value ? realName({ name: nm }) || { last: nm.slice(0, 1), first: nm.slice(1) } : null;   // 上次寄件用的名字，客人確認過是本名
-            if (n) { fe.last.value = n.last; fe.first.value = n.first; }
-          }, 1200);
-          if (d.last && !store && !storeTouched && /^(UNIMARTC2C|FAMIC2C|HILIFEC2C)$/.test(d.last.cvs_type)) showStore({ type: d.last.cvs_type, id: d.last.cvs_store_id, name: d.last.cvs_store_name, addr: d.last.cvs_address || '' });
-        }).catch(function () { filledFor = null; });
+      function info(h, id) {
+        Promise.all([ZFMember.load(), fetch(API + '/my-shop-info', { headers: h, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]).then(function (x) {
+          if (filledFor !== id) return;
+          var fe = form.elements, m = x[0] || {}, d = x[1] || {}, ph = d.phone || m.phone, typed = [fe.last, fe.first].map(function (el) { return el.value === el.getAttribute('data-zf-auto') ? '' : el.value.trim(); }).join('');
+          if (!x[0] && !x[1]) { filledFor = null; return; }
+          if (d.birth && /^\d{4}-\d\d-\d\d$/.test(d.birth.date)) lock = d.birth;
+          if (m.last_name && m.first_name) {
+            // 有本名就不再問。名字不是中文的（可能是以前從帳號帶進來的暱稱）、或客人剛才已經打了別的：格子打開讓他確認
+            if (m.real_name && /^[\u4e00-\u9fff]{2,}$/.test(m.last_name + m.first_name) && (!typed || typed === m.last_name + m.first_name)) { mine = { last: m.last_name, first: m.first_name }; editName = false; hideErr(['last', 'first']); }
+            else if (!typed) { put(fe.last, m.last_name); put(fe.first, m.first_name); }
+          }
+          if (who === 'self') put(fe.phone, ph); else keptPhone = keptPhone || ph || '';
+          put(fe.email, d.email || m.email);
+          if (d.last && !storeTouched && /^(UNIMARTC2C|FAMIC2C|HILIFEC2C)$/.test(d.last.cvs_type)) {   // 上次的門市是自己去取的那一家：幫別人買先收著
+            var sh = { type: d.last.cvs_type, id: d.last.cvs_store_id, name: d.last.cvs_store_name, addr: d.last.cvs_address || '' };
+            if (who === 'self') { if (!store) showStore(sh); } else keptStore = keptStore || sh;
+          }
+          drawWho();
+        });
       }
       document.getElementById('lpLoginA').href = '/login?return=' + encodeURIComponent(location.pathname + (/^\d+$/.test(qv) ? '?v=' + qv : ''));
       form.addEventListener('input', function () { save(); });
@@ -603,12 +639,12 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         if (!f.variant && D.variants.length > 1) return fail('請選擇款式。');
         // 姓、名各自標錯（DS v1 ②：字同預約表單，紅框＋格子下方小字）
         var nameBad = false;
-        [['last', '請輸入姓。'], ['first', '請輸入名。']].forEach(function (x) {
+        (who === 'self' ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : (signedIn ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : []).concat([['rlast', '請輸入姓。'], ['rfirst', '請輸入名。']])).forEach(function (x) {
           var bad = !f[x[0]], h = form.querySelector('[data-err="' + x[0] + '"]');
           h.textContent = bad ? x[1] : ''; h.hidden = !bad; h.parentNode.classList.toggle('invalid', bad);
           if (bad) nameBad = true;
         });
-        if (nameBad) { document.getElementById('lpNameRow').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+        if (nameBad) { form.querySelector('.lp-person .invalid').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
         if (!/^09\d{8}$/.test(f.phone)) return fail('請輸入正確手機（09xxxxxxxx）。');
         var on = form.elements.oname; if (who === 'other' && !f.oname) { ZFBirth.err(on, '請填使用人的姓名'); return; }
         if (!ZFBirth.date(form.elements.byear, form.elements.bmonth, form.elements.bday)) return;   // 沒選完或沒有這一天：在生日那一格下面標出來
@@ -617,13 +653,13 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         if (!/^[^\s@]+@gmail\.com$/i.test(f.email)) return fail('請填 Gmail 信箱（@gmail.com 結尾）。');   // 10/21 Jeffery：商城也只收 Gmail（驗證碼只寄 Gmail，同預約）
         if (form.elements.note.required && !f.note) return fail('請填寫' + form.elements.note.dataset.label + '。');
         if (!store) return fail('請先選取貨門市。');
-        // 記下來給下一張表單帶。電話、Email 改過就記新的（老師 12/31）；收件人姓名原本有就不動。幫別人買的整張都不記
-        if (window.ZFContact && who === 'self') ZFContact.save({ last: known.name ? '' : f.last, first: known.name ? '' : f.first, phone: f.phone, email: f.email, birth: !lock ? f.bdate : '', shi: form.elements.bhour.selectedIndex - SHI0 });
+        // 記下來給下一張表單帶（會員資料已經有的不記）。幫別人買的整張都不記
+        if (who === 'self') ZFMember.remember({ last: f.last, first: f.first, phone: f.phone, email: f.email, birth: f.bdate, shi: form.elements.bhour.selectedIndex - SHI0 });
         var btn = document.getElementById('payBtn');
         var shown = shownAmount();
         lockForm(true); btn.textContent = '建立訂單中…';
         function unlock() { lockForm(false); btn.innerHTML = '確認並付款<i class="ph ph-lock-key"></i>'; }
-        var payload = { product_id: D.id, variant: f.variant, name: f.name, last_name: f.last, first_name: f.first, self: who === 'self', birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: f.oname, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
+        var payload = { product_id: D.id, variant: f.variant, name: f.name, last_name: who === 'self' ? f.last : undefined, first_name: who === 'self' ? f.first : undefined, payer_last_name: who === 'other' && signedIn ? f.last : undefined, payer_first_name: who === 'other' && signedIn ? f.first : undefined, self: who === 'self', birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: f.oname, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
         try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源，跟預約同一套
         // 2026-10-21 Jeffery：商城付款前也要收 6 位數碼確認信箱（同預約；這個瀏覽器 30 天內驗過就跳過）
         var evRetried = false;
@@ -635,7 +671,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         function send(evt) {
           btn.textContent = '建立訂單中…';
           var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 20000);
-          fetch(API + '/shop-order', { method: 'POST', signal: ac.signal, headers: Object.assign({ 'Content-Type': 'application/json' }, (window.ZFContact && ZFContact.authHeaders && ZFContact.authHeaders()) || {}),   // 有登入就記是誰的單，會員中心查得到
+          fetch(API + '/shop-order', { method: 'POST', signal: ac.signal, headers: Object.assign({ 'Content-Type': 'application/json' }, ZFMember.headers()),   // 有登入就記是誰的單，會員中心查得到
             body: JSON.stringify(Object.assign({}, payload, { expected_amount: shown, client_req_id: reqId, ev_token: evt })) })
             .then(function (r) { return r.json(); }).then(function (d) {
               clearTimeout(to);

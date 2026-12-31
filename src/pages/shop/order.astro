@@ -12,7 +12,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <p class="od-back"><a href="/shop/">回法器選物</a></p>
   </main>
   <style is:global>   /* 卡片內容是 JS 塞的，scoped 樣式套不到 */
-    .od-wrap { max-width: 640px; margin: 0 auto; padding: 64px 16px 80px; }
+    .od-wrap { max-width: 810px; box-sizing: border-box; margin: 0 auto; padding: 64px 32px 80px; }   /* 左右照站內：電腦、iPad 32，手機 20 */
+    @media (max-width:760px){ .od-wrap { padding: 40px 20px 64px; } }
     .od-card { background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); padding: 28px 20px; }
     .od-back { text-align: center; margin: 20px 0 0; font-family: var(--font-sans); font-size: 14px; }
     .od-back a { color: var(--text-muted); }

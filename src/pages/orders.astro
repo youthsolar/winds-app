@@ -103,6 +103,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     @keyframes hrSpin{to{transform:rotate(360deg)}}
     .hr-loading-tx{font-family:var(--font-serif);font-weight:300;font-size:16.5px;color:var(--text-secondary);margin:0;}
     .hr-list{flex:1;max-width:var(--container-narrow);width:100%;margin:0 auto;box-sizing:border-box;padding:48px 32px 76px;}
+    @media (max-width:900px){ .hr-list{max-width:none;} }   /* iPad 直向左右 32，跟結帳頁切齊 */
     .hr-back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-family:var(--font-sans);font-size:13.5px;color:var(--text-muted);margin-bottom:22px;}
     .hr-back i{font-size:15px;}
     .hr-back:hover{color:var(--accent-press);}
