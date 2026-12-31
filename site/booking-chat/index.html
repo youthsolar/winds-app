@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="zh-Hant"> <head><meta charset="UTF-8"><script src="/assets/theme-init.js?v=1027"></script><script src="/assets/session-keep.js?v=3"></script><!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） --><script src="/assets/cjk-wrap.js" defer></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><title>風小編｜預約老師｜找風問幸福</title><meta name="description" content="跟風小編說說你想問的事，一起看看適合的老師，也能查老師的可預約時段。"><meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link href="/fonts/5.3.1/all.css" rel="stylesheet"><!-- 2026-11-25 自架字型（scripts/fonts/build.mjs） --><script>var _e=new URLSearchParams(location.search).get('embed');if(_e){var _d=document.documentElement;_d.classList.add('embed');if(_e==='page')_d.classList.add('embed-page');}</script><style>
+    /* embed 兩模式皆藏網站 nav+sp-intro；embed=page（手機全螢幕）改顯示風小編 header（取代 sp-intro，與原生 ConciergeWidget .wc-head 逐值對齊）。inline 確保隨 HTML 出貨、不被外部 CSS 快取卡住 */
+    html.embed .zf-nav,html.embed .sp-intro{display:none}
+    .bc-head{display:none;flex:none;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border-soft);background:linear-gradient(168deg,var(--surface-tint),var(--paper) 90%)}
+    html.embed-page .bc-head{display:flex}
+    .bc-av{flex:none;width:38px;height:38px;border-radius:var(--radius-pill);background:var(--rose-100);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:16px;font-weight:500;color:var(--rose-600);box-shadow:0 0 0 3px var(--surface-page),0 0 0 4.5px var(--rose-300)}
+    .bc-htxt{display:flex;flex-direction:column}
+    .bc-title{font-family:var(--font-serif);font-size:16px;font-weight:500;color:var(--ink-900);line-height:1.25}
+    .bc-sub{font-family:var(--font-sans);font-size:11.5px;color:var(--text-muted)}
+  </style><script src="/assets/line-login.js"></script><!-- 2026-10-17 帳號合併：認網站 LINE 登入 --><script src="/assets/nav-auth.js?v=18" defer></script><link rel="stylesheet" href="/_astro/global.BtPVIGVi.css">
+<link rel="stylesheet" href="/_astro/site-more.DRgH0Deg.css">
+<link rel="stylesheet" href="/_astro/booking-chat___astro.I3Zb0eYu.css">
+<style>.zf-nav[data-astro-cid-4lunwx2e]{position:sticky;top:0;z-index:40;background:var(--bar-translucent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-soft)}.zf-nav-row[data-astro-cid-4lunwx2e]{max-width:var(--container);margin:0 auto;padding:0 32px;height:76px;display:flex;align-items:center;justify-content:space-between}.zf-logo[data-astro-cid-4lunwx2e]{display:block}.zf-nav[data-astro-cid-4lunwx2e] .zf-logo[data-astro-cid-4lunwx2e] img[data-astro-cid-4lunwx2e]{height:54px;width:auto;display:block}.zf-nav-links[data-astro-cid-4lunwx2e]{display:flex;align-items:center;gap:26px}.zf-nav-links[data-astro-cid-4lunwx2e]>a[data-astro-cid-4lunwx2e]:not(.zf-btn){font-family:var(--font-sans);font-size:14px;color:var(--ink-700);letter-spacing:.03em;text-decoration:none}.zf-nav-links[data-astro-cid-4lunwx2e]>a[data-astro-cid-4lunwx2e]:not(.zf-btn):hover{color:var(--accent-press);text-decoration:none}.zf-burger[data-astro-cid-4lunwx2e]{display:none;align-items:center;justify-content:center;width:44px;height:44px;border:none;background:transparent;color:var(--ink-700);cursor:pointer}.zf-burger[data-astro-cid-4lunwx2e] i[data-astro-cid-4lunwx2e]{font-size:24px;line-height:1}.zf-drawer[data-astro-cid-4lunwx2e]{display:none;border-top:1px solid var(--border-soft);background:var(--surface-page);padding:8px 20px 18px}.zf-drawer[data-astro-cid-4lunwx2e]>a[data-astro-cid-4lunwx2e]:not(.zf-btn){font-family:var(--font-serif);font-size:17px;color:var(--ink-900);padding:12px 4px;border-bottom:1px solid var(--border-soft);text-decoration:none}.zf-btn[data-astro-cid-4lunwx2e]{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-serif);font-weight:var(--w-medium);letter-spacing:.04em;line-height:1;border-radius:var(--radius-pill);white-space:nowrap;cursor:pointer;transition:background var(--dur-fast) var(--ease-soft);text-decoration:none}.zf-btn[data-astro-cid-4lunwx2e].sm{padding:8px 16px;font-size:var(--t-body-sm);min-height:36px}.zf-btn[data-astro-cid-4lunwx2e].md{padding:11px 22px;font-size:var(--t-body);min-height:44px}.zf-btn[data-astro-cid-4lunwx2e].full{display:flex;width:100%;margin-top:12px}.zf-btn[data-astro-cid-4lunwx2e].ghost{background:transparent;color:var(--accent-press);border:1px solid var(--border-accent);box-shadow:none}.zf-btn[data-astro-cid-4lunwx2e].ghost:hover{background:var(--accent-quiet);text-decoration:none}.zf-btn[data-astro-cid-4lunwx2e].primary{background:var(--accent);color:var(--text-on-accent);border:1px solid transparent;box-shadow:var(--shadow-sm)}.zf-btn[data-astro-cid-4lunwx2e].primary:hover{background:var(--accent-hover);text-decoration:none}.zf-account[data-astro-cid-4lunwx2e],.zf-account[data-astro-cid-4lunwx2e] .nav-acct{display:flex;align-items:center}.zf-account[data-astro-cid-4lunwx2e] a{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:14px;color:var(--ink-700);letter-spacing:.03em;text-decoration:none}.zf-account[data-astro-cid-4lunwx2e] a:hover{color:var(--accent-press);text-decoration:none}.zf-account-m[data-astro-cid-4lunwx2e]{margin-top:8px;padding-top:10px;border-top:1px solid var(--border-soft)}.zf-account-m:has(>a[href="/login"]){margin-top:0;padding-top:0;border-top:none}.zf-account-m[data-astro-cid-4lunwx2e] a{display:block;font-family:var(--font-serif);font-size:16px;color:var(--ink-900);padding:10px 4px;text-decoration:none}@media(max-width:980px){.zf-nav-row[data-astro-cid-4lunwx2e]{padding:0 20px;height:64px}.zf-nav[data-astro-cid-4lunwx2e] .zf-logo[data-astro-cid-4lunwx2e] img[data-astro-cid-4lunwx2e]{height:42px}.zf-nav-links[data-astro-cid-4lunwx2e]{display:none}.zf-burger[data-astro-cid-4lunwx2e]{display:flex}.zf-drawer[data-astro-cid-4lunwx2e]:not([hidden]){display:flex;flex-direction:column;gap:2px}}@media(min-width:761px)and (max-width:980px){.zf-nav-row[data-astro-cid-4lunwx2e]{padding:0 32px}.zf-drawer[data-astro-cid-4lunwx2e]{padding:8px 32px 18px}}
+</style></head> <body> <div class="sp-app"> <nav class="zf-nav" data-astro-cid-4lunwx2e> <div class="zf-nav-row" data-astro-cid-4lunwx2e> <a href="/" aria-label="找風問幸福 · 回首頁" class="zf-logo" data-astro-cid-4lunwx2e><img src="/assets/logo-nav.webp" width="162" height="162" alt="找風問幸福" data-astro-cid-4lunwx2e></a> <div class="zf-nav-links" data-astro-cid-4lunwx2e> <a href="/" data-astro-cid-4lunwx2e>首頁</a> <a href="/blog" data-astro-cid-4lunwx2e>案例</a> <a href="/teachers/" data-astro-cid-4lunwx2e>老師介紹</a> <a href="/course" data-astro-cid-4lunwx2e>通靈課程</a> <a href="/shop" data-astro-cid-4lunwx2e>法器選物</a> <details class="zf-more"><summary>更多找風<i class="ph ph-caret-down" aria-hidden="true"></i></summary><div class="zf-more-list"><a href="https://love.winds.tw/">找風問好愛</a><a href="https://home.winds.tw/">找風問好宅</a><a href="https://beauty.winds.tw/">找風問好美</a><a href="https://food.winds.tw/">找風問好食</a><a href="https://wine.winds.tw/">找風問好酒</a></div></details> <a href="/divination" class="zf-btn ghost sm" data-astro-cid-4lunwx2e>占卜</a> <a href="/booking" class="zf-btn primary sm" data-wc-open data-astro-cid-4lunwx2e>預約老師</a> <div class="zf-tt" role="radiogroup" aria-label="深淺色" data-astro-cid-4lunwx2e><button type="button" role="radio" data-v="auto" aria-checked="false" aria-label="自動" title="自動" data-astro-cid-4lunwx2e><i class="ph ph-circle-half" data-astro-cid-4lunwx2e></i></button><button type="button" role="radio" data-v="light" aria-checked="false" aria-label="淺色" title="淺色" data-astro-cid-4lunwx2e><i class="ph ph-sun" data-astro-cid-4lunwx2e></i></button><button type="button" role="radio" data-v="dark" aria-checked="false" aria-label="深色" title="深色" data-astro-cid-4lunwx2e><i class="ph ph-moon" data-astro-cid-4lunwx2e></i></button></div> <div id="auth-button" class="zf-account" data-astro-cid-4lunwx2e></div> </div> <button class="zf-burger" id="zfBurger" aria-label="選單" data-astro-cid-4lunwx2e><i class="ph-thin ph-list" data-astro-cid-4lunwx2e></i></button> </div> <div class="zf-drawer" id="zfDrawer" hidden data-astro-cid-4lunwx2e> <a href="/" data-astro-cid-4lunwx2e>首頁</a> <a href="/blog" data-astro-cid-4lunwx2e>案例</a> <a href="/teachers/" data-astro-cid-4lunwx2e>老師介紹</a> <a href="/course" data-astro-cid-4lunwx2e>通靈課程</a> <a href="/shop" data-astro-cid-4lunwx2e>法器選物</a> <details class="zf-more"><summary>更多找風<i class="ph ph-caret-down" aria-hidden="true"></i></summary><div class="zf-more-list"><a href="https://love.winds.tw/">找風問好愛</a><a href="https://home.winds.tw/">找風問好宅</a><a href="https://beauty.winds.tw/">找風問好美</a><a href="https://food.winds.tw/">找風問好食</a><a href="https://wine.winds.tw/">找風問好酒</a></div></details> <a href="/divination" class="zf-btn primary md full" data-astro-cid-4lunwx2e>占卜</a> <a href="/booking" class="zf-btn ghost md full" data-wc-open data-astro-cid-4lunwx2e>預約老師</a> <div class="zf-tt lb" role="radiogroup" aria-label="深淺色" data-astro-cid-4lunwx2e><button type="button" role="radio" data-v="auto" aria-checked="false" aria-label="自動" title="自動" data-astro-cid-4lunwx2e><i class="ph ph-circle-half" data-astro-cid-4lunwx2e></i><span data-astro-cid-4lunwx2e>自動</span></button><button type="button" role="radio" data-v="light" aria-checked="false" aria-label="淺色" title="淺色" data-astro-cid-4lunwx2e><i class="ph ph-sun" data-astro-cid-4lunwx2e></i><span data-astro-cid-4lunwx2e>淺色</span></button><button type="button" role="radio" data-v="dark" aria-checked="false" aria-label="深色" title="深色" data-astro-cid-4lunwx2e><i class="ph ph-moon" data-astro-cid-4lunwx2e></i><span data-astro-cid-4lunwx2e>深色</span></button></div> <div id="auth-button-m" class="zf-account-m" data-astro-cid-4lunwx2e></div> </div> </nav> <!-- DS Nav hamburger toggle（無框架、純 attribute）--> <script>
+  (function () {
+    var b = document.getElementById('zfBurger'), d = document.getElementById('zfDrawer');
+    if (b && d) b.addEventListener('click', function () {
+      var icon = b.querySelector('i');
+      if (d.hasAttribute('hidden')) { d.removeAttribute('hidden'); if (icon) icon.className = 'ph-thin ph-x'; }
+      else { d.setAttribute('hidden', ''); if (icon) icon.className = 'ph-thin ph-list'; }
+    });
+    /* 深淺色三段（.zf-tt）：點擊與選中狀態由 theme-init.js 統一處理（2026-10-27） */
+    /* 「更多找風」：點旁邊或按 Esc 就收起來（電腦版那一個；手機版在抽屜裡自己開關） */
+    function shut(e) { document.querySelectorAll('.zf-nav-links .zf-more[open]').forEach(function (m) { if (e.type === 'keydown' ? e.key === 'Escape' : !m.contains(e.target)) m.removeAttribute('open'); }); }
+    document.addEventListener('click', shut); document.addEventListener('keydown', shut);
+  })();
+</script> <!-- 風小編 header（只在 embed=page 手機全螢幕顯示，取代 sp-intro，逐值對齊原生 ConciergeWidget .wc-head）--> <div class="bc-head"> <span class="bc-av">風</span> <div class="bc-htxt"><div class="bc-title">風小編</div><div class="bc-sub">聊聊你的狀況，一起看看適合的老師</div></div> <button class="bc-voicebtn bc-voicebtn-head" id="bcVoiceBtnHead" aria-label="和風小編語音聊天" title="和風小編語音聊天"><i class="ph-fill ph-phone"></i></button> </div> <!-- 語音通話列：待命時隱藏；連線中/通話中出現在 header 下方（位置逐值對齊原生 ConciergeWidget；embed=1 時上方 header 由 concierge.js 面板提供） --> <div class="bc-voicebar" id="bcVoiceBar" hidden> <span class="bc-voice-dot"></span> <span class="bc-voice-st" id="bcVoiceSt">正在連接語音…</span> <button class="bc-hangup" id="bcHangup">掛斷</button> </div> <div class="sp-wrap"> <div class="sp-intro"> <h1>預約老師</h1> <p id="bcIntro">在這裡聊聊想問的事，也能查老師有空的時段。現場有兩個地點：台北市大安區大安路一段75巷7號10樓之4（捷運忠孝復興站步行 5 分鐘）、台北市信義區松德路46號4樓之1（捷運永春站步行 5 分鐘）。不方便過來，也可以遠端，用我們的通話頁和老師說話，不用裝 APP。</p> </div> <div class="sp-msgs" id="msgs"> <!-- 靜態版（2026-09-24）：不跑 JavaScript 的抓取工具只看得到這一段；boot 時先清空再接對話 --> <div class="sp-static" style="font-family:var(--font-serif);font-weight:300;font-size:14.5px;line-height:1.85;color:var(--text-secondary);padding:8px 4px"> <p style="margin:0 0 10px">你好，我是風小編。最近有什麼事放在心上？先說給我聽，我再幫你找老師、約時間。</p> <p style="margin:0 0 10px">在這裡聊聊想問的事，也能查老師有空的時段。現場有兩個地點：台北市大安區大安路一段75巷7號10樓之4（捷運忠孝復興站步行 5 分鐘）、台北市信義區松德路46號4樓之1（捷運永春站步行 5 分鐘）。不方便過來，也可以遠端，用我們的通話頁和老師說話，不用裝 APP。</p> <p style="margin:0 0 10px">預約項目有三大類：通靈水鏡法問事、元辰宮代觀，還有依狀況才做的法科項目。想先自己看，可以到<a href="/services/">預約項目</a>慢慢看。</p> <p style="margin:0">對話載入不了，請重新整理，或換個瀏覽器打開。</p> </div> </div> <div class="sp-input"> <button class="bc-voicebtn bc-voicebtn-input" id="bcVoiceBtn" aria-label="和風小編語音聊天" title="和風小編語音聊天"><i class="ph-fill ph-phone"></i></button> <textarea id="ta" rows="1" placeholder="說說你在意的事…"></textarea> <button class="sp-send" id="send" aria-label="送出"><i class="ph-fill ph-paper-plane-right"></i></button> </div> </div> </div> <script>
+    var API = "https://api.winds.tw/booking-chat";
+    var HISTORY = API + "/history";
+    var SESS_KEY = "winds_booking_session";   // 對話 token 存 localStorage，重載/離頁回來能接回 D1 對話
+    var S = { sessionId: null, sending: false };
+    try{ S.sessionId=localStorage.getItem(SESS_KEY)||null; }catch(e){}
+
+    // 身份（有就帶，後端驗章預填；沒有＝訪客）
+    /* 2026-10-17 帳號合併：沒有 Google 登入時認網站 LINE 登入（line-login.js），查預約、改期跟會員中心同一套 */
+    function getAuth(){
+      var t=""; try{ t=localStorage.getItem('winds_google_token')||""; }catch(e){}
+      if(t){ try{ var p=JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))); if(p.exp&&p.exp*1000>Date.now()) return {token:t, sub:p.sub}; }catch(e){} }
+      var ls=window.WindsLine&&WindsLine.session();
+      if(ls) return {token:ls.token, sub:ls.p.sub, line:true};
+      return null;
+    }
+
+    var msgsEl=document.getElementById('msgs'), taEl=document.getElementById('ta'), sendEl=document.getElementById('send');
+    msgsEl.innerHTML=''; // 清掉給抓取工具看的靜態文案，對話由 JS 接手
+
+    function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }   // 2026-09-28（gpt-6-astra 體檢）：補引號——linkify 把網址放進 href="…"，網址帶 " 可跳出屬性塞 onclick
+    // 網址 char class 排除結尾雜訊（中文括號/標點），避免把 …blog-192） 的 ）吃進連結→404
+    function linkify(s){ return esc(s).replace(/(https?:\/\/(?:(?!&quot;|&#39;)[^\s)）」』，。、！？!?；;])+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+
+    function addBubble(role, text){
+      var d=document.createElement('div'); d.className='sp-bubble '+(role==='user'?'user':'bot');
+      var inner = role==='user'
+        ? '<div class="sp-bubble-in"><p class="sp-bubble-txt">'+esc(text)+'</p></div>'
+        : '<span class="sp-av">風</span><div class="sp-bubble-in"><p class="sp-bubble-txt">'+linkify(text)+'</p></div>';
+      d.innerHTML=inner; msgsEl.appendChild(d); msgsEl.scrollTop=msgsEl.scrollHeight;
+    }
+    function showTyping(){
+      var d=document.createElement('div'); d.className='sp-typing'; d.id='typing';
+      d.innerHTML='<span class="sp-av">風</span><div class="dots"><span></span><span></span><span></span></div>';
+      msgsEl.appendChild(d); msgsEl.scrollTop=msgsEl.scrollHeight;
+    }
+    function hideTyping(){ var t=document.getElementById('typing'); if(t)t.remove(); }
+
+    // 對話內 DS 卡片渲染（與 widget ConciergeWidget 同套）。點卡片＝回送一則訊息走原管線。
+    function renderUi(ui){
+      if(!ui) return;
+      if(ui.kind==='providers' && ui.cards && ui.cards.length){
+        var wrap=document.createElement('div'); wrap.className='wc-prov';
+        ui.cards.forEach(function(c){
+          var card=document.createElement('div'); card.className='wc-prov-card';
+          var meta=[c.provider_name, (c.duration?c.duration+'分':''), (c.price?'NT$ '+c.price:'')].filter(Boolean).join(' · ');
+          card.innerHTML='<div class="wc-prov-top"><span class="wc-prov-av">'+esc(c.initial||'風')+'</span>'+
+            '<div><div class="wc-prov-name">'+esc(c.service_name||c.provider_name||'')+'</div>'+
+            '<div class="wc-prov-meta">'+esc(meta)+'</div></div></div>'+
+            (c.reason?'<p class="wc-prov-reason">'+esc(c.reason)+'</p>':'')+
+            (c.desc?'<p class="wc-prov-desc">'+esc(c.desc)+'…</p>':'');
+          var btn=document.createElement('button'); btn.className='wc-prov-btn'; btn.textContent='預約這一項 →';
+          btn.addEventListener('click',function(){ wrap.classList.add('disabled'); sendText('我想預約'+(c.provider_name||'')+'的'+(c.service_name||'')+'。'); });
+          card.appendChild(btn); wrap.appendChild(card);
+        });
+        msgsEl.appendChild(wrap); msgsEl.scrollTop=msgsEl.scrollHeight;
+      } else if(ui.kind==='offerings' && ui.cards && ui.cards.length){
+        // 跨品導購：法器（商品圖）/ 課程（glyph）卡
+        var owrap=document.createElement('div'); owrap.className='wc-prov';
+        ui.cards.forEach(function(c){
+          var card=document.createElement('div'); card.className='wc-prov-card';
+          var media=c.image?'<img class="wc-offer-img" src="'+c.image+'" alt="">':'<span class="wc-prov-av">'+esc(c.glyph||'禮')+'</span>';
+          var meta=c.type==='course'?[c.sessions,(c.price?'NT$ '+c.price:'')].filter(Boolean).join(' · '):(c.price?'NT$ '+c.price:'');
+          card.innerHTML='<div class="wc-prov-top">'+media+'<div><div class="wc-prov-name">'+esc(c.name||'')+'</div><div class="wc-prov-meta">'+esc(meta)+'</div></div></div>'+(c.reason?'<p class="wc-prov-reason">'+esc(c.reason)+'</p>':'');
+          var a=document.createElement('a'); a.className='wc-prov-btn'; a.href=c.url; a.target='_blank'; a.rel='noopener'; a.textContent=(c.type==='course'?'了解課程':'看看這個')+' →';
+          card.appendChild(a); owrap.appendChild(card);
+        });
+        msgsEl.appendChild(owrap); msgsEl.scrollTop=msgsEl.scrollHeight;
+      } else if(ui.kind==='slots' && ui.days && ui.days.length){
+        var scard=document.createElement('div'); scard.className='wc-card';
+        var wd=['日','一','二','三','四','五','六'];
+        ui.days.forEach(function(day){
+          var lbl=document.createElement('div'); lbl.className='wc-day';
+          var dt=new Date(day.date+'T00:00:00'); var w=isNaN(dt)?'':('（'+wd[dt.getDay()]+'）');
+          lbl.textContent=day.date+' '+w; scard.appendChild(lbl);
+          var grid=document.createElement('div'); grid.className='wc-slotgrid';
+          day.times.forEach(function(t){
+            var bb=document.createElement('button'); bb.className='wc-slot'; bb.textContent=t;
+            bb.addEventListener('click',function(){ scard.classList.add('disabled'); sendText('我想約 '+day.date+' '+t); });
+            grid.appendChild(bb);
+          });
+          scard.appendChild(grid);
+        });
+        msgsEl.appendChild(scard); msgsEl.scrollTop=msgsEl.scrollHeight;
+      } else if(ui.kind==='pay' && ui.url){
+        var p=document.createElement('div'); p.className='wc-pay';
+        p.innerHTML='<div class="wc-pay-amt">本次付款 NT$ '+(ui.amount||'')+' <small>確認內容和金額再付款</small></div>'+
+          '<a class="wc-pay-btn" href="'+ui.url+'" target="_blank" rel="noopener">前往付款 →</a>'+
+          '<div class="wc-pay-note">'+(ui.pay_mode==='deposit'?'線上付訂金就幫你留時段，剩下的當天付。':ui.pay_mode==='promo_full'?'已套用優惠碼，這次要在線上一次付清折扣後的全額。':'付完款，預約就成立了。')+'</div>';
+        msgsEl.appendChild(p); msgsEl.scrollTop=msgsEl.scrollHeight;
+      } else if(ui.kind==='mybookings' && ui.bookings && ui.bookings.length){
+        ui.bookings.forEach(function(bk){
+          var card=document.createElement('div'); card.className='wc-card';
+          var meta=[bk.provider_name, bk.location_name].filter(Boolean).join(' · ');
+          card.innerHTML='<div class="wc-prov-name">'+esc(bk.service_name||'')+'</div>'+
+            '<div class="wc-prov-meta">'+esc(bk.start_datetime||'')+(meta?' · '+esc(meta):'')+'</div>';
+          var row=document.createElement('div'); row.className='wc-bk-actions';
+          var rb=document.createElement('button'); rb.className='wc-slot'; rb.textContent='改期';
+          rb.addEventListener('click',function(){ sendText('我想改期，預約單號：'+(bk.trade_no||'')+'。'); });
+          var cb=document.createElement('button'); cb.className='wc-slot'; cb.textContent='取消';
+          cb.addEventListener('click',function(){ sendText('我想取消預約，預約單號：'+(bk.trade_no||'')+'。'); });
+          row.appendChild(rb); row.appendChild(cb); card.appendChild(row);
+          msgsEl.appendChild(card);
+        });
+        msgsEl.scrollTop=msgsEl.scrollHeight;
+      } else if(ui.kind==='action' && ui.url){
+        // 繞圈→占卜出口卡（DS：surface-tint 卡 + DS primary 按鈕）
+        var a=document.createElement('div'); a.className='wc-action';
+        var abtn=document.createElement('a'); abtn.className='wc-action-btn'; abtn.href=ui.url;
+        // 2026-10-01（廣告前全站掃描）：桌機 SB 頁的 iframe 小面板（embed=1）原本同框跳轉，占卜整頁被塞進 380 寬的面板、回不去對話；iframe 模式改開新分頁（獨立頁、手機全螢幕照舊同頁）
+        var de=document.documentElement; if(de.classList.contains('embed')&&!de.classList.contains('embed-page')){ abtn.target='_blank'; abtn.rel='noopener'; }
+        abtn.textContent=(ui.label||'到首頁免費起卦')+' →';
+        a.appendChild(abtn); msgsEl.appendChild(a); msgsEl.scrollTop=msgsEl.scrollHeight;
+      } else if(ui.kind==='handoff' && ui.url){
+        // 真人 handoff（網頁版）：加入官方 LINE @uneedwind 好友 → 老師在 OA 後台接
+        var ha=document.createElement('div'); ha.className='wc-action';
+        var hbtn=document.createElement('a'); hbtn.className='wc-action-btn'; hbtn.href=ui.url; hbtn.target='_blank'; hbtn.rel='noopener';
+        hbtn.textContent=(ui.label||'加入官方 LINE 問我們')+' →';
+        ha.appendChild(hbtn); msgsEl.appendChild(ha); msgsEl.scrollTop=msgsEl.scrollHeight;
+      }
+    }
+
+    function sendText(msg){
+      /* 2026-09-27 加 S.hydrating：撈歷史對話時輸入框原本還能送，兩邊會同時跑、又共用同一個
+         id="typing" 節點——歷史訊息會接在剛送出的新訊息後面，或「輸入中」被另一邊提早移掉。 */
+      if(!msg||S.sending||S.hydrating) return;
+      S.sending=true; sendEl.disabled=true;
+      addBubble('user', msg); showTyping();
+      var auth=getAuth();
+      var body={ message:msg, channel:'web', sessionId:S.sessionId };
+      if(auth&&auth.sub){ if(auth.line) body.line_user_id=auth.sub; else body.google_sub=auth.sub; }
+      var headers={'Content-Type':'application/json'};
+      if(auth&&auth.token) headers[auth.line?'X-Line-Id-Token':'X-Google-Id-Token']=auth.token;
+      fetch(API,{method:'POST',headers:headers,body:JSON.stringify(body)})
+        .then(function(r){return r.json()})
+        .then(function(d){
+          hideTyping();
+          if(d&&d.session_id){ S.sessionId=d.session_id; try{localStorage.setItem(SESS_KEY,d.session_id)}catch(e){} }
+          addBubble('bot', (d&&d.reply)||'剛剛沒回成功，請再傳一次訊息。');
+          if(d&&d.ui) renderUi(d.ui);
+        })
+        .catch(function(){ hideTyping(); addBubble('bot','連線有點不順，等一下再試一次。'); })
+        .finally(function(){ S.sending=false; sendEl.disabled=false; taEl.focus(); });
+    }
+    function send(){
+      var msg=(taEl.value||'').trim(); if(!msg) return;
+      if(S.sending||S.hydrating) return;   // 2026-09-28（gpt-6-astra 體檢）：忙碌時先別清空輸入框，否則字被清掉又沒送出
+      taEl.value=''; taEl.style.height='auto'; sendText(msg);
+    }
+
+    // ============ 語音通話（Grok Voice；打字/通話雙軌恆存；移植原生 ConciergeWidget） ============
+    var VOICE_BASE='https://api.winds.tw';
+    var vBtn=document.getElementById('bcVoiceBtn'), vBtnH=document.getElementById('bcVoiceBtnHead'),
+        vBar=document.getElementById('bcVoiceBar'), vSt=document.getElementById('bcVoiceSt'), vHang=document.getElementById('bcHangup');
+    var V={call:null,loading:false};
+    function setVBtns(dis){ vBtn.disabled=dis; if(vBtnH) vBtnH.disabled=dis; }
+    function voiceUi(state){
+      // idle / connecting / live / ended
+      if(state==='connecting'){ vBar.hidden=false; vSt.textContent='正在連接語音…'; setVBtns(true); }
+      else if(state==='live'){ vBar.hidden=false; vSt.textContent='正在和風小編語音聊天'; setVBtns(true); addBubble('bot','我在聽，可以說說你最近在意的事。'); }
+      else { vBar.hidden=true; setVBtns(false); if(state==='ended'&&V.call){ addBubble('bot','語音聊天結束了，可以繼續打字，或再開一次語音。'); } V.call=null; }
+    }
+    // LINE 內建瀏覽器降級：拿不到麥克風 → 提示 + 一鍵外開（LINE 支援 openExternalBrowser=1）
+    function voiceDegrade(kind){
+      voiceUi('idle');
+      var here=location.href.replace(/([?&])openExternalBrowser=1/,'$1').replace(/[?&]$/,'');
+      var extUrl=here+(here.indexOf('?')>=0?'&':'?')+'openExternalBrowser=1';
+      addBubble('bot', kind==='mic'
+        ? (/Line\//i.test(navigator.userAgent)?'在 LINE 裡沒辦法用麥克風。點下面的按鈕改用瀏覽器打開，或先打字聊。':'麥克風用不了，請確認瀏覽器允許使用麥克風，或先打字聊。')
+        : '語音暫時連不上，可以先打字聊，或等一下再試。');
+      if(kind==='mic'&&/Line\//i.test(navigator.userAgent)){ renderUi({kind:'action',url:extUrl,label:'用瀏覽器打開'}); }
+    }
+    // 通話中的工具結果 → 複用文字版卡片（時段卡/付款卡），可講可點
+    function voiceToolCard(name,result){
+      if(name==='get_slots'&&result&&result.slots){
+        var days=Object.keys(result.slots).sort().slice(0,5).map(function(d){return {date:d,times:(result.slots[d]||[]).slice(0,9)};}).filter(function(d){return d.times.length});
+        if(days.length) renderUi({kind:'slots',days:days});
+      } else if(name==='create_booking'&&result&&result.ok&&result.payment_url){
+        renderUi({kind:'pay',url:result.payment_url,amount:result.amount});
+      }
+    }
+    function startVoice(){
+      if(V.call||V.pending||V.loading) return;
+      function boot(){
+        if(window.WindsVoiceCall && WindsVoiceCall.isLikelyBlockedWebview()){ voiceDegrade('mic'); return; }
+        voiceUi('connecting');
+        var call=new WindsVoiceCall({
+          apiBase:VOICE_BASE,
+          onState:function(s){ if(s==='live') voiceUi('live'); else if(s==='ended') voiceUi('ended'); },
+          onToolResult:function(name,result){ voiceToolCard(name,result); },
+          onError:function(kind){ voiceDegrade(kind); }
+        });
+        V.pending=call;   // 2026-09-28（gpt-6-astra 體檢）：連線中按掛斷原本只藏畫面，稍後照樣接通、麥克風還開著
+        call.start().then(function(){ if(V.pending!==call){ call.stop('user'); return; } V.pending=null; V.call=call; }).catch(function(){ if(V.pending===call) V.pending=null; /* onError 已處理 */ });
+      }
+      if(window.WindsVoiceCall){ boot(); return; }
+      V.loading=true;
+      var s=document.createElement('script'); s.src=VOICE_BASE+'/voice/client.js';
+      s.onload=function(){ V.loading=false; boot(); };
+      s.onerror=function(){ V.loading=false; voiceDegrade('connect'); };
+      document.head.appendChild(s);
+    }
+    vBtn.addEventListener('click',startVoice);
+    if(vBtnH) vBtnH.addEventListener('click',startVoice);
+    // embed=1 桌機 iframe：header 在外層 concierge.js 面板 → 通話鈕在外層，postMessage 傳令進來開話
+    // origin 白名單：只認自家頁面，防外站嵌 iframe 白嫖語音分鐘數
+    window.addEventListener('message',function(e){
+      if(['https://winds.tw','https://www.winds.tw'].indexOf(e.origin)<0) return;
+      if(e.data&&e.data.type==='winds-voice-start') startVoice();
+    });
+    vHang.addEventListener('click',function(){ if(V.call) V.call.stop('user'); else { var pc=V.pending; V.pending=null; if(pc) pc.stop('user'); voiceUi('idle'); } });
+    // 通話中點時段卡/打字 → 以文字送進語音對話（Grok 會接著講）
+    var _origSendText=sendText;
+    sendText=function(msg){
+      if(V.call){ addBubble('user',msg); V.call.sendText(msg); return; }
+      _origSendText(msg);
+    };
+
+    sendEl.addEventListener('click', send);
+    // IME 組字中的 Enter（確認選字）不可當送出（否則送出後輸入法把字重塞回輸入框）
+    taEl.addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); send(); } });
+    taEl.addEventListener('input', function(){ taEl.style.height='auto'; taEl.style.height=Math.min(taEl.scrollHeight,120)+'px'; });
+
+    // 開場白 / rehydrate（修「點連結離頁→回來對話消失」：對話存 D1，重載時用 token 撈回整段）
+    function greet(){ addBubble('bot','你好，我是風小編。最近有什麼事放在心上？先說給我聽，我再幫你找老師、約時間。'); }
+    (function rehydrateOrGreet(){
+      var auth=getAuth();
+      // 無本機 token：訪客→直接開場白；已登入→仍查 history（跨裝置接回最近一段對話）
+      if(!S.sessionId && !(auth&&auth.sub)){ greet(); return; }
+      var qs=[]; if(S.sessionId) qs.push('sessionId='+encodeURIComponent(S.sessionId)); if(auth&&auth.sub) qs.push((auth.line?'line_user_id=':'google_sub=')+encodeURIComponent(auth.sub));
+      var url=HISTORY+'?'+qs.join('&');
+      var h={}; if(auth&&auth.token) h[auth.line?'X-Line-Id-Token':'X-Google-Id-Token']=auth.token;
+      showTyping();
+      S.hydrating=true; sendEl.disabled=true; taEl.disabled=true;   // 撈歷史期間不准送，避免兩邊打架
+      function hydrateDone(){ S.hydrating=false; sendEl.disabled=false; taEl.disabled=false; }
+      // 2026-10-01（廣告前全站掃描）：原本沒逾時，歷史請求掛住時輸入框一直鎖著、整頁不能打字；對齊 ConciergeWidget 15 秒放行，晚到的回應不再動畫面
+      setTimeout(function(){ if(S.hydrating){ hideTyping(); hydrateDone(); greet(); } },15000);
+      fetch(url,{headers:h}).then(function(r){return r.json()}).then(function(d){
+        if(!S.hydrating) return;
+        hideTyping(); hydrateDone();
+        // 跨裝置接回：後端回了最近對話的 token → 認領存本機，之後續聊接同一段
+        if(d&&d.session_id){ S.sessionId=d.session_id; try{localStorage.setItem(SESS_KEY,d.session_id)}catch(e){} }
+        var ms=(d&&d.messages)||[];
+        if(ms.length){ ms.forEach(function(m){ addBubble(m.role==='user'?'user':'bot', m.content); }); }
+        else { greet(); }
+      }).catch(function(){ if(!S.hydrating) return; hideTyping(); hydrateDone(); greet(); });
+    })();
+
+  </script> <script>
+    /* 2026-10-16 文案檢驗第 6 頁④：上方說明卡的地點與可遠端老師讀即時資料（之後新增地點／遠端老師不用改字）；讀不到就留原本的靜態句 */
+    (function(){
+      var el=document.getElementById('bcIntro'); if(!el) return;
+      fetch('https://api.winds.tw/sb-providers').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+        var locs=(d&&d.locations)||[], provs=((d&&d.providers)||[]).filter(function(p){return (p.services||[]).some(function(s){return Number(s.price)>0||Number(s.deposit)>0;});});
+        var phys=locs.filter(function(l){return l.type==='physical';}).map(function(l){return String(l.note||l.name).replace(/。$/,'');});
+        var onl=locs.filter(function(l){return l.type==='online';}).map(function(l){return String(l.id);});
+        var rem=provs.filter(function(p){return (p.services||[]).some(function(s){return (s.locations||p.locations||[]).some(function(x){return onl.indexOf(String(x))>=0;});});}).map(function(p){return p.name;});
+        if(!phys.length) return;
+        el.textContent='在這裡聊聊想問的事，也能查老師有空的時段。現場地點在'+phys.join('；')+'。'+
+          (rem.length?(rem.length<provs.length?'只有'+rem.join('、')+'可以遠端，用我們的通話頁，其他老師都在現場。':'每位老師都可以遠端，用我們的通話頁，不用裝 APP。'):'目前老師都在現場。');
+      }).catch(function(){});
+    })();
+  </script> </body> </html>
