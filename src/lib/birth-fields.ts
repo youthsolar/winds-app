@@ -10,7 +10,12 @@ export const birthYears = (now = Date.now()) => {
   const max = new Date(now + 8 * 3600e3).getUTCFullYear();
   return Array.from({ length: max - BIRTH_MIN_YEAR + 1 }, (_, i) => max - i);
 };
-export const SHI = [...'子丑寅卯辰巳午未申酉戌亥'].map((c, i) => {
+const ZHI = [...'子丑寅卯辰巳午未申酉戌亥'];
+/** 十二時辰給客人看的寫法：先寫幾點到幾點，時辰放後面（老師 2027-01-01：只寫子丑寅卯會選錯，存了又不能改）。子站和 member-profile.js 也各有一份，改一邊要一起改 */
+const SHI_WHEN = ['晚上 11 點到 1 點', '凌晨 1 點到 3 點', '凌晨 3 點到 5 點', '早上 5 點到 7 點', '早上 7 點到 9 點', '早上 9 點到 11 點', '中午 11 點到 1 點', '下午 1 點到 3 點', '下午 3 點到 5 點', '傍晚 5 點到 7 點', '晚上 7 點到 9 點', '晚上 9 點到 11 點'];
+export const SHI = ZHI.map((c, i) => `${SHI_WHEN[i]}（${c}）`);
+/** 法器訂單存的時辰文字「子時 23–01」，跟以前的訂單同一種寫法，不要跟著上面改 */
+export const SHI_SAVE = ZHI.map((c, i) => {
   const h = (n: number) => String((n + 24) % 24).padStart(2, '0');
   return `${c}時 ${h(i * 2 - 1)}–${h(i * 2 + 1)}`;
 });

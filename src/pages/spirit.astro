@@ -3,7 +3,7 @@
  * 分靈體對話 /spirit — 純 Astro + vanilla（不用 React）。
  * 視覺＝DS 權威 spirit-chat-page.jsx（415a282e）逐值對齊。
  * 聊天/金流邏輯原樣保留自 live public/spirit.html：
- *   端點 /config /spirit-status /spirit-chat；token winds_google_token；
+ *   端點 /config /spirit-status /spirit-chat；登入＝winds_google_token 或 winds_line_token（2027-01-01 起 LINE 也能進）；
  *   模式 self/target；錯誤路 no_profile/daily_limit/target_locked/ai_failed/needSubscribe。
  * paywall＝NT$360 併單模型：付費完整占卜報告即開通分靈體 7 天、每天 30 句（2026-07-14）。
  */
@@ -13,6 +13,7 @@ import '../styles/phosphor-thin.css';
 import '../styles/phosphor-bold.css';
 import '../styles/phosphor-fill.css';
 import '../styles/global.css';
+import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風」
 ---
 
 <!DOCTYPE html>
@@ -21,21 +22,21 @@ import '../styles/global.css';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>分靈體對話 · 找風問幸福</title>
-  <meta name="description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
+  <meta name="description" content="跟另一個你聊聊。不預測，也不說你對錯。" />
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://winds.tw/spirit/" />
   <!-- AGO（2026-09-02）：本頁不走 BaseLayout，OG 要自己帶。
        這頁是 noindex，但分享到 LINE/FB/Threads 仍需要預覽卡，兩者無關。 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="分靈體對話 · 找風問幸福" />
-  <meta property="og:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
+  <meta property="og:description" content="跟另一個你聊聊。不預測，也不說你對錯。" />
   <meta property="og:image" content="https://winds.tw/og-default.jpg" />
   <meta property="og:url" content="https://winds.tw/spirit/" />
   <meta property="og:site_name" content="找風問幸福" />
   <meta property="og:locale" content="zh_TW" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="分靈體對話 · 找風問幸福" />
-  <meta name="twitter:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
+  <meta name="twitter:description" content="跟另一個你聊聊。不預測，也不說你對錯。" />
   <meta name="twitter:image" content="https://winds.tw/og-default.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
@@ -148,6 +149,8 @@ import '../styles/global.css';
     .sp-pw-p{font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.8;color:var(--text-secondary);max-width:22em}
     .sp-pw-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
     .sp-pw-tags span{font-family:var(--font-sans);font-size:12.5px;color:var(--rose-600);background:var(--rose-50);border-radius:var(--radius-pill);padding:4px 12px;border:1px solid var(--rose-100)}
+    .sp-tel{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    .sp-care{margin:0;font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted)}
     .sp-pw-close{all:unset;cursor:pointer;font-family:var(--font-sans);font-size:13px;color:var(--text-muted);border-bottom:1px solid var(--border-strong);padding-bottom:2px}
 
     /* login gate */
@@ -167,11 +170,11 @@ import '../styles/global.css';
         <a href="/" aria-label="找風問幸福 · 回首頁" class="zf-logo"><img src="/assets/logo-nav.webp" width="162" height="162" alt="找風問幸福" /></a>
         <div class="zf-nav-links">
           <a href="/">首頁</a>
-          <a href="/divination">問事</a>
           <a href="/blog">案例</a>
           <a href="/teachers/">老師介紹</a>
           <a href="/course">通靈課程</a>
           <a href="/shop">法器選物</a>
+          <SiteMore />
           <a href="/divination" class="zf-btn ghost sm">占卜</a>
           <div class="zf-tt" role="radiogroup" aria-label="深淺色"><button type="button" role="radio" data-v="auto" aria-checked="false" aria-label="自動" title="自動"><i class="ph ph-circle-half"></i></button><button type="button" role="radio" data-v="light" aria-checked="false" aria-label="淺色" title="淺色"><i class="ph ph-sun"></i></button><button type="button" role="radio" data-v="dark" aria-checked="false" aria-label="深色" title="深色"><i class="ph ph-moon"></i></button></div>
           <div id="auth-button" class="zf-account"></div>
@@ -180,11 +183,11 @@ import '../styles/global.css';
       </div>
       <div class="zf-drawer" id="zfDrawer" hidden>
         <a href="/">首頁</a>
-        <a href="/divination">問事</a>
         <a href="/blog">案例</a>
         <a href="/teachers/">老師介紹</a>
         <a href="/course">通靈課程</a>
         <a href="/shop">法器選物</a>
+        <SiteMore />
         <a href="/divination" class="zf-btn primary md full">占卜</a>
         <div class="zf-tt lb" role="radiogroup" aria-label="深淺色"><button type="button" role="radio" data-v="auto" aria-checked="false" aria-label="自動" title="自動"><i class="ph ph-circle-half"></i><span>自動</span></button><button type="button" role="radio" data-v="light" aria-checked="false" aria-label="淺色" title="淺色"><i class="ph ph-sun"></i><span>淺色</span></button><button type="button" role="radio" data-v="dark" aria-checked="false" aria-label="深色" title="深色"><i class="ph ph-moon"></i><span>深色</span></button></div>
         <div id="auth-button-m" class="zf-account-m"></div>
@@ -203,6 +206,7 @@ import '../styles/global.css';
 
   <div class="sp-toast" id="spToast"></div>
 
+  <script is:inline src="/assets/line-login.js"></script>
   <script is:inline>
     var WORKER_API="https://api.winds.tw";
     var API={status:WORKER_API+"/spirit-status",chat:WORKER_API+"/spirit-chat",history:WORKER_API+"/spirit-history"};
@@ -227,27 +231,31 @@ import '../styles/global.css';
 
     /* ===== auth ===== */
     function readToken(){
+      /* Google 先、再 LINE，跟今日、會員中心同順序 */
       var tok=localStorage.getItem("winds_google_token")||"";
-      if(!tok)return false;
-      try{var p=JSON.parse(atob(tok.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
-        if(p.exp&&p.exp*1000<Date.now()){localStorage.removeItem("winds_google_token");return false}
-        S.userId="google:"+p.sub;S.idToken=tok;return true;
-      }catch(e){localStorage.removeItem("winds_google_token");return false}
+      if(tok)try{var p=JSON.parse(atob(tok.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));
+        if(!p.exp||p.exp*1000>=Date.now()){S.userId="google:"+p.sub;S.idToken=tok;S.idHeader="X-Google-Id-Token";return true}
+        localStorage.removeItem("winds_google_token");
+      }catch(e){localStorage.removeItem("winds_google_token")}
+      var l=window.WindsLine&&WindsLine.session();
+      if(!l)return false;
+      S.userId=l.p.sub;S.idToken=l.token;S.idHeader="X-Line-Id-Token";return true;
     }
+    function authHeaders(h){h=h||{};if(S.idToken)h[S.idHeader]=S.idToken;return h}
 
     /* ===== shell render ===== */
     function render(){
       var root=document.getElementById("spRoot");
       if(!S.userId){
         root.outerHTML='<div id="spRoot" class="sp-gate"><div class="sp-gate-card">'+
-          '<div style="font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900);margin-bottom:6px">先用 Google 登入</div>'+
+          '<div style="font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900);margin-bottom:6px">先登入</div>'+
           '<p style="font-family:var(--font-serif);font-weight:300;font-size:14px;color:var(--text-secondary);margin:0 0 18px">分靈體要先認得你，才能跟你說話。</p>'+
-          '<a class="zf-btn primary md" href="/login?return=/spirit">用 Google 登入</a></div></div>';
+          '<a class="zf-btn primary md" href="/login?return=/spirit">登入</a></div></div>';
         return;
       }
       root.outerHTML='<div id="spRoot" class="sp-tabs-wrap" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">'+
         '<div class="sp-tabs">'+
-          tabBtn("self","靈魂深處的另一個自己","spiral")+
+          tabBtn("self","另一個你，想聊就聊","spiral")+
           tabBtn("target","對象的分靈體","sparkle")+
         '</div>'+
         '<div class="sp-wrap">'+
@@ -278,7 +286,7 @@ import '../styles/global.css';
     /* ===== profile card ===== */
     /* 靈魂畫像（2026-12-30）：後端說看得到才連過去，畫好了就用畫像當頭像。讀不到就照舊顯示名字第一個字 */
     function loadPortrait(){
-      var h={"X-Google-Id-Token":S.idToken};
+      var h=authHeaders();
       fetch(WORKER_API+"/portrait",{headers:h,cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){
         if(!d||!d.allowed)return;
         S.portrait={img:""};renderProfile();
@@ -292,7 +300,7 @@ import '../styles/global.css';
       var hasName=isSelf&&S.spiritName;
       var name=hasName?S.spiritName:(isSelf?"你的分靈體":"對象的分靈體");
       var glyph=hasName?S.spiritName.slice(0,1):(isSelf?"靈":"緣");
-      var sub=isSelf?"就是最懂你的老師":"感應對象的靈性頻率";
+      var sub=isSelf?"最懂你的，就是你自己":"用他的生日去感應他";
       var traits=(hasName&&S.spiritTraits&&S.spiritTraits.length)?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">'+S.spiritTraits.map(function(t){return '<span style="font-family:var(--font-sans);font-size:12px;color:var(--rose-600);background:var(--rose-50);border:1px solid var(--rose-100);border-radius:var(--radius-pill);padding:2px 10px">'+esc(t)+'</span>'}).join("")+'</div>':'';
       var body=S.astro?factHtml(S.astro):'<p style="font-family:var(--font-serif);font-weight:300;font-size:13.5px;color:var(--text-muted);margin:0">開始對話後，這裡會顯示'+(isSelf?"你":"對象")+'的命理檔案。</p>';
       el.innerHTML='<div class="sp-prof"><div class="sp-prof-row">'+
@@ -309,7 +317,7 @@ import '../styles/global.css';
       row("星宿",a.twenty_eight_mansion);row("八字",a.full_bazi);
       var ny=[a.naiyin_year&&"年 "+a.naiyin_year,a.naiyin_month&&"月 "+a.naiyin_month,a.naiyin_day&&"日 "+a.naiyin_day,a.naiyin_hour&&"時 "+a.naiyin_hour].filter(Boolean).join("｜");
       row("納音",ny);row("太歲",a.taisui_conflict_status);row("本命星君",a.taisui_deity_birth);row("流年星君",a.taisui_deity_year);
-      if(a.ben_ming_tarots&&a.ben_ming_tarots.length)row("本命塔羅",a.ben_ming_tarots.map(function(t){return t.label+"："+t.card_name}).join("　"));
+      if(a.ben_ming_tarots&&a.ben_ming_tarots.length)row("塔羅牌",a.ben_ming_tarots.map(function(t){return t.label+"："+t.card_name}).join("　"));
       return '<dl class="sp-fact">'+r+'</dl>';
     }
 
@@ -325,7 +333,7 @@ import '../styles/global.css';
         return;
       }
       el.innerHTML='<div class="sp-target">'+
-        '<div style="display:flex;align-items:center;gap:7px"><span style="color:var(--rose-400);font-size:15px">'+ic("sparkle","fill")+'</span><span style="font-family:var(--font-serif);font-size:15px;font-weight:500;color:var(--ink-900)">輸入對象的生日，我就能感應到他</span></div>'+
+        '<div style="display:flex;align-items:center;gap:7px"><span style="color:var(--rose-400);font-size:15px">'+ic("sparkle","fill")+'</span><span style="font-family:var(--font-serif);font-size:15px;font-weight:500;color:var(--ink-900)">填他的生日，看看他會怎麼回你</span></div>'+
         tgBirthFields()+
         '<button class="zf-btn primary md full" style="margin-top:2px" onclick="confirmTarget()">開始感應 '+ic("arrow-right")+'</button></div>';
       // 三下拉是 JS 動態產生的，BaseLayout 的全站修正在 DOMContentLoaded 就跑完了，
@@ -333,7 +341,7 @@ import '../styles/global.css';
       if(window.zfFixDays)window.zfFixDays();
     }
     // 對象生日＝占卜頁同款「年／月／日」三下拉＋時辰下拉（2026-09-03 對齊；原生 date/time 欄樣式不受控）
-    var TG_SC=[["子時 23–01","00:00"],["丑時 01–03","02:00"],["寅時 03–05","04:00"],["卯時 05–07","06:00"],["辰時 07–09","08:00"],["巳時 09–11","10:00"],["午時 11–13","12:00"],["未時 13–15","14:00"],["申時 15–17","16:00"],["酉時 17–19","18:00"],["戌時 19–21","20:00"],["亥時 21–23","22:00"]];
+    var TG_SC=ZFBirth.SHI.map(function(t,i){return [t,("0"+i*2).slice(-2)+":00"]});
     function tgBirthFields(){
       var ymd=String(S.targetDate||"").split("-"),pY=+ymd[0]||"",pM=+ymd[1]||"",pD=+ymd[2]||"";
       var pT="";if(S.targetTime){var hh=parseInt(S.targetTime.split(":")[0],10);if(!isNaN(hh))pT=TG_SC[Math.floor(((hh+1)%24)/2)][1];}
@@ -423,7 +431,7 @@ import '../styles/global.css';
        回來後由 bindInput 放回輸入框（對話編號不動，舊對話照樣接得回來）。 */
     function reLogin(msg){
       try{if(msg)sessionStorage.setItem("winds_spirit_draft_"+S.mode,msg)}catch(e){}
-      try{localStorage.removeItem("winds_google_token")}catch(e){}
+      try{localStorage.removeItem("winds_google_token");localStorage.removeItem("winds_line_token")}catch(e){}
       toast("登入已過期，帶你重新登入");
       setTimeout(function(){location.href="/login?return=/spirit"},1000);
     }
@@ -438,7 +446,7 @@ import '../styles/global.css';
     function welcomeText(){
       if(S.mode==="self")return "你找到我了。\n最近心裡在轉什麼？想聊什麼都可以。";
       if(S.lockedBirthday)return "這 7 天陪你看的是 "+S.lockedBirthday+"，想聊什麼都可以。";
-      return "先把對象的生日告訴我，我才能接收他的頻率。";
+      return "先跟我說他的生日，我才知道他是誰。";
     }
     function showWelcome(){document.getElementById("spMsgs").innerHTML="";appendMsg("spirit",welcomeText(),nowHM())}
     /* 撈回整段對話。失敗（session 被清、換帳號、斷線）就維持開場白，不要讓畫面卡住。 */
@@ -457,7 +465,7 @@ import '../styles/global.css';
       S.hydrating=true;
       /* 撈太久（15 秒）就放棄：解鎖讓他能送，並讓晚到的回應作廢，免得回來又把新訊息蓋掉 */
       setTimeout(function(){if(gen===S.hydGen&&S.hydrating){S.hydGen++;S.hydrating=false;}},15000);
-      fetch(API.history+"?sessionId="+encodeURIComponent(id),{headers:{"X-Google-Id-Token":S.idToken||""}})
+      fetch(API.history+"?sessionId="+encodeURIComponent(id),{headers:authHeaders()})
         .then(function(r){
           /* 2026-09-28（gpt-6-astra 體檢）：只有「確定不存在／不是你的」（404、403）才刪本機的對話編號；
              500／502 這種暫時錯誤刪了，舊對話就再也接不回來 */
@@ -496,12 +504,14 @@ import '../styles/global.css';
     function hmOf(ts){try{var d=new Date(ts);if(isNaN(d))return "";return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}catch(e){return ""}}
 
     function avGlyph(){if(S.mode==="self")return S.spiritName?esc(S.spiritName.slice(0,1)):"靈";return "緣"}
+    /* 2026-12-31 求助保護：回覆裡有安心專線時，號碼點了就能打 */
+    function telLinks(h){return h.indexOf("安心專線")<0?h:h.replace(/1925|1995|119(?!\d)/g,'<a class="sp-tel" href="tel:$&">$&</a>')}
     function appendMsg(role,text,time){
       var box=document.getElementById("spMsgs");if(!box)return null;
       var isUser=role==="user";
       var row=document.createElement("div");row.className="sp-bubble "+(isUser?"user":"spirit");
       var av=isUser?'':'<span class="sp-av">'+avGlyph()+'</span>';
-      row.innerHTML=av+'<div class="sp-bubble-in"><p class="sp-bubble-txt">'+esc(text)+'</p>'+(time?'<div class="sp-time">'+esc(time)+'</div>':'')+'</div>'+(isUser?'<span style="width:32px;flex:none"></span>':'');
+      row.innerHTML=av+'<div class="sp-bubble-in"><p class="sp-bubble-txt">'+(isUser?esc(text):telLinks(esc(text)))+'</p>'+(time?'<div class="sp-time">'+esc(time)+'</div>':'')+'</div>'+(isUser?'<span style="width:32px;flex:none"></span>':'');
       box.appendChild(row);box.scrollTop=box.scrollHeight;return row;
     }
     function showTyping(){
@@ -516,7 +526,7 @@ import '../styles/global.css';
       if(S.sending)return;
       if(S.hydrating||S.booting){toast("正在接回先前的對話，稍等一下");return}
       var ta=document.getElementById("spText");var msg=ta.value.trim();if(!msg)return;
-      if(!readToken()){reLogin(msg);return}   // 2026-10-01（廣告前全站掃描）：憑證已過期就先帶去重新登入，這句不送、不清掉
+      if(!readToken())S.idToken="";   // 憑證已過期：照樣送出，後端回 401 就把這句放回輸入框、帶去重新登入；說到想傷害自己的那種，後端會先回電話（2026-12-31 求助保護）
       /* 目前這段對話自己的生日（已核對、綁在這段上）：續聊優先送它——訂閱中途到期、鎖定解除後，舊的同日異時對話才不會被切段（gpt-6-astra 會員第五輪複核） */
       var curK=curTargetKey(),histOk=S.mode==="target"&&S.histTarget&&S.histSess===S.sessionId&&S.sessionId&&(!curK||sameTgt(S.histTarget,curK));
       if(S.mode==="target"&&!S.targetConfirmed&&!S.lockedBirthday){toast("請先輸入對象生日");return}   // histOk 只決定送哪個生日，不能取代「客人確認過對象」（gpt-6-astra 會員第六輪複核）
@@ -530,7 +540,7 @@ import '../styles/global.css';
       var sentTarget=S.mode==="target"?(S.targetDate+"|"+S.targetTime):"";
       /* 2026-09-26（Codex 複審抓到）：原本只送 lineUserId，token 存了沒用，worker 直接信任呼叫方給的身分，
          知道別人 Google 編號的人就能用掉對方的額度、讀到對方的資料。改成把 token 一起送，worker 端驗身分。 */
-      fetch(API.chat,{method:"POST",headers:{"Content-Type":"application/json","X-Google-Id-Token":S.idToken||""},
+      fetch(API.chat,{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),
         body:JSON.stringify({lineUserId:S.userId,message:msg,sessionId:S.sessionId,sessionType:S.mode,targetBirthday:S.mode==="target"?targetBirthday:null})})
        .then(function(resp){return resp.json().then(function(d){return{status:resp.status,d:d}})})
        .then(function(o){
@@ -541,7 +551,7 @@ import '../styles/global.css';
          if(o.status===401){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);reLogin(msg);return}   // 2026-10-01（廣告前全站掃描）：後端認不得這張憑證（過期、被撤銷）：原本只跳 toast、這句就丟了；現在撤回氣泡、放回這句、帶去重新登入
          if(!d.success){
            if(d.error==="no_profile"){appendMsg("spirit","我還不認識你。先拿老師的靈符解方，我們再好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
-           if(d.error==="daily_limit"){appendMsg("spirit",d.message||"今天聊得夠多了，讓彼此沉澱一下，明天再來。",nowHM());ta.disabled=true;ta.placeholder="分靈體已休息，明天再來";return}
+           if(d.error==="daily_limit"){appendMsg("spirit",d.message||"今天聊很多了，先休息一下，明天再來。",nowHM());return}   // 2026-12-31 老師同意：不鎖輸入框，難受的時候還能說話（後端 spirit-care.ts）
            if(d.error==="target_locked"){toast("這 7 天陪你看的是 "+d.locked_birthday);S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
              if(!S.sessionId&&loadSess()){S.sessionId=loadSess();rehydrate();}   // 剛才換人時清掉的那段對話接回來
              return}
@@ -551,7 +561,7 @@ import '../styles/global.css';
          if(sentMode==="target")S.chatVerTarget=(S.chatVerTarget||0)+1;else S.chatVerSelf=(S.chatVerSelf||0)+1;
          if(d.session_id){S.sessionId=d.session_id;saveSess(d.session_id)}
          if(sentMode==="target"&&d.target_birthday){S.histTarget=String(d.target_birthday);S.histSess=S.sessionId;}
-         applySubState(d.has_subscription,d.locked_birthday);
+         if(d.has_subscription!=null)applySubState(d.has_subscription,d.locked_birthday);
          if(d.free_count_remaining!=null)S.freeRemaining=d.free_count_remaining;
          if(d.remaining_rounds!=null){if(S.mode==="target")S.roundsTarget=d.remaining_rounds;else S.roundsSelf=d.remaining_rounds;}
          if(d.daily_rounds!=null)S.dailyRounds=d.daily_rounds;
@@ -559,6 +569,7 @@ import '../styles/global.css';
          if(d.spirit_name)S.spiritName=d.spirit_name;
          if(d.spirit_traits&&d.spirit_traits.length)S.spiritTraits=d.spirit_traits;
          if(d.astro){S.astro=d.astro;renderProfile()}else if(d.spirit_name){renderProfile()}
+         if(d.care)closePaywall();   // 求助保護的回覆：不讓付費畫面蓋住
          appendMsg("spirit",d.reply,nowHM());
          S.hasMsg=true;
        })
@@ -574,11 +585,12 @@ import '../styles/global.css';
         '<span class="sp-pw-disc">'+ic(isTarget?"sparkle":"chat-circle-dots","fill")+'</span>'+
         '<div class="sp-pw-h">解鎖分靈體對話</div>'+
         '<p class="sp-pw-p">'+(isTarget?"拿到風易揚老師親手畫的靈符解方，也會開通對話。7 天內每天 30 句，這 7 天陪你看同一個人。":"拿到風易揚老師親手畫的靈符解方，也會開通分靈體對話。7 天內每天 30 句，想說話時就來聊。")+'</p>'+
-        '<div class="sp-pw-tags">'+(isTarget?["感應對象狀態","7 天鎖定一位","每天 30 句"]:["深夜說說話","陪你把話說清楚","每天 30 句"]).map(function(t){return '<span>'+t+'</span>'}).join("")+'</div>'+
+        '<div class="sp-pw-tags">'+(isTarget?["看他現在怎麼想","7 天聊同一個人","每天 30 句"]:["深夜說說話","陪你把話說清楚","每天 30 句"]).map(function(t){return '<span>'+t+'</span>'}).join("")+'</div>'+
         /* 2026-10-23 DS paid-demo：付款鈕正上方放範例連結（連結和按鈕疊一欄置中、間距 8） */
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><a class="zf-demo-link" href="/demo/gua/#spirit" target="_blank" rel="noopener noreferrer">先看付費版長什麼樣子</a>'+
         '<a class="zf-btn primary lg" href="/divination">'+ic("sparkle")+'拿到靈符解方 · <span data-zf-price="num">NT$199</span></a></div>'+
-        '<button class="sp-pw-close" onclick="closePaywall()">先用今天的次數</button></div>';
+        '<button class="sp-pw-close" onclick="closePaywall()">先用今天的次數</button>'+
+        '<p class="sp-care">真的很難受的時候，安心專線 <a class="sp-tel" href="tel:1925">1925</a> 整天都有人接。</p></div>';
     }
     function openPaywall(){var el=document.getElementById("spPaywall");if(el)el.classList.add("show")}
     function closePaywall(){var el=document.getElementById("spPaywall");if(el)el.classList.remove("show")}
@@ -590,7 +602,7 @@ import '../styles/global.css';
          剩餘句數就以聊天回應為準，不能被舊快照蓋回去 */
       /* 版本分模式記：只保護被聊天更新過的那個模式，另一個模式的句數照 status 補上（Codex 複核） */
       var vSelf=S.chatVerSelf||0,vTarget=S.chatVerTarget||0;
-      return fetch(API.status+"?lineUserId="+encodeURIComponent(S.userId),{headers:{"X-Google-Id-Token":S.idToken||""}}).then(function(r){return r.ok?r.json():null}).then(function(d){
+      return fetch(API.status+"?lineUserId="+encodeURIComponent(S.userId),{headers:authHeaders()}).then(function(r){return r.ok?r.json():null}).then(function(d){
         if(d){var chSelf=(S.chatVerSelf||0)!==vSelf,chTarget=(S.chatVerTarget||0)!==vTarget;
           S.subscribed=S.subscribed||!!d.subscribed;
           if(!chSelf&&!chTarget){S.subscribed=!!d.subscribed;S.lockedBirthday=d.locked_birthday||null;
@@ -609,6 +621,9 @@ import '../styles/global.css';
       b.addEventListener("click",function(){var i=b.querySelector("i");if(d.hasAttribute("hidden")){d.removeAttribute("hidden");if(i)i.className="ph-thin ph-x"}else{d.setAttribute("hidden","");if(i)i.className="ph-thin ph-list"}})})();
 
     /* ===== 深淺色三段（.zf-tt）：點擊與選中狀態由 theme-init.js 統一處理（2026-10-27）===== */
+    /* 「更多找風」：點旁邊或按 Esc 就收起來（電腦版那一個；手機版在抽屜裡自己開關） */
+    function shut(e) { document.querySelectorAll('.zf-nav-links .zf-more[open]').forEach(function (m) { if (e.type === 'keydown' ? e.key === 'Escape' : !m.contains(e.target)) m.removeAttribute('open'); }); }
+    document.addEventListener('click', shut); document.addEventListener('keydown', shut);
 
     /* ===== boot ===== */
     (function boot(){

@@ -34,7 +34,7 @@ const ntd = (p: number) => `NT$ ${Number(p).toLocaleString()}`;
 const HOME_SVC_LINES: [RegExp, string][] = [
   [/元辰宮|知運勢|代觀/, '最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],
   [/水鏡|查因果/, '有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],
-  [/命書|籤詩|問事/, '只有一件事想問，想快點決定？和老師通個電話，老師看命書、抽籤詩回答你。'],
+  [/命書|籤詩|問事/, '只有一件事想問，想快點決定？和老師視訊，籤詩在水鏡裡浮現，老師當場解給你聽。'],
 ];
 const homeLine = (name: string) => (HOME_SVC_LINES.find(([re]) => re.test(String(name || ''))) || [])[1] || '';
 const featuredSvc = sbServices.find((s) => /元辰宮|知運勢/.test(s.name)) || sbServices[0];
@@ -56,7 +56,7 @@ const SVC = smallPicks.slice(0, 2).map((s) => ({
 const FLOW = '/divination';  // 深度占卜漏斗（DS 重建）
 const BOOK = '/booking';     // 預約老師（真 SB 老師 + 預約精靈）
 const SHOP = '/shop';        // 法器選物（真 ES 商品）
-const pageDesc = '按住水鏡起一卦，老師依你的卦給一張親手畫的靈符解方。只要 6 個基本資料，大概 30 秒。心裡那件事，在找風問幸福慢慢說就好。';
+const pageDesc = '按住水鏡三秒，免費起一卦，再送你一張老師親手畫的卦符。心裡那件事，來找風問幸福慢慢說就好。';
 
 // GEO：品牌實體錨點（Organization + WebSite）。AI 引擎靠這個認識「找風問幸福是誰」；
 // 文章頁的 Article schema 已各自帶，這裡只放站級兩型。
@@ -150,7 +150,7 @@ const homeJsonLd = {
         <div class="hc-side">
           <div class="hc-card ready" id="hmCast">
             <div class="hc-step"><span class="hc-num" id="hmN2" aria-hidden="true">2</span><div class="hc-step-txt"><h3>把手指放在水鏡上</h3><p>按著三秒，卦會自己浮上來。</p></div></div>
-            <div class="hc-guide"><p>按的時候，心裡想著這件事。</p><p>起卦後，老師會依你的卦親手畫一張靈符給你。</p></div>
+            <div class="hc-guide"><p>按的時候，心裡想著這件事。</p><p>起卦後，送你一張這一卦的卦符，可以當手機桌布。</p></div>
             <div class="hc-mirror" id="hmMirror"></div>
           </div>
         </div>
@@ -201,8 +201,8 @@ const homeJsonLd = {
         <div class="zf-card talk-card">
           <div class="talk-banner"><img src="/assets/talk-space-banner.webp" width="1600" height="520" loading="lazy" decoding="async" alt="預約對談的空間" /><span class="badge on-img">預約對談</span></div>
           <div class="talk-body">
-            <h3>把在意的事說清楚</h3>
-            <p>留一段時間和老師聊，把想問的事說完整。</p>
+            <h3>有事想問？直接找老師聊</h3>
+            <p>不用先整理好，想到什麼就說什麼。</p>
             <div class="readers" id="homeReaders"><span class="av rose">林</span><span class="av clay">陳</span><span class="av sage">王</span><span class="rd-note">資深老師線上預約</span></div>
             <div class="talk-foot">
               <span><span class="meta" id="homeBookMeta">單次 30 分鐘起</span><span class="price" id="homeBookPrice">NT$ 1,600 起</span></span>
@@ -407,7 +407,7 @@ const homeJsonLd = {
     function cleanNm(n){ return String(n||'').replace(/^[【\[]/,'').replace(/[】\]][\s\S]*$/,'').trim() || n; }
     function glyph(n){ var m = cleanNm(n).match(/[一-鿿]/); return m ? m[0] : '占'; }
     function ntd(p){ return 'NT$ ' + (Number(p)||0).toLocaleString('en-US'); }
-    var HOME_LINES=[[/元辰宮|知運勢|代觀/,'最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],[/水鏡|查因果/,'有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],[/命書|籤詩|問事/,'只有一件事想問，想快點決定？和老師通個電話，老師看命書、抽籤詩回答你。']];
+    var HOME_LINES=[[/元辰宮|知運勢|代觀/,'最近做什麼都不順，又說不出原因？老師進你的元辰宮看看，再告訴你要不要處理。'],[/水鏡|查因果/,'有件事一直想不通？告訴老師，老師用通靈水鏡法幫你查背後的因果。'],[/命書|籤詩|問事/,'只有一件事想問，想快點決定？和老師視訊，籤詩在水鏡裡浮現，老師當場解給你聽。']];
     function homeLine(n){ for(var i=0;i<HOME_LINES.length;i++){ if(HOME_LINES[i][0].test(String(n||''))) return HOME_LINES[i][1]; } return ''; }
     function lineOf(s,n){ return homeLine(s.name) || String(s.llm || (s.desc||'').replace(/<[^>]+>/g,'') || '').replace(/\s+/g,' ').trim().slice(0,n); }
     function setTxt(box,sel,t){ var el = box && box.querySelector(sel); if(el) el.textContent = t; }

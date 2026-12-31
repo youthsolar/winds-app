@@ -1,6 +1,6 @@
 ---
 // 生日三欄＋出生時辰（＋性別），下拉式表單共用（紫微、老師排盤、法器結帳）。規格與前端檢查在 lib/birth-fields.ts。
-import { birthYears, SHI, sexButtons } from '../lib/birth-fields';
+import { birthYears, SHI, SHI_SAVE, sexButtons } from '../lib/birth-fields';
 interface Props {
   /** 年、月、日、時辰的欄位名；id 也用同一個（idToo） */
   names: [string, string, string, string];
@@ -26,7 +26,7 @@ const run = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
   <span class="zf-field-hint" data-bf-err role="alert" hidden></span>
 </div>
 <label class="zf-field" data-bf><span class="zf-field-label">出生時辰</span>
-  <div class="zf-select-wrap"><select class="zf-select" id={id(h)} name={h}><option value="" disabled selected>請選擇</option><option value={unsure}>不確定</option>{SHI.map((t, i) => <option value={hours ? hours[i] : t}>{t}</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
+  <div class="zf-select-wrap"><select class="zf-select" id={id(h)} name={h}><option value="" disabled selected>請選擇</option><option value={unsure}>不確定</option>{SHI.map((t, i) => <option value={hours ? hours[i] : SHI_SAVE[i]}>{t}</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
   <span class="zf-field-hint" data-bf-err role="alert" hidden></span>
 </label>
 {sex && (
