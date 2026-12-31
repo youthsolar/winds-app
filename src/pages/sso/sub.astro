@@ -5,6 +5,7 @@
         → 成功 location.replace(<子站>/auth/winds/cb?c=<code>)；憑證被拒（401）清掉換下一種；都沒有 → /login?return=%2Fsso%2Fsub 登入完回來續接。
    認人只在主站：之後加 Facebook 登入，這頁多認一種憑證即可，四個子站不用改。
    這頁：不載頁首頁尾、不載追蹤、noindex、no-store。 */
+import { BIRTH_FIELDS_JS } from '../../lib/birth-fields';
 import '../../styles/phosphor-regular.css';
 import '../../styles/phosphor-thin.css';
 import '../../styles/global.css';
@@ -25,7 +26,8 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   <title>登入 · 找風問幸福</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="/fonts/5.3.1/serif-block.css" rel="stylesheet" />
-  <script is:inline src="/assets/gender-ask.js?v=2"></script>
+  <script is:inline set:html={BIRTH_FIELDS_JS}></script>
+  <script is:inline src="/assets/gender-ask.js?v=3"></script>
   <style>
     html,body{margin:0;background:var(--surface-page);}
     .sw-wrap{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:64px 32px;box-sizing:border-box;background:var(--surface-page);color:var(--text-primary);font-family:var(--font-serif);}

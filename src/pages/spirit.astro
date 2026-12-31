@@ -7,6 +7,7 @@
  *   模式 self/target；錯誤路 no_profile/daily_limit/target_locked/ai_failed/needSubscribe。
  * paywall＝NT$360 併單模型：付費完整占卜報告即開通分靈體 7 天、每天 30 句（2026-07-14）。
  */
+import { BIRTH_FIELDS_JS } from '../lib/birth-fields';
 import '../styles/phosphor-regular.css';
 import '../styles/phosphor-thin.css';
 import '../styles/phosphor-bold.css';
@@ -42,6 +43,7 @@ import '../styles/global.css';
   <script is:inline src="/assets/cjk-wrap.js" defer></script>
 
   <link href="/fonts/5.3.1/all.css" rel="stylesheet" />   <!-- 2026-11-25 自架字型（scripts/fonts/build.mjs） -->
+  <script is:inline set:html={BIRTH_FIELDS_JS}></script>
   <script src="/assets/nav-auth.js?v=18" defer></script>
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：本頁不走 BaseLayout，自己載（價格以後端為準） -->
 
@@ -99,7 +101,6 @@ import '../styles/global.css';
     /* 對象生日輸入 */
     .sp-target{flex:none;margin-bottom:10px;padding:14px 16px;background:var(--surface-sunken);border:1px solid var(--border-soft);border-radius:var(--radius-lg);display:flex;flex-direction:column;gap:12px}
     .sp-target.locked{background:var(--surface-tint);border-color:var(--rose-100);flex-direction:row;align-items:center;gap:10px;padding:10px 14px}
-    .sp-target .f-label{display:block;margin-bottom:8px;font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700);letter-spacing:.02em}
     .sp-target input{width:100%;box-sizing:border-box;padding:11px 14px;font-family:var(--font-serif);font-size:16px;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-md);outline:none}
     .sp-target input:focus{border-color:var(--rose-300);box-shadow:0 0 0 4px var(--focus-ring)}
 
@@ -337,22 +338,20 @@ import '../styles/global.css';
       var ymd=String(S.targetDate||"").split("-"),pY=+ymd[0]||"",pM=+ymd[1]||"",pD=+ymd[2]||"";
       var pT="";if(S.targetTime){var hh=parseInt(S.targetTime.split(":")[0],10);if(!isNaN(hh))pT=TG_SC[Math.floor(((hh+1)%24)/2)][1];}
       function selA(v,cur){return (cur!==""&&v==cur)?" selected":""}
-      var years="";for(var y=2026;y>=1920;y--)years+='<option value="'+y+'"'+selA(y,pY)+'>'+y+' 年</option>';
+      var years="";for(var y=ZFBirth.maxYear();y>=ZFBirth.MIN;y--)years+='<option value="'+y+'"'+selA(y,pY)+'>'+y+' 年</option>';
       var months="";for(var m=1;m<=12;m++)months+='<option value="'+m+'"'+selA(m,pM)+'>'+m+' 月</option>';
       var days="";for(var d=1;d<=31;d++)days+='<option value="'+d+'"'+selA(d,pD)+'>'+d+' 日</option>';
       var sco=TG_SC.map(function(x){return '<option value="'+x[1]+'"'+selA(x[1],pT)+'>'+x[0]+'</option>'}).join("");
       var caret='<span class="caret">'+ic("caret-down","bold")+'</span>';
-      return '<label style="display:block"><span class="f-label">對象西元生日</span><div class="zf-select-row">'+
+      return '<div class="zf-field" data-bf role="group" aria-label="對象生日（國曆）"><span class="zf-field-label">對象生日（國曆）</span><div class="zf-select-row bf-ymd">'+
         '<div class="zf-select-wrap"><select id="tgYear" class="zf-select"><option value="" disabled'+(pY?"":" selected")+'>年</option>'+years+'</select>'+caret+'</div>'+
         '<div class="zf-select-wrap"><select id="tgMonth" class="zf-select"><option value="" disabled'+(pM?"":" selected")+'>月</option>'+months+'</select>'+caret+'</div>'+
-        '<div class="zf-select-wrap"><select id="tgDay" class="zf-select"><option value="" disabled'+(pD?"":" selected")+'>日</option>'+days+'</select>'+caret+'</div></div></label>'+
-        '<label style="display:block"><span class="f-label">出生時間（不確定就用午時）</span><div class="zf-select-wrap"><select id="tgTime" class="zf-select"><option value=""'+(pT?"":" selected")+'>不確定（用午時）</option>'+sco+'</select>'+caret+'</div></label>';
+        '<div class="zf-select-wrap"><select id="tgDay" class="zf-select"><option value="" disabled'+(pD?"":" selected")+'>日</option>'+days+'</select>'+caret+'</div></div><span class="zf-field-hint" data-bf-err role="alert" hidden></span></div>'+
+        '<label class="zf-field"><span class="zf-field-label">對象出生時辰</span><div class="zf-select-wrap"><select id="tgTime" class="zf-select"><option value=""'+(pT?"":" selected")+'>不確定</option>'+sco+'</select>'+caret+'</div></label>';
     }
     function confirmTarget(){
       var y=document.getElementById("tgYear"),m=document.getElementById("tgMonth"),d=document.getElementById("tgDay"),t=document.getElementById("tgTime");
-      if(!y||!y.value||!m.value||!d.value){toast("請先選對象生日");return}
-      var v=y.value+"-"+("0"+m.value).slice(-2)+"-"+("0"+d.value).slice(-2);
-      var chk=new Date(v+"T12:00:00");if(isNaN(chk)||chk.toISOString().slice(0,10)!==v){toast("這一天不存在，請再確認");return}
+      var v=y?ZFBirth.date(y,m,d):"";if(!v)return;
       /* 2026-09-28（gpt-6-astra 體檢）：換成另一個生日＝另一個人，前一位的對話與命盤不能留在畫面上、也不能接著用同一段對話 */
       var nt=(t&&t.value)||"";
       S.targetDate=v;S.targetTime=nt;S.targetConfirmed=true;S.unlockedFrom="";

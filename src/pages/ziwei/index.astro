@@ -4,15 +4,11 @@
 // 流程：使用者填表 → 呼叫 api.winds.tw/ziwei-chart → 渲染 ZiweiChart 元件
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BirthFields from '../../components/BirthFields.astro';
 
 const pageTitle = '紫微斗數命盤 — 人生藍圖｜找風問幸福';
 const pageDesc = '線上排紫微斗數命盤，列出 12 宮主星和副星。在國外出生的可以照出生地校正時間，排完還能接著看完整解讀。';
 
-// 生日改三欄下拉（2026-08-02 Jeffery 指示：與占卜站正流程一致；原生 input[type=date] 手機體驗差）
-// 範圍與 divination.astro 相同（2026→1940）
-const YEARS = Array.from({ length: 2026 - 1940 + 1 }, (_, i) => 2026 - i);
-const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 ---
 
 <BaseLayout title={pageTitle} description={pageDesc} ogType="website">
@@ -42,72 +38,13 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     <section class="form-section" id="form-section" hidden>
       <p class="edm-welcome" id="edm-welcome" hidden></p>
       <p class="form-warning">每個人終身只能排一次。請確認生日、時辰、性別、出生地，送出後不能改。</p>
-      <form id="ziwei-form" class="ziwei-form">
+      <form id="ziwei-form" class="ziwei-form" novalidate>
         <div class="row">
           <label for="name">姓名（選填）</label>
           <input type="text" id="name" name="name" maxlength="20" autocomplete="name" placeholder="顯示在命盤上，可留空" />
         </div>
 
-        <div class="row">
-          <label for="solarYear">西元生日</label>
-          <div class="date-row">
-            <div class="select-wrap" style="flex:1.5">
-              <select id="solarYear" name="solarYear" required>
-                <option value="" disabled selected>年</option>
-                {YEARS.map((y) => <option value={y}>{y} 年</option>)}
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-            <div class="select-wrap">
-              <select id="solarMonth" name="solarMonth" required>
-                <option value="" disabled selected>月</option>
-                {MONTHS.map((m) => <option value={m}>{m} 月</option>)}
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-            <div class="select-wrap">
-              <select id="solarDay" name="solarDay" required>
-                <option value="" disabled selected>日</option>
-                {DAYS.map((d) => <option value={d}>{d} 日</option>)}
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-          </div>
-        </div>
-
-        <div class="row two-col">
-          <div>
-            <label for="hour">出生時辰</label>
-            <div class="select-wrap">
-              <select id="hour" name="hour">
-                <option value="">— 不確定（用午時 12:00）—</option>
-                <option value="0">早子時（23-00 / 00-01）</option>
-                <option value="1">丑時（01-03）</option>
-                <option value="3">寅時（03-05）</option>
-                <option value="5">卯時（05-07）</option>
-                <option value="7">辰時（07-09）</option>
-                <option value="9">巳時（09-11）</option>
-                <option value="11">午時（11-13）</option>
-                <option value="13">未時（13-15）</option>
-                <option value="15">申時（15-17）</option>
-                <option value="17">酉時（17-19）</option>
-                <option value="19">戌時（19-21）</option>
-                <option value="21">亥時（21-23）</option>
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-          </div>
-          <div>
-            <label for="gender">性別</label>
-            <div class="select-wrap">
-              <select id="gender" name="gender" required>
-                <option value="女">女</option>
-                <option value="男">男</option>
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-          </div>
-        </div>
+        <BirthFields names={['solarYear', 'solarMonth', 'solarDay', 'hour']} idToo hours={[0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21]} sex="gender" />
 
         <div class="row">
           <label for="longitude">出生地（選填，在國外出生的建議選）</label>
@@ -230,8 +167,6 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
         welcome.textContent = '你的命盤幫你留著，確認生日就能打開。';
         welcome.hidden = false;
       }
-      const gSel = document.getElementById('gender') as HTMLSelectElement | null;
-      if (gSel) gSel.addEventListener('change', () => { gSel.dataset.touched = '1'; }, { once: true });
       fetch(`${WORKER_API}/edm/ziwei-prefill?t=${encodeURIComponent(EDM_TOKEN)}`)
         .then((r) => r.json())
         .then((d: any) => {
@@ -239,8 +174,11 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
           if (welcome && d.name) welcome.textContent = `${d.name}，你的命盤幫你留著，確認生日就能打開。`;
           const nameInput = document.getElementById('name') as HTMLInputElement | null;
           if (d.name && nameInput && !nameInput.value) nameInput.value = d.name;
-          const g = document.getElementById('gender') as HTMLSelectElement | null;
-          if (d.gender && g && !g.dataset.touched) g.value = d.gender;   // 2026-09-28（Codex 體檢）：預填回來得慢時，不蓋掉客人已經自己選的性別
+          // 2026-09-28（Codex 體檢）：預填回來得慢時，不蓋掉客人已經自己選的性別
+          if (d.gender && !document.querySelector('input[name="gender"]:checked')) {
+            const g = document.querySelector(`input[name="gender"][value="${d.gender === '男' ? '男' : '女'}"]`) as HTMLInputElement | null;
+            if (g) g.checked = true;
+          }
         })
         .catch(() => {});
     }
@@ -269,6 +207,14 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     if (btIn) { btIn.required = on; btIn.disabled = !on; }
   }
   document.getElementById('longitude')?.addEventListener('change', syncBt); syncBt();
+  // 在別張表單填過、或會員資料裡有的生日時辰帶進來（客人可改；見 contact-memory.js）。性別每次本人選，不帶
+  {
+    const el = (id: string) => document.getElementById(id);
+    (window as any).ZFContact?.autofill(
+      { birth: { y: el('solarYear'), m: el('solarMonth'), d: el('solarDay'), h: el('hour') } },
+      { notice: form.querySelector('[data-bf]') },
+    );
+  }
   const authGate = document.getElementById('auth-gate') as HTMLElement;
   const loadingSection = document.getElementById('loading-section') as HTMLElement;
   const formSection = document.getElementById('form-section') as HTMLElement;
@@ -591,13 +537,16 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     errorSection.hidden = true;
 
     const fd = new FormData(form);
-    // 生日三欄組回 YYYY-MM-DD（API 介面不變）
-    const pad2 = (v: string) => v.padStart(2, '0');
-    const solarDate = `${fd.get('solarYear')}-${pad2(String(fd.get('solarMonth')))}-${pad2(String(fd.get('solarDay')))}`;
+    // 生日三欄組回 YYYY-MM-DD（API 介面不變）；沒選完就在那一格下面標出來
+    const sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+    const solarDate = ZFBirth.date(sel('solarYear'), sel('solarMonth'), sel('solarDay'));
+    if (!solarDate) { setLoading(false); return; }
+    const gender = ZFBirth.pick(form, 'gender');
+    if (!gender) { setLoading(false); return; }
     const payload: Record<string, unknown> = {
       name: String(fd.get('name') || '').trim(),
       solarDate,
-      gender: fd.get('gender'),
+      gender,
       withHoroscope: true,
     };
     const hour = fd.get('hour');
@@ -849,7 +798,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
   @media (max-width: 760px) {
     .page-header h1 { font-size: 28px; }
     .page-header .lede { font-size: 16px; }
-    .ziwei-main { padding: 32px 18px 60px; }
+    .ziwei-main { padding: 32px 20px 60px; }
     .ziwei-main:has(#result-section:not([hidden])) { padding: 24px 16px 56px; }
   }
 
@@ -915,7 +864,7 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
   .ziwei-form .row.two-col > div { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
   .ziwei-form label {
     font-family: var(--font-sans);
-    font-size: 13.5px;
+    font-size: 14px;
     color: var(--ink-700);
     font-weight: 500;
   }

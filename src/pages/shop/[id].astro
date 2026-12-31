@@ -71,10 +71,7 @@ const NOTE: Record<string, { label: string; ph: string; req: boolean }> = {
   '6910309': { label: '想讓老師知道的狀況（選填）', ph: '例如：店剛搬到新地點，想把財位重新定好', req: false },
 };
 const note = NOTE[PRODUCT_ID] || { label: '想讓老師知道的狀況（選填）', ph: '例如：最近半年換了兩次工作、存款一直存不到十萬…', req: false };
-const HOURS = ['子時 23–01', '丑時 01–03', '寅時 03–05', '卯時 05–07', '辰時 07–09', '巳時 09–11', '午時 11–13', '未時 13–15', '申時 15–17', '酉時 17–19', '戌時 19–21', '亥時 21–23'];
-const YEARS = Array.from({ length: 2026 - 1940 + 1 }, (_, i) => 2026 - i);   // 同占卜頁 2026→1940
-const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+import BirthFields from '../../components/BirthFields.astro';
 import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商品圖經 Cloudflare 縮圖
 import { PRODUCT_MEDIA } from '../../data/product-media';   // 2026-12-16 轉一圈短片＋3D 模型（金龍板起）
 const media = PRODUCT_MEDIA[PRODUCT_ID];
@@ -160,7 +157,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
             <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="wooTotal">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
             <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
             <button class="zf-btn primary lg full" type="submit">前往填資料與付款<i class="ph ph-arrow-right"></i></button>
-            <p class="lp-paynote">下一頁填本人姓名、西元生日與時辰、取貨門市，再付款。付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
+            <p class="lp-paynote">下一頁填本人姓名、生日與時辰、取貨門市，再付款。付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
           </form>
         )}
         {!fromWp && (
@@ -183,16 +180,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="first" type="text" autocomplete="given-name" required /><span class="zf-field-hint" data-err="first" hidden></span></label>
                 </div>
                 <label class="zf-field wide"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxx" required /></label>
-                <label class="zf-field"><span class="zf-field-label">西元生日</span>
-                  <div class="zf-select-row">
-                    <div class="zf-select-wrap"><select class="zf-select" name="byear" required><option value="" disabled selected>年</option>{YEARS.map((y) => <option value={y}>{y} 年</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                    <div class="zf-select-wrap"><select class="zf-select" name="bmonth" required><option value="" disabled selected>月</option>{MONTHS.map((m) => <option value={m}>{m} 月</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                    <div class="zf-select-wrap"><select class="zf-select" name="bday" required><option value="" disabled selected>日</option>{DAYS.map((d) => <option value={d}>{d} 日</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                  </div>
-                </label>
-                <label class="zf-field"><span class="zf-field-label">出生時辰</span>
-                  <div class="zf-select-wrap"><select class="zf-select" name="bhour"><option value="不確定">不確定</option>{HOURS.map((h) => <option value={h}>{h}</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                </label>
+                <BirthFields names={['byear', 'bmonth', 'bday', 'bhour']} unsure="不確定" />
                 <label class="zf-field wide"><span class="zf-field-label">Email（限 Gmail）</span><input class="zf-input" name="email" type="email" autocomplete="email" required /><span class="zf-field-hint">出貨通知與門市取貨提醒會寄到這裡。</span></label>
 
                 <div class="zf-field wide">
@@ -379,7 +367,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       .lp-steps { grid-template-columns: 1fr 1fr; }
       .lp-block { padding-top: 48px; }
     }
-    @media (max-width: 760px) { .lp-wrap { padding-left: 18px; padding-right: 18px; } }
+    @media (max-width: 760px) { .lp-wrap { padding-left: 20px; padding-right: 20px; } }
     .lp-hero-img.fit-contain > img { object-fit: contain; }
     .lp-media { margin-top: 12px; }
     .lp-media-stage :global(.lp-media-err) { margin: 0; padding: 24px; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; color: var(--text-muted); }
@@ -413,7 +401,6 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function ntd(n) { return 'NT$ ' + (Number(n) || 0).toLocaleString('en-US'); }
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function ymd(y, m, d) { return (y && m && d) ? y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) : ''; }
-      function validYmd(s) { var t = new Date(s + 'T12:00:00'); return !isNaN(t) && t.toISOString().slice(0, 10) === s; }
       function fail(m) { err.textContent = m; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       function fields() {
         var f = form.elements;
@@ -508,8 +495,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         });
         if (nameBad) { document.getElementById('lpNameRow').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
         if (!/^09\d{8}$/.test(f.phone)) return fail('請輸入正確手機（09xxxxxxxx）。');
-        if (!f.bdate) return fail('請選擇西元生日。');
-        if (!validYmd(f.bdate)) return fail('這一天不存在，請再確認生日。');
+        if (!ZFBirth.date(form.elements.byear, form.elements.bmonth, form.elements.bday)) return;   // 沒選完或沒有這一天：在生日那一格下面標出來
         if (!/^[^\s@]+@gmail\.com$/i.test(f.email)) return fail('請填 Gmail 信箱（@gmail.com 結尾）。');   // 10/21 Jeffery：商城也只收 Gmail（驗證碼只寄 Gmail，同預約）
         if (form.elements.note.required && !f.note) return fail('請填寫' + form.elements.note.dataset.label + '。');
         if (!store) return fail('請先選取貨門市。');
