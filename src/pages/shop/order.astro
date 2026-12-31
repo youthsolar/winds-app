@@ -32,7 +32,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     (function () {
       var API = 'https://api.winds.tw';
       var box = document.getElementById('odBox');
-      function ntd(n) { return 'NT$ ' + (Number(n) || 0).toLocaleString('en-US'); }
+      function ntd(n) { return 'NT$\u00a0' + (Number(n) || 0).toLocaleString('en-US'); }
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       var no = new URLSearchParams(location.search).get('no') || '';
       if (!no) { box.innerHTML = '<div class="lp-paid"><h3>沒有訂單編號</h3><p>請從付款後的頁面或信裡的連結進來。</p></div>'; return; }
