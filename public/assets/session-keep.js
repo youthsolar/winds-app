@@ -12,11 +12,13 @@
  * winds_sess（localStorage）只是「這台瀏覽器有 30 天登入、是誰的」的記號，不是秘密；登出、換人時跟其他 winds_ 一起清掉。
  * 換到的通行證要跟 winds_sess 記的、也跟這台瀏覽器最後登入的人（winds_last_who）是同一個人才收；換證期間登出或換人就不收（共用電腦防呆）。
  * 登出頁（/logout）一開就要登出，不換證。裝置時鐘跟伺服器差多少記在 winds_sess_skew，判斷快不快過期用伺服器時間。
+ * 2026-12-31 登入一站全部通用：後端開登入、換證時會另外發一個 .winds.tw 共用的記號 winds_in（不是秘密、不能拿來登入），五個子站看到它就自動認得人。
+ *   登出、換人時這裡（end／line-login.js afterLogin）馬上刪掉，斷線也刪得掉，子站就不會認成前一位；上線前就登入著的人，開頁時補換一次證把記號補上。
  * 要在其他腳本之前載入（不加 defer）。 */
 (function () {
   if (window.WindsSession) return;
   var API = 'https://api.winds.tw', HINT = 'winds_sess', WHO = 'winds_last_who', G = 'winds_google_token', L = 'winds_line_token';
-  var RL = 'winds_sess_rl', UP = 'winds_sess_up';   // sessionStorage：剛為換證重載過的時間／這個分頁已經試過補開
+  var RL = 'winds_sess_rl', UP = 'winds_sess_up', MK = 'winds_sess_mk';   // sessionStorage：剛為換證重載過的時間／這個分頁已經試過補開
   var NO_RELOAD = /^\/(auth|sso)\//, NO_REFRESH = /^\/logout\/?$/;   // 登出頁一開就要登出：不換證（不然換回來的通行證會蓋過登出，審查 M2）
   var SKEW = 'winds_sess_skew';   // 這台裝置時鐘跟伺服器差多少毫秒（裝置時間不準時不會一直誤判快過期，審查 S7）
   var signedOut = false;
@@ -37,8 +39,12 @@
   function best() { var g = left(G), l = left(L); return g >= l ? { kind: 'google', key: G, ms: g } : { kind: 'line', key: L, ms: l }; }
   function emit(ok) { try { window.dispatchEvent(new CustomEvent('winds:session', { detail: { ok: !!ok } })); } catch (e) {} }
 
+  function hasMark() { try { return /(?:^|;\s*)winds_in=[0-9a-f]/.test(document.cookie); } catch (e) { return true; } }
+  function dropMark() { try { document.cookie = 'winds_in=; Domain=.winds.tw; Path=/; Max-Age=0; Secure; SameSite=Lax'; } catch (e) {} }
+
   /* 登出：這台瀏覽器的 30 天登入作廢。text/plain、不帶自訂標頭＝不用先問 CORS，keepalive 讓跳頁也送得出去 */
   function end() {
+    dropMark();
     signedOut = true;   // 這個分頁之後換回來的通行證一律不收
     del(HINT);
     try {
@@ -139,7 +145,10 @@
     if (!get(HINT) && !sget(UP)) {
       var who = get(WHO), p = claims(get(b.key) || '');
       if (p && p.sub && p.iat && serverNow() - p.iat * 1000 < 9 * 60 * 1000 && (!who || who === b.kind + ':' + p.sub)) { sset(UP, '1'); start(b.kind, get(b.key)); }
-    } else schedule();
+    } else {
+      schedule();
+      if (get(HINT) && !hasMark() && !sget(MK)) { sset(MK, '1'); refresh(); }   // 記號還沒有：背景換一次證補上（每個分頁只試一次）
+    }
   } else if (get(HINT)) {
     var last = Number(sget(RL) || 0), canReload = b.ms <= 0 && !NO_RELOAD.test(location.pathname) && !(Date.now() - last >= 0 && Date.now() - last < 30000);
     var de = document.documentElement, shown = false;
