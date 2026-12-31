@@ -3,7 +3,7 @@
   "version": "2027-01-01",
   "base": "https://winds.tw",
   "logo": { "src": "/assets/logo-nav.webp", "width": 162, "height": 162, "alt": "找風問幸福", "href": "/" },
-  "tagline": "選擇比努力更重要，命理是對自己的溫柔。",
+  "tagline": "日子自己過，卡住了就來問問。",
   "columns": [
     { "title": "命理項目", "links": [
       { "label": "易經", "href": "/divination" },
@@ -36,5 +36,5 @@
       { "label": "2PR.ai", "href": "https://2pr.winds.tw/" }
     ] }
   ],
-  "legal": { "copyright": "找風問幸福", "note": "靈學的溫柔陪伴 · 不涉及醫療或投資建議" }
+  "legal": { "copyright": "找風問幸福", "note": "命理給你參考，決定還是你來。" }
 }
