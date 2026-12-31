@@ -1,7 +1,7 @@
 /* 登入會員的資料帶進表單（2026-12-31 老師：預約、買東西、買課程都要先帶登入的資料）
  * 資料來源只有一個：api.winds.tw /my-contact?view=member（ai-divination cloudflare-worker/src/member-profile.ts）。
  * 送單成立時由後端存回會員資料（同一支檔的 saveMember），這裡只負責顯示和填：會員沒有的補上；手機、信箱換了用新的；
- * 填過的生日、時辰、性別只顯示、不能改。勾「幫別人預約」就不帶入本人的姓名、生辰，也不存回。
+ * 填過的生日、時辰、性別只顯示、不能改。每個人用自己的帳號預約（老師 2026-12-31），沒有幫別人填的選項。
  * 沒登入時照舊用 contact-memory.js（這支手機上次填的）。
  *
  * ZFMember.load()                   Promise：會員資料；沒登入、讀不到＝null。同一次登入只讀一次
@@ -13,8 +13,6 @@
  * ZFMember.remember(o)              送出時叫，取代 ZFContact.save：會員資料已經有的那幾項不記，免得這次改的蓋過會員資料
  * ZFMember.birth(el, v, opts)       在 el 放「生辰」那一段。回 { raw(), read() }：raw＝目前填的（存起來、傳回 v 就接著填）；
  *                                   read()＝{ birth_date, birth_shi, gender, text }，填一半就標紅並回 null。opts.loginHref＝函式，沒登入時按「登入」先叫它拿網址
- *                                   .other(true)＝改填別人的生辰（空白、不帶會員資料）
- * ZFMember.other(el, { on, name:{last,first}, birth })  在 el 放「這次是幫別人預約」，勾了就清掉帶入的姓名、生辰改填對方的。回 { on() }；送單帶 for_other，後端就不存回
  * ZFMember.keep(o)／resume()        先選時段、後登入：keep 存 30 分鐘、回一組編號，放在回來的網址 ?resume=；resume 讀一次就刪
  * ZFMember.source(fn)               子站用：自己的讀取方式，fn 回 Promise<{ login, member }>（子站登入在自己的網域，不能直接問主站）
  */
@@ -57,7 +55,7 @@
     var st = document.createElement('style'); st.id = 'zfm-css';
     st.textContent =
       '.zfm-tip{padding:10px 14px;border-radius:var(--radius-md);background:var(--surface-sunken);font-family:var(--font-sans);font-size:13px;line-height:1.6;color:var(--text-secondary)}' +
-      '.zfm-tip[hidden]{display:none}.zfm-ck{display:flex;align-items:center;gap:10px;min-height:44px;font-family:var(--font-sans);font-size:15px;color:var(--ink-900);cursor:pointer}.zfm-ck input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}.zfm-ck+.zfm-tip{margin-top:4px}' +
+      '.zfm-tip[hidden]{display:none}' +
       '.zfm{display:flex;flex-direction:column;gap:14px;min-width:0}' +
       '.zfm-h{font-family:var(--font-sans);font-size:13.5px;font-weight:500;color:var(--ink-700)}' +
       '.zfm-box{box-sizing:border-box;padding:4px 16px 12px;border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface-sunken)}' +
@@ -92,7 +90,7 @@
       if (g.email) put('email', [g.email], [m && m.email]);
       if (any && opts.notice && opts.notice.parentNode) {
         css();
-        var tip = document.createElement('div'); tip.className = 'zfm-tip'; tip.setAttribute('data-zfm-filled', ''); if (opts.noticeSpan) tip.style.gridColumn = '1 / -1';
+        var tip = document.createElement('div'); tip.className = 'zfm-tip'; if (opts.noticeSpan) tip.style.gridColumn = '1 / -1';
         tip.textContent = '已帶入你的會員資料。手機或信箱換了就直接改，下次會帶新的。';
         opts.notice.parentNode.insertBefore(tip, opts.notice);
       }
@@ -118,7 +116,7 @@
 
   function birth(el, v, opts) {
     v = v || {}; opts = opts || {}; css();
-    var mem = null, m = null, ready = false, other = !!opts.other, cur = { y: v.y || '', mo: v.mo || '', d: v.d || '', h: v.h || '', g: v.g || '' }, dirty = !!(v.y || v.mo || v.d || v.h);
+    var m = null, ready = false, cur = { y: v.y || '', mo: v.mo || '', d: v.d || '', h: v.h || '', g: v.g || '' }, dirty = !!(v.y || v.mo || v.d || v.h);
     function sel(k, first, items) {
       return '<div class="zf-select-wrap"><select class="zf-select" data-zm="' + k + '" aria-label="' + { y: '出生年', mo: '出生月', d: '出生日', h: '出生時辰' }[k] + '"><option value="">' + first + '</option>' +
         items.map(function (x) { return '<option value="' + x[0] + '"' + (String(x[0]) === cur[k] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>';
@@ -136,7 +134,7 @@
       var names = [has.d && '生日', has.h && '時辰', has.g && '性別'].filter(Boolean).join('、');
       el.innerHTML = '<div class="zfm">' +
         (ready && !loggedIn() && opts.loginHref ? '<div class="zfm-tip">有會員的話，<a href="/login" data-zlogin>先登入</a>就會帶入你的資料，選好的時間會留著。</div>' : '') +
-        (ask && ready && loggedIn() && !other ? '<div class="zfm-tip">' + [!has.d && '生日', !has.h && '時辰', !has.g && '性別'].filter(Boolean).join('、') + '填了會存進你的會員資料，之後不能自己更改，送出前再看一次。</div>' : '') +
+        (ask && ready && loggedIn() ? '<div class="zfm-tip">' + [!has.d && '生日', !has.h && '時辰', !has.g && '性別'].filter(Boolean).join('、') + '填了會存進你的會員資料，之後不能自己更改，送出前再看一次。</div>' : '') +
         (rows ? '<div><div class="zfm-h" style="margin-bottom:8px">你的生辰</div><div class="zfm-box">' + rows + '<p class="zfm-n">' + names + '填過以後不能更改。填錯了，請到<a href="' + ASK + '" target="_blank" rel="noopener">官方 LINE</a> 告訴我們。</p></div></div>' : '') + ask + '</div>';
       [].forEach.call(el.querySelectorAll('[data-zm]'), function (s) { s.onchange = function () { cur[s.getAttribute('data-zm')] = s.value; dirty = true; clear(s); }; });
       [].forEach.call(el.querySelectorAll('[data-zg]'), function (b) { b.onclick = function () { var g = b.getAttribute('data-zg'); cur.g = cur.g === g ? '' : g; [].forEach.call(el.querySelectorAll('[data-zg]'), function (x) { x.setAttribute('aria-checked', String(x.getAttribute('data-zg') === cur.g)); }); }; });
@@ -147,14 +145,13 @@
     render();
     load().then(function (d) {
       if (!el.isConnected) return;
-      mem = d; ready = true; m = other ? null : mem; render();   // 讀資料這段時間客人先選的，cur 都記著，重畫不會不見
-      if (!other && !(m && m.birth_date) && !dirty && window.ZFContact) ZFContact.get(function (c) {   // 會員沒有生日：用這支手機在別張表單填過的
-        var b = String(c.birth || '').split('-'); if (other || dirty || b.length !== 3 || !el.isConnected) return;
+      ready = true; m = d; render();   // 讀資料這段時間客人先選的，cur 都記著，重畫不會不見
+      if (!(m && m.birth_date) && !dirty && window.ZFContact) ZFContact.get(function (c) {   // 會員沒有生日：用這支手機在別張表單填過的
+        var b = String(c.birth || '').split('-'); if (dirty || b.length !== 3 || !el.isConnected) return;
         cur.y = String(+b[0]); cur.mo = String(+b[1]); cur.d = String(+b[2]); cur.h = c.shi >= 0 ? String(c.shi) : 'x'; render();
       });
     });
     return {
-      other: function (on) { other = !!on; m = other ? null : mem; cur = { y: '', mo: '', d: '', h: '', g: '' }; dirty = false; render(); },
       raw: function () { return { y: cur.y, mo: cur.mo, d: cur.d, h: cur.h, g: cur.g }; },
       read: function () {
         var date = m && m.birth_date, shi = date ? m.birth_shi : null, sex = (m && m.gender) || cur.g || null;
@@ -169,19 +166,6 @@
         return { birth_date: date || null, birth_shi: date && shi != null ? shi : null, gender: sex, text: [date && dateText(date), date && shi != null && (shi < 0 ? '時辰不確定' : SHI.charAt(shi) + '時'), sex && sexText(sex)].filter(Boolean).join('　') };
       },
     };
-  }
-
-  function other(el, o) {
-    var on = !!o.on, els = [o.name.last, o.name.first]; css();
-    el.innerHTML = '<label class="zfm-ck"><input type="checkbox"' + (on ? ' checked' : '') + '><span>這次是幫別人預約</span></label><div class="zfm-tip"' + (on ? '' : ' hidden') + '>姓名和生日填對方的，手機和信箱填你收得到通知的。這次填的不會存進你的會員資料。</div>';
-    var c = el.querySelector('input'), t = el.querySelector('.zfm-tip');
-    c.onchange = function () { t.hidden = !c.checked;
-      var f = el.parentNode.querySelector('[data-zfm-filled]'); if (f) f.hidden = c.checked;
-      o.birth.other(c.checked);
-      els.forEach(function (x) { x.value = ''; x.removeAttribute('data-zf-auto'); });   // 換人了，姓名重填；勾掉就再帶回本人的
-      if (!c.checked) fill({ name: o.name }, {});
-    };
-    return { on: function () { return c.checked; } };
   }
 
   function keep(o) {
@@ -202,5 +186,5 @@
   /* 表單裡客人自己打的（自動帶入的不算：登入後要換成會員資料） */
   function typed(id) { var e = document.getElementById(id); return e && e.value !== e.getAttribute('data-zf-auto') ? e.value.trim() : ''; }
 
-  window.ZFMember = { reload: function () { cache = null; }, load: load, loggedIn: loggedIn, headers: headers, source: source, fill: fill, remember: remember, birth: birth, other: other, keep: keep, resume: resume, typed: typed };
+  window.ZFMember = { reload: function () { cache = null; }, load: load, loggedIn: loggedIn, headers: headers, source: source, fill: fill, remember: remember, birth: birth, keep: keep, resume: resume, typed: typed };
 })();
