@@ -115,7 +115,7 @@
 .zf-page-header.center{max-width:46rem;text-align:center;margin-inline:auto}
 .zf-ph-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-sans);font-size:12px;font-weight:var(--w-medium);letter-spacing:.02em;color:var(--accent-press)}
 .zf-ph-eyebrow::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--accent);flex:none}
-.zf-ph-title{margin:14px 0 0;font-family:var(--font-serif);font-size:42px;font-weight:var(--w-medium);line-height:1.2;color:var(--ink-900);word-break:normal;overflow-wrap:anywhere;text-wrap:auto}
+.zf-ph-title{margin:14px 0 0;font-family:var(--font-serif);font-size:42px;font-weight:var(--w-medium);line-height:1.2;color:var(--ink-900);word-break:normal;overflow-wrap:anywhere;text-wrap:pretty}
 .zf-page-header.md .zf-ph-title{font-size:36px}
 /* DS PageHeader 10/17：沒有眉題時標題不留上距（14 是留給眉題的）；前面什麼都沒有時 lede 也不留 */
 .zf-page-header>.zf-ph-title:first-child,.zf-page-header>.zf-ph-lede:first-child{margin-top:0}
@@ -130,7 +130,7 @@
 .zf-sh-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-sans);font-size:var(--t-micro);font-weight:var(--w-medium);letter-spacing:.02em;color:var(--accent-press)}
 .zf-sh-eyebrow::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--accent);flex:none}
 .zf-sh-eyebrow.no-seal::before{display:none}
-.zf-sh-title{margin:0;font-family:var(--font-serif);font-weight:var(--w-medium);font-size:var(--t-h2);line-height:var(--lh-tight);letter-spacing:var(--ls-heading);color:var(--ink-900);word-break:normal;overflow-wrap:anywhere;text-wrap:auto}
+.zf-sh-title{margin:0;font-family:var(--font-serif);font-weight:var(--w-medium);font-size:var(--t-h2);line-height:var(--lh-tight);letter-spacing:var(--ls-heading);color:var(--ink-900);word-break:normal;overflow-wrap:anywhere;text-wrap:pretty}
 .zf-sh-lede{margin:0;font-family:var(--font-serif);font-weight:var(--w-light);font-size:var(--t-body-lg);line-height:1.7;color:var(--text-secondary);word-break:normal;overflow-wrap:anywhere}
 .zf-section-heading.center .zf-sh-lede{max-width:none;text-wrap:pretty}
 
@@ -297,3 +297,8 @@
   .zf-sb-ic{display:inline-flex}
   .zf-stepbar{display:flex}
 }
+/* 求助專線一行（2027-01-01 老師「想不開的客人，全站先改」）：六站頁尾、客服頁共用；內容在 public/site-footer.json 的 help。每支電話至少 44 高好按 */
+.zf-help{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:20px 0 0;font-family:var(--font-sans);font-size:13px;line-height:1.5;color:var(--text-secondary)}
+.zf-help a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-press);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.zf-footer .zf-help+.zf-footer-legal{margin-top:16px}
+@media(max-width:760px){.zf-help{display:grid;grid-template-columns:1fr 1fr}.zf-help span{grid-column:1/-1}}
