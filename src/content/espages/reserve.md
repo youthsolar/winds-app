@@ -26,4 +26,4 @@ esSource: "/pages/reserve"
 
 ![台北通靈預約](https://cdn.winds.tw/es/1956d850e2_13631001.jpg)
 
-還不確定要不要預約？可以先線上起一卦，老師依卦給你一張靈符解方（<span data-zf-price="label">試營運價 NT$199</span>）。[先起一卦](/divination/)
+還不確定要不要預約？可以先免費起一卦，送你一張卦符。想看完整的再付 <span data-zf-price="num">NT$360</span>，有完整解讀和五張靈符。[先起一卦](/divination/)
