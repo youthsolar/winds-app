@@ -126,7 +126,7 @@
       busy = true; btn.disabled = true; btn.textContent = '儲存中…';
       save(lg, pick).then(function (ok) {
         busy = false; btn.textContent = '儲存';
-        if (ok) { onEnd('saved'); return; }
+        if (ok) { if (window.ZFMember) ZFMember.reload(); onEnd('saved'); return; }
         btn.disabled = false;
         err.textContent = '沒有存成功，等一下再按一次。'; err.hidden = false;
       });
@@ -151,7 +151,7 @@
       busy = true; btn.disabled = true; btn.textContent = '儲存中…';
       fetch(BIRTH, { method: 'POST', headers: h.lg.headers, body: JSON.stringify({ hour: sel.value === 'x' ? null : +sel.value, confirm_spirit_reset: ok || undefined }) })
         .then(function (r) { return r.json(); }).then(function (r) {
-          if (r.ok || r.error === 'locked') { hourOk(h.lg); if (r.ok) onEnd('saved'); else { fail(r.message); btn.disabled = true; } return; }
+          if (r.ok || r.error === 'locked') { hourOk(h.lg); if (window.ZFMember) ZFMember.reload(); if (r.ok) onEnd('saved'); else { fail(r.message); btn.disabled = true; } return; }
           if (r.error === 'spirit_reset_confirm') { busy = false; btn.textContent = '儲存'; btn.disabled = false; window.ZFBirth.ask({ title: '時辰換了，再確認一次', html: '<p>' + r.message + '</p>', yes: '確定，存起來', no: '回去改' }, function () { send(true); }); return; }
           fail(r.message || '沒有存成功，等一下再按一次。');
         }).catch(function () { fail('沒有存成功，等一下再按一次。'); });

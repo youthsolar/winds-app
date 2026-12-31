@@ -5,7 +5,8 @@
  * 沒登入時照舊用 contact-memory.js（這支手機上次填的）。
  *
  * ZFMember.load()                   Promise：會員資料；沒登入、讀不到＝null。同一次登入只讀一次
- *      { last_name, first_name, phone, email, birth_date, birth_shi（0–11，-1＝本人說不確定，null＝沒有）, gender }
+ *      { last_name, first_name, phone, email, birth_date, birth_shi（0–11＝已經鎖住；null＝沒有，或還沒確認、可以再選一次）, gender }
+ * ZFMember.reload()                 剛補過生辰、性別（gender-ask.js），下次 load 重讀
  * ZFMember.loggedIn()               這台瀏覽器有沒有登入
  * ZFMember.headers()                登入憑證標頭（送單用；沒登入＝{}）
  * ZFMember.fill(g, opts)            帶入姓名、手機、信箱。g、opts 同 ZFContact.autofill（name:{last,first}、phone、email；notice、noticeSpan）
@@ -201,5 +202,5 @@
   /* 表單裡客人自己打的（自動帶入的不算：登入後要換成會員資料） */
   function typed(id) { var e = document.getElementById(id); return e && e.value !== e.getAttribute('data-zf-auto') ? e.value.trim() : ''; }
 
-  window.ZFMember = { load: load, loggedIn: loggedIn, headers: headers, source: source, fill: fill, remember: remember, birth: birth, other: other, keep: keep, resume: resume, typed: typed };
+  window.ZFMember = { reload: function () { cache = null; }, load: load, loggedIn: loggedIn, headers: headers, source: source, fill: fill, remember: remember, birth: birth, other: other, keep: keep, resume: resume, typed: typed };
 })();
