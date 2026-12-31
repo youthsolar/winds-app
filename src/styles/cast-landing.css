@@ -127,9 +127,6 @@
 .lpd-folds details[open] summary::after{content:"−"}
 .lpd-folds p{margin:0;font-family:var(--font-serif);font-size:14.5px;font-weight:300;line-height:1.8;color:var(--text-secondary)}
 .lpd-folds p:last-child{padding-bottom:16px}
-.zf-legal-links{margin-left:12px}
-.zf-legal-links a{color:inherit;text-decoration:none}
-.zf-legal-links a:hover{color:var(--accent-press)}
 @media (max-width:899px){
   .lpd .lc{width:auto;margin-left:0;padding:20px 0 0}
   .lpd .lc-grid{gap:24px}

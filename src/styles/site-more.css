@@ -1,0 +1,19 @@
+/* 選單「更多找風」（2027-01-01）：電腦版樣式同會員頭像的下拉選單，手機版同抽屜裡的其他列 */
+.zf-more{position:relative}
+.zf-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:14px;color:var(--ink-700);letter-spacing:.03em;white-space:nowrap}
+.zf-more>summary::-webkit-details-marker{display:none}
+.zf-more>summary:hover{color:var(--accent-press)}
+.zf-more>summary:focus-visible{outline:none;border-radius:var(--radius-sm);box-shadow:0 0 0 3px var(--focus-ring)}
+.zf-more>summary i{font-size:12px;color:var(--ink-500);transition:transform var(--dur-fast) var(--ease-soft)}
+.zf-more[open]>summary i{transform:rotate(180deg)}
+.zf-more-list a{display:block;font-family:var(--font-serif);color:var(--ink-900);text-decoration:none;white-space:nowrap}
+.zf-more-list a:hover{color:var(--accent-press);text-decoration:none}
+.zf-nav-links .zf-more-list{position:absolute;top:calc(100% + 14px);left:-12px;z-index:41;min-width:168px;padding:8px;background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-md);box-shadow:var(--shadow-md)}
+.zf-nav-links .zf-more-list a{padding:9px 12px;font-size:14.5px;border-radius:var(--radius-sm)}
+.zf-drawer .zf-more{border-bottom:1px solid var(--border-soft)}
+.zf-drawer .zf-more>summary{justify-content:space-between;padding:12px 4px;font-family:var(--font-serif);font-size:17px;letter-spacing:normal;color:var(--ink-900)}
+.zf-drawer .zf-more>summary i{font-size:16px}
+.zf-drawer .zf-more-list{padding:0 0 8px}
+.zf-drawer .zf-more-list a{padding:10px 4px 10px 20px;font-size:16px}
+/* 展開後選單可能比畫面高：抽屜自己可以往下滑 */
+.zf-nav .zf-drawer{max-height:calc(100dvh - 65px);overflow-y:auto;overscroll-behavior:contain}

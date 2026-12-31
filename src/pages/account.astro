@@ -9,9 +9,9 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
   // 2026-11-25 Jeffery 拍板「會員中心整合」：加我的課程；我的訂單改名我的購買紀錄，連商城訂單（課程也在商城結帳）
   { icon: 'receipt',        title: '訂單', line: '法器和課程的付款、出貨狀態。', href: '/orders' },
   { icon: 'book-open-text', title: '課程', line: '上課進度和測驗紀錄都在這。', href: 'https://wp.winds.tw/%e6%8e%a7%e5%88%b6%e5%8f%b0/' },
-  { icon: 'sparkle',        title: '紫微命盤', line: '排好的本命盤，隨時回來看。', href: '/ziwei' },
+  { icon: 'sparkle',        title: '紫微命盤', line: '排好的命盤，隨時回來看。', href: '/ziwei' },
   // 2026-12-30 靈魂畫像：先只有老師看得到，後端說可以才顯示（下方腳本）
-  { icon: 'spiral',         title: '靈魂畫像', line: '依你的分靈體側寫畫成。', href: '/portrait', id: 'acPortrait', hidden: true },
+  { icon: 'spiral',         title: '靈魂畫像', line: 'AI 依你的側寫畫的。', href: '/portrait', id: 'acPortrait', hidden: true },
   // 2026-11-26 Jeffery：加合作分潤入口（Annie 以為 LINE 登入會員中心就算申請）；已是夥伴時下方腳本改字
   { icon: 'share-network',  title: '合作分潤', line: '分享專屬連結，一起分潤。', href: '/partner', id: 'acPartner' },
 ];
@@ -48,7 +48,6 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
         <!-- DS SSO-介面字-1028 A11：〔登出〕維持次鈕；旁邊文字連結「登出商城、預約、課程」→ WP 登出頁（手機換到下一行置左） -->
         <div class="ac-out">
           <button id="acLogout" class="ac-logout" type="button"><i class="ph-thin ph-sign-out"></i>登出</button>
-          <span class="ac-wpout" hidden><a id="acWpOut" class="zf-text-link sm muted" href="https://wp.winds.tw/winds-sso/logout" referrerpolicy="strict-origin-when-cross-origin">登出商城、預約、課程</a></span>
         </div>
       </div>
     </div>
@@ -175,7 +174,6 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
       .ac-h1.sz3{font-size:21px;}
       .ac-meta{margin-top:16px;padding-top:14px;flex-wrap:wrap;row-gap:14px;}
       .ac-out{display:contents;}
-      .ac-wpout{flex:1 1 100%;}
       .ac-today{margin-top:22px;}
       .ac-entries{grid-template-columns:1fr;gap:14px;margin-top:22px;}
       .ac-friend{margin-top:16px;}
@@ -374,30 +372,9 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
       if (user.viaLine) WindsLine.mountFriend(document.getElementById('acFriend'));
       if (window.WindsLink) WindsLink.mountAccount();
 
-      document.getElementById('acLogout').addEventListener('click', function () {
-        /* 2026-09-26（Codex 複審抓到，實際比它說的更嚴重）：原本登出只清 winds_google_token，
-           其他本機痕跡全部留著。在共用的手機或電腦上，下一個人會拿到前一個人的東西：
-             ・winds_booking_session ＝ 預約對話的整段紀錄（感情、健康、想問的事）
-             ・winds_ff_log / winds_ff_k ＝ 占卜漏斗開機會拿這兩個去撈「上次的資料」，
-               於是下一個人會看到前一個人的生日、姓名、信箱被端出來讓他「沿用上次的資料」
-           登出就是要把痕跡清掉，所以一律清掉 winds_ 開頭的本機資料（含日後新增的鍵）。 */
-        /* 2026-10-29 SSO（規格 §11）：先讀 winds_wp_sso 再清；登入過商城／預約／課程就繞 WP 登出頁。
-           10/29 第三批：要去 WP 登出頁時旗標先留著，回到 /?signed_out=1 才由首頁清（客人沒按 WP 登出鈕就離開，之後還會再繞）；網站本機憑證照清 */
-        var hadWp = null;
-        try { hadWp = localStorage.getItem('winds_wp_sso'); } catch (e) {}
-        try {
-          var kill = [];
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (k && k.indexOf('winds_') === 0 && k !== 'winds_teacher_provider' && !(hadWp && k === 'winds_wp_sso')) kill.push(k);   // 老師後台的篩選偏好不是個資，留著；老師密碼照清（winds_sso_s 也清；winds_wp_sso 要去 WP 登出頁時先留）
-          }
-          kill.forEach(function (k) { localStorage.removeItem(k); });
-        } catch (e) {}
-        try { document.cookie = 'winds_today_noon=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; document.cookie = 'winds_today_rel=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; } catch (e) {}   // 「今天」的午時答案、單身或有伴是本人的，下一位不能沿用
-        try { var sk = []; for (var j = 0; j < sessionStorage.length; j++) { var s = sessionStorage.key(j); if (s && /^(shop-order-draft-|shop-order-owner-|winds-req-|winds_pending_|winds_bc_draft|winds_spirit_draft_)/.test(s)) sk.push(s); } sk.forEach(function (s) { sessionStorage.removeItem(s); }); } catch (er) {}   // 2026-11-04 雲端審查：商品頁、預約確認頁的草稿（姓名、手機、生日、門市）在這個分頁的 sessionStorage，登出也要清，不然下一位同一分頁打開會被填回
-        /* 2026-11-25 Jeffery：上面一顆〔登出〕就要全部登出 → 拿掉「登出商城、預約、課程」那行，一律繞 WP 登出頁（沒登入 WP 也會 303 回首頁） */
-        document.getElementById('acWpOut').click();
-      });
+      /* 2026-12-31：改用共用的登出（nav-auth.js 的 WindsSignOut），跟右上選單、/logout 同一套。
+         原本這顆自己只清本機、再去 WP 登出頁，漏了 12/22 起的 30 天登入和五個子站：從會員中心登出，子站還是登入著 */
+      document.getElementById('acLogout').addEventListener('click', function () { window.WindsSignOut(); });
     })();
   </script>
 </BaseLayout>
