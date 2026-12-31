@@ -6,5 +6,6 @@ declare const ZFBirth: {
   clear(box: Element | null): void;
   sex(name: string, value?: string, onchange?: string): string;
   date(y: HTMLSelectElement, m: HTMLSelectElement, d: HTMLSelectElement): string;
+  hour(h: HTMLSelectElement): string;
   pick(form: HTMLElement, name: string): string;
 };

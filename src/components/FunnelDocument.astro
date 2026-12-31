@@ -75,7 +75,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <script src="/assets/nav-auth.js?v=18" defer></script>
   <script is:inline src="/assets/email-verify.js?v=6" defer></script>
   <script is:inline set:html={BIRTH_FIELDS_JS}></script>
-  <script is:inline src="/assets/contact-memory.js?v=1"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
+  <script is:inline src="/assets/contact-memory.js?v=2"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：價格以後端為準 -->
 
   <!-- 2026-10-13 塔羅頁恢復 GA4／Meta Pixel（10/12 試做期間關掉過） -->
@@ -1003,7 +1003,7 @@ var READING_LINES=["老師正在看你的卦……","再看你的命盤和節氣
 
 /* ===== state ===== */
 var STATE={step:"topic",paid:false,dir:null,sub:null,q:null,text:"",gender:"",service:"",
- cast:null,ask:0,data:{year:1990,month:null,day:null,shi:-1,gender:"",surname:"",given:"",phone:"",email:"",home:"",loveWho:"",loveAngle:""},ret:false,retInfo:null,retLog:"",retToken:"",k:"",ref:"",shareUrl:"",
+ cast:null,ask:0,data:{year:1990,month:null,day:null,shi:null,gender:"",surname:"",given:"",phone:"",email:"",home:"",loveWho:"",loveAngle:""},ret:false,retInfo:null,retLog:"",retToken:"",k:"",ref:"",shareUrl:"",
  lineUserId:"",logId:"",talismanName:"量能靈符",
  submitting:false,ordering:false,soulConfirmed:false,reportMode:false,
  prefill:null,cooldown:null,result:null,error:""};
@@ -1371,8 +1371,8 @@ function viewAsk(){
     var pts='';for(var i=0;i<12;i++){var day=i>=3&&i<=9,x2,y2;if(day){var ang=Math.PI-((i-3)/6)*Math.PI;x2=170-118*Math.cos(ang);y2=112-118*Math.sin(ang);}else{var kk=[10,11,0,1,2].indexOf(i);x2=170-104+kk*52;y2=138;}var on=d.shi===i;
       pts+='<g class="dot'+(on?' on':'')+'" onclick="ffSet(\'shi\','+i+')">'+(on?'<circle cx="'+x2+'" cy="'+y2+'" r="18" class="halo"/>':'')+'<circle cx="'+x2+'" cy="'+y2+'" r="'+(on?12:9)+'"/><text x="'+x2+'" y="'+(y2+3.5)+'">'+SHI[i][0]+'</text></g>';}
     ctl='<div class="ff-arc"><svg viewBox="0 -28 340 192"><line class="horizon" x1="10" y1="112" x2="330" y2="112"/><path class="path" d="M 52 112 A 118 118 0 0 1 288 112"/>'+pts+'</svg></div>'+
-      '<div class="ff-shilabel">'+(d.shi>=0?shiName(d.shi)+'<small>'+SHI[d.shi][1]+'</small>':'不確定<small>先用午時來看</small>')+'</div>'+
-      '<button type="button" class="bf-unsure'+(d.shi>=0?'':' on')+'" aria-pressed="'+(d.shi>=0?'false':'true')+'" onclick="ffSet(\'shi\',-1)">不確定</button>';
+      '<div class="ff-shilabel">'+(d.shi===null?'選一個時辰<small>不知道就按「不確定」</small>':d.shi>=0?shiName(d.shi)+'<small>'+SHI[d.shi][1]+'</small>':'不確定<small>先用午時來看</small>')+'</div>'+
+      '<button type="button" class="bf-unsure'+(d.shi===-1?' on':'')+'" aria-pressed="'+(d.shi===-1)+'" onclick="ffSet(\'shi\',-1)">不確定</button>';
   }
   if(k==="gender")ctl=ZFBirth.sex("ffSex",d.gender,"ffPickSex(this.value)");
   if(k==="name")ctl='<div class="ff-name"><input class="ff-inp" id="ffSur" type="text" value="'+esc(d.surname)+'" placeholder="姓" aria-label="姓" autocomplete="family-name" oninput="STATE.data.surname=this.value;ffTouch(\'surname\')"><input class="ff-inp" id="ffGiven" type="text" value="'+esc(d.given)+'" placeholder="名" aria-label="名" autocomplete="given-name" oninput="STATE.data.given=this.value;ffTouch(\'given\')"></div>';
@@ -1380,7 +1380,7 @@ function viewAsk(){
     '<div class="ff-hint" id="ffPhoneHint">'+(pb?'台灣手機請填 09 開頭 10 碼，國外號碼請加 + 國碼':'')+'</div>';}
   if(k==="email"){var bad=!!d.email&&!validGmail(d.email);ctl='<input class="ff-inp'+(bad?' bad':'')+'" id="ffEmail" type="email" inputmode="email" autocomplete="email" value="'+esc(d.email)+'" placeholder="信箱" oninput="STATE.data.email=this.value.trim();ffTouch(\'email\');ffNextState()">'+
     '<div class="ff-hint" id="ffEmailHint">'+ffEmailBadText(d.email)+'</div>'+'<p class="ff-login-note">目前只收 Gmail 信箱</p>'+(STATE.retPhone?'':ffLoginBlock());}
-  var canNext=!((k==="month"&&!d.month)||(k==="day"&&!d.day)||(k==="gender"&&!d.gender)||(k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));
+  var canNext=!((k==="month"&&!d.month)||(k==="day"&&!d.day)||(k==="shi"&&d.shi===null)||(k==="gender"&&!d.gender)||(k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));
   return '<main class="shell narrow ff">'+
     '<p class="ff-qn">'+(STATE.retPhone?'第 1 題，共 1 題':'第 '+(STATE.ask+1)+' 題，共 '+ASK.length+' 題')+'</p>'+   /* DS 第 6 輪：8 段細進度換一行字；回訪只補問手機時只有這一題 */
     '<div class="ff-chat'+(still?' still':'')+'">'+ffWho()+bubbles+'<div class="ff-ctl">'+ctl+ffAfLine(k)+'</div>'+
@@ -2483,7 +2483,7 @@ function submitFree(){
   }else{
     if(HOME&&!d.home){showFfErr("先選一種居家情況，再按水鏡起卦。");go("hex");return;}
     if(LOVE&&!lvReady()){showFfErr("先回到上一步，把兩個選項選完。");go("landing");return;}
-    if(!d.month||!d.day||!d.gender||!phoneE164(d.phone)||!validGmail(d.email)){showFfErr("老師還有幾題沒問完。");go("ask");return;}
+    if(!d.month||!d.day||d.shi===null||!d.gender||!phoneE164(d.phone)||!validGmail(d.email)){showFfErr("老師還有幾題沒問完。");go("ask");return;}
     payload={date_of_birth:d.year+"-"+pad2(d.month)+"-"+pad2(d.day)+(d.shi>=0?" "+SHI[d.shi][2]:""),last_name:String(d.surname||"").trim(),first_name:String(d.given||"").trim(),gender:d.gender,phone:phoneE164(d.phone),email:d.email};
     /* 2026-09-29 Jeffery 拍板：有分靈體的人改了生日或時辰要先確認。2026-10-06（Astra V73→V99）改由後端判斷：會清掉分靈體時回 409 spirit_reset_confirm，
        下面接到就問，按確定帶 confirm_spirit_reset 再送一次；前端自己比對猜不準最後寫進哪個帳號（換信箱可能落到另一個有分靈體的帳號）。 */
@@ -3005,7 +3005,7 @@ function ffAfLine(k){
 function ffAfClear(){
   if(window.ZFContact)ZFContact.forget();   /* 清掉這支手機記的，這一頁也不再從帳號帶入 */
   try{localStorage.removeItem("winds_ff_log");localStorage.removeItem("winds_ff_k");}catch(e){}   /* 回訪一行是這支手機上次留的那一卦；不是本人就不再用 */
-  var A=STATE.ffAuto||{},d=STATE.data,DEF={year:1990,month:null,day:null,shi:-1,surname:"",given:"",phone:"",email:""};   /* 逐格清：只清還是自動帶的值、客人沒動過的格子 */
+  var A=STATE.ffAuto||{},d=STATE.data,DEF={year:1990,month:null,day:null,shi:null,surname:"",given:"",phone:"",email:""};   /* 逐格清：只清還是自動帶的值、客人沒動過的格子 */
   for(var f in DEF)if(f in A&&A[f]===d[f])d[f]=DEF[f];
   if(d.day&&d.day>ffDaysIn(d.year,d.month))d.day=null;
   STATE.ffAuto={};STATE.afCleared=true;STATE.afEmail="";

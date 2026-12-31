@@ -417,6 +417,8 @@ const pageDesc = '老師專用紫微排盤工具';
     const sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
     const solarDate = ZFBirth.date(sel('birthYear'), sel('birthMonth'), sel('birthDay'));
     if (!solarDate) { setLoading(false); return; }
+    // 選了出生地會另外問實際幾點幾分，就不用選時辰
+    if (!sel('longitude').value && !ZFBirth.hour(sel('hour'))) { setLoading(false); return; }
     const gender = ZFBirth.pick(form, 'gender');
     if (!gender) { setLoading(false); return; }
     const payload: Record<string, unknown> = {
@@ -426,7 +428,7 @@ const pageDesc = '老師專用紫微排盤工具';
       withHoroscope: true,
     };
     const hour = fd.get('hour');
-    if (hour) payload.hour = Number(hour);
+    if (hour && hour !== 'x') payload.hour = Number(hour);   // x＝不確定，不送
     const lon = fd.get('longitude');
     if (lon) payload.longitude = Number(lon);
     // 校正要用實際時間；只有時辰就不能冒充精確時間
