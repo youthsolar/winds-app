@@ -15,7 +15,7 @@
     '.zf-care-w>div{outline:none;width:100%;max-width:420px;box-sizing:border-box;max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);overflow:auto;padding:32px 32px 28px;border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-lg)}' +
     '.zf-care{text-align:left;color:var(--text-primary);letter-spacing:normal}' +
     '.zf-care h2{margin:0;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1.4;text-align:center;text-wrap:balance;color:var(--text-primary)}' +
-    '.zf-care p{margin:12px 0 0;font-family:var(--font-serif);font-size:16px;font-weight:400;line-height:1.8;color:var(--text-secondary);word-break:normal;overflow-wrap:anywhere}' +
+    '.zf-care p{margin:12px 0 0;font-family:var(--font-serif);font-size:16px;font-weight:400;line-height:1.8;color:var(--text-secondary);word-break:normal;overflow-wrap:anywhere;text-wrap:pretty}' +
     '.zf-care p.q{margin-top:16px;font-weight:500;color:var(--text-primary)}' +
     /* 按鈕、提示框逐值同 ds.css（LINE 裡的頁面沒有載 zf-ds.css，這裡自己帶） */
     '.zf-care .zf-btn{align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;margin:0;min-height:54px;padding:15px 20px;border:1px solid transparent;border-radius:var(--radius-pill);font-family:var(--font-serif);font-weight:500;letter-spacing:.04em;line-height:1;cursor:pointer;text-decoration:none}' +
@@ -36,7 +36,7 @@
     '.zf-care-l svg{width:18px;height:18px;color:var(--accent-press)}' +
     '.zf-care p.h{margin-top:12px;font-family:var(--font-sans);font-size:13px;line-height:1.6;color:var(--text-secondary)}' +
     '.zf-care-note{display:flex;margin:0 0 20px;padding:14px 16px;border:1px solid var(--border-accent);border-radius:var(--radius-md);background:var(--surface-tint);color:var(--text-primary);text-align:left;box-sizing:border-box}' +
-    '.zf-care-note .zf-notice-body{flex:1 1 auto;min-width:0;font-family:var(--font-serif);font-size:16px;font-weight:400;line-height:1.75}' +
+    '.zf-care-note .zf-notice-body{flex:1 1 auto;min-width:0;font-family:var(--font-serif);font-size:16px;font-weight:400;line-height:1.75;text-wrap:pretty}' +
     '.zf-care-note a,.zf-care-tel{color:var(--accent-press);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}' +
     '@media(max-width:760px){.zf-care-w{align-items:flex-end;padding:0}.zf-care-w>div{max-width:none;max-height:92vh;max-height:92dvh;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px));border-radius:var(--radius-lg) var(--radius-lg) 0 0}}';
   var PHONE = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M222.4 158.5 175.3 137.4a16 16 0 0 0-15.2 1.4 8 8 0 0 0-.7.6l-24.4 20.7c-15.4-7.5-31.3-23.3-38.8-38.5l20.8-24.7a6 6 0 0 0 .6-.8 16 16 0 0 0 1.3-15.1L97.5 33.6a16 16 0 0 0-16.7-9.5A56.3 56.3 0 0 0 32 80c0 79.4 64.6 144 144 144a56.3 56.3 0 0 0 55.9-48.8 16 16 0 0 0-9.5-16.7Z"/></svg>';
