@@ -26,3 +26,6 @@
 # 2026-12-28 「今日」小卡：主站和五個子站共用，短快取讓改動 5 分鐘內跟上
 /assets/today-card.js
   Cache-Control: public, max-age=300
+# 會員資料帶進表單：五子站也讀這支，改了要很快生效
+/assets/member-profile.js
+  Cache-Control: public, max-age=300
