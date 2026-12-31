@@ -1,0 +1,31 @@
+name: tmp-layout
+on: { push: { branches: ['preview/layout-**'] } }
+permissions: { contents: write }
+concurrency: { group: 'tmp-layout-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { WINDS_BLOG_SOURCE: crm }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: web-new }
+      - uses: actions/checkout@v4
+        with: { ref: 'claude/booking-same-refund-rule', path: web-old }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          cp -r web-new/tools/layout-check lc
+          web() { cd "$GITHUB_WORKSPACE/web-$1" && grep -rlF 'https://api.winds.tw' src public --include='*.astro' --include='*.ts' --include='*.js' --include='*.mjs' | xargs -r sed -i "s#https://api.winds.tw#http://localhost:$2#g" && npm ci --silent && npm run -s build > /tmp/web-$1.log 2>&1 || { tail -60 /tmp/web-$1.log; return 1; }; }
+          (web old 4309) & A=$!; sleep 15; (web new 4409) & B=$!; wait $A || web old 4309; wait $B || web new 4409
+      - run: |
+          up() { for i in $(seq 40); do [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:$1)" = 200 ] && return 0; sleep 1; done; return 1; }
+          web() { for t in 1 2 3; do (cd web-$1 && exec npx astro preview --port $2 >> ../web-$1.log 2>&1) & up $2/assets/zf-ds.css && return 0; done; tail -20 web-$1.log; return 1; }
+          go() { (PATCH=$4 PORT=$2$3 node lc/mock-api.mjs > api-$1.log 2>&1 &); web $1 $2""0; }
+          go old 430 9; go new 440 9 lc/patch.json
+          node lc/measure.mjs --out layout-out --tabs 6 --only 主站 || E=$?; tail -n 5 *.log; exit ${E:-0}
+      - if: always()
+        run: |
+          [ -f layout-out/量測結果.md ] || exit 0; cp *.log layout-out/ 2>/dev/null || true
+          cd layout-out && git init -q -b "layout-out/${GITHUB_REF_NAME##*/}" && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "量版面結果"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "layout-out/${GITHUB_REF_NAME##*/}"

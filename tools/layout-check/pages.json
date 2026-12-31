@@ -1,0 +1,460 @@
+{
+ "check": "改後",
+ "bases": {
+  "改前": {
+   "主站": "http://localhost:4300",
+   "好愛": "http://localhost:4301",
+   "好宅": "http://localhost:4302",
+   "好食": "http://localhost:4303",
+   "好酒": "http://localhost:4304",
+   "好美": "http://localhost:4305",
+   "LINE": "http://localhost:4306"
+  },
+  "改後": {
+   "主站": "http://localhost:4400",
+   "好愛": "http://localhost:4401",
+   "好宅": "http://localhost:4402",
+   "好食": "http://localhost:4403",
+   "好酒": "http://localhost:4404",
+   "好美": "http://localhost:4405",
+   "LINE": "http://localhost:4406"
+  }
+ },
+ "pages": [
+  {
+   "site": "主站",
+   "path": "/booking/",
+   "wait": 2500,
+   "view": true,
+   "scope": "#bkWiz",
+   "column": "free",
+   "name": "預約_選時間",
+   "steps": [
+    {
+     "do": "[...document.querySelectorAll('.tc')].find(x=>x.innerText.includes('玄奇')).querySelector('[data-book]').click()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "主站",
+   "path": "/booking/",
+   "wait": 2500,
+   "view": true,
+   "scope": "#bkWiz",
+   "column": "free",
+   "name": "預約_填資料",
+   "steps": [
+    {
+     "do": "[...document.querySelectorAll('.tc')].find(x=>x.innerText.includes('玄奇')).querySelector('[data-book]').click()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    "document.querySelector('[data-next]').click()",
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "主站",
+   "path": "/booking/",
+   "wait": 2500,
+   "view": true,
+   "scope": "#bkWiz",
+   "column": "free",
+   "name": "預約_按上一步",
+   "steps": [
+    {
+     "do": "[...document.querySelectorAll('.tc')].find(x=>x.innerText.includes('玄奇')).querySelector('[data-book]').click()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    "document.querySelector('[data-next]').click()",
+    {
+     "do": "document.querySelector('[data-back]').click()",
+     "wait": 4500
+    },
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "主站",
+   "path": "/lp/xuanqi/",
+   "wait": 2500,
+   "view": true,
+   "scope": "#bkCard",
+   "column": "free",
+   "name": "老師頁預約_選時間",
+   "steps": [
+    {
+     "do": "document.getElementById('bkCard').scrollIntoView()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    {
+     "do": "scrollTo({top:document.getElementById('bkCard').getBoundingClientRect().top+scrollY-80,behavior:'instant'})"
+    }
+   ]
+  },
+  {
+   "site": "主站",
+   "path": "/lp/xuanqi/",
+   "wait": 2500,
+   "view": true,
+   "scope": "#bkCard",
+   "column": "free",
+   "name": "老師頁預約_填資料",
+   "steps": [
+    {
+     "do": "document.getElementById('bkCard').scrollIntoView()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    "document.querySelector('[data-next]').click()",
+    {
+     "do": "scrollTo({top:document.getElementById('bkCard').getBoundingClientRect().top+scrollY-80,behavior:'instant'})"
+    }
+   ]
+  },
+  {
+   "site": "主站",
+   "path": "/lp/xuanqi/",
+   "wait": 2500,
+   "view": true,
+   "scope": "#bkCard",
+   "column": "free",
+   "name": "老師頁預約_按上一步",
+   "steps": [
+    {
+     "do": "document.getElementById('bkCard').scrollIntoView()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    "document.querySelector('[data-next]').click()",
+    {
+     "do": "document.querySelector('[data-back]').click()",
+     "wait": 4500
+    },
+    {
+     "do": "scrollTo({top:document.getElementById('bkCard').getBoundingClientRect().top+scrollY-80,behavior:'instant'})"
+    }
+   ]
+  },
+  {
+   "site": "好美",
+   "path": "/try",
+   "wait": 2500,
+   "view": true,
+   "scope": ".tbw",
+   "column": "free",
+   "login": "lin",
+   "name": "老師預約_選時間",
+   "steps": [
+    {
+     "do": "{const a=document.createElement('a');a.href='#';a.dataset.slug='xuanqi';a.className='tc-t';document.body.append(a);a.click()}",
+     "wait": 1800
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "好美",
+   "path": "/try",
+   "wait": 2500,
+   "view": true,
+   "scope": ".tbw",
+   "column": "free",
+   "login": "lin",
+   "name": "老師預約_填資料",
+   "steps": [
+    {
+     "do": "{const a=document.createElement('a');a.href='#';a.dataset.slug='xuanqi';a.className='tc-t';document.body.append(a);a.click()}",
+     "wait": 1800
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    "document.querySelector('[data-next]').click()",
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "好美",
+   "path": "/try",
+   "wait": 2500,
+   "view": true,
+   "scope": ".tbw",
+   "column": "free",
+   "login": "lin",
+   "name": "老師預約_按上一步",
+   "steps": [
+    {
+     "do": "{const a=document.createElement('a');a.href='#';a.dataset.slug='xuanqi';a.className='tc-t';document.body.append(a);a.click()}",
+     "wait": 1800
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-loc]')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 700
+    },
+    {
+     "do": "[...document.querySelectorAll('[data-svc]')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 4500
+    },
+    {
+     "do": "{const r=document.querySelector('.bw-dates'),d=document.querySelectorAll('[data-d]');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('[data-t]').click()",
+     "wait": 400
+    },
+    "document.querySelector('[data-next]').click()",
+    {
+     "do": "document.querySelector('[data-back]').click()",
+     "wait": 4500
+    },
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "LINE",
+   "path": "/booking.html",
+   "wait": 2500,
+   "view": true,
+   "scope": "#root",
+   "column": "free",
+   "name": "預約_選時間",
+   "steps": [
+    {
+     "do": "pickTeacher(S.providers.find(t=>/玄奇/.test(t.name)).id)",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('.svc')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('.svc')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 2800
+    },
+    {
+     "do": "{const r=document.querySelector('.date-rail'),d=document.querySelectorAll('.date-cell');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('.slot').click()",
+     "wait": 400
+    },
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "LINE",
+   "path": "/booking.html",
+   "wait": 2500,
+   "view": true,
+   "scope": "#root",
+   "column": "free",
+   "name": "預約_填資料",
+   "steps": [
+    {
+     "do": "pickTeacher(S.providers.find(t=>/玄奇/.test(t.name)).id)",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('.svc')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('.svc')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 2800
+    },
+    {
+     "do": "{const r=document.querySelector('.date-rail'),d=document.querySelectorAll('.date-cell');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('.slot').click()",
+     "wait": 400
+    },
+    "goNext()",
+    {
+     "do": "0"
+    }
+   ]
+  },
+  {
+   "site": "LINE",
+   "path": "/booking.html",
+   "wait": 2500,
+   "view": true,
+   "scope": "#root",
+   "column": "free",
+   "name": "預約_按上一步",
+   "steps": [
+    {
+     "do": "pickTeacher(S.providers.find(t=>/玄奇/.test(t.name)).id)",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('.svc')].find(x=>x.innerText.includes('遠端')).click()",
+     "wait": 900
+    },
+    {
+     "do": "[...document.querySelectorAll('.svc')].find(x=>x.innerText.includes('水鏡')).click()",
+     "wait": 2800
+    },
+    {
+     "do": "{const r=document.querySelector('.date-rail'),d=document.querySelectorAll('.date-cell');r.scrollLeft=600;d[Math.min(12,d.length-1)].click()}",
+     "wait": 500
+    },
+    {
+     "do": "document.querySelector('.slot').click()",
+     "wait": 400
+    },
+    "goNext()",
+    {
+     "do": "goBack()",
+     "wait": 4500
+    },
+    {
+     "do": "0"
+    }
+   ]
+  }
+ ]
+}
