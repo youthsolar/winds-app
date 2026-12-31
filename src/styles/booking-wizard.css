@@ -66,6 +66,7 @@
 .booking-root .bw-list{display:flex;flex-direction:column;gap:10px;}
 .booking-root .bw-opt{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-card);transition:all var(--dur-fast);}
 .booking-root .bw-opt:hover{border-color:var(--rose-300);background:var(--rose-50);}
+.booking-root .bw-opt.on{border-color:var(--rose-300);background:var(--surface-tint);}   /* 按上一步回來：剛才選的那個 */
 .booking-root .bw-opt-nm{font-family:var(--font-serif);font-size:16px;color:var(--ink-900);display:block;text-wrap:pretty;}
 /* 項目介紹：數值同 LINE 預約 .svc .ds（網站＝LINE） */
 .booking-root .bw-opt-ds{display:block;font-family:var(--font-serif);font-weight:300;font-size:13.5px;line-height:1.7;color:var(--text-secondary);margin:4px 0 6px;}

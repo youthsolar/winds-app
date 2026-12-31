@@ -554,9 +554,10 @@ const jsonLd = prov ? [
         W.step = step;   // 記住目前在第幾步：時段請求回來時不在「選時間」就丟掉（gpt-6-astra 複核）
         // 2026-10-06 照 DS lp-wizard.jsx：5 段進度＋右側「N / 5」；底部列上一步＝安靜文字鈕、下一步＝主鈕
         var dots = ''; for (var i = 1; i <= 5; i++) dots += '<i class="bw-dot' + (i <= step ? ' on' : '') + '"></i>';
-        var sub = [W.loc && locLabel(W.loc), W.svc && clean(W.svc.name), W.date && W.time && (mdw(W.date) + W.time)].filter(Boolean).join(' · ');
+        /* 你選的（2027-01-01 檢查）：老師、項目、遠端或現場、時間、多少錢，跟 /booking 同一塊（ds.css .zf-pick）；確認那一步整張列出來，不重複 */
+        var picked = step < 5 ? [W.svc && clean(W.svc.name), W.loc && locLabel(W.loc), W.svc && W.date && W.time && (mdw(W.date) + W.time), W.svc && payTxt(W.svc)].filter(Boolean) : [];
         card.innerHTML = '<div class="bw-prog-wrap"><div class="bw-prog">' + dots + '</div><span class="bw-prog-n">' + step + ' / 5</span></div>' +
-          '<div class="bw-body"><div class="bw-head"><div class="bw-title">' + esc(title) + '</div><div class="bw-sub">' + esc(sub || prov.name) + '</div></div>' + inner + '</div>' +
+          '<div class="bw-body"><div class="bw-head"><div class="bw-title">' + esc(title) + '</div>' + (picked.length ? '<div class="zf-pick" style="margin-top:8px"><b>你選的</b>' + [prov.name].concat(picked).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '<div class="bw-sub">' + esc(prov.name) + '</div>') + '</div>' + inner + '</div>' +
           (footer ? '<div class="bw-foot' + (footer.indexOf('bw-next') < 0 ? ' only-back' : '') + '">' + footer + '</div>' : '');
       }
       var BACK = '<button class="bw-back" data-back type="button"><i class="ph ph-arrow-left"></i>上一步</button>';
@@ -570,6 +571,7 @@ const jsonLd = prov ? [
       function depOf(s) { return payFull() || (s && s.pay_onsite) ? 0 : Number(s.deposit) || 0; }
       /* 2026-12-31 現場付款項目（老師：玄奇老師染髮不收訂金）：線上不付錢，按確認就成立預約 */
       function onsite(s) { return !!(s && s.pay_onsite); }
+      function payTxt(s) { var t = Number(s.price) || 0, d = depOf(s); return ntd(t) + (onsite(s) ? '，當天現場付' : d > 0 && d < t ? '（先付訂金 ' + ntd(d) + '）' : ''); }
       function okAt(s, l) { return !s || !l || !s.locations || s.locations.indexOf(String(l.id)) >= 0; }
       function stepLocation() {
         var opts = LOCS.filter(function (l) { return okAt(W.svc, l); });
@@ -602,8 +604,8 @@ const jsonLd = prov ? [
         inner += '</div>';
         if (inner === '<div class="bw-list"></div>') inner = '<p class="bw-none">這個見面方式目前沒有可預約的項目，請回上一步換一個。</p>';
         shell(2, '選一個項目', inner, BACK);
-        on('[data-svc]', function (b) { W.svc = svcs.filter(function (s) { return String(s.id) === b.dataset.svc; })[0]; W.loc && okAt(W.svc, W.loc) ? stepTime() : (W.loc = null, stepLocation()); });   // 還沒有能用的地點就先去選（只剩一個會自動帶），Astra 10/7 第 2 輪
-        on('[data-back]', function () { W.svc = null; stepLocation(); });   // 回去換地點：先放掉項目，否則只限一個地點的項目會直接把人帶回選時間
+        on('[data-svc]', function (b) { var s0 = W.svc0 || W.svc; W.svc = svcs.filter(function (s) { return String(s.id) === b.dataset.svc; })[0]; W.svc0 = null; if (s0 !== W.svc) { W.date = null; W.time = null; } W.loc && okAt(W.svc, W.loc) ? stepTime() : (W.loc = null, stepLocation()); });   // 還沒有能用的地點就先去選（只剩一個會自動帶），Astra 10/7 第 2 輪
+        on('[data-back]', function () { W.svc0 = W.svc; W.svc = null; stepLocation(); });   // 回去換地點：先放掉項目，否則只限一個地點的項目會直接把人帶回選時間
       }
       function stepTime() {
         shell(3, '選時間', '<div class="bw-loading"><span class="zf-spinner" style="width:18px;height:18px;vertical-align:middle;margin-right:8px"></span>正在找老師有空的時間…</div>');
@@ -619,7 +621,7 @@ const jsonLd = prov ? [
             var bk0 = W.back; W.back = null;   // 登入回來：原本選的時段還在就直接回到填資料那一步
             if (bk0 && (slots[bk0.date] || []).indexOf(bk0.time) >= 0) { W.date = bk0.date; W.time = bk0.time; stepInfo(); return; }
             if (bk0) W.notice = '你剛才選的時間被約走了，再選一個時間，填好的資料都還在。';
-            W.date = W.date && slots[W.date] ? W.date : dates[0]; W.time = null;
+            W.date = W.date && slots[W.date] ? W.date : dates[0]; if ((slots[W.date] || []).indexOf(W.time) < 0) W.time = null;   // 按上一步回來，選過的時間還在就留著
             renderTime(slots, dates);
           }).catch(function () { if (W.svc !== reqSvc || seq !== W.slotSeq || W.step !== 3) return; shell(3, '選時間', '<p class="bw-none">有空的時間讀不到，等一下再試一次。</p>', BACK); on('[data-back]', stepService); });
       }
@@ -635,10 +637,10 @@ const jsonLd = prov ? [
         dchips = '<div class="bw-tl"><i class="ph ph-calendar-dots"></i><span class="t">選日期</span></div>' + dchips +
           '<div class="bw-tl second"><i class="ph ph-clock"></i><span class="t">' + (sd.getMonth() + 1) + '/' + sd.getDate() + '（週' + WKD.charAt(sd.getDay()) + '）可預約時段</span></div>';
         var times = '<div class="bw-times">' + (slots[W.date] || []).map(function (t) { return '<button class="bw-time' + (t === W.time ? ' on' : '') + '" data-t="' + t + '" type="button">' + t + '</button>'; }).join('') + '</div>';
-        var keepX = (card.querySelector('.bw-dates') || {}).scrollLeft || 0;
+        var od = card.querySelector('.bw-dates'), keepX = od ? od.scrollLeft : null;
         var nt = W.notice ? '<p class="bw-err" style="margin-bottom:14px">' + esc(W.notice) + '</p>' : ''; W.notice = null;
         shell(3, '選時間', nt + dchips + times, BACK + nextBtn('data-next', '下一步', !W.time));
-        var dts = card.querySelector('.bw-dates'); if (dts) dts.scrollLeft = keepX;
+        var dts = card.querySelector('.bw-dates'); if (dts) { var dOn = dts.querySelector('.on'); dts.scrollLeft = keepX != null ? keepX : dOn ? Math.max(0, dOn.getBoundingClientRect().left - dts.getBoundingClientRect().left - 24) : 0; }
         on('[data-d]', function (b) { W.date = b.dataset.d; W.time = null; renderTime(slots, dates); });
         on('[data-t]', function (b) { W.time = b.dataset.t; renderTime(slots, dates); });
         on('[data-next]', function () { if (W.time) stepInfo(); });
