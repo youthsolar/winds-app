@@ -316,7 +316,7 @@ import '../styles/global.css';
       row("星宿",a.twenty_eight_mansion);row("八字",a.full_bazi);
       var ny=[a.naiyin_year&&"年 "+a.naiyin_year,a.naiyin_month&&"月 "+a.naiyin_month,a.naiyin_day&&"日 "+a.naiyin_day,a.naiyin_hour&&"時 "+a.naiyin_hour].filter(Boolean).join("｜");
       row("納音",ny);row("太歲",a.taisui_conflict_status);row("本命星君",a.taisui_deity_birth);row("流年星君",a.taisui_deity_year);
-      if(a.ben_ming_tarots&&a.ben_ming_tarots.length)row("本命塔羅",a.ben_ming_tarots.map(function(t){return t.label+"："+t.card_name}).join("　"));
+      if(a.ben_ming_tarots&&a.ben_ming_tarots.length)row("塔羅牌",a.ben_ming_tarots.map(function(t){return t.label+"："+t.card_name}).join("　"));
       return '<dl class="sp-fact">'+r+'</dl>';
     }
 

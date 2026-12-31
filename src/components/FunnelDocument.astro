@@ -1588,7 +1588,7 @@ function tarotBlockFull(R){
   var F=STATE.full||{};var h='';
   var bm=F.ben_ming_tarots||[];
   if(bm.length){
-    h+='<div class="zf-card" style="margin-bottom:20px"><div class="pf-lbl" style="margin-bottom:10px">本命塔羅牌組</div><div class="tarot-grid">'+
+    h+='<div class="zf-card" style="margin-bottom:20px"><div class="pf-lbl" style="margin-bottom:10px">你的塔羅牌組</div><div class="tarot-grid">'+
       bm.map(function(t){
         var face=t.image_url?'<img src="'+esc(t.image_url)+'" alt="'+esc(t.card_name||'')+'" style="width:100%;height:100%;object-fit:contain">':'<span class="nm">'+esc(t.card_name||'')+'</span>';
         return '<div><div class="tcard"><span class="tpos-tag zf-tag rose">'+esc(t.label||'')+'</span>'+face+'</div><div class="tline">'+esc(t.card_name||'')+'</div></div>';
@@ -1807,7 +1807,7 @@ function profileCard(paid){
   /* 付費版：本命牌組改到「塔羅牌陣」區塊用真牌圖呈現（FI-SYNC 對齊 delivery secTarot），這裡不重複 */
   /* 2026-09-25 Jeffery 拍板：免費頁命理檔案不再顯示本命塔羅牌組（付費版在塔羅牌陣區塊照舊） */
   var mmt=null;
-  if(mmt)h+='<div class="pf-block"><div class="pf-lbl">本命塔羅牌組</div><div class="mmt-grid">'+
+  if(mmt)h+='<div class="pf-block"><div class="pf-lbl">你的塔羅牌組</div><div class="mmt-grid">'+
      mmt.map(function(t,i){var bg=EL_BG[t.el]||'var(--rose-100)',tx=EL_TX[t.el]||'var(--rose-500)';
        return '<div class="mmt-card" style="background:linear-gradient(165deg,var(--paper),'+bg+')"><span style="position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 38%,'+bg+',transparent 68%);opacity:.9"></span>'+
          '<span class="mmt-tag zf-tag rose outline">'+esc(t.pos||MMP[i])+'</span><span class="mmt-disc" style="color:'+tx+'">'+esc(t.glyph)+'</span>'+

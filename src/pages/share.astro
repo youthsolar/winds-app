@@ -19,7 +19,7 @@ import '../styles/global.css';
   <title>命理報告 · 找風問幸福</title>
   <meta name="description" content="易經、塔羅、五行分佈，還有風易揚老師親手畫的靈符。抽一張牌，看看你的命理報告。" />
   <meta property="og:title" content="找風問幸福｜一份命理報告" />
-  <meta property="og:description" content="抽一張牌，就能看到本命塔羅、五行分佈，以及風易揚老師親手畫的靈符。" />
+  <meta property="og:description" content="抽一張牌，就能看到你的塔羅牌、五行，還有風易揚老師親手畫的靈符。" />
   <meta property="og:image" content="https://winds.tw/assets/og-share.png" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -115,9 +115,9 @@ import '../styles/global.css';
       var h='';
       h+='<div class="sh-sharer"><span class="sh-av">'+ic("sparkle")+'</span><div class="sh-sharer-t">一份命理報告</div></div>';
       // 可見：本命資訊 + 本命塔羅
-      h+='<div class="sh-card"><div class="sh-lbl">本命資訊</div><div class="sh-facts">'+
+      h+='<div class="sh-card"><div class="sh-lbl">命理小檔案</div><div class="sh-facts">'+
         ff.map(function(x){return '<div class="sh-fact"><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>'}).join("")+'</div>'+
-        '<div class="sh-lbl">本命塔羅牌組</div><div class="sh-tarot">'+
+        '<div class="sh-lbl">塔羅牌組</div><div class="sh-tarot">'+
         (first?tarotCard(first):lockCard('var(--el-fire-bg)'))+lockCard('var(--el-wood-bg)')+lockCard('var(--el-earth-bg)')+lockCard('var(--el-fire-bg)')+'</div></div>';
       // 鎖：五行 + 靈符
       h+=lockPanel("抽完牌就解鎖","就能看你的五行量能分佈",wuxingInner);
