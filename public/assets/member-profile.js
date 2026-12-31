@@ -110,7 +110,8 @@
     });
   }
 
-  function hourText(i) { function h(n) { return ('0' + (n + 24) % 24).slice(-2); } return i < 0 ? '不確定' : SHI.charAt(i) + '時 ' + h(i * 2 - 1) + '–' + h(i * 2 + 1); }
+  var WHEN = ['晚上 11 點到 1 點', '凌晨 1 點到 3 點', '凌晨 3 點到 5 點', '早上 5 點到 7 點', '早上 7 點到 9 點', '早上 9 點到 11 點', '中午 11 點到 1 點', '下午 1 點到 3 點', '下午 3 點到 5 點', '傍晚 5 點到 7 點', '晚上 7 點到 9 點', '晚上 9 點到 11 點'];   // 同 src/lib/birth-fields.ts 的 SHI
+  function hourText(i) { return i < 0 ? '不確定' : WHEN[i] + '（' + SHI.charAt(i) + '）'; }
   function sexText(g) { return g === '女' ? '女生' : '男生'; }
   function dateText(d) { var p = d.split('-'); return +p[0] + ' 年 ' + +p[1] + ' 月 ' + +p[2] + ' 日'; }
 

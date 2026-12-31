@@ -265,7 +265,7 @@
     const blocks = FOCUS_PALACES.map(p => `
       <article class="interp-block" data-palace="${p}" data-mode="${mode}">
         <h3>${PALACE_LABEL[p]}</h3>
-        <div class="interp-text loading">解讀生成中…</div>
+        <div class="interp-text loading">正在寫解讀…</div>
       </article>`).join('');
     mount.innerHTML = `<section class="interpretation-section">
       <h2>${title}</h2>
@@ -298,7 +298,7 @@
       block.textContent = text;
     } else {
       block.classList.add('error');
-      const failed = '此段生成失敗，';
+      const failed = '這段沒寫成功，';
       block.innerHTML = `${failed}<button class="retry-palace" data-palace="${palace}">重試</button>`;
     }
   }
