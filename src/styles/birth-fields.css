@@ -15,3 +15,17 @@
 .bf-unsure{display:block;width:160px;max-width:100%;min-height:44px;margin:12px auto 0;padding:0;border-radius:var(--radius-pill);border:1px solid var(--border-strong);background:var(--surface-card);color:var(--text-secondary);font-family:var(--font-serif);font-size:16px;font-weight:400;cursor:pointer}
 .bf-unsure.on{background:var(--accent);color:var(--text-on-accent);border-color:transparent}
 .bf-unsure:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 已登記不能更改的說明、存之前再看一次的小視窗（老師 2026-12-31） */
+.bf-lock{margin:var(--space-2) 0 0!important;font-family:var(--font-sans);font-size:var(--t-caption);line-height:1.7;color:var(--text-muted)}
+.bf-lock a{color:var(--accent-press,var(--accent));text-underline-offset:3px}
+.bf-ask{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:32px;background:var(--scrim,rgba(28,22,20,.5))}
+.bf-ask>div{outline:none;width:100%;max-width:420px;box-sizing:border-box;max-height:calc(100vh - 64px);overflow:auto;padding:32px 32px 28px;border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-lg);color:var(--ink-900)}
+.bf-ask h2{margin:0;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1.4;text-align:center}
+.bf-ask dl{display:grid;grid-template-columns:auto 1fr;gap:var(--space-2) var(--space-4);margin:20px 0 0;padding:16px;border-radius:var(--radius-md);background:var(--surface-sunken,var(--surface-tint));font-family:var(--font-serif);font-size:16px;line-height:1.6}
+.bf-ask dt{color:var(--text-muted)}
+.bf-ask dd{margin:0;text-align:right}
+.bf-ask p{margin:16px 0 0;font-family:var(--font-serif);font-size:15px;font-weight:300;line-height:1.85;color:var(--text-secondary)}
+.bf-ask p b{font-weight:500;color:var(--ink-900)}
+.bf-ask .bf-ask-b{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.bf-ask .bf-ask-b button{width:100%;margin:0}
+@media(max-width:760px){.bf-ask{align-items:flex-end;padding:0}.bf-ask>div{max-width:none;max-height:90vh;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px));border-radius:var(--radius-lg) var(--radius-lg) 0 0}}

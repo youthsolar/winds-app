@@ -75,9 +75,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     .cl-buy .cl-price{font-size:28px;}
     .cl-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;}
     .cl-form .wide{grid-column:1/-1;}
-    .cl-who{border:0;margin:0;padding:0;min-width:0;}
-    .cl-who>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
-    .cl-who .zf-field-hint{margin:8px 0 0;min-height:1.6em;}
     .cl-fine{margin:14px 0 0;font-family:var(--font-sans);font-size:13px;line-height:1.7;color:var(--text-muted);}
     .cl-fine a{color:var(--accent-press);}
     .cl-err{margin-top:16px;}
@@ -342,30 +339,28 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           '<label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="first_name" autocomplete="given-name" maxlength="30" required></label>' +
           '<label class="zf-field wide"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>' +
           '<label class="zf-field wide"><span class="zf-field-label">Email</span><input class="zf-input" name="email" type="email" autocomplete="email" maxlength="120" required><span class="zf-field-hint">付款有問題時，我們用這個信箱找你。</span></label>' +
-          '<fieldset class="cl-who wide"><legend class="zf-field-label">這份資料是</legend><div><label class="cl-o"><input type="radio" name="who" value="self"><span>我本人的</span></label><label class="cl-o"><input type="radio" name="who" value="other"><span>別人的</span></label></div><p class="zf-field-hint" id="clWho" aria-live="polite"></p></fieldset></div>' +
+          '<p class="zf-field-hint wide">課程只限本人，會開在你現在登入的帳號。手機和 Email 會存進你的會員資料，下次不用再填。</p></div>' +
           '<div class="cl-err" id="clErr"></div><div class="cl-act"><button class="zf-btn primary lg" type="submit">前往付款</button></div>' +
           '<p class="cl-fine">在綠界付款，完成後課程馬上開通，永久觀看。線上課程開通後不適用七天猶豫期，<a href="/terms" target="_blank" rel="noopener">看完整說明</a>。</p></form>';
         var f = $('#clForm'), rid = '';
         /* 自動帶入用全站共用的 contact-memory.js（這支手機記的＋會員資料 /my-contact）。會員資料還沒有的，先放登入的 Gmail、以前報名留的手機；
            記成「自動帶的」，共用那份有更新的會換掉、按「清除」也會清掉。typed＝價格更新重畫時，客人剛才填的原樣放回去 */
         var con = (me && me.contact) || {};
-        /* 填的是誰，只有客人知道：一定要選，不預設。「我本人的」才存回會員資料（後端 contact-save.ts） */
-        function who() { var w = f.elements.who.value; $('#clWho').textContent = w === 'self' ? '會存進你的會員資料，下次不用再填。' : w === 'other' ? '只用在這次付款，不會存成你的資料。課程會開在你現在登入的帳號。' : ''; }
-        if (typed) { ['last_name', 'first_name', 'phone', 'email', 'who'].forEach(function (k) { f.elements[k].value = typed[k]; }); who(); }
+        if (typed) ['last_name', 'first_name', 'phone', 'email'].forEach(function (k) { f.elements[k].value = typed[k]; });
         else {
           ['phone', 'email'].forEach(function (k) { if (con[k]) { f.elements[k].value = con[k]; f.elements[k].setAttribute('data-zf-auto', f.elements[k].value); } });
           if (window.ZFContact) ZFContact.autofill({ name: { last: f.elements.last_name, first: f.elements.first_name }, phone: f.elements.phone, email: f.elements.email }, { notice: f.querySelector('.cl-form').firstChild, noticeClass: 'wide' });
         }
-        f.oninput = function () { rid = ''; who(); };
+        f.oninput = function () { rid = ''; };
         f.onsubmit = function (ev) {
           ev.preventDefault();
-          var v = { last_name: f.elements.last_name.value.trim(), first_name: f.elements.first_name.value.trim(), who: f.elements.who.value, phone: f.elements.phone.value.trim(), email: f.elements.email.value.trim() }, bad = !v.last_name || !v.first_name ? '姓名還沒填完。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? 'Email 看起來不完整。' : !v.who ? '請選這份資料是你本人的，還是別人的。' : '';
+          var v = { last_name: f.elements.last_name.value.trim(), first_name: f.elements.first_name.value.trim(), phone: f.elements.phone.value.trim(), email: f.elements.email.value.trim() }, bad = !v.last_name || !v.first_name ? '姓名還沒填完。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? 'Email 看起來不完整。' : '';
           if (bad) { $('#clErr').innerHTML = notice('warning', 'info', bad); return; }
-          if (window.ZFContact && v.who === 'self') ZFContact.save({ last: v.last_name, first: v.first_name, phone: v.phone, email: v.email });   // 本人的才記在這支手機
+          if (window.ZFContact) ZFContact.save({ last: v.last_name, first: v.first_name, phone: v.phone, email: v.email });   // 也記在這支手機，別張表單帶得到
           var b = f.querySelector('button[type=submit]'); b.disabled = true; $('#clErr').innerHTML = '';
           rid = rid || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random().toString(36).slice(2, 12));
           var ft = null; try { ft = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}
-          api('/course/order', { course: c.id, price: c.price, client_req_id: rid, last_name: v.last_name, first_name: v.first_name, phone: v.phone, email: v.email, self: v.who === 'self', first_touch: ft }).then(function (d) {
+          api('/course/order', { course: c.id, price: c.price, client_req_id: rid, last_name: v.last_name, first_name: v.first_name, phone: v.phone, email: v.email, first_touch: ft }).then(function (d) {
             if (d.ok) { location.href = d.pay_url; return; }
             b.disabled = false;
             if (d.error === 'already_enrolled') { location.href = url(c.id); return; }
