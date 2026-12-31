@@ -331,7 +331,7 @@
       lpFolds([
         ['最難的，是放不下', ['對話重看好多次，還是猜不透？', '有對象看關係，沒對象看桃花，先抽五張牌。']],
         ['老師如何看牌', ['洗牌抽五張，先看感情；老師依牌給符，每張都親手畫。']],
-        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，可以存成手機桌布，七天內有效。', '想往下看，我再照你的牌把解讀說完整。']]]) +
+        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，可以存成手機桌布，七天內有效。', '想看完整解讀是 <span data-zf-price="num">NT$' + (window.TALISMAN_PRICE || 360) + '</span>。要不要看，你看完免費的再決定。']]]) +
       '</main>' + siteFooter(true);
   };
   window.viewLanding = function () {
@@ -351,7 +351,7 @@
       lpFolds([
         ['家裡哪裡卡住', ['從你選的那一題開始，看五張牌怎麼說。']],
         ['老師如何看牌', ['牌怎麼走，我就照著牌給符，每一張都是我親手畫的。']],
-        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，可以存成手機桌布，七天內有效。', '想往下看，我再照你的牌把解讀說完整。']]]) +
+        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，可以存成手機桌布，七天內有效。', '想看完整解讀是 <span data-zf-price="num">NT$' + (window.TALISMAN_PRICE || 360) + '</span>。要不要看，你看完免費的再決定。']]]) +
       '</main>' + siteFooter(true);
   };
   /* 選項一改：抽到一半或抽完的那一局作廢，洗牌鈕跟著亮／暗 */
@@ -368,12 +368,12 @@
     return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>你的牌</span></div>' +
       tsBox('tsHex') +
       '<p class="ff-p" style="margin-top:14px">牌已經抽好了。接下來，老師要合你的命盤，才能繼續往下看。</p>' +
-      '<div class="six"><div class="six-claim"><span>只要 <em>6 個</em> 基本資料</span><span class="plus">＋</span><span><em>30 秒</em> 得到幸福</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>電子郵件</span></div></div>' +
+      '<div class="six"><div class="six-claim"><span><em>6 樣</em>資料，分 ' + ASK.length + ' 小題問</span><span class="plus">＋</span><span><em>一兩分鐘</em>就好</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>Gmail</span></div></div>' +
       '<button class="zf-btn primary lg" style="width:100%" onclick="go(\'ask\')">好，讓老師認識我</button></main>';
   };
   /* 逐題問照舊，只改第一題開場那句的「卦」 */
   var _viewAsk = window.viewAsk;
-  window.viewAsk = function () { return _viewAsk().replace('看到你的卦了。', '看到你的牌了。'); };
+  window.viewAsk = function () { return _viewAsk().replace('看到你的卦了。', '看到你的牌了。').replace('看我的卦', '看我的牌').replace('卦符快到期', '靈符快到期'); };
   /* 送出：沿用網站的 submitFree（信箱驗證碼、手機必填、改生日確認、錯誤處理全部照舊），只把「卦」換成這一局的抽牌簽名 */
   var _submitFree = window.submitFree;
   window.submitFree = function () {
