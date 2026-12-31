@@ -21,21 +21,21 @@ import '../styles/global.css';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>分靈體對話 · 找風問幸福</title>
-  <meta name="description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
+  <meta name="description" content="跟另一個你聊聊。不預測，也不說你對錯。" />
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://winds.tw/spirit/" />
   <!-- AGO（2026-09-02）：本頁不走 BaseLayout，OG 要自己帶。
        這頁是 noindex，但分享到 LINE/FB/Threads 仍需要預覽卡，兩者無關。 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="分靈體對話 · 找風問幸福" />
-  <meta property="og:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
+  <meta property="og:description" content="跟另一個你聊聊。不預測，也不說你對錯。" />
   <meta property="og:image" content="https://winds.tw/og-default.jpg" />
   <meta property="og:url" content="https://winds.tw/spirit/" />
   <meta property="og:site_name" content="找風問幸福" />
   <meta property="og:locale" content="zh_TW" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="分靈體對話 · 找風問幸福" />
-  <meta name="twitter:description" content="和靈魂深處的另一個自己聊聊。不預測，也不評對錯。" />
+  <meta name="twitter:description" content="跟另一個你聊聊。不預測，也不說你對錯。" />
   <meta name="twitter:image" content="https://winds.tw/og-default.jpg" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
@@ -249,7 +249,7 @@ import '../styles/global.css';
       }
       root.outerHTML='<div id="spRoot" class="sp-tabs-wrap" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden">'+
         '<div class="sp-tabs">'+
-          tabBtn("self","靈魂深處的另一個自己","spiral")+
+          tabBtn("self","另一個你，想聊就聊","spiral")+
           tabBtn("target","對象的分靈體","sparkle")+
         '</div>'+
         '<div class="sp-wrap">'+
@@ -294,7 +294,7 @@ import '../styles/global.css';
       var hasName=isSelf&&S.spiritName;
       var name=hasName?S.spiritName:(isSelf?"你的分靈體":"對象的分靈體");
       var glyph=hasName?S.spiritName.slice(0,1):(isSelf?"靈":"緣");
-      var sub=isSelf?"就是最懂你的老師":"感應對象的靈性頻率";
+      var sub=isSelf?"最懂你的，就是你自己":"用他的生日去感應他";
       var traits=(hasName&&S.spiritTraits&&S.spiritTraits.length)?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">'+S.spiritTraits.map(function(t){return '<span style="font-family:var(--font-sans);font-size:12px;color:var(--rose-600);background:var(--rose-50);border:1px solid var(--rose-100);border-radius:var(--radius-pill);padding:2px 10px">'+esc(t)+'</span>'}).join("")+'</div>':'';
       var body=S.astro?factHtml(S.astro):'<p style="font-family:var(--font-serif);font-weight:300;font-size:13.5px;color:var(--text-muted);margin:0">開始對話後，這裡會顯示'+(isSelf?"你":"對象")+'的命理檔案。</p>';
       el.innerHTML='<div class="sp-prof"><div class="sp-prof-row">'+
@@ -327,7 +327,7 @@ import '../styles/global.css';
         return;
       }
       el.innerHTML='<div class="sp-target">'+
-        '<div style="display:flex;align-items:center;gap:7px"><span style="color:var(--rose-400);font-size:15px">'+ic("sparkle","fill")+'</span><span style="font-family:var(--font-serif);font-size:15px;font-weight:500;color:var(--ink-900)">輸入對象的生日，我就能感應到他</span></div>'+
+        '<div style="display:flex;align-items:center;gap:7px"><span style="color:var(--rose-400);font-size:15px">'+ic("sparkle","fill")+'</span><span style="font-family:var(--font-serif);font-size:15px;font-weight:500;color:var(--ink-900)">填他的生日，看看他會怎麼回你</span></div>'+
         tgBirthFields()+
         '<button class="zf-btn primary md full" style="margin-top:2px" onclick="confirmTarget()">開始感應 '+ic("arrow-right")+'</button></div>';
       // 三下拉是 JS 動態產生的，BaseLayout 的全站修正在 DOMContentLoaded 就跑完了，
@@ -440,7 +440,7 @@ import '../styles/global.css';
     function welcomeText(){
       if(S.mode==="self")return "你找到我了。\n最近心裡在轉什麼？想聊什麼都可以。";
       if(S.lockedBirthday)return "這 7 天陪你看的是 "+S.lockedBirthday+"，想聊什麼都可以。";
-      return "先把對象的生日告訴我，我才能接收他的頻率。";
+      return "先跟我說他的生日，我才知道他是誰。";
     }
     function showWelcome(){document.getElementById("spMsgs").innerHTML="";appendMsg("spirit",welcomeText(),nowHM())}
     /* 撈回整段對話。失敗（session 被清、換帳號、斷線）就維持開場白，不要讓畫面卡住。 */
@@ -545,7 +545,7 @@ import '../styles/global.css';
          if(o.status===401){if(userEl&&userEl.parentNode)userEl.parentNode.removeChild(userEl);ta.value=msg;autoResize(ta);reLogin(msg);return}   // 2026-10-01（廣告前全站掃描）：後端認不得這張憑證（過期、被撤銷）：原本只跳 toast、這句就丟了；現在撤回氣泡、放回這句、帶去重新登入
          if(!d.success){
            if(d.error==="no_profile"){appendMsg("spirit","我還不認識你。先拿老師的靈符解方，我們再好好聊。",nowHM());setTimeout(function(){location.href="/divination"},3000);return}
-           if(d.error==="daily_limit"){appendMsg("spirit",d.message||"今天聊得夠多了，讓彼此沉澱一下，明天再來。",nowHM());return}   // 2026-12-31 老師同意：不鎖輸入框，難受的時候還能說話（後端 spirit-care.ts）
+           if(d.error==="daily_limit"){appendMsg("spirit",d.message||"今天聊很多了，先休息一下，明天再來。",nowHM());return}   // 2026-12-31 老師同意：不鎖輸入框，難受的時候還能說話（後端 spirit-care.ts）
            if(d.error==="target_locked"){toast("這 7 天陪你看的是 "+d.locked_birthday);S.lockedBirthday=d.locked_birthday;renderTarget();revalidateTarget();
              if(!S.sessionId&&loadSess()){S.sessionId=loadSess();rehydrate();}   // 剛才換人時清掉的那段對話接回來
              return}
@@ -579,7 +579,7 @@ import '../styles/global.css';
         '<span class="sp-pw-disc">'+ic(isTarget?"sparkle":"chat-circle-dots","fill")+'</span>'+
         '<div class="sp-pw-h">解鎖分靈體對話</div>'+
         '<p class="sp-pw-p">'+(isTarget?"拿到風易揚老師親手畫的靈符解方，也會開通對話。7 天內每天 30 句，這 7 天陪你看同一個人。":"拿到風易揚老師親手畫的靈符解方，也會開通分靈體對話。7 天內每天 30 句，想說話時就來聊。")+'</p>'+
-        '<div class="sp-pw-tags">'+(isTarget?["感應對象狀態","7 天鎖定一位","每天 30 句"]:["深夜說說話","陪你把話說清楚","每天 30 句"]).map(function(t){return '<span>'+t+'</span>'}).join("")+'</div>'+
+        '<div class="sp-pw-tags">'+(isTarget?["看他現在怎麼想","7 天聊同一個人","每天 30 句"]:["深夜說說話","陪你把話說清楚","每天 30 句"]).map(function(t){return '<span>'+t+'</span>'}).join("")+'</div>'+
         /* 2026-10-23 DS paid-demo：付款鈕正上方放範例連結（連結和按鈕疊一欄置中、間距 8） */
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><a class="zf-demo-link" href="/demo/gua/#spirit" target="_blank" rel="noopener noreferrer">先看付費版長什麼樣子</a>'+
         '<a class="zf-btn primary lg" href="/divination">'+ic("sparkle")+'拿到靈符解方 · <span data-zf-price="num">NT$199</span></a></div>'+

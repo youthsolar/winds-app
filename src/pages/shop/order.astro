@@ -66,9 +66,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
               try { localStorage.setItem(convKey, String(Date.now())); } catch (e) {}
             }
           }
-          box.innerHTML = '<div class="lp-paid"><i class="ph ph-check-circle"></i><h3>已收到你的訂單</h3><p>' + esc(pname) + (d.variant ? '（' + esc(d.variant) + '）· ' : ' · ') + ntd(d.amount) + '<br>老師會依你填的資料親製，完成後寄到 ' + esc(d.cvs_store_name || '你選的門市') + '。<br>到店會另行通知。訂單編號 <code>' + esc(no) + '</code>' + (d.sandbox ? '<br><span style="color:var(--text-muted)">（測試訂單，未實際扣款）</span>' : '') + '</p></div>';
+          box.innerHTML = '<div class="lp-paid"><i class="ph ph-check-circle"></i><h3>已收到你的訂單</h3><p>' + esc(pname) + (d.variant ? '（' + esc(d.variant) + '）· ' : ' · ') + ntd(d.amount) + '<br>老師會依你填的資料親製，完成後寄到 ' + esc(d.cvs_store_name || '你選的門市') + '。<br>到店會再通知你。訂單編號 <code>' + esc(no) + '</code>' + (d.sandbox ? '<br><span style="color:var(--text-muted)">（測試訂單，未實際扣款）</span>' : '') + '</p></div>';
         } else {
-          box.innerHTML = '<div class="lp-paid"><i class="ph ph-clock" style="color:var(--text-muted)"></i><h3>付款尚未完成</h3><p>訂單 <code>' + esc(no) + '</code> 狀態：' + esc((d && d.status) || '未知') + '。已經付款的話，等一下再重新整理。還是有問題請<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">聯絡我們</a>。</p></div>';
+          box.innerHTML = '<div class="lp-paid"><i class="ph ph-clock" style="color:var(--text-muted)"></i><h3>還沒付款成功</h3><p>訂單 <code>' + esc(no) + '</code> 狀態：' + esc((d && d.status) || '未知') + '。已經付款的話，等一下再重新整理。還是有問題請<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">聯絡我們</a>。</p></div>';
         }
       }).catch(function () {
         box.innerHTML = '<div class="lp-paid"><i class="ph ph-clock" style="color:var(--text-muted)"></i><h3>訂單狀態查不到</h3><p>訂單 <code>' + esc(no) + '</code> 的狀態暫時查不到，不代表付款沒成功，請不要重複下單。<br>等一下重新整理，或直接<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">聯絡我們</a>幫你確認。</p></div>';

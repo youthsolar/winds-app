@@ -1,9 +1,9 @@
 {
   "_說明": "全站共用頁尾的唯一正本（2026-12-20）。改站名、連結只改這一份：winds.tw 程式頁面編譯時直接讀；五個子站（decision-worker）與 WP（Code Snippets #70）讀 https://winds.tw/site-footer.json，約 5～10 分鐘內跟上。href 開頭是 / 的是主站路徑，其他網站請自行補上 base。「找風站群」是子站唯一從有權重網域進來的路徑，別拿掉。",
-  "version": "2026-12-20",
+  "version": "2027-01-01",
   "base": "https://winds.tw",
   "logo": { "src": "/assets/logo-nav.webp", "width": 162, "height": 162, "alt": "找風問幸福", "href": "/" },
-  "tagline": "選擇比努力更重要，命理是對自己的溫柔。",
+  "tagline": "日子自己過，卡住了就來問問。",
   "columns": [
     { "title": "命理項目", "links": [
       { "label": "易經", "href": "/divination" },
@@ -22,7 +22,9 @@
       { "label": "品牌故事", "href": "/about" },
       { "label": "會員中心", "href": "/account" },
       { "label": "常見問題", "href": "/faq" },
-      { "label": "合作分潤", "href": "/partner" }
+      { "label": "合作分潤", "href": "/partner" },
+      { "label": "使用條款", "href": "/terms" },
+      { "label": "隱私權政策", "href": "/privacy" }
     ] },
     { "title": "找風站群", "links": [
       { "label": "找風問好愛", "href": "https://love.winds.tw/" },
@@ -34,5 +36,5 @@
       { "label": "2PR.ai", "href": "https://2pr.winds.tw/" }
     ] }
   ],
-  "legal": { "copyright": "找風問幸福", "note": "靈學的溫柔陪伴 · 不涉及醫療或投資建議" }
+  "legal": { "copyright": "找風問幸福", "note": "命理給你參考，決定還是你來。" }
 }
