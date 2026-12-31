@@ -519,6 +519,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         lockForm(true); btn.textContent = '建立訂單中…';
         function unlock() { lockForm(false); btn.innerHTML = '確認並付款<i class="ph ph-lock-key"></i>'; }
         var payload = { product_id: D.id, variant: f.variant, name: f.name, birth: f.bdate + ' ' + f.bhour, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
+        try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源，跟預約同一套
         // 2026-10-21 Jeffery：商城付款前也要收 6 位數碼確認信箱（同預約；這個瀏覽器 30 天內驗過就跳過）
         var evRetried = false;
         var reqId = reqIdFor(payload);   // 驗信箱前後同一份資料用同一個識別碼，重送不會多開一張（Astra）
@@ -529,7 +530,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         function send(evt) {
           btn.textContent = '建立訂單中…';
           var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 20000);
-          fetch(API + '/shop-order', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json' },
+          fetch(API + '/shop-order', { method: 'POST', signal: ac.signal, headers: Object.assign({ 'Content-Type': 'application/json' }, (window.ZFContact && ZFContact.authHeaders && ZFContact.authHeaders()) || {}),   // 有登入就記是誰的單，會員中心查得到
             body: JSON.stringify(Object.assign({}, payload, { expected_amount: shown, client_req_id: reqId, ev_token: evt })) })
             .then(function (r) { return r.json(); }).then(function (d) {
               clearTimeout(to);

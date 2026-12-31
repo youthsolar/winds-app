@@ -205,5 +205,5 @@
     });
   }
 
-  window.ZFContact = { save: save, get: get, autofill: autofill, forget: forget, notice: notice, cleared: cleared, css: css };
+  window.ZFContact = { authHeaders: authHeaders, save: save, get: get, autofill: autofill, forget: forget, notice: notice, cleared: cleared, css: css };
 })();

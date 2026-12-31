@@ -98,7 +98,7 @@ export const GET: APIRoute = async () => {
 
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n  <channel>\n' +
-    `    <title>${esc(BRAND)} 商品目錄（台灣）</title>\n    <link>${SITE}/shop/</link>\n    <description>${esc(BRAND)}法器與課程，資料來源 WooCommerce</description>\n` +
+    `    <title>${esc(BRAND)} 商品目錄（台灣）</title>\n    <link>${SITE}/shop/</link>\n    <description>${esc(BRAND)}法器與課程</description>\n` +
     items.map(itemXml).join('') +
     '  </channel>\n</rss>\n';
   return new Response(xml, {
