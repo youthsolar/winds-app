@@ -2,9 +2,9 @@
 import FacebookLoginButton from '../../components/FacebookLoginButton.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-// 線上課程上課頁（2026-12-31，準備取代 wp.winds.tw 的 Tutor LMS）。
+// 線上課程上課頁（2026-12-31，取代 wp.winds.tw 的 Tutor LMS）。
 // 後端：ai-divination cloudflare-worker/src/course.ts（COURSE_NATIVE 沒開＝整組 404，這頁顯示「還在準備」）。
-// 入口還沒改：/course 的兩張卡、會員中心、頁首選單都還連到 wp.winds.tw，切換那天才改。
+// 入口：/course 的兩張卡、會員中心、頁首選單。
 //   /course/learn                 我的課程
 //   /course/learn?course=rumen    一門課（沒報名＝介紹＋報名；報名了＝接著上次看）
 //   /course/learn?course=&unit=   某個單元（影片或小測驗）
