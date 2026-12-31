@@ -100,7 +100,7 @@
 .lpd .lc{padding:64px 0 0}
 /* 10/18 Jeffery 拍板＋DS landing-trim D 案：電腦版外框跟導覽列同寬（main 放寬到 1120、.lc 吃掉 main 的 32 內距），左右內距同導覽列 32，內容 x 112–1168；
    不用 100vw（有捲軸時會比導覽列寬、出現橫向捲動） */
-@media (min-width:900px){.shell.narrow.lpd{max-width:var(--container)}.lpd .lc{width:auto;margin-left:-32px;margin-right:-32px;padding:64px 32px 0}}
+@media (min-width:900px){.shell.narrow.ff.lpd{max-width:var(--container)}.lpd .lc{width:auto;margin-left:-32px;margin-right:-32px;padding:64px 32px 0}}
 .lpd .lc-qs{gap:32px}
 .lpd .lc-side{top:24px;display:flex;flex-direction:column;gap:16px}
 .lpd-hero{display:flex;flex-direction:column;align-items:flex-start}
