@@ -23,6 +23,8 @@
     '.td-card-h+.td-card-r{margin-top:16px}' +
     '.td-card-l{flex:none;width:2.3em;white-space:nowrap;font-size:13px;color:var(--text-secondary)}' +
     '.td-card-v{min-width:0;overflow-wrap:anywhere}' +
+    '.td-card-v,.td-card-p,.td-card-f{text-wrap:pretty}' +
+    '.td-card-w{display:inline-block}' +
     '.td-card-s{display:inline-block;width:16px;height:16px;box-sizing:border-box;border-radius:999px;border:1px solid var(--border-strong);margin-right:8px;vertical-align:-2px}' +
     '.td-card-r.top{align-items:flex-start}' +
     '.td-card-r.top .td-card-l{line-height:24px}' +
@@ -90,10 +92,16 @@
   /* 沒登入、沒生辰、讀不到：只有日期和干支，不拿別人的內容充數 */
   function plain(el, n, text, href, label) {
     el.innerHTML = '<div class="td-card-d">' + NAME + dayText(n) + '</div><div class="td-card-t">' + pillar(n) + '日</div>' +
-      (text ? '<p class="td-card-p">' + text + '</p>' : '<div style="height:12px"></div>') + (href ? link(href, label) : '');
+      (text ? '<p class="td-card-p">' + wrap(text) + '</p>' : '<div style="height:12px"></div>') + (href ? link(href, label) : '');
   }
   function row(label, body, top) { return '<div class="td-card-r' + (top ? ' top' : '') + '"><span class="td-card-l">' + label + '</span><span class="td-card-v">' + body + '</span></div>'; }
-  function note(s) { return '<span class="td-card-n">' + esc(s) + '</span>'; }
+  /* 換行（2027-01-02 老師：最後一行不要只剩一個字）：放不下時，最後一個標點後面那一小句整段換下去。
+     不只靠 text-wrap:pretty，舊一點的 iPhone 不認得；字一個都不動 */
+  function wrap(s) {
+    var m = /^(.*[，。！？｜])([^，。！？｜]+[，。！？｜]?)$/.exec(s == null ? '' : String(s));
+    return m ? esc(m[1]) + '<span class="td-card-w">' + esc(m[2]) + '</span>' : esc(s);
+  }
+  function note(s) { return '<span class="td-card-n">' + wrap(s) + '</span>'; }
   /* 財運、感情：適合和先緩一緩都列；當天沒有那種時段就只有一句說明 */
   function slots(label, x) {
     if (!x || !x.good || !x.bad) return '';
@@ -126,7 +134,7 @@
       row('吃', esc(d.eat.name) + go('food', '/cook?wx=' + wx, '想自己煮，看屬' + d.need + '的菜'), true) +
       (d.move ? row('好宅', esc(d.move.text) + go('home', '/my', '先看我家風水'), true) : '') +
       (d.wine ? row('好酒', more(d.wine) + note(d.wine.warning), true) : '') +
-      (d.health ? '<p class="td-card-f">內容供參考。健康是生活提醒，不能代替看醫生。</p>' : '') +
+      (d.health ? '<p class="td-card-f">' + wrap('內容供參考。健康是生活提醒，不能代替看醫生。') + '</p>' : '') +
       link(todayHref, '看完整的今日命書');
     /* 圖讀不到（第一次出圖還沒好）就整行拿掉；下一行接在標題後面，間距由 CSS 自己補 */
     var pic = el.querySelector('.td-card-c img');
