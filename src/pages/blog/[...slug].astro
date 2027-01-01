@@ -4,6 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pickRecs } from '../../data/recommend';
 import { getShopProducts } from '../../data/shop-products';
 import { TEACHER_LP } from '../../data/blog-redirects';
+import CrossLink from '../../components/CrossLink.astro';
+import { articleLink } from '../../lib/cross-links';
 import CaseVideo from '../../components/CaseVideo.astro';
 import CASE_VIDEOS from '../../data/case-videos.json';
 
@@ -196,6 +198,8 @@ if (videoLd) jsonLd.push(videoLd);
         </div>
       </section>
     )}
+
+    <CrossLink link={articleLink(post.id)} />
 
     <div class="end-cta">
       <section class="reading-cta">
@@ -391,6 +395,7 @@ if (videoLd) jsonLd.push(videoLd);
   @media (max-width: 760px) { .reading-cta { padding: 30px 22px; } }
   .rc-line { font-family: var(--font-serif); font-size: 22px; font-weight: 500; color: var(--ink-900); margin: 0; }
   @media (max-width: 760px) { .rc-line { font-size: 19px; } }
+  .end-cta .rc-line { text-wrap: balance; }   /* 手機標題不掉一個字 */
   .rc-sub { font-family: var(--font-serif); font-weight: 300; font-size: 15px; line-height: 1.8; color: var(--text-secondary); margin: 10px auto 0; max-width: 32rem; text-wrap: pretty; }
   .rc-btns { margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 

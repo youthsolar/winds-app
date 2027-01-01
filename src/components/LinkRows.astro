@@ -1,0 +1,9 @@
+---
+// 五個子站一站一列的卡（首頁、會員中心共用；內容在 src/lib/cross-links.ts，樣式在 styles/ds.css .zf-links）
+// 手機直排；平板和電腦五格排一列，左右都跟頁面其他卡切齊
+import type { LinkRow } from '../lib/cross-links';
+const { rows, label } = Astro.props as { rows: LinkRow[]; label: string };
+---
+<nav class="zf-card zf-links" aria-label={label}>
+  {rows.map((r) => <a href={r.href}><span>{r.site}</span><b>{r.title}</b><i class="ph ph-caret-right" aria-hidden="true"></i></a>)}
+</nav>
