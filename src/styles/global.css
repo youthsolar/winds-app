@@ -260,3 +260,10 @@ i[class^="ph"],i[class*=" ph-"]{display:inline-flex;align-items:center;justify-c
 /* 2026-12-04 老師素描頭像（teacher-sketch-*）放進圓形頭像：圖縮到 86% 寬、頂端留 7%，頭頂不被圓切掉（老師要求比照舊剪影留白）；圓底改素描紙色 */
 .zf-avatar:has(img[src*="teacher-sketch-"]),.tc-av:has(img[src*="teacher-sketch-"]){background:#F6F3EF!important;align-items:flex-start!important}
 .zf-avatar img[src*="teacher-sketch-"],.tc-av img[src*="teacher-sketch-"]{width:86%!important;height:auto!important;max-width:none;object-fit:fill!important;margin:7% auto 0!important;flex:none}
+
+/* iPad mini 直拿（700–760）左右 32（2027-01-02）：老師規定 iPad 直向 32，主站手機版型到 760 才換，這一段原本還是手機的 20。
+   頁面的 main 加 tab32，內文、頁首、頁尾一起到 32，同一條邊；沒加的頁照舊 */
+@media (min-width:700px) and (max-width:760px){
+  body:has(main.tab32) :is(.zf-nav-row,.zf-drawer,.zf-footer-in){padding-left:32px;padding-right:32px;}
+  main.tab32.tab32{padding-left:32px;padding-right:32px;}
+}
