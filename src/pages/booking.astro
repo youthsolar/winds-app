@@ -56,7 +56,10 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       var active = 'all';
       var teachers = [], LOCATIONS = [], REMOTE_FULL = false;   /* 遠端一次付清（老師 12/24）：後端回 remote_pay_full 才生效 */
       function payFull(){return !!(REMOTE_FULL&&W&&W.loc&&W.loc.type==='online');}
-      function depOf(s){return payFull()?0:Number(s.deposit)||0;}
+      function depOf(s){return payFull()||(s&&s.pay_onsite)?0:Number(s.deposit)||0;}
+      /* 2026-12-31 現場付款項目（老師：玄奇老師染髮不收訂金）：線上不付錢，按確認就在後端成立預約 */
+      function onsite(s){return !!(s&&s.pay_onsite);}
+      function ntd0(n){return 'NT$ '+(Number(n)||0).toLocaleString('en-US');}
       var grid = document.getElementById('bkGrid');
       var descEl = document.getElementById('bkPersonaDesc');
       var empty = document.getElementById('bkEmpty');
@@ -157,7 +160,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           return '<button class="bw-opt" data-svc="'+i+'" type="button"><span class="bw-opt-main"><span class="bw-opt-nm">'+esc(s.name)+'</span>'+
             (s.desc?'<span class="bw-opt-ds">'+esc(s.desc)+'</span>':'')+
             (s.duration?'<span class="bw-opt-meta">'+s.duration+' 分鐘</span>':'')+'</span>'+
-            '<span class="bw-opt-price">NT$ '+(Number(s.price)||0).toLocaleString('en-US')+(depOf(s)?'<span class="bw-opt-dep">訂金 NT$ '+Number(s.deposit).toLocaleString('en-US')+'</span>':'')+'</span></button>';
+            '<span class="bw-opt-price">NT$ '+(Number(s.price)||0).toLocaleString('en-US')+(onsite(s)?'<span class="bw-opt-dep">現場付</span>':depOf(s)?'<span class="bw-opt-dep">訂金 NT$ '+Number(s.deposit).toLocaleString('en-US')+'</span>':'')+'</span></button>';
         }).join('')+'</div>';
         var foot = W.multiLoc ? '<button class="zfbtn md secondary" data-back type="button">上一步</button>' : null;
         shell(sn(1),'選一個項目',inner,foot);
@@ -266,11 +269,12 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       function showErr(el,m){if(!el)return;el.textContent=m;el.hidden=false;}   /* 節點可能已不在畫面上，不能讓它拋錯把後面的解鎖擋掉 */
       var HEARD_LABEL={youtube:'YouTube',threads:'Threads',instagram:'Instagram',facebook:'Facebook',google:'Google 搜尋',friend:'朋友介紹',line:'LINE',edm:'電子報',returning:'之前就約過',other:'其他',forgot:'忘了'};
       function stepConfirm(){
-        var dep=depOf(W.svc)||Number(W.svc.price)||0;
+        var os=onsite(W.svc);
+        var dep=os?0:depOf(W.svc)||Number(W.svc.price)||0;
         /* 2026-10-01（廣告前全站掃描）：不收訂金（訂金 0）或訂金＝總額的項目，原本也寫「線上付訂金…餘額現場結清」，其實線上已付全額。
            只有「有訂金且小於總額」才算訂金；送後端的金額 dep 不變（後端 charge＝deposit>0?deposit:total） */
         var isDep=depOf(W.svc)>0&&depOf(W.svc)<(Number(W.svc.price)||0);
-        var goLabel=isDep?'確認並付訂金':'確認並付款';
+        var goLabel=os?'確認預約':isDep?'確認並付訂金':'確認並付款';
         var online=W.loc&&W.loc.type==='online';
         var locNote=W.loc?(online?'用我們的通話頁，不用裝 APP。'   /* 2026-10-01（廣告前全站掃描）：原本承諾「自動開啟會議室連結」，實際沒有程式會產生；照確認信（sb.ts）的說法 */:(W.loc.note||W.loc.name)):'';
         var inner='<div class="bw-confirm">'+
@@ -282,9 +286,11 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           (W.fields.topic?row('想聊的主題',W.fields.topic):'')+
           (W.fields.note?row('想先讓老師知道的事',W.fields.note):'')+
           (W.fields.heard?row('從哪裡知道',(HEARD_LABEL[W.fields.heard]||'')+(W.fields.heardNote?'（'+W.fields.heardNote+'）':'')):'')+
-          '<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>'+
+          (os?'<div class="bw-dep"><span>當天現場付</span><b>'+ntd0(W.svc.price)+'</b></div>'+
+            '<p class="bw-note">線上不用先付。按「確認預約」就成立，確認信會寄到你的信箱，費用當天到現場付。要改時間，開始前 24 小時以前跟右下角「風小編」說就好。</p>':'')+
+          (os?'':'<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>')+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
-          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的當天付。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。')+'</p>'+
+          (os?'':'<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的當天付。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。')+'</p>')+
           (window.ZFAiAsk?ZFAiAsk.html(W.fields.email):'')+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
@@ -341,6 +347,8 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           fetch(WORKER_API+'/sb-book',{method:'POST',signal:ac.signal,headers:_bh,
             body:JSON.stringify(payload)})
            .then(function(r){return r.json().then(function(d){return{st:r.status,d:d};});}).then(function(o){var d=o.d;clearTimeout(to);
+             if(d&&d.ok&&d.booked){/* 現場付款項目：後端已成立預約，沒有付款頁（2026-12-31） */if(window.ZFAiAsk)ZFAiAsk.done(W.fields.email);W.creating=false;window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}
+               shell(sn(4),'預約成立了','<div class="bw-confirm">'+row('老師',W.prov.name)+row('項目',W.svc.name)+row('預約時間',mdw(W.date)+W.time)+'<p class="bw-note">'+esc(d.message||'費用當天到現場付，線上不用先付。確認信會寄到你的信箱。')+'</p></div>',null);return;}
              if(d&&d.ok&&d.payment_url){if(window.ZFAiAsk)ZFAiAsk.done(W.fields.email);/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener('pageshow',function(e){if(e.persisted)unlockGo();},{once:true});location.href=d.payment_url;}
              else if(d&&d.care&&window.ZFCare){unlockGo();ZFCare.show(d.care_card);}
              else if(d&&d.error==='email_verify_required'){unlockGo();if(window.ZFEmailVerify)ZFEmailVerify.clear(W.fields.email);
