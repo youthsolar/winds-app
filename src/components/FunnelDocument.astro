@@ -115,8 +115,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <style is:global>
     #root{min-height:100vh}
     .shell{max-width:var(--container);margin:0 auto;padding:48px 32px 88px}
-    .shell.narrow{max-width:680px}
-    .shell.narrow.ff{max-width:720px}   /* 逐題問：內容 656，同五個子站 */
+    .shell.narrow{max-width:720px}   /* 選題、逐題問：內容 656，同五個子站的填表頁 */
     @media(max-width:760px){.shell{padding:28px 20px 56px}}
 
     /* eyebrow（中文 → 不大寫、窄字距 0.02em，依新設計）*/
@@ -546,7 +545,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     body:not(.show-concierge) .wc-root{display:none!important}
 
     /* ===== 去表單化（2026-09-10）：水鏡起卦／老師逐題問／回訪一行——DS ui_kits/free-flow 逐值 ===== */
-    .ff .ff-h{font-size:22px;line-height:1.35;font-weight:500;margin:8px 0 6px;text-wrap:auto}
+    .ff .ff-h{font-size:22px;line-height:1.35;font-weight:500;margin:8px 0 6px;text-wrap:pretty}
     .ff .step-intro{gap:0;margin-bottom:0}
     .ff .step-intro .lede{margin:0 0 12px}
     .ff .eyebrow{font-size:11.5px;gap:7px;font-weight:400}
@@ -617,6 +616,9 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .hg-card p{font-family:var(--font-serif);font-weight:300;font-size:16px;line-height:1.85;color:var(--ink-700);margin:0}
     .hg-card p+p{margin-top:8px}
     .hg-guide.hg-q{margin-top:18px}
+    .ff-free{margin:14px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--text-secondary);text-align:center;max-width:none}
+    .ff-free b{font-size:15px;font-weight:500;color:var(--text-primary)}
+    @media(min-width:761px){.ff-free.l{align-items:flex-start;text-align:left}}   /* 電腦、iPad 的按鈕靠左，這兩行跟著靠左 */
     .hg-list{list-style:none;padding:0;margin:8px 0 0;font-family:var(--font-serif);font-size:16px;line-height:1.9;color:var(--ink-700)}
     .hg-teacher{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-soft);border-radius:var(--radius-lg,16px);margin-bottom:30px}
     .hg-teacher .ff-av{margin:0}
@@ -1133,17 +1135,17 @@ function viewTopic(){
     if(STATE.q){
       h+='<div class="fade"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">'+
         '<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700)">請補上實際情況，寫得越具體，老師看得越清楚。</span>'+
-        '<span style="font-family:var(--font-sans);font-size:12px;color:var(--text-muted)">'+STATE.text.length+' / 300</span></div>'+
+        '<span style="font-family:var(--font-sans);font-size:12px;color:var(--text-muted);flex:none;margin-left:12px;white-space:nowrap">'+STATE.text.length+' / 300</span></div>'+
         '<textarea class="f-textarea" maxlength="300" rows="'+Math.max(4,Math.min(10,Math.ceil(STATE.text.length/22)+1))+'" oninput="STATE.text=this.value;this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" style="font-size:18px">'+esc(STATE.text)+'</textarea>'+
         '<p class="hint" style="margin-top:8px">'+ic("sparkle")+'心裡想著你相信的神明或天使，再開始。</p>'+
         '<p class="hint" style="margin-top:4px">'+ic("heart")+'一次問一件事，解讀會更清楚。</p>'+
-        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="askFirst(this)">就問這個 '+ic("arrow-right")+'</button></div></div>';
+        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="askFirst(this)">就問這個 '+ic("arrow-right")+'</button>'+ffFreeLine("l")+'</div></div>';
     }
     h+='</div>';
   }
   // 選方向那一步是三欄卡片，塞進 680px narrow 只剩每行 9 個中文字（實測 137px／15px），
   // 「那個人」「收入」「壓力」都被拆行、末行還空掉 78% 的寬度。只有這一步放寬到 1120px
-  // （每行 ~19 字）；後面的問題清單與補述框仍走 narrow——那是閱讀／填寫欄，680px 才對。
+  // （每行 ~19 字）；後面的問題清單與補述框仍走 narrow——那是閱讀／填寫欄，內容 656 才對。
   return '<main class="shell'+(dir?' narrow':'')+'">'+h+'</main>';
 }
 /* 2027-01-01 老師「想不開的客人，全站先改」：寫到想死、想傷害自己，起卦前就先關心、給電話，不起卦。問不到後端就照常走，送出時還會再看一次 */
@@ -1227,7 +1229,7 @@ function lpHero(eyebrow,h1,lede){
 }
 function lpMirror(){
   return '<div class="lc-mirror">'+ffMirror("cast",{size:window.innerWidth<900?216:256,hint:"按住水鏡起卦",code:(STATE.cast&&STATE.cast.code)||"000000",rising:0,name:(STATE.cast&&STATE.cast.name)||""})+
-    '<div class="ff-clock" id="ffClock"></div></div>';
+    '<div class="ff-clock" id="ffClock"></div></div>'+ffFreeLine();   /* 放在水鏡外面：還沒選情況時水鏡是淡的，這兩行要看得清楚 */
 }
 function lpFolds(cards){
   return '<section class="lpd-folds">'+cards.map(function(c){
@@ -1271,8 +1273,10 @@ function viewCast(){
   return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>起卦</span><h1 class="ff-h">'+esc(STATE.q||"")+'</h1>'+
     '<p class="lede">把心裡的事想一遍，按住鏡面讓漣漪靜下來，卦象就出來了。</p></div>'+
     ffMirror("cast",{code:(STATE.cast&&STATE.cast.code)||"000000",rising:0,name:(STATE.cast&&STATE.cast.name)||""})+
-    '<div class="ff-clock" id="ffClock"></div></main>';
+    '<div class="ff-clock" id="ffClock"></div>'+ffFreeLine()+'</main>';
 }
+/* 起卦免費、按多久、什麼時候才付錢（2027-01-01 老師：客人以為按下去就要付錢）。價格交給 zf-price.js 依後端改；首頁 index.astro 的 .hc-free 是同一句 */
+function ffFreeLine(c){return '<p class="ff-free'+(c?" "+c:"")+'"><b>起卦免費，按住 3 秒</b><span>想看完整解讀再付 <span data-zf-price="num">NT$'+TALISMAN_PRICE+'</span></span></p>';}
 function ffCastWire(){
   var m=document.getElementById("ffMirror");if(!m)return;
   /* 2026-10-04（Astra 10/2 順帶抓到、Jeffery 選項卡「現在修」）：起卦動畫跑到一半按上一步、再回到起卦畫面，
