@@ -81,7 +81,7 @@ for (const [tag, bases] of Object.entries(cfg.bases)) for (const pg of cfg.pages
   if (pg.only && !pg.only.includes(tag)) continue;
   for (const vp of [...VPS, ...(pg.mini && !VPS.includes('744') ? ['744'] : [])]) for (const theme of THEMES) for (const big of [false, true]) {
     if (big && !(vp === '390' && theme === 'light')) continue;   // 大字級：手機一種寬度就夠
-    jobs.push({ ...pg, tag, vp, theme, big, origin: bases[pg.site], shot: ['390', '744', '820', '1180', ...(pg.desk ? ['1440'] : [])].includes(vp), key: [tag, pg.site, pg.name, vp, theme === 'dark' ? '深' : '淺', big ? '大字' : ''].filter(Boolean).join('_') });
+    jobs.push({ ...pg, tag, vp, theme, big, origin: bases[pg.site], shot: ['390', '430', '744', '820', '1180', ...(pg.desk ? ['1440'] : [])].includes(vp), key: [tag, pg.site, pg.name, vp, theme === 'dark' ? '深' : '淺', big ? '大字' : ''].filter(Boolean).join('_') });
   }
 }
 mkdirSync(path.join(OUT, 'shots'), { recursive: true });
