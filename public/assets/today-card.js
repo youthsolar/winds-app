@@ -120,7 +120,7 @@
       calm(d.calm, todayHref) +
       slots('財運', d.money) + slots('感情', d.love) +
       (d.health ? row('健康', esc(d.health.focus) + note(d.health.text), true) : '') +
-      row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name) + go('beauty', '/colors#wx-' + wx, '看更多屬' + d.need + '的顏色'), true) +
+      row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name) + (d.wear.text ? note(d.wear.text) : '') + go('beauty', '/colors#wx-' + wx, '看更多屬' + d.need + '的顏色'), true) +
       row('吃', esc(d.eat.name) + go('food', '/cook?wx=' + wx, '想自己煮，看屬' + d.need + '的菜'), true) +
       (d.move ? row('好宅', esc(d.move.text) + go('home', '/my', '先看我家風水'), true) : '') +
       (d.wine ? row('好酒', more(d.wine) + note(d.wine.warning), true) : '') +
