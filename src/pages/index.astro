@@ -134,7 +134,7 @@ const homeJsonLd = {
           </section>
           <div class="hc-extra">
             <div class="social"><div class="av-stack"><span class="av rose">林</span><span class="av clay">陳</span><span class="av sage">王</span></div><span class="social-line">已經有 <b>2,700</b> 多人來這裡問過心裡的事</span></div>
-            <a class="hc-book" id="scrollDeepen" href="#deepen">或預約老師慢慢聊 <i class="ph ph-arrow-right"></i></a>
+            <a class="hc-book" id="scrollDeepen" href="#bookTeachers">或預約老師慢慢聊 <i class="ph ph-arrow-right"></i></a>
           </div>
         </div>
         <div class="hc-side">
@@ -154,7 +154,7 @@ const homeJsonLd = {
     </header>
 
     <!-- 預約項目 -->
-    <section class="wrap block">
+    <section id="bookTeachers" class="wrap block">
       <div class="zf-section-heading sh"><h2 class="zf-sh-title cjk">預約老師</h2><p class="zf-sh-lede">有些事一句話說不完，可以約老師聊聊。看看哪一項像你現在的狀況。</p></div>
       <div class="svc-grid">
         {FEATURED && (
@@ -328,7 +328,7 @@ const homeJsonLd = {
   // 平滑捲動
   document.getElementById('scrollDeepen').addEventListener('click', (e) => {
     e.preventDefault();
-    const el = document.getElementById('deepen');
+    const el = document.getElementById('bookTeachers');   // 2027-01-02：直接到「預約老師」那一段，不再跳過它
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' });
   });
 
