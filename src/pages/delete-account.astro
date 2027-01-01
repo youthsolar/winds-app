@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT } from '../data/legal';
+// 刪除「找風」APP 帳號的說明頁。Google Play 要填一個刪帳號網址：要寫出 APP 名稱、步驟、刪什麼留什麼，而且不能叫人把 APP 裝回來才能刪。
+// 內容照 legal.ts 隱私權政策的「刪除帳號」，改政策要一起改。/account/deletion/ 是 Facebook 查刪除進度用的，兩頁用途不同
+const LINE = 'https://lin.ee/tQHsgWB';
+const MAIL = `mailto:${CONTACT}?subject=${encodeURIComponent('刪除帳號')}`;
+---
+<BaseLayout title="刪除「找風」APP 的帳號 · 找風問幸福" description="怎麼刪除「找風」APP 的帳號和資料：在 APP 裡刪、沒有 APP 怎麼刪、會刪掉什麼、會留下什麼。">
+  <main class="del">
+    <header class="zf-page-header">
+      <span class="zf-ph-eyebrow">帳號與資料</span>
+      <h1 class="zf-ph-title">刪除「找風」APP 的帳號</h1>
+      <p class="zf-ph-lede">找風 APP 和找風問幸福網站用同一個帳號，刪除後兩邊的資料會一起刪。</p>
+    </header>
+    <section class="del-sec">
+      <h2 class="zf-sh-title">手機裡還有 APP</h2>
+      <ol><li>打開「找風」，登入後到「我的」。</li><li>按你的名字。</li><li>按「刪除帳號」，確認後馬上刪除。</li></ol>
+    </section>
+    <section class="del-sec">
+      <h2 class="zf-sh-title">沒有 APP，或已經移除</h2>
+      <p>不用把 APP 裝回來。寫信到 <a href={MAIL}>{CONTACT}</a>，主旨寫「刪除帳號」，信裡寫你的姓名，和當初用哪一種方式登入。也可以用<a href={LINE} target="_blank" rel="noopener">官方 LINE</a> 告訴我們。</p>
+      <p>確認是你本人後，14 天內刪好。</p>
+    </section>
+    <section class="del-sec">
+      <h2 class="zf-sh-title">會刪掉</h2>
+      <p>個人資料、登入綁定、占卜紀錄、命盤、卡片、照片、畫像和對話，包含找風問好宅、好愛、好食、好酒、好美的資料。</p>
+    </section>
+    <section class="del-sec">
+      <h2 class="zf-sh-title">會留下</h2>
+      <ul>
+        <li>付過錢的訂單和預約，依法保存。</li>
+        <li>檢舉和停權紀錄，用來處理爭議。被檢舉的對話最長保存一年。</li>
+        <li>被停權的帳號會留下登入編號，避免重新加入。</li>
+        <li>加入找風問好愛時的同意紀錄，<span class="del-nb">保留 5 年。</span></li>
+      </ul>
+    </section>
+    <section class="del-sec">
+      <h2 class="zf-sh-title">老師和分潤夥伴</h2>
+      <p>按「刪除帳號」是送出申請。我們處理完班表、預約和分潤，14 天內刪好。</p>
+    </section>
+    <p class="del-en" lang="en">To delete your 找風 account, open the app and go to 我的 (Me), tap your name, then tap 刪除帳號 (Delete account). If you no longer have the app, email <a href={MAIL}>{CONTACT}</a>.</p>
+    <p class="del-more"><a href="/privacy/">隱私權政策</a><a href="/support/">客服與支援</a></p>
+  </main>
+</BaseLayout>
+
+<style>
+  .del { max-width: 760px; margin: 0 auto; padding: 84px 32px 72px; }
+  .del .zf-ph-title { text-wrap: balance; }
+  .del-nb { white-space: nowrap; }
+  .del a { color: var(--accent-press); }
+  .del-sec { margin-top: 44px; }
+  .del-sec p, .del-sec li { font-family: var(--font-serif); font-weight: 300; font-size: 16.5px; line-height: 1.9; color: var(--ink-700); overflow-wrap: anywhere; }
+  .del-sec p { margin: 12px 0 0; }
+  .del-sec ol, .del-sec ul { margin: 12px 0 0; padding-left: 1.5em; }
+  .del-sec ol { list-style: decimal; }
+  .del-sec ul { list-style: disc; }
+  .del-en { margin: 44px 0 0; font-size: 15px; line-height: 1.7; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .del-more { display: flex; gap: 24px; margin: 40px 0 0; font-size: 15px; }
+  @media (max-width: 820px) {
+    .del { padding: 48px 32px 48px; }
+    .del-sec { margin-top: 36px; }
+    .del-sec p, .del-sec li { font-size: 15.5px; }
+  }
+  @media (max-width: 760px) { .del { padding-left: 20px; padding-right: 20px; } }
+</style>
