@@ -5,6 +5,7 @@
         → 成功 location.replace(<子站>/auth/winds/cb?c=<code>)；憑證被拒（401）清掉換下一種；都沒有 → /login?return=%2Fsso%2Fsub 登入完回來續接。
    認人只在主站：之後加 Facebook 登入，這頁多認一種憑證即可，四個子站不用改。
    這頁：不載頁首頁尾、不載追蹤、noindex、no-store。 */
+import { BIRTH_FIELDS_JS } from '../../lib/birth-fields';
 import '../../styles/phosphor-regular.css';
 import '../../styles/phosphor-thin.css';
 import '../../styles/global.css';
@@ -19,13 +20,14 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
-  <script is:inline src="/assets/session-keep.js?v=2"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
+  <script is:inline src="/assets/session-keep.js?v=3"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <title>登入 · 找風問幸福</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="/fonts/5.3.1/serif-block.css" rel="stylesheet" />
-  <script is:inline src="/assets/gender-ask.js?v=1"></script>
+  <script is:inline set:html={BIRTH_FIELDS_JS}></script>
+  <script is:inline src="/assets/gender-ask.js?v=4"></script>
   <style>
     html,body{margin:0;background:var(--surface-page);}
     .sw-wrap{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:64px 32px;box-sizing:border-box;background:var(--surface-page);color:var(--text-primary);font-family:var(--font-serif);}
@@ -51,7 +53,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         food: { name: '找風問好食', url: 'https://food.winds.tw' },
         beauty: { name: '找風問好美', url: 'https://beauty.winds.tw' },
         home: { name: '找風問好宅', url: 'https://home.winds.tw' },   /* 12/19 晚：好宅（原好窩）也接主站入口 */
-        app: { name: '找風問幸福 APP', url: 'winds://auth', app: true },   /* 2026-12-23 手機 APP：登入完用 winds:// 跳回 APP */
+        app: { name: '找風 APP', url: 'winds://auth', app: true },   /* 2026-12-23 手機 APP：登入完用 winds:// 跳回 APP */
       };
       function cbOf(k) { return SITES[k].app ? SITES[k].url : SITES[k].url + '/auth/winds/cb'; }
       function homeOf(k) { return SITES[k].app ? SITES[k].url : SITES[k].url + '/'; }

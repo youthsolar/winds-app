@@ -167,7 +167,7 @@
     } else if (st === 'done') {
       if (!s.ok) {
         var d = document.createElement('div'); d.className = 'ts-teacher';
-        d.innerHTML = '<span class="t1">這組牌需要老師進一步判讀</span><span class="t2">五張牌的組合比較特別，交給老師當面看，會說得比較完整。</span>' +
+        d.innerHTML = '<span class="t1">這組牌，要老師親自看</span><span class="t2">五張牌的組合比較特別，交給老師當面看，會說得比較完整。</span>' +
           '<a class="zf-btn primary md" href="' + BOOK_URL + '" data-wc-open>預約老師</a>';
         d.append(restartLink()); f.append(d);
       } else f.append(restartLink());
@@ -279,14 +279,19 @@
   }
   function mk(tag, cls, attrs) { var e = document.createElement(tag); if (cls) e.className = cls; for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); return e; }
   /* 清楚的符卡由後端出圖（/t/w/ 閘道，同卦符卡版型）；清楚符令不再放公開檔。這裡只組「還沒開」那張的遮罩卡 */
-  /* 遮罩卡：同 hex-card.ts fuBlurCardHtml——同一張底圖、模糊符令，不放 logo／日期／名稱（鎖頭用網站 .fog，放在框外） */
+  /* 遮罩卡：同 hex-card.ts fuPaidCardHtml 的 blur（12/29 新版型）——節氣底圖收成圓角面板、五行色符紙放模糊符令、上下兩條資訊條；
+     不放日期／名稱／落款（鎖頭用網站 .fog，放在框外）。顏色走 DS 變數，明暗自動換 */
   function fuBlurCard(el, frame) {
     var c = mk('div', 'fc', { role: 'img', 'aria-label': el + '符（還沒解開）' });
-    var tal = mk('div', 'tal'); tal.append(mk('img', 'img', { src: '/assets/tarot/fu/tal-' + FU_EL[el] + '-blur.jpg', alt: '' }));
-    c.append(mk('img', 'frame', { src: frame, alt: '' }), tal); return c;
+    var tal = mk('div', 'fc-tal'); tal.append(mk('img', '', { src: '/assets/tarot/fu/tal-' + FU_EL[el] + '-blur.jpg?v=2', alt: '' }));
+    var ph = mk('div', 'fc-ph'), inn = mk('div', 'fc-in'), top = mk('div', 'fc-bar fc-top'), disc = mk('span', 'fc-disc'), lab = mk('span', ''), num = mk('span', 'fc-num'), bot = mk('div', 'fc-bar fc-bot');
+    c.style.setProperty('--fb', 'var(--el-' + FU_EL[el] + '-bg)'); c.style.setProperty('--ft', 'var(--el-' + FU_EL[el] + '-tx)');
+    disc.textContent = el; lab.textContent = '這組牌的靈符'; num.textContent = '2 / 2'; bot.textContent = '找風問幸福 · winds.tw';
+    ph.append(mk('img', 'fc-frame', { src: frame, alt: '' }), mk('div', 'fc-vl')); top.append(disc, lab, num); inn.append(top, tal, bot);
+    c.append(ph, inn); return c;
   }
   function fitFu() {
-    Array.prototype.forEach.call(document.querySelectorAll('.tframe>.fc'), function (c) { var w = c.parentNode.clientWidth; if (w) c.style.transform = 'scale(' + (w / 1080) + ')'; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tframe>.fc'), function (c) { var w = c.parentNode.clientWidth; if (w) c.style.transform = 'scale(' + (w / 405) + ')'; });
   }
   function fuParts() {
     var s = TS.state;
@@ -304,7 +309,7 @@
   window.lpMirror = function () { return '<div class="lc-mirror">' + tsBox('tsLand') + '</div>'; };
   window.lpToMirror = function () { lpScrollTo(document.querySelector('.lpd #hgCast .ts')); };
   window.lvGuideHtml = function () {
-    if (!STATE.data.loveWho) return '<p class="hg-guide">想著最在意的感情事，按下洗牌。</p><p class="hg-guide">抽牌後，老師依牌給你一張親手畫的靈符解方。</p>';
+    if (!STATE.data.loveWho) return '<p class="hg-guide">想著最在意的感情事，按下洗牌。</p><p class="hg-guide">抽完牌，送你一張老師親手畫的靈符。</p>';
     if (lvSingle()) return '<p class="hg-guide">把心思放回自己。</p><p class="hg-guide">下一個是誰，先不要執著。</p><p class="hg-guide">先看看，現在的你準備好迎接一段感情了嗎？</p>' + (TS.state ? '' : '<p class="hg-guide">然後，按下洗牌。</p>');
     return '<p class="hg-guide">就想著他。</p><p class="hg-guide">想起最近那次對話。</p><p class="hg-guide">先看這組牌：你們現在算什麼？</p>' + (TS.state ? '' : '<p class="hg-guide">然後，按下洗牌。</p>');
   };
@@ -326,7 +331,7 @@
       lpFolds([
         ['最難的，是放不下', ['對話重看好多次，還是猜不透？', '有對象看關係，沒對象看桃花，先抽五張牌。']],
         ['老師如何看牌', ['洗牌抽五張，先看感情；老師依牌給符，每張都親手畫。']],
-        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，存成手機桌布，七天內幫你改善炁場。', '還想往下看，我再照你的牌把解讀說完整。']]]) +
+        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，可以存成手機桌布，七天內有效。', '想看完整解讀是 <span data-zf-price="num">NT$' + (window.TALISMAN_PRICE || 360) + '</span>。要不要看，你看完免費的再決定。']]]) +
       '</main>' + siteFooter(true);
   };
   window.viewLanding = function () {
@@ -344,9 +349,9 @@
         '</div></div>' +
         '</section>' +
       lpFolds([
-        ['家裡哪裡卡住', ['從你選的居家問題開始，看看五張牌如何回應這次最在意的事。']],
+        ['家裡哪裡卡住', ['從你選的那一題開始，看五張牌怎麼說。']],
         ['老師如何看牌', ['牌怎麼走，我就照著牌給符，每一張都是我親手畫的。']],
-        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，存成手機桌布，七天內幫你和家裡改善炁場。', '還想往下看，我再照你的牌把解讀說完整。']]]) +
+        ['這次會拿到什麼', ['先送你一張這組牌的【靈符】，可以存成手機桌布，七天內有效。', '想看完整解讀是 <span data-zf-price="num">NT$' + (window.TALISMAN_PRICE || 360) + '</span>。要不要看，你看完免費的再決定。']]]) +
       '</main>' + siteFooter(true);
   };
   /* 選項一改：抽到一半或抽完的那一局作廢，洗牌鈕跟著亮／暗 */
@@ -363,12 +368,12 @@
     return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>你的牌</span></div>' +
       tsBox('tsHex') +
       '<p class="ff-p" style="margin-top:14px">牌已經抽好了。接下來，老師要合你的命盤，才能繼續往下看。</p>' +
-      '<div class="six"><div class="six-claim"><span>只要 <em>6 個</em> 基本資料</span><span class="plus">＋</span><span><em>30 秒</em> 得到幸福</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>電子郵件</span></div></div>' +
+      '<div class="six"><div class="six-claim"><span><em>6 樣</em>資料，分 ' + ASK.length + ' 小題問，</span><span><em>一兩分鐘</em>就好</span></div><div class="six-fields"><span><b>01</b>姓名</span><span><b>02</b>西元生日</span><span><b>03</b>出生時間</span><span><b>04</b>性別</span><span><b>05</b>手機</span><span><b>06</b>Gmail</span></div></div>' +
       '<button class="zf-btn primary lg" style="width:100%" onclick="go(\'ask\')">好，讓老師認識我</button></main>';
   };
   /* 逐題問照舊，只改第一題開場那句的「卦」 */
   var _viewAsk = window.viewAsk;
-  window.viewAsk = function () { return _viewAsk().replace('這一卦我知道了。接下來會搭配你的命盤，繼續整理你這次提問的解讀。', '這組牌我知道了。接下來會搭配你的命盤，繼續整理你這次提問的解讀。'); };
+  window.viewAsk = function () { return _viewAsk().replace('看到你的卦了。', '看到你的牌了。').replace('看我的卦', '看我的牌').replace('卦符快到期', '靈符快到期'); };
   /* 送出：沿用網站的 submitFree（信箱驗證碼、手機必填、改生日確認、錯誤處理全部照舊），只把「卦」換成這一局的抽牌簽名 */
   var _submitFree = window.submitFree;
   window.submitFree = function () {
@@ -406,21 +411,21 @@
   /* ── 覆寫：結果頁（結構同 viewResult／viewReportPaid；卦符卡換成後端出圖的靈符卡） ── */
   function tarotPaywall(T) {
     var two = T.talismans.length > 1, first, f1 = T.talismans[0];
-    if (LOVE && lvSingle()) { first = { where: '桃花時機', heart: '對象特質', stuck: '感情卡點', next: '相遇線索' }[STATE.data.loveAngle]; first = [(first || '桃花') + '的完整牌陣解讀', '從這組牌看提醒，供你參考。']; }
-    else if (LOVE) first = ['這段關係的完整牌陣解讀', '關係現況、卡點與接下來的提醒'];
-    else first = ['這次居家問題的完整解讀', '住得卡、剛入住、想備符或挑房的疑問'];
+    if (LOVE && lvSingle()) { first = { where: '桃花時機', heart: '對象特質', stuck: '感情卡點', next: '相遇線索' }[STATE.data.loveAngle]; first = [(first || '桃花') + '的完整牌陣解讀', '這組牌提醒你什麼，一次說完']; }
+    else if (LOVE) first = ['這段關係的完整牌陣解讀', '你們現在怎樣、卡在哪、接下來要注意什麼'];
+    else first = ['這次居家問題的完整解讀', '住得卡、剛搬進去、想備符或還在挑房，都看得到'];
     var items = [first];
     var J2 = (STATE.result || {}).jieqi, chat = '有想不通的地方，可以繼續聊這件事';
     if (LOVE && lvSingle()) chat = '關於期待、猶豫或卡住的地方，都能聊'; else if (!LOVE) chat = '關於這次居家問題，可以接著聊';
     /* 10/18 Jeffery 選項卡：第二張寫明有條件、節氣到時開；節氣那條配合主題；補分靈體 7 天（寫法同水鏡） */
     if (two) items.push(['第二張靈符', '牌面需要時，第二張靈符在' + (J2 && J2.next ? '<bdi style="white-space:nowrap">下一個節氣（' + esc(J2.next) + '，' + esc(String(J2.next_date || '')) + '）開</bdi>' : '下一個節氣開')]);
-    items.push(LOVE ? ['各節氣的感情提醒', '延伸你選的感情問題，整理接下來每個節氣要留意的方向'] : ['接下來的居家提醒', '結合這次的牌，看看各節氣可以留意的居家重點']);
+    items.push(LOVE ? ['各節氣的感情提醒', '接下來每個節氣，這段感情要注意什麼'] : ['接下來的居家提醒', '照這次的牌，告訴你每個節氣家裡要注意什麼']);
     items.push(['專屬分靈體陪伴 7 天', chat]);
     var lead = LOVE
       ? (lvSingle()
-        ? '你剛選的桃花問題，就是這份解方要接著談的重點。我會把這組牌的提醒說完整，再加上你的命盤與個性一起看，讓你帶著更完整的線索，看待接下來的感情機會。'
-        : '你在意的，是這段關係接下來怎麼走。這份解方會把這組牌說完整，加上你的命盤與個性，一起看這段關係。把牌面的提醒看完整，再想想自己的下一步。')
-      : '挑房、入住、備符，你心裡在意的那件事，值得好好看一回。這份解方會把這組牌的提醒說完整，加上你的命盤與個性，一起看你在意的居家問題。';
+        ? '我會把這組牌說完整，再配上你的命盤和個性，看你的桃花。'
+        : '我會把這組牌說完整，再配上你的命盤和個性，看你們接下來怎麼走。')
+      : '我會把這組牌說完整，再配上你的命盤和個性，看你在意的居家問題。';
     return (window.linkFailNote ? linkFailNote() : '') + '<div class="paywall"><div class="behind"><p>解鎖後，你會拿到完整解讀，還有風易揚老師親手畫的靈符。</p><div class="row"><i></i><i></i><i></i><i></i><i></i></div></div>' +
       '<div class="veil"><span class="lk">' + ic('lock-simple', 'thin') + '</span><h3>風易揚老師的靈符解方</h3>' +
       '<p>' + lead + '</p>' +
@@ -440,7 +445,7 @@
     /* 只有付費且第二張還鎖著，節氣到才有新符可通知（Astra 部署前審）*/
     var more = paid && T.talismans[1] && !T.talismans[1].url;
     var s = TS.state, f1 = T.talismans[0], J = (STATE.result || {}).jieqi, nx = J && J.next ? null : jieqiNext(s.at);
-    var inner = f1.url ? '<img src="' + esc(f1.url) + '" alt="' + esc(f1.element) + '符" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">' : '';
+    var inner = f1.url ? '<img data-fu="' + esc(f1.url) + '" src="' + esc(fuThemed(f1.url)) + '" alt="' + esc(f1.element) + '符" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">' : '';
     var cap = f1.expired ? '這組牌已過期，重新抽一次牌'
       : paid ? '法效期間 · ' + esc(f1.valid_until_label) + ' 止<br>長按存成手機桌布'
       /* 10/22 Jeffery 愛牌 12 改寫②：起訖用抽牌當天（台北）到 valid_until_label */
@@ -448,7 +453,7 @@
     return '<div class="zf-card sunken tal-hero-card"><div class="tal-hero">' +
       '<div class="tal-wrap" id="tsFu1"><div style="position:relative">' + tframe(inner, true) + '</div>' +
       '<div class="tal-caption">' + ic('device-mobile') + '<span style="text-align:center">' + cap + '</span></div>' +
-      ((f1.url && !f1.expired) ? '<div style="text-align:center;margin-top:10px"><a class="zf-btn secondary sm" href="' + esc(f1.url) + '" target="_blank" rel="noopener">' + ic('download-simple') + '存這張靈符</a></div>' : '') + '</div>' +
+      ((f1.url && !f1.expired) ? '<div style="text-align:center;margin-top:10px"><a class="zf-btn secondary sm" data-fu-link="' + esc(f1.url) + '" href="' + esc(fuThemed(f1.url)) + '" target="_blank" rel="noopener">' + ic('download-simple') + '存這張靈符</a></div>' : '') + '</div>' +
       '<div class="hexcol">' + tsBox('tsRes') +
       /* 10/19 Jeffery 截圖：牌在右欄置中，節氣框也跟著置中 */
       (J && J.next ? '<div style="text-align:center"><div class="season-tip">' + ic('leaf', 'thin') + '<span class="t">下一個節氣是 <b>' + esc(J.next) + '</b>（' + nbDate(J.next_date) + '）。' + (more ? '會通知你回來拿新的靈符。' : '') + '</span></div></div>'
@@ -460,7 +465,7 @@
   function nbDate(d) { return esc(String(d == null ? '' : d)).replace(/(\d+)\s*(年|月|日)/g, '<span style="white-space:nowrap">$1\u00a0$2</span>'); }
   function fuSecond(T, paid) {
     var f2 = T.talismans[1]; if (!f2) return '';
-    if (f2.url) return '<div class="tal5-grid"><div class="tal5"><div style="position:relative">' + tframe('<img src="' + esc(f2.url) + '" alt="' + esc(f2.element) + '符" decoding="async" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">', false, EL_GLOW[f2.element]) + '</div>' +
+    if (f2.url) return '<div class="tal5-grid"><div class="tal5"><div style="position:relative">' + tframe('<img data-fu="' + esc(f2.url) + '" src="' + esc(fuThemed(f2.url)) + '" alt="' + esc(f2.element) + '符" decoding="async" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">', false, EL_GLOW[f2.element]) + '</div>' +
       '<div class="nm">' + esc(f2.element) + '符</div><div class="ln">法效期間 · ' + esc(f2.valid_until_label) + ' 止</div></div></div>';
     /* 還鎖著就至少寫 1 天；真正開不開由後端決定（Astra front-r1 #6）。2026-10-14：用後端回的伺服器時間算，不靠客人手機時鐘（舊後端沒回就退回手機時間） */
     var ot = paid && f2.opens_at ? Date.parse(f2.opens_at) : NaN;
@@ -489,22 +494,22 @@
       h += block('完整解讀', '', paywall(true));
       h += block('你的命理檔案', '', profileCard(true));
       h += block('你的分靈體', spiritPeriod(), spiritCard(true));   /* 10/22 第 3 批（三 13）：陪伴期 M/D 至 M/D */   /* 2026-10-18（發片前走查）：原本只在還沒有分靈體時畫，生成完整區消失；改成一律畫，生成中／已生成由 spiritCard 處理（同網站付費頁） */
-      if (T.talismans[1]) h += block('第二張靈符', '風易揚老師親手畫的靈符會按下方日期開放，開放後可長按圖片儲存，設成手機桌布，陪你改善炁場。', fuSecond(T, true), true);
+      if (T.talismans[1]) h += block('第二張靈符', '靈符會照下面的日期開放。開了就長按圖片存起來，設成手機桌布。', fuSecond(T, true), true);
       h += resEnd();
       return '<main class="shell" style="max-width:820px">' + h + '</main>';
     }
     h = '<div class="summary"><span class="eyebrow"><span class="dot"></span>為你讀好了</span><h1 class="ff-main">' +
-      (LOVE ? (lvSingle() ? '這組牌，看見的是你現在的桃花狀態' : '這組牌，看見的是你們現在的關係') : homeHead('這組牌')) + '</h1>';
-    if (HOME) h += '<p class="lede" style="margin:10px 0 4px">家不是單純的「住得好」或「住不好」。<br>有時候是格局與方位，悄悄影響每天的心情。<br>有時候是剛搬進去，人和房子還在磨合。<br>從你剛才選的居家情境出發，先看看這組牌對目前疑問有哪些提醒。</p>';
+      (LOVE ? (lvSingle() ? '這組牌，說的是你現在的桃花' : '這組牌，說的是你們現在的關係') : homeHead('這組牌')) + '</h1>';
+    if (HOME) h += '<p class="lede" style="margin:10px 0 4px">剛搬進去，人和房子都要磨合。先看看這組牌怎麼說。</p>';
     if (LOVE) h += (lvSingle()
-      ? '<p class="lede" style="margin:10px 0 4px">桃花不是單純的「有人追」或「沒人追」。<br>有時候機會已經出現，只是你沒有注意。<br>有時候身邊明明有人，卻始終遇不到真正適合自己的關係。<br>也有些時候，是上一段感情留下的東西，還沒有真正離開。<br>先看看，你現在的感情正在什麼位置。</p>'
-      : '<p class="lede" style="margin:10px 0 4px">有些人明明彼此在意，卻一直停在原地。<br>有些人越靠越近，其中一個卻突然退開。<br>也有些感情真正卡住的，從來不是「愛不愛」，而是兩個人已經站在不同的位置。<br>先別急著問結果。<br>先看看，你們現在怎麼了。</p>');
+      ? '<p class="lede" style="margin:10px 0 4px">可能是機會來了你沒注意，也可能是上一段還沒放下。先看看你的感情現在走到哪裡。</p>'
+      : '<p class="lede" style="margin:10px 0 4px">明明彼此在意，卻一直停在原地。先別急著問結果，看看你們現在卡在哪。</p>');
     h += '<p class="sum-ask" style="margin:24px 0 10px">你問的是「' + esc(q) + '」</p>';
     h += '<div style="margin-top:22px">' + fuHero(T, false) + '</div>';
     if (R.summary) h += '<div class="sum-body">' + md(R.summary) + '</div>';
     h += '</div>';
     h += '<div class="banner"><div class="bimg" style="background-image:url(/assets/flow-banner-top.jpg),linear-gradient(135deg,var(--rose-100),var(--clay-200))"></div><div class="cap"><span>慢慢看，不用急。</span></div></div>';
-    h += block('完整解讀與你的靈符', (LOVE ? (lvSingle() ? '看懂你現在的桃花，也看看現在還能為自己做些什麼。' : '看懂這段感情，也看看現在還能為自己做些什麼。') : '看了這組牌的簡答，也看看接下來能為自己做些什麼。'),
+    h += block('完整解讀與你的靈符', (LOVE ? (lvSingle() ? '看懂你現在的桃花，也看看接下來能做什麼。' : '看懂這段感情，也看看接下來能做什麼。') : '短的看完了，接著看怎麼做。'),
       fuSecond(T, false) + '<div style="margin-top:' + (T.talismans[1] ? 20 : 0) + 'px">' + tarotPaywall(T) + '</div>', true);
     h += blogSection();
     h += socialCta();

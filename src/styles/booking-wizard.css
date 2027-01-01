@@ -10,7 +10,7 @@
 .booking-root .zfbtn.secondary:hover{background:var(--rice-100);text-decoration:none;}
 .booking-root .zfbtn i{font-size:16px;line-height:1;}
 
-.bk-main{max-width:var(--container);margin:0 auto;width:100%;box-sizing:border-box;padding:44px 28px 64px;}
+.bk-main{max-width:var(--container);margin:0 auto;width:100%;box-sizing:border-box;padding:44px 32px 64px;}
 /* StepIntro */
 .bk-intro{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:34px;}
 /* 說明句：數值同 LINE 預約頁 .intro .lede（網站＝LINE） */

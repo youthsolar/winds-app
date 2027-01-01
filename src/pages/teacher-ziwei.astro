@@ -6,14 +6,11 @@
 // 視覺：複用正式紫微頁（/ziwei）的命盤/走勢/四化/解讀 render + CSS，對齊 DS ziwei-page.jsx，零手刻。
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BirthFields from '../components/BirthFields.astro';
 
 const pageTitle = '老師排盤工具 — 紫微斗數｜找風問幸福（內部）';
 const pageDesc = '老師專用紫微排盤工具';
 
-// 生日下拉選項（對齊正式占卜流程 divination.astro：年/月/日 三選單，不用原生 date input）
-const years = Array.from({ length: 2026 - 1940 + 1 }, (_, i) => 2026 - i);
-const months = Array.from({ length: 12 }, (_, i) => i + 1);
-const days = Array.from({ length: 31 }, (_, i) => i + 1);
 ---
 
 <BaseLayout title={pageTitle} description={pageDesc} ogType="website" noindex={true}>
@@ -21,7 +18,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     <header class="page-header">
       <span class="eyebrow"><span class="dot"></span>老師專用 · 內部工具</span>
       <h1>紫微排盤工具</h1>
-      <p class="lede">輸入客人西元生日與時辰，即時排出 12 宮命盤與深度解讀</p>
+      <p class="lede">輸入客人生日與時辰，即時排出 12 宮命盤與深度解讀</p>
     </header>
 
     <!-- 密碼閘（未輸入密碼時顯示）-->
@@ -46,73 +43,14 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     </section>
 
     <section class="form-section" id="form-section" hidden>
-      <p class="form-warning">輸入客人的西元生日、時辰、性別就能排盤。這個工具不存資料，可以幫不同客人一直排。</p>
-      <form id="ziwei-form" class="ziwei-form">
+      <p class="form-warning">輸入客人的生日、時辰、性別就能排盤。這個工具不存資料，可以幫不同客人一直排。</p>
+      <form id="ziwei-form" class="ziwei-form" novalidate>
         <div class="row">
           <label for="name">姓名（選填）</label>
           <input type="text" id="name" name="name" maxlength="20" autocomplete="name" placeholder="顯示在命盤上，可留空" />
         </div>
 
-        <div class="row">
-          <label>西元生日</label>
-          <div class="date-row">
-            <div class="select-wrap" style="flex:1.5">
-              <select id="birthYear" name="birthYear" required aria-label="出生年">
-                <option value="" disabled selected>年</option>
-                {years.map((y) => <option value={y}>{y} 年</option>)}
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-            <div class="select-wrap">
-              <select id="birthMonth" name="birthMonth" required aria-label="出生月">
-                <option value="" disabled selected>月</option>
-                {months.map((m) => <option value={m}>{m} 月</option>)}
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-            <div class="select-wrap">
-              <select id="birthDay" name="birthDay" required aria-label="出生日">
-                <option value="" disabled selected>日</option>
-                {days.map((d) => <option value={d}>{d} 日</option>)}
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-          </div>
-        </div>
-
-        <div class="row two-col">
-          <div>
-            <label for="hour">出生時辰</label>
-            <div class="select-wrap">
-              <select id="hour" name="hour">
-              <option value="">— 不確定（用午時 12:00）—</option>
-              <option value="0">早子時（23-00 / 00-01）</option>
-              <option value="1">丑時（01-03）</option>
-              <option value="3">寅時（03-05）</option>
-              <option value="5">卯時（05-07）</option>
-              <option value="7">辰時（07-09）</option>
-              <option value="9">巳時（09-11）</option>
-              <option value="11">午時（11-13）</option>
-              <option value="13">未時（13-15）</option>
-              <option value="15">申時（15-17）</option>
-              <option value="17">酉時（17-19）</option>
-              <option value="19">戌時（19-21）</option>
-              <option value="21">亥時（21-23）</option>
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-          </div>
-          <div>
-            <label for="gender">性別</label>
-            <div class="select-wrap">
-              <select id="gender" name="gender" required>
-              <option value="女">女</option>
-              <option value="男">男</option>
-              </select>
-              <i class="ph-bold ph-caret-down caret"></i>
-            </div>
-          </div>
-        </div>
+        <BirthFields names={['birthYear', 'birthMonth', 'birthDay', 'hour']} idToo hours={[0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21]} sex="gender" />
 
         <div class="row">
           <label for="longitude">出生地（選填，在國外出生的建議選）</label>
@@ -476,22 +414,21 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
     errorSection.hidden = true;
 
     const fd = new FormData(form);
-    // 年/月/日 三選單組成 YYYY-MM-DD
-    const y = fd.get('birthYear'), mo = fd.get('birthMonth'), da = fd.get('birthDay');
-    if (!y || !mo || !da) {
-      showError('請選擇完整的西元生日（年／月／日）');
-      setLoading(false);
-      return;
-    }
-    const pad = (v: FormDataEntryValue) => String(v).padStart(2, '0');
+    const sel = (id: string) => document.getElementById(id) as HTMLSelectElement;
+    const solarDate = ZFBirth.date(sel('birthYear'), sel('birthMonth'), sel('birthDay'));
+    if (!solarDate) { setLoading(false); return; }
+    // 選了出生地會另外問實際幾點幾分，就不用選時辰
+    if (!sel('longitude').value && !ZFBirth.hour(sel('hour'))) { setLoading(false); return; }
+    const gender = ZFBirth.pick(form, 'gender');
+    if (!gender) { setLoading(false); return; }
     const payload: Record<string, unknown> = {
       name: String(fd.get('name') || '').trim(),
-      solarDate: `${y}-${pad(mo)}-${pad(da)}`,
-      gender: fd.get('gender'),
+      solarDate,
+      gender,
       withHoroscope: true,
     };
     const hour = fd.get('hour');
-    if (hour) payload.hour = Number(hour);
+    if (hour && hour !== 'x') payload.hour = Number(hour);   // x＝不確定，不送
     const lon = fd.get('longitude');
     if (lon) payload.longitude = Number(lon);
     // 校正要用實際時間；只有時辰就不能冒充精確時間
@@ -607,9 +544,9 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
   .ziwei-main {
     max-width: var(--container);
     margin: 0 auto;
-    padding: 52px 28px 72px;
+    padding: 52px 32px 72px;
   }
-  .ziwei-main:has(#result-section:not([hidden])) { padding: 36px 28px 72px; }
+  .ziwei-main:has(#result-section:not([hidden])) { padding: 36px 32px 72px; }
 
   .page-header {
     margin-bottom: 32px;
@@ -651,7 +588,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
   @media (max-width: 760px) {
     .page-header h1 { font-size: 28px; }
     .page-header .lede { font-size: 16px; }
-    .ziwei-main { padding: 32px 18px 60px; }
+    .ziwei-main { padding: 32px 20px 60px; }
     .ziwei-main:has(#result-section:not([hidden])) { padding: 24px 16px 56px; }
   }
 
@@ -713,7 +650,7 @@ const days = Array.from({ length: 31 }, (_, i) => i + 1);
   .ziwei-form .date-row { display: flex; gap: 8px; }
   .ziwei-form label {
     font-family: var(--font-sans);
-    font-size: 13.5px;
+    font-size: 14px;
     color: var(--ink-700);
     font-weight: 500;
   }

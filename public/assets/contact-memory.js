@@ -58,6 +58,13 @@
     try { localStorage.setItem(KEY, JSON.stringify(c)); mem = null; } catch (e) { mem = c; }
   }
 
+  // 這次填的生日跟會員登記的不一樣（例如替別人填的）：手機不要記著，免得帶進別張表單
+  function dropBirth() {
+    var c = local(); if (!c) return;
+    delete c.birth; delete c.shi; delete c.birth_t;
+    try { localStorage.setItem(KEY, JSON.stringify(c)); mem = null; } catch (e) { mem = c; }
+  }
+
   function forget() {
     mem = null; suppressed = true;
     // winds_ff_log／winds_ff_k＝這支手機上次起卦那一卦（占卜頁「回訪一行」靠它）；不是本人就一起清，免得開占卜頁又出現上一位（Astra v2 #2）
@@ -111,7 +118,7 @@
     var dob = str(d.date_of_birth).split(' '), t = function (x) { return Date.parse(x || '') || 0; };
     return { last: str(d.last_name), first: str(d.first_name), name: str(d.full_name), name_t: t(d.name_at),
       phone: phone(d.phone), phone_t: t(d.phone_at), email: gmail(d.email), email_t: t(d.email_at),
-      birth: birth(dob[0]), shi: dob[1] ? shiOf(dob[1]) : -1, birth_t: t(d.birth_at) };
+      birth: birth(dob[0]), shi: dob[1] ? shiOf(dob[1]) : -1, birth_t: t(d.birth_at), reg: !!d.hour_state };   // reg：會員已登記的生日，不能改（老師 2026-12-31），所以不比時間、一律用它
   }
 
   // 每一組各取時間比較新、而且有值的那一份
@@ -121,7 +128,7 @@
     var n = pick(function (x) { return !!(x.name || x.last); }, 'name_t'); if (n) { r.last = str(n.last); r.first = str(n.first); r.name = str(n.name) || r.last + r.first; }
     var p = pick(function (x) { return !!x.phone; }, 'phone_t'); if (p) r.phone = p.phone;
     var e = pick(function (x) { return !!x.email; }, 'email_t'); if (e) r.email = e.email;
-    var bb = pick(function (x) { return !!x.birth; }, 'birth_t'); if (bb) { r.birth = bb.birth; r.shi = typeof bb.shi === 'number' ? bb.shi : -1; }
+    var bb = pick(function (x) { return !!x.birth; }, 'birth_t'); if (b && b.reg && b.birth) bb = b; if (bb) { r.birth = bb.birth; r.shi = typeof bb.shi === 'number' ? bb.shi : -1; }
     return r;
   }
   function same(x, y) { return JSON.stringify(x) === JSON.stringify(y); }
@@ -177,8 +184,8 @@
       put(g.birth.y, String(+b[0])); put(g.birth.m, String(+b[1]));
       if (window.zfFixDays) window.zfFixDays();   // 先依年月重排「日」的選項（BaseLayout），不然 31 日可能選不到
       put(g.birth.d, String(+b[2]));
-      // 時辰下拉：第一個選項是「不確定」，後面依子丑寅…排；記的是「不確定」(-1) 就選回第一個
-      var h = g.birth.h; if (h) { var o = h.options[c.shi >= 0 ? c.shi + 1 : 0]; if (o) put(h, o.value); }
+      // 時辰下拉：最後 12 項依子丑寅…排，前一項是「不確定」；記的是「不確定」(-1) 就選那一項
+      var h = g.birth.h; if (h) { var o = h.options[h.options.length - 12 + (c.shi >= 0 ? c.shi : -1)]; if (o) put(h, o.value); }
     });
     function clearAll() {
       forget();
@@ -205,5 +212,5 @@
     });
   }
 
-  window.ZFContact = { save: save, get: get, autofill: autofill, forget: forget, notice: notice, cleared: cleared, css: css };
+  window.ZFContact = { save: save, get: get, autofill: autofill, forget: forget, dropBirth: dropBirth, notice: notice, cleared: cleared, css: css };
 })();

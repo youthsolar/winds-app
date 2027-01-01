@@ -91,7 +91,7 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
       var fromApp = false;   /* 從手機 APP 按 Google 登入來的 */
       (function () {
         try { if (new URL(ret()).pathname !== '/sso/sub') return; } catch (e) { return; }
-        var NAMES = { love: '找風問好愛', wine: '找風問好酒', food: '找風問好食', beauty: '找風問好美', home: '找風問好宅', app: '找風問幸福 APP' };
+        var NAMES = { love: '找風問好愛', wine: '找風問好酒', food: '找風問好食', beauty: '找風問好美', home: '找風問好宅', app: '找風 APP' };
         var tx = null; try { tx = JSON.parse(localStorage.getItem('winds_sub_sso') || 'null'); } catch (e) {}
         var name = tx && Object.prototype.hasOwnProperty.call(NAMES, tx.site) ? NAMES[tx.site] : '';
         var h = document.querySelector('.lg-h1'); if (h && name) h.textContent = '登入' + name;

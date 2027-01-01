@@ -60,6 +60,19 @@
     if (raw.charAt(0) !== '/') return '/account';
     var path = (i < 0 ? raw : raw.slice(0, i)).replace(/\/+$/, '');
     if (RETURNS.indexOf(path) >= 0) return path;
+    if (path === '/course/learn') {   // 2026-12-31 上課頁：回到同一門課、同一堂（只收這三個參數；原本不在名單，用 LINE 登入會跑到會員中心）
+      var cq = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), co = new URLSearchParams();
+      if (/^[a-z0-9-]{1,40}$/.test(cq.get('course') || '')) co.set('course', cq.get('course'));
+      if (/^[0-9]{1,9}$/.test(cq.get('unit') || '')) co.set('unit', cq.get('unit'));
+      if (/^CR[A-Za-z0-9]{6,20}$/.test(cq.get('paid') || '')) co.set('paid', cq.get('paid'));
+      var cs = co.toString();
+      return path + (cs ? '?' + cs : '');
+    }
+    if (path === '/booking' || /^\/lp\/[a-z]{1,30}$/.test(path)) {   // 2026-12-31 預約：先選時段、後登入，回來接著填（member-profile.js keep／resume）
+      var bq = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), br = bq.get('resume') || '';
+      return path + '/' + (/^[a-f0-9]{32}$/.test(br) ? '?resume=' + br : '');
+    }
+    if (path === '/spirit' || path === '/today' || path === '/portrait') return path;   // 2027-01-01 分靈體、今日、靈魂畫像：原本不在名單，用 LINE 登入會跑到會員中心
     if (FUNNELS.indexOf(path) >= 0) {
       var q = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)), o = new URLSearchParams();
       if (/^[0-9]{1,12}$/.test(q.get('log_id') || '')) o.set('log_id', q.get('log_id'));
@@ -201,6 +214,9 @@
         for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('winds_') === 0 && k !== 'winds_teacher_provider' && k !== 'winds_first_touch' && k !== SSO_TXN && k !== 'winds_sub_sso' && k.indexOf(TXN) !== 0) kill.push(k);   /* 第一次從哪來是這台瀏覽器的，不是前一位的（Astra 導流收單驗收 #2） */ }
         kill.forEach(function (k) { localStorage.removeItem(k); });
       }
+      /* 2026-12-31 登入一站全部通用：不確定是同一個人就先刪共用記號（winds_in），等這位的 30 天登入開好後端會發新的；中間斷線子站也不會認成前一位。
+         Facebook（opts.adopt）後端已經先發好這位的，不刪 */
+      if (!(opts && opts.adopt) && (switched || !last || last !== alias)) document.cookie = 'winds_in=; Domain=.winds.tw; Path=/; Max-Age=0; Secure; SameSite=Lax';
       if (switched) { try { if (window.ZFEmailVerify && window.ZFEmailVerify.clearAll) window.ZFEmailVerify.clearAll(); } catch (e2) {} }   // 頁面記憶體裡前一位的信箱驗證（Fable 11/04 建議）
       if (switched) {   // 2026-11-04 雲端審查必改 3：分頁裡前一位的商品頁／預約確認頁／分靈體對話草稿也清；付款中的記號 winds_pending_*（付完回這頁接回去）不動
         var sk = [];

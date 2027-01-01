@@ -1,16 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// 「今天」（2026-12-28 老師同意動工）：登入後看自己今天的財運、感情、健康、吃、穿，資料來自 api.winds.tw/today，
+// 「今日命書」（2026-12-29 老師改名，原名「今天」；2026-12-28 老師同意動工）：登入後看自己今天的財運、感情、健康、吃、穿，資料來自 api.winds.tw/today，
 // 規則和文案都在後端（ai-divination cloudflare-worker/src/today*.ts），這裡只排版。手機 APP 的「今日」分頁吃同一支。
 ---
 <BaseLayout
-  title="今天 · 找風問幸福"
+  title="今日命書 · 找風問幸福"
   description="依你的生辰，看今天財運和感情適合的時段、健康提醒，還有今天吃什麼、穿什麼顏色。"
   noindex={true}
 >
   <main class="td-main">
-    <div class="td-state" id="tdLoading"><p>正在看你的今天…</p></div>
+    <div class="td-state" id="tdLoading"><p>正在看你的今日命書…</p></div>
 
     <div class="td-state" id="tdMsg" hidden>
       <i class="ph-thin ph-sun-horizon" aria-hidden="true"></i>
@@ -20,9 +20,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <div id="tdDay" hidden>
-      <span class="zf-ph-eyebrow" id="tdDate"></span>
-      <h1 class="td-h1">今天</h1>
-      <p class="td-lede">依你的生辰，對照今天的日子推算。</p>
+      <header class="zf-page-header md">
+        <span class="zf-ph-eyebrow" id="tdDate"></span>
+        <h1 class="zf-ph-title">今日命書</h1>
+        <p class="zf-ph-lede">依你的生辰，對照今天的日子推算。</p>
+      </header>
 
       <div class="zf-notice td-noon" id="tdNoon" hidden>
         <i class="ph ph-info" aria-hidden="true"></i>
@@ -41,38 +43,73 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <ol class="zf-card td-line" id="tdLine"></ol>
 
+      <button type="button" class="td-ask td-calm" id="tdCalm" aria-haspopup="dialog" hidden><span>想靜一靜</span><i class="ph-thin ph-flower-lotus" aria-hidden="true"></i></button>
       <a class="td-ask" href="/teachers/"><span>今天的事想找人說？</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
       <p class="td-foot"><span id="tdHour" hidden>你沒有留出生時辰，先用年月日推算，補上會更準。</span>內容供參考，重要的決定請照自己的狀況安排。健康是生活提醒，不能代替看醫生。</p>
     </div>
+
+    <!-- 「想靜一靜」（2026-12-28 老師定）：入口每天都在。運勢比較低的日子給一張老師畫的卦符，其他日子說今天大致怎麼樣（句子在後端 today-copy.ts）。
+         免費，不放價格、不提化解，也不寫這是哪一卦；圖只有當天看得到 -->
+    <dialog class="td-dlg" id="tdDlg" aria-labelledby="tdDlgH">
+      <button type="button" class="td-x" id="tdDlgX" aria-label="關閉"><i class="ph ph-x" aria-hidden="true"></i></button>
+      <h2 id="tdDlgH">先靜一靜</h2>
+      <div class="td-say" id="tdSay" hidden><i class="ph-thin ph-flower-lotus" aria-hidden="true"></i><p id="tdSayT"></p></div>
+      <div class="td-fu" id="tdFuBox"><img id="tdFu" alt="風易揚老師親手畫的卦符" width="270" height="480" draggable="false" /><p id="tdFuNo" hidden>圖還沒準備好，等一下再打開看看。</p></div>
+      <p class="td-dlg-p" id="tdFuP">風易揚老師親手畫的卦符。<br />看著它，慢慢呼吸三次，<br />再回到手邊的事。</p>
+      <p class="td-dlg-p" id="tdSayP" hidden><span id="tdSayS"></span><br />慢慢呼吸三次，<br />再回到手邊的事。</p>
+      <a class="td-dlg-a" href="/divination">想問一件事，起一卦<i class="ph ph-caret-right" aria-hidden="true"></i></a>
+      <p class="td-dlg-s"><span id="tdWhat">圖像</span>供靜心參考，不代表今天會發生什麼。</p>
+    </dialog>
   </main>
 
   <style is:global>
-    .td-main{max-width:560px;width:100%;margin:0 auto;box-sizing:border-box;padding:48px 20px 72px;}
+    /* 高度和間隔對齊 DS（2026-12-28 老師）：間隔走 4／8／12／16／20／24，頁寬、左右留白同會員中心 */
+    .td-main{max-width:var(--container-narrow);width:100%;margin:0 auto;box-sizing:border-box;padding:52px 32px 72px;}
     .td-main [hidden]{display:none;}
     .td-state{min-height:46vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
-    .td-state > i{font-size:44px;line-height:1;color:var(--accent-press);margin-bottom:18px;}
-    .td-state h1{margin:0;font-family:var(--font-serif);font-size:25px;font-weight:500;line-height:1.4;color:var(--text-primary);}
-    .td-state p{margin:12px 0 0;max-width:22em;font-family:var(--font-serif);font-weight:300;font-size:16px;line-height:1.85;color:var(--text-secondary);text-wrap:balance;}
-    .td-state .zf-btn{margin-top:26px;}
-    .td-h1{margin:8px 0 6px;font-family:var(--font-serif);font-size:32px;font-weight:500;line-height:1.3;color:var(--text-primary);}
-    .td-lede{margin:0;font-family:var(--font-sans);font-size:14.5px;line-height:1.7;color:var(--text-secondary);}
-    .td-noon{margin-top:20px;}
-    .td-acts,.td-rel{display:flex;gap:10px;flex-wrap:wrap;}
-    .td-rel{margin-top:20px;}
-    .td-main .td-line{list-style:none;margin:14px 0 0;padding:18px 16px 8px;}
-    .td-row{display:flex;gap:10px;margin:0 0 10px;}
-    .td-when{flex:none;width:72px;padding-top:12px;font-family:var(--font-sans);font-size:13px;line-height:24px;color:var(--text-secondary);font-variant-numeric:tabular-nums;}
-    .td-box{flex:1;min-width:0;display:flex;gap:10px;padding:11px 14px;border:1px solid var(--border-soft);border-radius:var(--radius-md);color:var(--text-primary);text-decoration:none;}
+    .td-state > i{font-size:44px;line-height:1;color:var(--accent-press);margin-bottom:16px;}
+    .td-state h1{margin:0;font-family:var(--font-serif);font-size:27px;font-weight:500;line-height:1.4;color:var(--text-primary);}
+    .td-state p{margin:12px 0 0;max-width:22em;font-family:var(--font-serif);font-weight:300;font-size:16.5px;line-height:1.85;color:var(--text-secondary);text-wrap:balance;}
+    .td-state .zf-btn{margin-top:24px;}
+    .td-noon{margin-top:24px;}
+    .td-acts,.td-rel{display:flex;gap:8px;flex-wrap:wrap;}
+    .td-rel{margin-top:24px;}
+    .td-main .td-line{list-style:none;margin:16px 0 0;padding:24px;}
+    .td-row{display:flex;gap:12px;margin:0 0 12px;}
+    .td-row:last-child{margin-bottom:0;}
+    .td-when{flex:none;width:72px;padding-top:13px;font-family:var(--font-sans);font-size:13px;line-height:24px;color:var(--text-secondary);font-variant-numeric:tabular-nums;}
+    .td-box{flex:1;min-width:0;display:flex;gap:12px;padding:12px 14px;border:1px solid var(--border-soft);border-radius:var(--radius-md);color:var(--text-primary);text-decoration:none;}
     .td-box.good{background:var(--tint-sage-hi);border-color:transparent;}
     .td-box.bad{background:var(--tint-critical-soft);border-color:transparent;}
-    .td-box > i{flex:none;font-size:22px;line-height:24px;color:var(--accent-press);}
+    .td-box > i{flex:none;align-self:flex-start;font-size:22px;line-height:24px;color:var(--accent-press);}
     .td-t{font-family:var(--font-sans);font-size:16px;line-height:24px;}
     .td-s{font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--text-secondary);}
-    .td-why{font-family:var(--font-sans);font-size:12px;line-height:1.6;color:var(--text-secondary);margin-top:2px;}
-    .td-sw{display:inline-block;width:14px;height:14px;border-radius:999px;border:1px solid var(--border-strong);vertical-align:-2px;margin-right:7px;}
-    .td-ask{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:20px;padding:10px 0;border-top:1px solid var(--border-soft);font-family:var(--font-serif);font-size:17px;color:var(--accent-press);text-decoration:none;}
-    .td-foot{margin:8px 0 0;font-family:var(--font-sans);font-size:12.5px;line-height:1.7;color:var(--text-muted);}
-    @media (max-width:760px){.td-main{padding-top:30px;}.td-h1{font-size:28px;}}
+    .td-why{font-family:var(--font-sans);font-size:12px;line-height:1.6;color:var(--text-secondary);margin-top:4px;}
+    .td-more{display:flex;align-items:center;gap:4px;margin-top:8px;font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--accent-press);}
+    .td-sw{display:inline-block;width:14px;height:14px;border-radius:999px;border:1px solid var(--border-strong);vertical-align:-2px;margin-right:8px;}
+    .td-ask{display:flex;align-items:center;justify-content:space-between;min-height:54px;box-sizing:border-box;margin-top:24px;padding:12px 0;border-top:1px solid var(--border-soft);font-family:var(--font-serif);font-size:var(--t-body);line-height:var(--lh-ui);color:var(--accent-press);text-decoration:none;}
+    .td-calm{width:100%;background:none;border-width:1px 0 0;cursor:pointer;text-align:left;}
+    .td-calm:not([hidden]) + .td-ask{margin-top:0;}
+    .td-ask > i{flex:none;width:24px;}
+    .td-calm > i{font-size:24px;}
+    .td-dlg{box-sizing:border-box;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px 24px 24px;border:0;border-radius:var(--radius-lg);background:var(--surface-card);color:var(--text-primary);text-align:center;box-shadow:var(--shadow-lg);}
+    .td-dlg::backdrop{background:var(--scrim,rgba(46,40,35,.34));}
+    .td-dlg h2{margin:0;font-family:var(--font-serif);font-size:21px;font-weight:500;line-height:1.4;}
+    .td-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:999px;color:var(--text-secondary);font-size:18px;cursor:pointer;}
+    /* 卦符圖＝卦符卡同一套版型（後端出圖，9:16、亮暗兩版），外框照占卜結果頁的 .tframe。螢幕矮就等比縮小，整個視窗不用捲 */
+    .td-fu{aspect-ratio:9/16;height:min(480px,calc(100dvh - 332px));min-height:320px;box-sizing:border-box;margin:16px auto;border:1px solid var(--rose-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);overflow:hidden;background:var(--surface-page);display:flex;align-items:center;justify-content:center;}
+    .td-fu img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-select:none;user-select:none;}
+    .td-fu p{margin:0;padding:0 20px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--text-secondary);}
+    .td-fu[hidden]{display:none;}
+    .td-say{margin:24px 0 8px;}
+    .td-say > i{display:block;font-size:40px;line-height:1;color:var(--accent-press);}
+    .td-say p{margin:16px 0 0;font-family:var(--font-serif);font-size:19px;font-weight:500;line-height:1.5;color:var(--text-primary);}
+    .td-dlg-p{margin:0 0 16px;font-family:var(--font-serif);font-weight:var(--w-light);font-size:var(--t-body);line-height:var(--lh-body);color:var(--text-secondary);}
+    .td-dlg-a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-top:1px solid var(--border-soft);font-family:var(--font-sans);font-size:var(--t-body-sm);color:var(--accent-press);text-decoration:none;}
+    .td-dlg-s{margin:0;font-family:var(--font-sans);font-size:var(--t-caption);line-height:var(--lh-ui);color:var(--text-secondary);}
+    .td-main :is(.td-x,.td-calm,.td-dlg-a):focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+    .td-foot{margin:16px 0 0;font-family:var(--font-sans);font-size:var(--t-caption);line-height:1.7;color:var(--text-muted);}
+    @media (max-width:760px){.td-main{padding:32px 20px 48px;}.td-main .td-line{padding:20px 16px;}.td-when{width:60px;}.td-state h1{font-size:23px;}.td-state p{font-size:15.5px;}}
   </style>
 
   <script is:inline src="/assets/line-login.js"></script>
@@ -85,7 +122,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function mem(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
       function show(id) { ['tdLoading', 'tdMsg', 'tdDay'].forEach(function (k) { $(k).hidden = k !== id; }); }
       function message(h, p, label, href) { $('tdMsgH').textContent = h; $('tdMsgP').textContent = p; $('tdMsgA').textContent = label; $('tdMsgA').href = href; show('tdMsg'); }
-      function askLogin(expired) { message(expired ? '登入過期了' : '看看你的今天', expired ? '再登入一次就好，你的資料都還在。' : '每個人的今天都不一樣。登入後，依你的生辰推算。', '登入', '/login?return=/today'); }
+      function askLogin(expired) { message(expired ? '登入過期了' : '看看你的今日命書', expired ? '再登入一次就好，你的資料都還在。' : '每個人的今天都不一樣。登入後，依你的生辰推算。', '登入', '/login?return=/today'); }
       function failed() { message('暫時讀不到', '系統剛好沒回應，等一下再重新整理這一頁。', '重新整理', '/today'); }
 
       /* Google 先、再 LINE，跟會員中心其他頁同順序 */
@@ -110,10 +147,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         try { document.cookie = 'winds_today_noon=' + (v ? (v === 'yes' ? 'yes' : 'no') + '; Max-Age=31536000' : '; Max-Age=0') + '; Domain=.winds.tw; Path=/; SameSite=Lax; Secure'; } catch (e) {}
       }
 
-      function row(when, icon, title, sub, why, tone, href) {
+      function row(when, icon, title, sub, why, tone, href, more) {
         var tag = href ? 'a' : 'div';
         return '<li class="td-row"><span class="td-when">' + when + '</span><' + tag + (href ? ' href="' + href + '"' : '') + ' class="td-box ' + (tone || '') + '"><i class="ph-thin ph-' + icon + '" aria-hidden="true"></i><div>' +
-          '<div class="td-t">' + title + '</div><div class="td-s">' + esc(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') + '</div></' + tag + '></li>';
+          '<div class="td-t">' + title + '</div><div class="td-s">' + esc(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') +
+          (more ? '<div class="td-more">' + esc(more) + '<i class="ph ph-caret-right" aria-hidden="true"></i></div>' : '') + '</div></' + tag + '></li>';
       }
       function render() {
         var r = rel(), d = day.date.split('-'), week = '日一二三四五六'[new Date(day.date + 'T00:00:00Z').getUTCDay()];
@@ -122,25 +160,57 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         $('tdHour').hidden = !day.no_hour || !$('tdNoon').hidden;
         Array.prototype.forEach.call(document.querySelectorAll('[data-rel]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rel') === r)); });
 
+        /* 加入好愛的人才有「今天有 N 位推薦」，放在感情適合的那一格；沒有就不顯示，也不放邀請加入的話 */
+        var recs = (day.rows || []).filter(function (x) { return x.key === 'love'; }).map(function (x) { return x.extra; })[0] || '';
         var timed = [], quiet = '';
         [['money', 'coins', '談錢', '財運'], ['love', 'heart', '感情', '感情']].forEach(function (k) {
           ['good', 'bad'].forEach(function (tone) {
             var s = day[k[0]][tone], text = s.text[r] || s.text, reason = s.reason && (s.reason[r] || s.reason);
-            if (s.from === null) quiet += row(k[3], k[1], tone === 'good' ? '沒有特別適合的時段' : '沒有要避開的時段', text);
-            else timed.push([s.from, row(s.from + '–' + s.to + ' 點', k[1], k[2] + (tone === 'good' ? '適合' : '先緩一緩'), text, s.hours + ' · ' + reason, tone)]);
+            var more = k[0] === 'love' && tone === 'good' ? recs : '', href = more ? 'https://love.winds.tw/recs' : '';
+            if (s.from === null) quiet += row(k[3], k[1], tone === 'good' ? '沒有特別適合的時段' : '沒有要避開的時段', text, '', '', href, more);
+            else timed.push([s.from, row(s.from + '–' + s.to + ' 點', k[1], k[2] + (tone === 'good' ? '適合' : '先緩一緩'), text, s.hours + ' · ' + reason, tone, href, more)]);
           });
         });
         timed.sort(function (a, b) { return a[0] - b[0]; });
         $('tdLine').innerHTML =
           booked.map(function (b) { return row(b.time, 'calendar-check', esc(b.provider || '老師'), b.service || '你和老師約好的時間', '', '', '/bookings'); }).join('') +
-          row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), '外套、包包有一點就好') +
+          row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), day.wear.text || '外套、包包有一點就好') +
           row('今天吃', 'bowl-steam', esc(day.eat.name), '好食 · 今天補' + day.need) +
           (day.health ? row('健康', 'leaf', esc(day.health.focus), day.health.text) : '') +
           timed.map(function (x) { return x[1]; }).join('') + quiet +
           (day.move ? row('搬家日', 'house-simple', esc(day.move.text), '好宅', '', '', esc(day.move.url)) : '') +
           (day.wine ? row('晚上', 'moon-stars', esc(day.wine.text), day.wine.warning, '', '', esc(day.wine.url)) : '');
+        $('tdCalm').hidden = !(day.calm && (day.calm.img || day.calm.title));
         show('tdDay');
+        /* 從「今日」小卡的卦符點進來：直接打開，只開一次（重整、換選項不再跳出來） */
+        if (/[?&]calm=1(&|$)/.test(location.search)) {
+          history.replaceState(null, '', location.pathname);
+          if (!$('tdCalm').hidden) calm();
+        }
       }
+
+      /* 想靜一靜：打開才讀圖。圖片讀不到就說一聲，文字照看 */
+      function calm() {
+        var img = $('tdFu'), src = day.calm.img;
+        $('tdFuBox').hidden = $('tdFuP').hidden = !src;
+        $('tdSay').hidden = $('tdSayP').hidden = !!src;
+        $('tdWhat').textContent = src ? '圖像' : '內容';
+        if (!src) {
+          $('tdSayT').textContent = day.calm.title; $('tdSayS').textContent = day.calm.text;
+          $('tdDlg').showModal();
+          return;
+        }
+        if (window.ZFTheme && window.ZFTheme.isDark()) src += (src.indexOf('?') < 0 ? '?' : '&') + 'theme=dark';   /* 深色版，同占卜結果頁 */
+        if (img.getAttribute('src') !== src || !$('tdFuNo').hidden) {
+          img.hidden = false; $('tdFuNo').hidden = true;
+          img.src = src;
+        }
+        $('tdDlg').showModal();
+      }
+      $('tdFu').onerror = function () { $('tdFu').hidden = true; $('tdFuNo').hidden = false; };
+      $('tdCalm').addEventListener('click', calm);
+      $('tdDlgX').addEventListener('click', function () { $('tdDlg').close(); });
+      $('tdDlg').addEventListener('click', function (e) { if (e.target === $('tdDlg')) $('tdDlg').close(); });
 
       /* 當天有約才排在最上面；讀不到就不顯示，不影響今天的內容 */
       function loadBookings() {
@@ -171,7 +241,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           })
           .then(function (d) {
             if (!d) return;
-            if (d.need_birth) { message('還沒有你的生日', '起一卦時會問你的生日和時辰，留過一次，這裡就看得到今天。', '去起一卦', '/divination'); return; }
+            if (d.need_birth) { message('還沒有你的生日', '起一卦時會問你的生日和時辰，留過一次，這裡就看得到今日命書。', '去起一卦', '/divination'); return; }
             day = d; loadedFor = d.date; booked = [];
             render(); loadBookings();
           }).catch(failed);

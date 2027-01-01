@@ -6,7 +6,7 @@ export function retryPage(): Response {
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>稍等一下｜找風問幸福</title>
 <style>
-:root{--bg:#FBF8F3;--ink:#2E2823;--muted:#6E6359;--accent:#C18C84}
+:root{--bg:#FBF8F3;--ink:#2E2823;--muted:#6E6359;--accent:#A0665C}
 @media (prefers-color-scheme:dark){:root{--bg:#1F1B18;--ink:#F3EDE6;--muted:#B9AEA3}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC",serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
 main{max-width:420px;text-align:center}
