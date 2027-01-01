@@ -199,7 +199,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
       <div style="font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900);margin-bottom:6px">分靈體對話</div>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">分靈體不替你預測，也不評論對錯。你說什麼，它就陪你往下聊。</p>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">想聊自己，就把卡在心裡的話說出來。想問某個人，就填他的基本資料，看看他現在可能怎麼想。</p>
-      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">每天可以先聊幾句。想多聊，拿到風易揚老師親手畫的靈符解方（完整報告，<span data-zf-price="label">試營運價 NT$199</span>），七天內每天能聊三十句。</p>
+      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">每天可以先聊幾句。想多聊，拿到風易揚老師親手畫的靈符解方（完整報告，<span data-zf-price="label">NT$360</span>），七天內每天能聊三十句。</p>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0">對話要先登入。請用手機或電腦的瀏覽器打開這一頁，登入就能開始。想讓老師親自看，隨時可以<a href="/booking-chat/">預約老師</a>。</p>
     </div></div>
   </div>
@@ -505,7 +505,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
 
     function avGlyph(){if(S.mode==="self")return S.spiritName?esc(S.spiritName.slice(0,1)):"靈";return "緣"}
     /* 2026-12-31 求助保護：回覆裡有安心專線時，號碼點了就能打 */
-    function telLinks(h){return h.indexOf("安心專線")<0?h:h.replace(/1925|1995|119(?!\d)/g,'<a class="sp-tel" href="tel:$&">$&</a>')}
+    function telLinks(h){return h.indexOf("安心專線")<0?h:h.replace(/(^|[^\d])(1925|1995|1980|119|110)(?!\d)/g,'$1<a class="sp-tel" href="tel:$2">$2</a>')}
     function appendMsg(role,text,time){
       var box=document.getElementById("spMsgs");if(!box)return null;
       var isUser=role==="user";
@@ -588,7 +588,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
         '<div class="sp-pw-tags">'+(isTarget?["看他現在怎麼想","7 天聊同一個人","每天 30 句"]:["深夜說說話","陪你把話說清楚","每天 30 句"]).map(function(t){return '<span>'+t+'</span>'}).join("")+'</div>'+
         /* 2026-10-23 DS paid-demo：付款鈕正上方放範例連結（連結和按鈕疊一欄置中、間距 8） */
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><a class="zf-demo-link" href="/demo/gua/#spirit" target="_blank" rel="noopener noreferrer">先看付費版長什麼樣子</a>'+
-        '<a class="zf-btn primary lg" href="/divination">'+ic("sparkle")+'拿到靈符解方 · <span data-zf-price="num">NT$199</span></a></div>'+
+        '<a class="zf-btn primary lg" href="/divination">'+ic("sparkle")+'拿到靈符解方 · <span data-zf-price="num">NT$360</span></a></div>'+
         '<button class="sp-pw-close" onclick="closePaywall()">先用今天的次數</button>'+
         '<p class="sp-care">真的很難受的時候，安心專線 <a class="sp-tel" href="tel:1925">1925</a> 整天都有人接。</p></div>';
     }
