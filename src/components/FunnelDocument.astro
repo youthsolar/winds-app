@@ -1499,6 +1499,7 @@ function ffPrev(){if(STATE.retPhone||STATE.retHour){STATE.retPhone=STATE.retHour
 function ffNext(){
   STATE.afClearedAt=-1;   /* 「已清空」只留在按清除的那一題 */
   var k=ASK[STATE.ask],d=STATE.data;
+  if(k==="name"&&!String(d.surname||"").trim()!==!String(d.given||"").trim()){showFfErr("姓和名要一起填，不想留就兩格都空著。");return;}   /* 2027-01-02 姓、名分開：不收半個姓名（ai-divination docs/member-fields.md） */
   if(k==="day"&&d.month&&d.day>new Date(d.year,d.month,0).getDate()){showFfErr(d.month+" 月沒有 "+d.day+" 日，再選一次。");return;}
   if(k==="phone"&&STATE.retPhone){if(!phoneE164(d.phone)){ffNextState();return;}submitFree();return;}
   if(k==="shi"&&STATE.retHour){submitFree();return;}
