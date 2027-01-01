@@ -84,6 +84,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .td-box > i{flex:none;align-self:flex-start;font-size:22px;line-height:24px;color:var(--accent-press);}
     .td-t{font-family:var(--font-sans);font-size:16px;line-height:24px;}
     .td-s{font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--text-secondary);}
+    .td-keep{display:inline-block;}
     .td-why{font-family:var(--font-sans);font-size:12px;line-height:1.6;color:var(--text-secondary);margin-top:4px;}
     .td-more{display:flex;align-items:center;gap:4px;margin-top:8px;font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--accent-press);}
     .td-sw{display:inline-block;width:14px;height:14px;border-radius:999px;border:1px solid var(--border-strong);vertical-align:-2px;margin-right:8px;}
@@ -113,6 +114,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </style>
 
   <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline src="/assets/walk.js?v=1"></script>
   <script is:inline>
     (function () {
       var API = 'https://api.winds.tw';
@@ -147,10 +149,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         try { document.cookie = 'winds_today_noon=' + (v ? (v === 'yes' ? 'yes' : 'no') + '; Max-Age=31536000' : '; Max-Age=0') + '; Domain=.winds.tw; Path=/; SameSite=Lax; Secure'; } catch (e) {}
       }
 
+      /* 說明文字的最後一行不要只剩一個字（2027-01-02）：最後一小句短的整句換下去，長的至少留四個字一起；字不動，同小卡 today-card.js 的 wrap */
+      function tail(s) {
+        s = String(s == null ? '' : s);
+        var m = /^(.*[，。！？])([^，。！？]{1,9}[。！？]?)$/.exec(s), n = m ? m[1].length : Math.max(0, s.length - 4);
+        return esc(s.slice(0, n)) + '<span class="td-keep">' + esc(s.slice(n)) + '</span>';
+      }
       function row(when, icon, title, sub, why, tone, href, more) {
         var tag = href ? 'a' : 'div';
         return '<li class="td-row"><span class="td-when">' + when + '</span><' + tag + (href ? ' href="' + href + '"' : '') + ' class="td-box ' + (tone || '') + '"><i class="ph-thin ph-' + icon + '" aria-hidden="true"></i><div>' +
-          '<div class="td-t">' + title + '</div><div class="td-s">' + esc(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') +
+          '<div class="td-t">' + title + '</div><div class="td-s">' + tail(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') +
           (more ? '<div class="td-more">' + esc(more) + '<i class="ph ph-caret-right" aria-hidden="true"></i></div>' : '') + '</div></' + tag + '></li>';
       }
       function render() {
@@ -172,11 +180,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           });
         });
         timed.sort(function (a, b) { return a[0] - b[0]; });
+        /* 附近走走（2027-01-02 老師：平常都能點）：這陣子比較順的日子放最上面，平常固定在健康下面。後端給 null（最近需要先關心）就不出現 */
+        var out = day.outing, walk = !out ? '' : out.good
+          ? row('今天適合', 'hands-praying', '去說聲謝謝', '這陣子比較順，到附近的古廟或教堂走走。', '', 'good', '/today?walk=1', '看附近有哪些')
+          : row('有空時', 'map-pin', '附近走走', '百年古廟和教堂', '', '', '/today?walk=1', '看附近有哪些');
         $('tdLine').innerHTML =
           booked.map(function (b) { return row(b.time, 'calendar-check', esc(b.provider || '老師'), b.service || '你和老師約好的時間', '', '', '/bookings'); }).join('') +
+          (out && out.good ? walk : '') +
           row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), day.wear.text || '外套、包包有一點就好') +
           row('今天吃', 'bowl-steam', esc(day.eat.name), '好食 · 今天補' + day.need) +
           (day.health ? row('健康', 'leaf', esc(day.health.focus), day.health.text) : '') +
+          (out && !out.good ? walk : '') +
           timed.map(function (x) { return x[1]; }).join('') + quiet +
           (day.move ? row('搬家日', 'house-simple', esc(day.move.text), '好宅', '', '', esc(day.move.url)) : '') +
           (day.wine ? row('晚上', 'moon-stars', esc(day.wine.text), day.wine.warning, '', '', esc(day.wine.url)) : '');
@@ -186,6 +200,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         if (/[?&]calm=1(&|$)/.test(location.search)) {
           history.replaceState(null, '', location.pathname);
           if (!$('tdCalm').hidden) calm();
+        }
+        if (/[?&]walk=1(&|$)/.test(location.search)) {
+          history.replaceState(null, '', location.pathname);
+          if (day.outing) ZFWalk.open(day.outing);
         }
       }
 
@@ -248,6 +266,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
 
       document.querySelector('.td-main').addEventListener('click', function (e) {
+        if (e.target.closest('a[href="/today?walk=1"]')) { e.preventDefault(); ZFWalk.open(day.outing); return; }
         var b = e.target.closest('[data-rel],[data-noon]');
         if (!b) return;
         if (b.hasAttribute('data-rel')) { mem('winds_today_rel', b.getAttribute('data-rel')); shareRel(); render(); return; }
