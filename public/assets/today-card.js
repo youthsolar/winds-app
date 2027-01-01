@@ -82,7 +82,8 @@
     return l ? { sub: l.p.sub, headers: { 'X-Line-Id-Token': l.token } } : null;
   }
 
-  var ARROW = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  /* 跟全站同一套圖示的 caret-right（2027-01-01）；這張卡在 APP 也用，所以直接畫，不靠字型 */
+  var ARROW = '<svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M181.8 133.8 101.8 213.8Q100.5 214.8 99.1 215.4Q97.8 216 96 216Q92.8 216 90.4 213.6Q88 211.2 88 208Q88 206.2 88.6 204.9Q89.2 203.5 90.2 202.2L164.8 128L90.2 53.8Q89.2 52.5 88.6 51.1Q88 49.8 88 48Q88 44.8 90.4 42.4Q92.8 40 96 40Q97.8 40 99.1 40.6Q100.5 41.2 101.8 42.2L181.8 122.2Q182.8 123.5 183.4 124.9Q184 126.2 184 128Q184 129.8 183.4 131.1Q182.8 132.5 181.8 133.8Z"/></svg>';
   function link(href, label) {
     return '<a class="td-card-m" href="' + esc(href) + '"><span>' + label + '</span>' + ARROW + '</a>';
   }
@@ -121,7 +122,7 @@
       calm(d.calm, todayHref) +
       slots('財運', d.money) + slots('感情', d.love) +
       (d.health ? row('健康', esc(d.health.focus) + note(d.health.text), true) : '') +
-      row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name) + go('beauty', '/colors#wx-' + wx, '看更多屬' + d.need + '的顏色'), true) +
+      row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name) + (d.wear.text ? note(d.wear.text) : '') + go('beauty', '/colors#wx-' + wx, '看更多屬' + d.need + '的顏色'), true) +
       row('吃', esc(d.eat.name) + go('food', '/cook?wx=' + wx, '想自己煮，看屬' + d.need + '的菜'), true) +
       (d.move ? row('好宅', esc(d.move.text) + go('home', '/my', '先看我家風水'), true) : '') +
       (d.wine ? row('好酒', more(d.wine) + note(d.wine.warning), true) : '') +

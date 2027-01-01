@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { CONTACT } from '../data/legal';
+import { helpHtml } from '../lib/site-footer';
 // 客服頁（老師 2026-12-24 同意）：App Store 的支援網址指到這裡，聯絡方式要一眼看得到。內容照 legal.ts 的條款，改條款要一起改
 const LINE = 'https://lin.ee/tQHsgWB';
 const QA = [
@@ -27,6 +28,7 @@ const QA = [
       <a class="zf-card sup-way" href={`mailto:${CONTACT}`}><i class="ph-thin ph-envelope-simple" aria-hidden="true"></i><span><b>寫信給我們</b><small>{CONTACT}</small></span></a>
     </div>
     <p class="sup-en" lang="en">Need help in English? Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.</p>
+    <section class="sup-sec"><h2 class="zf-sh-title">心裡很難受的時候</h2><p>我們沒辦法馬上接電話。想找人說說，打這幾支電話，會有人陪你。身邊有信得過的人，也請他過來陪你。</p><Fragment set:html={helpHtml('')} /></section>
     {QA.map((x) => <section class="sup-sec"><h2 class="zf-sh-title">{x.q}</h2>{x.a.map((p) => <p>{p}</p>)}</section>)}
     <p class="sup-more"><a href="/terms/">使用條款</a><a href="/privacy/">隱私權政策</a></p>
   </main>

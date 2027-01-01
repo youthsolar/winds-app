@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIRS = ['src', 'public/assets'];
 const EXT = /\.(astro|ts|tsx|js|mjs|html|md|mdx|json|css)$/;
-const SKIP = /(^|\/)(phosphor-[a-z]+\.css|node_modules)$/;
+const SKIP = /(^|\/)(phosphor-[a-z]+\.css|zf-icons\.css|node_modules)$/;   // zf-icons.css＝給子站的，不算主站用到
 const WEIGHTS = new Set(['thin', 'light', 'bold', 'fill', 'duotone']);
 
 function walk(dir, out) {

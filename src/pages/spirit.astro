@@ -505,7 +505,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
 
     function avGlyph(){if(S.mode==="self")return S.spiritName?esc(S.spiritName.slice(0,1)):"靈";return "緣"}
     /* 2026-12-31 求助保護：回覆裡有安心專線時，號碼點了就能打 */
-    function telLinks(h){return h.indexOf("安心專線")<0?h:h.replace(/1925|1995|119(?!\d)/g,'<a class="sp-tel" href="tel:$&">$&</a>')}
+    function telLinks(h){return h.indexOf("安心專線")<0?h:h.replace(/(^|[^\d])(1925|1995|1980|119|110)(?!\d)/g,'$1<a class="sp-tel" href="tel:$2">$2</a>')}
     function appendMsg(role,text,time){
       var box=document.getElementById("spMsgs");if(!box)return null;
       var isUser=role==="user";
