@@ -18,6 +18,7 @@ import '../styles/site-more.css';   /* 選單「更多找風」 */
 import { siteMoreHtml } from '../lib/site-more';
 import '../styles/cast-landing.css';   /* 水鏡＋起卦區塊，與首頁共用 */
 import ConciergeWidget from './ConciergeWidget.astro';
+import { SCENARIO_DIR } from '../data/home-scenarios';
 import { BIRTH_FIELDS_JS } from '../lib/birth-fields';   /* 生日、時辰、性別全站共用規格（ZFBirth） */
 import { siteFooterHtml } from '../lib/site-footer';   /* 2026-12-20 全站共用頁尾：內容只在 public/site-footer.json */
 /* tarot：2026-10-12 /love-tarot、/home-tarot 試做（水鏡換成五行通靈塔羅抽牌）；不帶就跟原本一模一樣。塔羅的流程全在 public/assets/tarot/tarot-funnel.js */
@@ -77,6 +78,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <script src="/assets/nav-auth.js?v=18" defer></script>
   <script is:inline src="/assets/email-verify.js?v=6" defer></script>
   <script is:inline set:html={BIRTH_FIELDS_JS}></script>
+  <script is:inline set:html={`window.ZF_ASK_DIR=${JSON.stringify(SCENARIO_DIR)}`}></script>
   <script is:inline src="/assets/contact-memory.js?v=3"></script>   <!-- 2026-10-18 全站表單自動帶入（表單一開就要用，不能 defer） -->
   <script is:inline src="/assets/care-card.js?v=1" defer></script>   <!-- 2027-01-01 想不開的客人先關心：六站同一支 -->
   <script is:inline src="/assets/zf-price.js?v=1" defer></script>   <!-- 2026-10-21 試營運價：價格以後端為準 -->
@@ -2256,8 +2258,13 @@ var BLOG_LINKS={
 function blogSection(){
   /* 2026-10-01（廣告前全站掃描）：家裡的符 dir="home"，BLOG_LINKS 沒有 home 這組，原本退回 love 推「感情挽回／感情和合／斬桃花」。
      家宅那組三句說明要 Jeffery 定稿，定稿前 /home-gua 先不出這一區（/divination、/love 不受影響） */
-  if(HOME)return '';
-  var list=BLOG_LINKS[STATE.dir]||BLOG_LINKS.love;
+  /* 2027-01-02 老師「修占卜紀錄」：從紀錄回看時 STATE.dir 是空的，原本一律退回感情那組，問工作的人也看到感情挽回。
+     改成照當時問的那一題找大類；自己打字問的認不出來就不放。很難受的人（careNote）也不放 */
+  var R=STATE.result||{};
+  if(HOME||R.careNote)return '';
+  var q=STATE.q||R.ask,t=TOPICS.filter(function(d){return d.subs.some(function(s){return s.qs.some(function(x){return x.q===q;});});})[0];
+  var list=BLOG_LINKS[LOVE?"love":STATE.dir||(t?t.key:(window.ZF_ASK_DIR||{})[q])];
+  if(!list)return '';
   return '<section class="recs" style="margin-top:44px"><div class="head"><h2>想多讀一點</h2><p>慢慢看，也許正好說中你現在的處境。</p></div>'+
     '<div class="rec-grid">'+list.map(function(b){
       return '<a class="rec" href="/blog/category/'+encodeURIComponent(b[0])+'/" target="_blank" rel="noopener">'+

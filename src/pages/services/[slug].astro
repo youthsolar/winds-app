@@ -10,6 +10,8 @@
 //
 // 資料來源見下方 2026-09-28 註解（改成每次請求即時讀）。
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CrossLink from '../../components/CrossLink.astro';
+import { serviceLink } from '../../lib/cross-links';
 
 const API = 'https://api.winds.tw';
 const strip = (h: string) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -186,6 +188,8 @@ const jsonLd = [
           {(item.paras && item.paras.length > 1 ? item.paras : [body]).map((t: string) => <p>{t}</p>)}
         </section>
       )}
+
+      {isSB && <CrossLink link={serviceLink(item.name)} />}
 
       <section class="sd-book">
         {teachers.length === 1 && (
