@@ -71,7 +71,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           box.innerHTML = '<div class="lp-paid"><i class="ph ph-clock" style="color:var(--text-muted)"></i><h3>付款尚未完成</h3><p>訂單 <code>' + esc(no) + '</code> 狀態：' + esc((d && d.status) || '未知') + '。已經付款的話，等一下再重新整理。還是有問題請<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">聯絡我們</a>。</p></div>';
         }
       }).catch(function () {
-        box.innerHTML = '<div class="lp-paid"><i class="ph ph-clock" style="color:var(--text-muted)"></i><h3>訂單狀態查不到</h3><p>訂單 <code>' + esc(no) + '</code> 的狀態暫時查不到，不代表付款沒成功，請不要重複下單。<br>等一下重新整理，或直接<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">聯絡我們</a>幫你確認。</p></div>';
+        box.innerHTML = '<div class="lp-paid"><i class="ph ph-clock" style="color:var(--text-muted)"></i><h3>訂單狀態查不到</h3><p>訂單 <code>' + esc(no) + '</code> 現在查不到，不代表沒付成功，先別再下單。<br>等一下重新整理，或<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">聯絡我們</a>幫你確認。</p></div>';
       });
     })();
   </script>
