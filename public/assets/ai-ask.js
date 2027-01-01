@@ -35,7 +35,7 @@
   };
   var st = document.createElement('style');
   st.textContent = '.zf-aiask{margin-top:16px;padding:14px 16px;border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface-card);font-family:var(--font-serif)}' +
-    '.zf-aiask b{font-size:15px;font-weight:500;color:var(--ink-900)}.zf-aiask p{margin:6px 0 12px;font-size:13.5px;line-height:1.7;color:var(--text-secondary)}.zf-aiask a{margin-left:6px;color:var(--rose-600)}' +
+    '.zf-aiask b{font-size:15px;font-weight:500;color:var(--ink-900)}.zf-aiask p{margin:6px 0 12px;font-size:13.5px;line-height:1.7;color:var(--text-secondary)}.zf-aiask a{display:inline-block;white-space:nowrap;color:var(--rose-600)}' +
     '.zf-aiask-b{display:flex;gap:8px}.zf-aiask-b .zf-chip{min-height:44px;min-width:88px;justify-content:center}';
   document.head.appendChild(st);
 })();
