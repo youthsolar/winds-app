@@ -6,7 +6,7 @@ updatedDate: 2024-09-01
 seoTitle: "預約通靈問事與法術項目 | 【找風問幸福】"
 esSource: "/pages/reserve"
 ---
-第一次來嗎？沒關係，我們先從你現在想問的事情開始。
+第一次來嗎？沒關係，我們先從你現在想問的<span class="nb">事情開始。</span>
 
 ![台北通靈預約](https://cdn.winds.tw/es/b85919c74b_13653699.jpg)
 
@@ -16,9 +16,7 @@ esSource: "/pages/reserve"
 
 先選老師，再選項目和時間。預約只限本人，家人朋友想問，請他自己來約，這是尊重當事人的隱私。
 
-[選老師預約](/teachers/)
-
-[看預約項目](/services/)
+<div class="es-cta"><a class="zf-btn primary lg" href="/teachers/">選老師預約</a><a class="zf-btn secondary lg" href="/services/">看預約項目</a></div>
 
 **【地點】**
 
