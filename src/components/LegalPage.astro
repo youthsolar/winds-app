@@ -138,4 +138,6 @@ const isP = (b: Block): b is { p: string } => 'p' in b;
     .lg2-contact-link{font-size:17px;}
   }
   @media (max-width:760px){.lg2{padding-left:20px;padding-right:20px;}}
+  /* iPad 直式：內文跟頁首、頁尾同一條邊（左右 32） */
+  @media (min-width:761px) and (max-width:1024px) and (orientation:portrait){.lg2{max-width:none;padding-left:32px;padding-right:32px;}}
 </style>
