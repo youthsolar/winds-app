@@ -1,0 +1,10 @@
+---
+// 站跟站帶路的連結卡（內容在 src/lib/cross-links.ts，樣式在 styles/ds.css .zf-next）
+import type { CrossLink } from '../lib/cross-links';
+const { link } = Astro.props as { link: CrossLink | null };
+---
+{link && (
+  <a class="zf-card interactive zf-next" href={link.href}>
+    <span class="zf-next-t"><span>{link.to}</span><b>{link.title}</b>{link.hint && <span>{link.hint}</span>}</span><i class="ph ph-caret-right" aria-hidden="true"></i>
+  </a>
+)}

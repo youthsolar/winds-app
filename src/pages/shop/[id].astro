@@ -52,6 +52,13 @@ const lede = (ps[0] || '').replace(/<[^>]+>/g, '');
 const chips = (ps[1] || '').split('｜').map((s) => s.replace(/^[^\u4e00-\u9fff0-9A-Za-z]+/, '').trim()).filter(Boolean);   // 去掉開頭 emoji，數字要留（「7 天內寄出」）
 const body = html.includes('<hr>') ? html.slice(html.indexOf('<hr>') + 4) : html;
 
+// 帶路卡放在「使用方法」那一節下面；沒有那一節就放說明最後（2027-01-02）
+const link = productLink(PRODUCT_ID);
+const useAt = link ? body.search(/<h3[^>]*>[^<]*使用方法/) : -1;
+const nextH3 = useAt < 0 ? -1 : body.indexOf('<h3', useAt + 3);
+const bodyTop = nextH3 < 0 ? body : body.slice(0, nextH3);
+const bodyRest = nextH3 < 0 ? '' : body.slice(nextH3);
+
 const canonical = `https://winds.tw/shop/${PRODUCT_ID}/`;
 const title = `${name}｜${isTalisman ? '風易揚老師親撰開光' : '找風問幸福'}｜法器選物`;
 const description = `${lede}${tagline ? '。' + tagline : ''}。全台超商店到店，7 天內寄出。`;
@@ -71,6 +78,8 @@ const NOTE: Record<string, { label: string; ph: string; req: boolean }> = {
   '6910309': { label: '想讓老師知道的狀況（選填）', ph: '例如：店剛搬到新地點，想把財位重新定好', req: false },
 };
 const note = NOTE[PRODUCT_ID] || { label: '想讓老師知道的狀況（選填）', ph: '例如：最近半年換了兩次工作、存款一直存不到十萬…', req: false };
+import CrossLink from '../../components/CrossLink.astro';
+import { productLink } from '../../lib/cross-links';
 import BirthFields from '../../components/BirthFields.astro';
 import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商品圖經 Cloudflare 縮圖
 import { PRODUCT_MEDIA } from '../../data/product-media';   // 2026-12-16 轉一圈短片＋3D 模型（金龍板起）
@@ -82,6 +91,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     <!-- ① 是什麼 -->
     <section class="lp-hero">
       <div class="lp-hero-glow"></div>
+      <nav class="lp-wrap lp-crumb" aria-label="麵包屑">
+        <a href="/">首頁</a><i class="ph ph-caret-right" aria-hidden="true"></i><a href="/shop/">法器選物</a><i class="ph ph-caret-right" aria-hidden="true"></i><span>{name}</span>
+      </nav>
       <div class="lp-wrap lp-hero-grid">
         <figure class={media?.heroFit === 'contain' ? 'lp-hero-img fit-contain' : 'lp-hero-img'}>
           <img id="heroImg" src={cfImg(images[0], 1080)} onerror={cfImgFallback(images[0])} alt={name} width="640" height="640" loading="eager" />
@@ -122,7 +134,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <span class="zf-sh-eyebrow">關於這件</span>
         <h2 class="zf-sh-title">{tagline || name}</h2>
       </div>
-      <div class="lp-body" set:html={body} />
+      <div class="lp-body" set:html={bodyTop} />
+      {link && <div class="lp-next"><CrossLink link={link} /></div>}
+      {bodyRest && <div class="lp-body" set:html={bodyRest} />}
     </section>
 
     <!-- ③ 訂購 -->
@@ -291,6 +305,12 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
 
     .lp-hero { position: relative; overflow: hidden; padding: 48px 0 64px; }
     .lp-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(640px 460px at 12% 20%, var(--tint-clay-hi), transparent 62%), radial-gradient(520px 420px at 92% 80%, var(--tint-glow), transparent 58%); }
+    /* 麵包屑：值同預約項目介紹頁的 .sd-crumb */
+    .lp-crumb { position: relative; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--font-sans); font-size: 13px; color: var(--text-muted); }
+    .lp-crumb a { color: var(--text-muted); text-decoration: none; }
+    .lp-crumb a:hover { color: var(--accent-press); }
+    .lp-crumb i { font-size: 11px; color: var(--rose-200); }
+    .lp-crumb span { color: var(--accent-press); }
     .lp-hero-grid { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
     .lp-hero-img { margin: 0; }
     .lp-hero-img > img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-2xl); box-shadow: var(--shadow-lg); border: 1px solid var(--border-soft); background: var(--surface-card); }
@@ -384,7 +404,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     @media (hover: hover) { .lp-thumbs button:hover { border: 2px solid var(--accent); } }   /* DS 11.06-1 C2：滑過也是 2px --accent（手機點過不黏住） */
     .lp-thumbs button.on { border: 2px solid var(--accent); opacity: 1; }   /* 2026-10-27 DS：選中 2px --accent、沒選中 1px --border-soft */
     .lp-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .lp-body { max-width: 720px; }
+    .lp-body, .lp-next { max-width: 720px; }
     .lp-body :global(h3) { font-family: var(--font-serif); font-size: 21px; font-weight: var(--w-medium); color: var(--ink-900); margin: 36px 0 10px; }
     .lp-body :global(p), .lp-body :global(li) { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 16px; line-height: 1.85; color: var(--ink-700); }
     .lp-body :global(p) { margin: 0 0 12px; }

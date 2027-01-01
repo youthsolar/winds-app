@@ -159,6 +159,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           '<div class="td-t">' + title + '</div><div class="td-s">' + tail(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') +
           (more ? '<div class="td-more">' + esc(more) + '<i class="ph ph-caret-right" aria-hidden="true"></i></div>' : '') + '</div></' + tag + '></li>';
       }
+      /* 穿、吃、搬家日帶去子站（2027-01-02）：去處和字跟「今日」小卡 today-card.js 的 go 一樣，改的時候兩邊一起改 */
+      function to(site, path) {
+        var h = path.split('#');
+        return 'https://' + site + '.winds.tw' + h[0] + (h[0].indexOf('?') < 0 ? '?' : '&amp;') + 'utm_source=today_page&amp;utm_medium=cross_link' + (h[1] ? '#' + h[1] : '');
+      }
       function render() {
         var r = rel(), d = day.date.split('-'), week = '日一二三四五六'[new Date(day.date + 'T00:00:00Z').getUTCDay()];
         $('tdDate').textContent = Number(d[1]) + ' 月 ' + Number(d[2]) + ' 日 星期' + week + ' · ' + day.day_pillar + '日';
@@ -182,15 +187,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         var out = day.outing, walk = !out ? '' : out.good
           ? row('今天適合', 'hands-praying', '去說聲謝謝', '這陣子比較順，到附近的古廟或教堂走走。', '', 'good', '/today?walk=1', '看附近有哪些')
           : row('有空時', 'map-pin', '附近走走', '百年古廟和教堂', '', '', '/today?walk=1', '看附近有哪些');
+        var wx = encodeURIComponent(day.need);
         $('tdLine').innerHTML =
           booked.map(function (b) { return row(b.time, 'calendar-check', esc(b.provider || '老師'), b.service || '你和老師約好的時間', '', '', '/bookings'); }).join('') +
           (out && out.good ? walk : '') +
-          row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), day.wear.text || '外套、包包有一點就好') +
-          row('今天吃', 'bowl-steam', esc(day.eat.name), '好食 · 今天補' + day.need) +
+          row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), day.wear.text || '外套、包包有一點就好', '', '', to('beauty', '/colors#wx-' + wx), '看更多屬' + day.need + '的顏色') +
+          row('今天吃', 'bowl-steam', esc(day.eat.name), '好食 · 今天補' + day.need, '', '', to('food', '/cook?wx=' + wx), '想自己煮，看屬' + day.need + '的菜') +
           (day.health ? row('健康', 'leaf', esc(day.health.focus), day.health.text) : '') +
           (out && !out.good ? walk : '') +
           timed.map(function (x) { return x[1]; }).join('') + quiet +
-          (day.move ? row('搬家日', 'house-simple', esc(day.move.text), '好宅', '', '', esc(day.move.url)) : '') +
+          (day.move ? row('搬家日', 'house-simple', esc(day.move.text), '好宅', '', '', to('home', '/my'), '先看我家風水') : '') +
           (day.wine ? row('晚上', 'moon-stars', esc(day.wine.text), day.wine.warning, '', '', esc(day.wine.url)) : '');
         $('tdCalm').hidden = !(day.calm && (day.calm.img || day.calm.title));
         show('tdDay');
