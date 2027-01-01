@@ -143,7 +143,7 @@
       row('吃', esc(d.eat.name) + go('food', '/cook?wx=' + wx, '想自己煮，看屬' + d.need + '的菜'), true) +
       (d.move ? row('好宅', esc(d.move.text) + go('home', '/my', '先看我家風水'), true) : '') +
       (d.wine ? row('好酒', more(d.wine) + note(d.wine.warning), true) : '') +
-      (d.health ? '<p class="td-card-f">' + wrap('內容供參考。健康是生活提醒，不能代替看醫生。') + '</p>' : '') +
+      (d.health ? '<p class="td-card-f">' + wrap('健康是生活提醒，不能代替看醫生。') + '</p>' : '') +
       link(todayHref, '看完整的今日命書');
     /* 圖讀不到（第一次出圖還沒好）就整行拿掉；下一行接在標題後面，間距由 CSS 自己補 */
     var pic = el.querySelector('.td-card-c img');
