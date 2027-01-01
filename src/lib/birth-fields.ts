@@ -44,8 +44,8 @@ var b=w.querySelectorAll('.bf-ask-b button');function end(f){document.removeEven
 function key(e){if(e.key==='Escape')end(no);if(e.key==='Tab'){e.preventDefault();b[document.activeElement===b[0]?1:0].focus()}}
 b[0].onclick=function(){end(yes)};b[1].onclick=function(){end(no)};document.addEventListener('keydown',key);document.body.appendChild(w);w.firstChild.focus({preventScroll:true})}
 function confirmBirth(v,yes,no){var a=v.birth.split('-');ask({title:'存之前，再看一次',yes:'沒錯，存起來',no:'回去改',
-html:'<dl><dt>生日（國曆）</dt><dd>'+(+a[0])+' 年 '+(+a[1])+' 月 '+(+a[2])+' 日</dd><dt>出生時辰</dt><dd>'+(v.shi>=0?SHI[v.shi]:'不確定')+'</dd>'+(v.gender?'<dt>性別</dt><dd>'+(v.gender==='女'?'女生':'男生')+'</dd>':'')+'</dl><p><b>存好以後就不能自己更改。</b>填錯了要請客服更正。'+(v.shi>=0?'':'時辰之後查到了，可以補填一次。')+'</p>'},yes,no)}
-window.ZFBirth={MIN:MIN,SHI:SHI,CS:CS,LOCK:'生日、時辰、性別登記過就不能更改，填錯了請'+CS+'。',ask:ask,confirm:confirmBirth,maxYear:maxYear,err:err,clear:clear,
+html:'<dl><dt>生日（國曆）</dt><dd>'+(+a[0])+' 年 '+(+a[1])+' 月 '+(+a[2])+' 日</dd><dt>出生時辰</dt><dd>'+(v.shi>=0?SHI[v.shi]:'不確定')+'</dd>'+(v.gender?'<dt>性別</dt><dd>'+(v.gender==='女'?'女生':'男生')+'</dd>':'')+'</dl><p><b>存了就不能自己改。</b>填錯要找客服。'+(v.shi>=0?'':'時辰之後查到了，可以補填一次。')+'</p>'},yes,no)}
+window.ZFBirth={MIN:MIN,SHI:SHI,CS:CS,LOCK:'生日、時辰、性別存了就不能自己改，填錯請'+CS+'。',ask:ask,confirm:confirmBirth,maxYear:maxYear,err:err,clear:clear,
 sex:function(name,val,on){return '<div class="bf-sex" role="radiogroup" aria-label="性別">'+${JSON.stringify(SEXES)}.map(function(x){return '<label><input type="radio" name="'+name+'" value="'+x[0]+'"'+(val===x[0]?' checked':'')+(on?' onchange="'+on+'"':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>'},
 date:function(y,m,d){clear(box(y));if(!y.value||!m.value||!d.value)return err(!y.value?y:!m.value?m:d,'年、月、日都要選');
 if(new Date(+y.value,m.value-1,+d.value).getMonth()+1!==+m.value)return err(d,'沒有這一天，再看一下');
