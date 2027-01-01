@@ -25,7 +25,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </main>
   </div>
   <style is:global>
-    .bc-root .bk-main{max-width:640px;margin:0 auto;width:100%;box-sizing:border-box;padding:44px 32px 64px;}
+    .bc-root .bk-main{max-width:var(--container-narrow);margin:0 auto;width:100%;box-sizing:border-box;padding:44px 32px 64px;}
     .bc-root .bk-intro{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:34px;}
     .bc-root .bk-eyebrow{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:0.02em;color:var(--accent-press);}
     .bc-root .bk-eyebrow-dot{width:6px;height:6px;border-radius:999px;background:var(--accent);flex:none;}
@@ -34,13 +34,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .bc-root .bc-card{background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-lg);padding:var(--space-6,24px);box-shadow:var(--shadow-sm);}
     /* 同 booking.astro 確認步驟 */
     .bc-root .bw-confirm{display:flex;flex-direction:column;gap:0;}
-    .bc-root .bw-row{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--border-soft);}
+    .bc-root .bw-row{display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid var(--border-soft);}
     .bc-root .bw-k{font-family:var(--font-sans);font-size:13px;color:var(--text-muted);flex:none;width:54px;}
     .bc-root .bw-v{font-family:var(--font-serif);font-size:15.5px;color:var(--ink-900);overflow-wrap:anywhere;}
     .bc-root .bw-dep{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 16px;background:var(--surface-tint);border-radius:var(--radius-md);font-family:var(--font-serif);}
     .bc-root .bw-dep span{font-size:15px;color:var(--ink-700);}
     .bc-root .bw-dep b{font-size:20px;color:var(--ink-900);}
-    .bc-root .bw-note{font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.7;color:var(--text-muted);margin:12px 0 0;}
+    .bc-root .bw-note{font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.7;color:var(--text-muted);margin:12px 0 0;text-wrap:pretty;}
     .bc-root .bw-err{font-family:var(--font-sans);font-size:13px;color:var(--critical);margin:12px 0 0;}
     /* DS Button md primary（fullWidth） */
     .bc-root .bc-go{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:20px;padding:11px 22px;min-height:44px;font-family:var(--font-serif);font-size:var(--t-body);font-weight:var(--w-medium);letter-spacing:0.04em;line-height:1;border-radius:var(--radius-pill);border:1px solid transparent;background:var(--accent);color:var(--text-on-accent);box-shadow:var(--shadow-sm);cursor:pointer;transition:background var(--dur-fast) var(--ease-soft);}
@@ -48,13 +48,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .bc-root .bc-go[disabled]{opacity:.45;cursor:not-allowed;}
     /* DS TextLink */
     .bc-root .bc-back{display:inline-flex;margin-top:14px;font-family:var(--font-sans);font-size:14px;color:var(--rose-600);border-bottom:1px solid var(--rose-200);line-height:1.5;text-decoration:none;}
-    @media (max-width:640px){
-      .bc-root .bk-main{padding:28px 18px 40px;}
+    @media (max-width:760px){
+      .bc-root .bk-main{padding:28px 20px 40px;}
       .bc-root .bk-intro{margin-bottom:24px;}
       .bc-root .bk-title{font-size:26px;}
     }
   </style>
-  <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
+  <script is:inline src="/assets/ai-ask.js?v=2"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
   <script is:inline>
     (function () {
       var API = 'https://api.winds.tw';
@@ -66,7 +66,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       if (d && dKept) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }   // 存不進去就留在網址 # 後面，重新整理才不會找不回來
       var D = null, creating = false, evRetried = false;
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-      function row(k, v) { return '<div class="bw-row"><span class="bw-k">' + esc(k) + '</span><span class="bw-v">' + esc(v) + '</span></div>'; }
+      function row(k, v) { return '<div class="bw-row"><span class="bw-k">' + esc(k) + '</span><span class="bw-v">' + esc(v).replace('@', '<wbr>@') + '</span></div>'; }
       function ntd(n) { return 'NT$ ' + Number(n || 0).toLocaleString('en-US'); }
       function fmtTime(dt) {
         var m = String(dt || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/); if (!m) return dt || '';

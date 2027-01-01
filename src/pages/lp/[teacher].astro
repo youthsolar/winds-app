@@ -459,7 +459,7 @@ const jsonLd = prov ? [
     .lp-book .bw-opt.on { background: var(--surface-tint); border-color: var(--rose-300); }
     .lp-book .bw-ic { flex: none; width: 40px; height: 40px; border-radius: 999px; background: var(--rose-50); color: var(--rose-500); display: flex; align-items: center; justify-content: center; font-size: 20px; }
     .lp-book .bw-opt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-    .lp-book .bw-opt-nm { font-family: var(--font-serif); font-size: 16.5px; font-weight: 500; color: var(--text-primary); }
+    .lp-book .bw-opt-nm { font-family: var(--font-serif); font-size: 16.5px; font-weight: 500; color: var(--text-primary); text-wrap: pretty; }
     /* 項目介紹：數值同 LINE 預約 .svc .ds（網站＝LINE） */
     .lp-book .bw-opt-ds { font-family: var(--font-serif); font-weight: 300; font-size: 13.5px; line-height: 1.7; color: var(--text-secondary); }
     .lp-book .bw-opt-meta { font-family: var(--font-sans); font-size: 13px; line-height: 1.6; color: var(--text-muted); }
@@ -510,14 +510,14 @@ const jsonLd = prov ? [
     .lp-book .bw-err { font-family: var(--font-sans); font-size: 13px; color: var(--critical); margin: 0; }
     /* 確認頁 */
     .lp-book .bw-confirm { display: flex; flex-direction: column; gap: 20px; }
-    .lp-book .bw-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; row-gap: 12px; }
+    .lp-book .bw-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 24px; row-gap: 12px; }
     .lp-book .bw-dl dt { font-family: var(--font-sans); font-size: 14px; color: var(--text-muted); white-space: nowrap; }
     .lp-book .bw-dl dd { margin: 0; font-family: var(--font-serif); font-size: 15.5px; color: var(--text-primary); }
     .lp-book .bw-dep { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; background: var(--surface-tint); border: 1px solid var(--rose-100); border-radius: var(--radius-md); font-family: var(--font-serif); font-size: 16px; color: var(--text-primary); }
     .lp-book .bw-dep b { font-size: 24px; font-weight: 500; color: var(--accent-press); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .lp-book .bw-price { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--tint-gold-hi); border: 1px solid var(--gold-300); border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.6; color: var(--ink-700); }
     .lp-book .bw-price i { flex: none; margin-top: 2px; font-size: 17px; color: var(--gold-500); }
-    .lp-book .bw-note { font-family: var(--font-sans); font-size: 13px; line-height: 1.7; color: var(--text-muted); margin: 0; }
+    .lp-book .bw-note { font-family: var(--font-sans); font-size: 13px; line-height: 1.7; color: var(--text-muted); margin: 0; text-wrap: pretty; }
     .lp-book .bw-done { text-align: center; padding: 28px 0; font-family: var(--font-serif); color: var(--ink-900); }
     @media (max-width: 820px) {
       .lp-book .bw-prog-wrap { padding: 20px 20px 0; }
@@ -533,7 +533,7 @@ const jsonLd = prov ? [
   </style>
 
   <script is:inline src="/assets/member-profile.js?v=1"></script>   <!-- 2026-12-31 登入會員的資料帶進表單 -->
-  <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
+  <script is:inline src="/assets/ai-ask.js?v=2"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
   <script is:inline>
     (function () {
       var D = JSON.parse(document.getElementById('lpData').textContent || '{}');
@@ -700,7 +700,7 @@ const jsonLd = prov ? [
       }
       function mdw(s) { var d = new Date(s + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（週' + '日一二三四五六'.charAt(d.getDay()) + '）'; }
       function locLabel(l) { if (l && l.type === 'online') return '遠端通話'; var m = String((l && (l.note || l.name)) || '').match(/台北市(\S{2}區)/); var nPhys = (LOCS || []).filter(function (x) { return x.type !== 'online'; }).length; return nPhys > 1 && m ? '現場面談（' + m[1] + '）' : '現場面談'; }   /* 2026-10-27 兩個現場地點時標區名（同 /booking） */
-      function row(k, v) { return '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>'; }
+      function row(k, v) { return '<dt>' + esc(k) + '</dt><dd>' + esc(v).replace('@', '<wbr>@') + '</dd>'; }
       var HEARD_LABEL = { youtube: 'YouTube', threads: 'Threads', instagram: 'Instagram', facebook: 'Facebook', google: 'Google 搜尋', friend: '朋友介紹', line: 'LINE', edm: '電子報', returning: '之前就約過', other: '其他', forgot: '忘了' };
       function stepConfirm() {
         var os = onsite(W.svc);
@@ -715,7 +715,7 @@ const jsonLd = prov ? [
           (os ? '<div class="bw-dep"><span>當天現場付</span><b>' + ntd(W.svc.price) + '</b></div>' +
             '<p class="bw-note">線上不用先付。按「確認預約」就成立，確認信會寄到你的信箱，費用當天到現場付。要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。</p>' :
           '<div class="bw-dep"><span>' + (isDep ? '本次訂金' : '本次付款金額') + '</span><b>' + ntd(dep) + '</b></div>' +
-          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。先在線上付訂金留住時段，剩下的當天付。' : '線上付清，就幫你留時段。') + (payFull() ? '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。' : '開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。') + '</p>') +
+          '<p class="bw-note">' + (isDep ? '項目總額 ' + ntd(W.svc.price) + '。先在線上付訂金留住時段，剩下的當天付。' : '線上付清，就幫你留時段。') + '開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。</p>') +
           (window.ZFAiAsk ? ZFAiAsk.html(W.fields.email) : '') +
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         shell(5, '確認預約資料', inner, BACK + nextBtn('data-go', goLabel));

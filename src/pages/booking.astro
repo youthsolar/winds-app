@@ -43,7 +43,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
   <script type="application/json" id="bkPersonas" set:html={JSON.stringify(PERSONAS)} />
 
 
-  <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
+  <script is:inline src="/assets/ai-ask.js?v=2"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
   <script is:inline src="/assets/member-profile.js?v=1"></script>   <!-- 2026-12-31 登入會員的資料帶進表單 -->
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：預約帶網站 LINE 登入 -->
   <script is:inline>
@@ -290,7 +290,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
             '<p class="bw-note">線上不用先付。按「確認預約」就成立，確認信會寄到你的信箱，費用當天到現場付。要改時間，開始前 24 小時以前跟右下角「風小編」說就好。</p>':'')+
           (os?'':'<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>')+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
-          (os?'':'<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的當天付。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。')+'</p>')+
+          (os?'':'<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的當天付。':'線上付清，時段就幫你留著。')+'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。</p>')+
           (window.ZFAiAsk?ZFAiAsk.html(W.fields.email):'')+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
@@ -372,7 +372,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       }
       function mdw(s){var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return (d.getMonth()+1)+'/'+d.getDate()+'（週'+'日一二三四五六'.charAt(d.getDay())+'）';}
       function locLabel(l){if(l&&l.type==='online')return '遠端通話';var m=String((l&&(l.note||l.name))||'').match(/台北市(\S{2}區)/);var nPhys=(W.locOpts||[]).filter(function(x){return x.type!=='online';}).length;return nPhys>1&&m?'現場面談（'+m[1]+'）':'現場面談';}   /* 2026-10-27 兩個現場地點時標區名 */
-      function row(k,v){return '<div class="bw-row"><span class="bw-k">'+esc(k)+'</span><span class="bw-v">'+esc(v)+'</span></div>';}
+      function row(k,v){return '<div class="bw-row"><span class="bw-k">'+esc(k)+'</span><span class="bw-v">'+esc(v).replace('@','<wbr>@')+'</span></div>';}
 
       grid.addEventListener('click',function(e){var b=e.target.closest('[data-book]');if(b)openWiz(b.dataset.book,SVC_Q);});
 
