@@ -18,7 +18,7 @@ async function chrome() {
   const bin = process.env.CHROME || ['/usr/bin/google-chrome-stable', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
   if (!bin) throw new Error('這台電腦沒有 Chrome。請在 GitHub Actions 跑（layout-check），不要自己裝。');
   const dir = mkdtempSync(path.join(tmpdir(), 'layout-'));
-  const p = spawn(bin, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--hide-scrollbars', '--disable-gpu', '--disable-dev-shm-usage', ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
+  const p = spawn(bin, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--hide-scrollbars', '--disable-gpu', '--disable-dev-shm-usage', ...(process.env.NOSEC ? ['--disable-web-security'] : []), ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
   let port; for (let i = 0; i < 300 && !port; i++) { await sleep(200); try { const t = readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n'); if (t[1]) port = t; } catch {} }
   if (!port) throw new Error('Chrome 一分鐘還沒開起來');
   const ws = new WebSocket(`ws://127.0.0.1:${port[0]}${port[1]}`); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
