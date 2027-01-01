@@ -213,12 +213,12 @@ const jsonLd = [
             </div>
           </div>
         )}
-        {teachers.length === 0 && <span class="sd-book-label">{paused ? '暫停線上預約' : isSB ? '預約這個項目' : '請這件法器'}</span>}
+        {teachers.length === 0 && <span class="sd-book-label">{paused ? '請到官方 LINE 詢問' : isSB ? '預約這個項目' : '請這件法器'}</span>}
         {priceTxt && <div class="sd-book-price">{priceTxt}</div>}
         {paused ? (
           <>
             <a class="zf-btn secondary lg full sd-btn" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">到官方 LINE 詢問</a>
-            <p class="sd-book-note">這個項目暫停線上預約，想了解可以問官方 LINE。</p>
+            <p class="sd-book-note">說說你的狀況，我們看到會回你。</p>
           </>
         ) : (
           <>
