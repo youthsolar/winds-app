@@ -84,6 +84,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .td-box > i{flex:none;align-self:flex-start;font-size:22px;line-height:24px;color:var(--accent-press);}
     .td-t{font-family:var(--font-sans);font-size:16px;line-height:24px;}
     .td-s{font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--text-secondary);}
+    .td-keep{display:inline-block;}
     .td-why{font-family:var(--font-sans);font-size:12px;line-height:1.6;color:var(--text-secondary);margin-top:4px;}
     .td-more{display:flex;align-items:center;gap:4px;margin-top:8px;font-family:var(--font-sans);font-size:14px;line-height:1.6;color:var(--accent-press);}
     .td-sw{display:inline-block;width:14px;height:14px;border-radius:999px;border:1px solid var(--border-strong);vertical-align:-2px;margin-right:8px;}
@@ -148,10 +149,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         try { document.cookie = 'winds_today_noon=' + (v ? (v === 'yes' ? 'yes' : 'no') + '; Max-Age=31536000' : '; Max-Age=0') + '; Domain=.winds.tw; Path=/; SameSite=Lax; Secure'; } catch (e) {}
       }
 
+      /* 說明文字的最後一行不要只剩一個字（2027-01-02）：最後一小句短的整句換下去，長的至少留四個字一起；字不動，同小卡 today-card.js 的 wrap */
+      function tail(s) {
+        s = String(s == null ? '' : s);
+        var m = /^(.*[，。！？])([^，。！？]{1,9}[。！？]?)$/.exec(s), n = m ? m[1].length : Math.max(0, s.length - 4);
+        return esc(s.slice(0, n)) + '<span class="td-keep">' + esc(s.slice(n)) + '</span>';
+      }
       function row(when, icon, title, sub, why, tone, href, more) {
         var tag = href ? 'a' : 'div';
         return '<li class="td-row"><span class="td-when">' + when + '</span><' + tag + (href ? ' href="' + href + '"' : '') + ' class="td-box ' + (tone || '') + '"><i class="ph-thin ph-' + icon + '" aria-hidden="true"></i><div>' +
-          '<div class="td-t">' + title + '</div><div class="td-s">' + esc(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') +
+          '<div class="td-t">' + title + '</div><div class="td-s">' + tail(sub) + '</div>' + (why ? '<div class="td-why">' + esc(why) + '</div>' : '') +
           (more ? '<div class="td-more">' + esc(more) + '<i class="ph ph-caret-right" aria-hidden="true"></i></div>' : '') + '</div></' + tag + '></li>';
       }
       function render() {
