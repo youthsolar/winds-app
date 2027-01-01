@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          mkdir -p layout-out; node tools/layout-check/cook.mjs
+          mkdir -p layout-out; node tools/layout-check/cook.mjs; sleep 60; node tools/layout-check/measure.mjs --out layout-out --tabs 1 || true
       - if: always()
         run: |
           cd layout-out && git init -q -b layout-out/livecook && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
