@@ -6,7 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 // src/pages/services/[slug].astro，本頁只保留列表與舊 ?id= 的轉送。
 const pageTitle = '預約項目｜通靈水鏡法：查因果｜找風問幸福';
 const pageDesc =
-  '找風問幸福可預約元辰宮代觀、通靈水鏡法、準提水鏡法與命書籤詩問事。現場在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站）。';
+  '找風問幸福可預約元辰宮代觀、通靈水鏡法、準提水鏡法與命書籤詩問事。現場在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站），多數項目也可以遠端。';
 ---
 
 <BaseLayout title={pageTitle} description={pageDesc} ogType="website">
@@ -18,8 +18,8 @@ const pageDesc =
         <div class="ss-line ss-lede"></div>
         <p class="ss-loading">載入項目中…</p>
         <!-- 靜態版（2026-09-24）：不跑 JavaScript 的讀取端只看得到這段；JS 一載入清單就整塊換掉 -->
-        <p class="ss-static">想預約問事，或挑一件法器？先看看各項介紹。還沒想好，也可以到首頁免費起卦。</p>
-        <p class="ss-static">還沒想好選哪個？可以先到首頁免費起卦。<a href="/">到首頁免費起卦</a></p>
+        <p class="ss-static">想預約問事，或挑一件法器？先看看各項介紹。還沒想好，也可以先免費起一卦。</p>
+        <p class="ss-static">還沒想好選哪個？<a href="/divination/">先免費起一卦</a></p>
         <p class="ss-static">清單要用瀏覽器才看得到，請用手機或電腦的瀏覽器打開這一頁。</p>
       </div>
     </main>
@@ -31,7 +31,7 @@ const pageDesc =
     .services-root { background: var(--surface-page); }
     .services-shell { max-width: var(--container); margin: 0 auto; padding: 44px 32px 72px; }
     @media (max-width: 760px) { .services-shell { padding: 28px 20px 48px; } }
-    .services-root .cjk-title { word-break: normal; overflow-wrap: anywhere; text-wrap: auto; }
+    .services-root .cjk-title { word-break: normal; overflow-wrap: anywhere; text-wrap: pretty; }
 
     /* loading skeleton */
     .svc-skel { display: flex; flex-direction: column; gap: 16px; }
@@ -234,13 +234,13 @@ const pageDesc =
           '<nav class="breadcrumb" aria-label="麵包屑"><a href="/">首頁</a><i class="ph ph-caret-right"></i><span class="current">預約項目</span></nav>' +
           '<header class="zf-page-header"><span class="zf-ph-eyebrow">預約項目</span>' +
             '<h1 class="zf-ph-title cjk-title">想預約問事，或挑一件法器？</h1>' +
-            '<p class="zf-ph-lede">先看看各項介紹。還沒想好，也可以到首頁免費起卦。</p></header>' +
+            '<p class="zf-ph-lede">先看看各項介紹。還沒想好，也可以先免費起一卦。</p></header>' +
           '<nav class="chip-row" aria-label="項目分類">' + chips + '</nav>' +
           featuredHtml +
           '<ul class="card-wall">' + cells + '</ul>' +
-          '<p class="empty-note" data-empty hidden>這個分類目前沒有項目。</p>' +
-          '<section class="reading-cta"><p class="rc-line cjk-title">還沒想好選哪個？可以先到首頁免費起卦。</p>' +
-            '<a class="zf-btn primary lg rc-btn" href="/">到首頁免費起卦</a></section>';
+          '<p class="empty-note" data-empty hidden>按「全部」，看看所有項目。</p>' +
+          '<section class="reading-cta"><p class="rc-line cjk-title">還沒想好選哪個？先問一件事</p>' +
+            '<a class="zf-btn primary lg rc-btn" href="/divination/">免費起一卦</a></section>';
 
         wireFilter();
       }

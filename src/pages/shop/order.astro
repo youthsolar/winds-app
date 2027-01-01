@@ -75,10 +75,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           // 出貨進度（2026-12-31 法器搬離 WP）：客人從信或 LINE 再點進來時看現在到哪一步
           var store = '<span class="nb">' + esc(d.cvs_store_name || '你選的門市') + '</span>';
           var step = d.digital ? (d.ship_status === 'shipped' || d.ship_status === 'completed' ? { h: '老師的籤詩寫好了', t: '<span class="nb">照片已經寄到你的 Email。</span><br>沒看到的話，先找找垃圾信件匣。' } : { h: '老師收到你的問題了', t: '付款後 3 天內寫好，<span class="nb">照片會寄到你的 Email。</span><br>問題寫錯了，直接回確認信跟我們說。' })
-            : d.ship_status === 'shipped' ? { h: '法器已經寄出', t: '寄到 ' + store + '，到店時超商會傳簡訊通知你取貨。' + (d.ship_no ? '<br>寄件編號 <code>' + esc(d.ship_no) + '</code>' : '') }
+            : d.ship_status === 'shipped' ? { h: '法器已經寄出', t: '寄到 ' + store + '。<br><span class="nb">到店時超商會傳簡訊，</span><span class="nb">通知你取貨。</span>' + (d.ship_no ? '<br>寄件編號 <code>' + esc(d.ship_no) + '</code>' : '') }
             : d.ship_status === 'completed' ? { h: '這筆訂單已完成', t: '謝謝你的支持。使用上有問題，<span class="nb">隨時跟我們說。</span>' }
-            : { h: '已收到你的訂單', t: '老師會依你填的資料親製，完成後寄到 ' + store + '。<br>到店會另行通知。' };
-          box.innerHTML = '<div class="lp-paid"><i class="ph ph-check-circle"></i><h3>' + step.h + '</h3><p>' + esc(pname) + (d.variant ? '（' + esc(d.variant) + '）· ' : ' · ') + ntd(d.amount) + '<br>' + step.t + '<br>訂單編號 <code>' + esc(no) + '</code>' + (d.sandbox ? '<br><span style="color:var(--text-muted)">（測試訂單，未實際扣款）</span>' : '') + '</p></div>';
+            : { h: '已收到你的訂單', t: '<span class="nb">老師會依你填的資料親製，</span><span class="nb">完成後寄到 ' + esc(d.cvs_store_name || '你選的門市') + '。</span><br>到店會另行通知。' };
+          box.innerHTML = '<div class="lp-paid"><i class="ph ph-check-circle"></i><h3>' + step.h + '</h3><p>' + esc(pname) + (d.variant ? '（' + esc(d.variant) + '）' : '') + '<br>' + ntd(d.amount) + '<br>' + step.t + '<br>訂單編號 <code>' + esc(no) + '</code>' + (d.sandbox ? '<br><span style="color:var(--text-muted)">（測試訂單，未實際扣款）</span>' : '') + '</p></div>';
         } else if (d.status === 'Refunded') {
           box.innerHTML = '<div class="lp-paid"><i class="ph ph-info" style="color:var(--text-muted)"></i><h3>這筆訂單已退款</h3><p>訂單 <code>' + esc(no) + '</code> 已辦理退款 ' + ntd(d.refunded_amount || d.amount) + '，款項會依原付款方式退回，入帳時間依銀行作業為準。</p></div>';
         } else {

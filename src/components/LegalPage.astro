@@ -8,18 +8,26 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 const isList = (b: Block): b is { list: any[] } => 'list' in b;
 const isParties = (b: Block): b is { parties: any[] } => 'parties' in b;
 const isP = (b: Block): b is { p: string } => 'p' in b;
-const TAIL = /[^，。；：、]+。$/;   // 籤詩那一節：最後一小句不拆，手機上不會掉一兩個字到下一行
+/* 段落最後一行不要只剩一個字：切出最後四個字（含標點），包成不斷行的 span，要換行就一起換。文字本身不變 */
+const cut = (text: string): [string, string] => {
+  const a = [...text];
+  if (a.length < 8) return [text, ''];
+  let at = a.length - 4;
+  const glued = () => /[，、。；：！？」』）\s]/.test(a[at]) || /[「『（\s]/.test(a[at - 1]) || (/[\w./@-]/.test(a[at]) && /[\w./@-]/.test(a[at - 1]));
+  while (at > 0 && a.length - at < 12 && glued()) at--;
+  return [a.slice(0, at).join(''), a.slice(at).join('')];
+};
 ---
 <main class="lg2">
   <!-- PageHeader -->
   <header class="zf-page-header">
     <span class="zf-ph-eyebrow">{eyebrow}</span>
     <h1 class="zf-ph-title">{title}</h1>
-    <p class="zf-ph-lede">{lede}</p>
+    <p class="zf-ph-lede">{cut(lede)[0]}<span class="lg2-tail">{cut(lede)[1]}</span></p>
     <p class="zf-ph-meta">最後更新 · {updated}</p>
   </header>
 
-  {intro && <div class="lg2-intro"><p class="lg2-para">{intro}</p></div>}
+  {intro && <div class="lg2-intro"><p class="lg2-para">{cut(intro)[0]}<span class="lg2-tail">{cut(intro)[1]}</span></p></div>}
 
   <!-- 目錄 -->
   <div class="zf-card tint lg2-toc">
@@ -41,14 +49,14 @@ const TAIL = /[^，。；：、]+。$/;   // 籤詩那一節：最後一小句�
       <div class="lg2-sec-body">
         {s.blocks.map((b) => (
           <>
-            {isP(b) && <p class="lg2-para">{b.p}</p>}
+            {isP(b) && <p class="lg2-para">{cut(b.p)[0]}<span class="lg2-tail">{cut(b.p)[1]}</span></p>}
             {isList(b) && (
               <ul class="lg2-list">
                 {b.list.map((it) => (
                   <li class="lg2-list-li">
                     <span class="lg2-list-dot"></span>
                     <span class="lg2-list-tx">
-                      {typeof it === 'string' ? it : <><strong>{it.t}</strong>{it.d && '：'}{it.d && s.id === 'slip' ? <>{it.d.replace(TAIL, '')}<span class="lg2-nb">{it.d.match(TAIL)?.[0]}</span></> : it.d}</>}
+                      {typeof it === 'string' ? <>{cut(it)[0]}<span class="lg2-tail">{cut(it)[1]}</span></> : <><strong>{it.t}</strong>{it.d && <>{cut('：' + it.d)[0]}<span class="lg2-tail">{cut('：' + it.d)[1]}</span></>}</>}
                     </span>
                   </li>
                 ))}
@@ -57,7 +65,7 @@ const TAIL = /[^，。；：、]+。$/;   // 籤詩那一節：最後一小句�
             {isParties(b) && (
               <div class="lg2-parties">
                 {b.parties.map((r) => (
-                  <div class="lg2-party"><span class="lg2-party-name">{r.name}</span><span class="lg2-party-use">{r.use}</span></div>
+                  <div class="lg2-party"><span class="lg2-party-name">{r.name}</span><span class="lg2-party-use">{cut(r.use)[0]}<span class="lg2-tail">{cut(r.use)[1]}</span></span></div>
                 ))}
               </div>
             )}
@@ -70,19 +78,19 @@ const TAIL = /[^，。；：、]+。$/;   // 籤詩那一節：最後一小句�
   <!-- 聯絡 -->
   <section class="lg2-contact">
     <h2 class="zf-sh-title">有任何疑問，歡迎與我們聯絡。</h2>
-    <p class="lg2-contact-lede">關於這份說明，或你的資料與權利，都可以寫信給我們，我們會盡快回覆。</p>
+    <p class="lg2-contact-lede">關於這份說明，或你的資料與權利，都可以寫信給我們，我們會<span class="lg2-tail">盡快回覆。</span></p>
     <a class="lg2-contact-link" href={`mailto:${CONTACT}`}><i class="ph-thin ph-envelope-simple"></i>{CONTACT}</a>
   </section>
 </main>
 
 <style>
-  .lg2-nb{display:inline-block;}
   /* DS legal-pages.jsx 逐值對齊；breakpoint 820 */
   .lg2{max-width:760px;margin:0 auto;padding:84px 32px 0;}
   /* PageHeader → DS .zf-page-header（eyebrow/h1/lede/meta 全收斂，含手機 30/16）*/
   .lg2-intro{margin-top:36px;}
   /* Para (Prose tone ink) */
   .lg2-para{font-family:var(--font-serif);font-weight:300;font-size:16.5px;line-height:1.9;color:var(--ink-700);margin:0;max-width:none;word-break:normal;overflow-wrap:anywhere;text-wrap:auto;}
+  .lg2-tail{white-space:nowrap;}
   /* TOC Card (tone tint) */
   /* TOC = DS zf-card tint（去重；保留 padding 對齊權威 24/26 與手機 20）*/
   .lg2-toc{margin-top:36px;padding:24px 26px;}
@@ -140,4 +148,6 @@ const TAIL = /[^，。；：、]+。$/;   // 籤詩那一節：最後一小句�
     .lg2-contact-link{font-size:17px;}
   }
   @media (max-width:760px){.lg2{padding-left:20px;padding-right:20px;}}
+  /* iPad 直式：內文跟頁首、頁尾同一條邊（左右 32） */
+  @media (min-width:761px) and (max-width:1024px) and (orientation:portrait){.lg2{max-width:none;padding-left:32px;padding-right:32px;}}
 </style>

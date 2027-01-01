@@ -96,8 +96,26 @@
     } catch (e) { return null; }
   }
 
+  /* 2027-01-02 好宅刊登（老師要把連結貼到 FB 社團）：在 FB、LINE 裡按登入，LINE 有時會開另一個瀏覽器回來，那裡沒有這次的登入資料，
+     原本只能顯示「登入沒有完成」、再按一次就跑到會員中心。→ 把「從好宅哪一頁來的」寫在 state 裡，接不上時還知道要請他回哪一頁重登。
+     只認好宅的刊登頁；這裡只給回去的連結，不會因此登入任何人（登入仍要這個瀏覽器自己的交易資料）。 */
+  var HOME_BACK = /^\/agent(\/new)?(\?as=(owner|agent))?$/;
+  function homeBack(b) { return typeof b === 'string' && HOME_BACK.test(b) ? b : ''; }
+  function subState(ret) {
+    if (ret !== '/sso/sub') return '';
+    var tx = null; try { tx = JSON.parse(get('winds_sub_sso') || 'null'); } catch (e) {}
+    var back = tx && tx.site === 'home' ? homeBack(tx.back) : '';
+    return back ? 'home.' + btoa(back).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + '.' : '';
+  }
+  /* 回 {name, url}：接不上時請他從哪裡重新登入；看不懂就回 null */
+  function subOf(state) {
+    var m = /^home\.([A-Za-z0-9_-]{4,60})\.[A-Za-z0-9_-]{32}$/.exec(state || ''), back = '';
+    try { back = m ? homeBack(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))) : ''; } catch (e) {}
+    return back ? { name: '找風問好宅', url: 'https://home.winds.tw/login?next=' + encodeURIComponent(back) + '&via=line' } : null;
+  }
+
   function start(ret) {
-    var state = rand(24), nonce = rand(24), verifier = rand(48);
+    var state = subState(safeReturn(ret)) + rand(24), nonce = rand(24), verifier = rand(48);
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (h) {
       pruneTxns();
       /* 2026-10-18（Astra 導流收單驗收 #2）：LINE 有時回到新分頁，這個分頁的「這次從哪來」會不見——跟交易一起存，回來時補回去（原時間不變） */
@@ -248,11 +266,12 @@
      只有對得上的交易才刪；網址上的 state 對不到任何交易就什麼都不動（別人塞 ?error= 清不掉正在進行的登入） */
   function finish(params) {
     var state = params.get('state') || '';
-    if (!/^[A-Za-z0-9_-]{32}$/.test(state)) return Promise.reject({ kind: 'state', ret: '/account' });
+    var sub = subOf(state);
+    if (!/^[A-Za-z0-9_-]{32}$/.test(state) && !sub) return Promise.reject({ kind: 'state', ret: '/account' });
     var key = TXN + ':' + state;
     var txn = null; try { txn = JSON.parse(get(key) || 'null'); } catch (e) {}
     var age = txn ? Date.now() - txn.t : NaN;
-    if (!txn || txn.state !== state || !(age >= 0 && age <= 10 * 60 * 1000)) return Promise.reject({ kind: 'state', ret: '/account' });
+    if (!txn || txn.state !== state || !(age >= 0 && age <= 10 * 60 * 1000)) return Promise.reject({ kind: 'state', ret: '/account', sub: sub });
     var ret = safeReturn(txn.ret);
     del(key);
     try { if (txn.src && !sessionStorage.getItem('winds_this_touch')) sessionStorage.setItem('winds_this_touch', JSON.stringify(txn.src)); } catch (e) {}
