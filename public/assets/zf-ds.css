@@ -55,6 +55,13 @@
 .zf-card.tint{background:var(--surface-tint);border-color:var(--rose-100)}
 .zf-card.interactive{cursor:pointer}
 .zf-card.interactive:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+/* 站跟站帶路的連結卡（2027-01-02）：<a class="zf-card interactive zf-next"><span class="zf-next-t"><span>哪一站</span><b>標題</b><span>說明</span></span>箭頭</a> */
+.zf-next{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-5) 0;padding:var(--space-4) var(--space-4) var(--space-4) var(--space-5);color:var(--text-primary);text-align:left;text-decoration:none}
+.zf-next:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.zf-next>i{flex:none;font-size:16px;color:var(--accent-press)}
+.zf-next-t{flex:1;min-width:0}
+.zf-next-t span{display:block;font-family:var(--font-sans);font-size:var(--t-caption);line-height:1.5;color:var(--text-secondary)}
+.zf-next-t b{display:block;margin:2px 0;font-family:var(--font-serif);font-size:var(--t-card-title);font-weight:var(--w-medium);line-height:1.4;text-wrap:balance}
 
 /* ===== Field ===== */
 .zf-field{display:block}

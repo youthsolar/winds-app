@@ -35,7 +35,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       <div class="bk-grid" id="bkGrid">
         <div class="bk-skel"></div><div class="bk-skel"></div><div class="bk-skel"></div>
       </div>
-      <p class="bk-empty" id="bkEmpty" hidden>這個分類目前還沒有老師，換個分類看看？</p>
+      <p class="bk-empty" id="bkEmpty" hidden>按「全部」，看看每位老師的專長。</p>
     </main>
     <div class="bk-wiz-mount" id="bkWiz"></div>
   </div>
@@ -395,7 +395,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         /* 2026-10-01（廣告前全站掃描）：零價項目（價格與訂金都是 0）原本照列「NT$ 0」，填完資料送單才被後端 400 擋下；線上收不了款的項目不列出來 */
         teachers = teachers.filter(function(t){ t.services=(t.services||[]).filter(function(s){return Number(s.price)>0||Number(s.deposit)>0;}); return t.services.length>0; });   // 2026-10-01（廣告前全站掃描・總複驗）：項目全被濾掉的老師不列，免得按「預約」後清單是空的
         LOCATIONS = (d && d.locations) || []; REMOTE_FULL = !!(d && d.remote_pay_full === true);
-        if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='現在沒有可以預約的老師，晚點再來看看。'; return; }
+        if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='想約老師，到官方 LINE 跟我們說。'; return; }
         apply();
         var rs = ZFMember.resume();   /* 先選時段、後登入：回來接著填 */
         if (rs) { openWiz(rs.book, rs.svc); if (W && W.fixSvc) { W.loc = W.locOpts.filter(function (l) { return l.id === rs.loc; })[0] || W.loc || null; W.fields = rs.f; W.back = { date: rs.date, time: rs.time }; if (W.loc || !W.multiLoc) stepService(); return; } }

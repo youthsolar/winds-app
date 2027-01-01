@@ -250,7 +250,7 @@ const jsonLd = prov ? [
             <details><summary>訂金是多少？剩下的什麼時候付？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>每個項目的訂金寫在上面項目旁邊，線上付款就幫你留時段。{faqBalance}</p></details>
             {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>打開確認信或前一天提醒裡的連結，用預約時的 Gmail 收驗證碼，就能進等候室。開始前 30 分鐘開放，時間到了老師會接通。</p></details>)}
             <!-- 2026-10-01（廣告前全站掃描）：遠端那題原本寫「自動開啟會議室連結」，實際沒有程式會產生；照確認信的說法 -->
-            <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到你填的信箱。為了讓通知順利寄到，目前只收 Gmail，請填你平常會看的帳號。</p></details>
+            <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到你填的信箱。為了讓通知順利寄到，請填 Gmail，用你平常會看的帳號。</p></details>
             <details><summary>可以幫家人或朋友預約嗎？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>預約只限本人。家人朋友想問，請他用自己的帳號來約，這是尊重當事人的隱私。</p></details>
             <details><summary>要準備什麼？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>準備好本人的姓名和西元生日。知道出生時辰的話，也一起告訴老師。</p><p>先想好最想問的一兩件事，來了直接說就好。</p></details>
           </div>
@@ -578,7 +578,7 @@ const jsonLd = prov ? [
         var opts = LOCS.filter(function (l) { return okAt(W.svc, l); });
         if (W.svc && opts.length === 1) { W.loc = opts[0]; stepTime(); return; }
         if (!opts.length) {   // 這一項沒有能約的地點（資料壞掉之類）：說清楚、給退路，不留空畫面（Astra 10/7）
-          shell(1, '想怎麼見面？', '<p class="bw-none">這個項目目前沒有可預約的見面方式，請換一個項目。</p>', BACK);
+          shell(1, '想怎麼見面？', '<p class="bw-none">想約這個項目，到官方 LINE 跟我們說。</p>', BACK);
           on('[data-back]', function () { W.svc = null; W.loc = null; stepService(); });
           return;
         }
@@ -603,7 +603,7 @@ const jsonLd = prov ? [
           });
         });
         inner += '</div>';
-        if (inner === '<div class="bw-list"></div>') inner = '<p class="bw-none">這個見面方式目前沒有可預約的項目，請回上一步換一個。</p>';
+        if (inner === '<div class="bw-list"></div>') inner = '<p class="bw-none">這位老師的項目要換別的方式見面，請回上一步換一個。</p>';
         shell(2, '選一個項目', inner, BACK);
         on('[data-svc]', function (b) { var s0 = W.svc0 || W.svc; W.svc = svcs.filter(function (s) { return String(s.id) === b.dataset.svc; })[0]; W.svc0 = null; if (s0 !== W.svc) { W.date = null; W.time = null; } W.loc && okAt(W.svc, W.loc) ? stepTime() : (W.loc = null, stepLocation()); });   // 還沒有能用的地點就先去選（只剩一個會自動帶），Astra 10/7 第 2 輪
         on('[data-back]', function () { W.svc0 = W.svc; W.svc = null; stepLocation(); });   // 回去換地點：先放掉項目，否則只限一個地點的項目會直接把人帶回選時間
