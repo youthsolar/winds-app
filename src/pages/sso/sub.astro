@@ -27,7 +27,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link href="/fonts/5.3.1/serif-block.css" rel="stylesheet" />
   <script is:inline set:html={BIRTH_FIELDS_JS}></script>
-  <script is:inline src="/assets/gender-ask.js?v=4"></script>
+  <script is:inline src="/assets/gender-ask.js?v=5"></script>
   <style>
     html,body{margin:0;background:var(--surface-page);}
     .sw-wrap{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:64px 32px;box-sizing:border-box;background:var(--surface-page);color:var(--text-primary);font-family:var(--font-serif);}
@@ -78,6 +78,9 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
       if (location.search) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
       if (has(SITES, site) && s && /^[A-Za-z0-9_-]{16,128}$/.test(s)) {
         tx = { site: site, s: s, t: Date.now(), lg: 0 };
+        /* 2027-01-02 好宅刊登頁：via=line＝這次一定要用 LINE（實名認證要 LINE 帳號），登入頁只放 LINE；back＝登完要回的頁，LINE 換瀏覽器時用來接回（line-login.js 再檢查一次格式） */
+        if (q.get('via') === 'line' && !SITES[site].app) tx.via = 'line';
+        if (site === 'home' && q.get('back')) tx.back = String(q.get('back')).slice(0, 40);
         /* APP 登出之後再登入（fresh=1）：先登出這台瀏覽器，不然會直接用上一個帳號進去，換不了人 */
         if (SITES[site].app && q.get('fresh') === '1') {
           ['winds_google_token', 'winds_line_token'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
@@ -96,7 +99,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         var list = [], g = null, l = null;
         try { g = localStorage.getItem('winds_google_token'); } catch (e) {}
         try { l = localStorage.getItem('winds_line_token'); } catch (e) {}
-        if (g) list.push({ key: 'winds_google_token', headers: { 'X-Google-Id-Token': g } });
+        if (g && tx.via !== 'line') list.push({ key: 'winds_google_token', headers: { 'X-Google-Id-Token': g } });
         /* APP 的 LINE 登入不走這裡（APP 直接開 LINE，見 auth/line-callback）：他按的是 Google，別拿這台瀏覽器的 LINE 登入頂替 */
         if (l && !SITES[tx.site].app) list.push({ key: 'winds_line_token', headers: { 'X-Line-Id-Token': l } });
         return list;
@@ -104,7 +107,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
       function toLogin() {
         tx.lg = (tx.lg || 0) + 1;
         if (tx.lg > 2 || !save()) { fail('登入沒有成功，請回到剛才的頁面再按一次登入。'); return; }   /* 登入頁跳回來還是認不得人：不再繞圈 */
-        location.replace('/login?return=%2Fsso%2Fsub');
+        location.replace('/login?return=%2Fsso%2Fsub' + (tx.via === 'line' ? '&via=line' : ''));
       }
       var list = [];
       /* 2026-12-22 主站 30 天登入：憑證過期但這台瀏覽器有 30 天登入 → 先換一張通行證再領碼（session-keep.js；換不到就照舊） */

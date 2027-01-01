@@ -38,6 +38,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <dl class="pt-me">
             <div><dt>性別</dt><dd id="ptSex"></dd></div>
             <div><dt>生日</dt><dd id="ptBirth"></dd></div>
+            <div id="ptHourRow"><dt>出生時間</dt><dd id="ptHour"></dd></div>
           </dl>
           <p class="pt-fix">資料不對的話先別畫，<a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用官方 LINE 告訴我們</a>，改好再來。</p>
           <button type="button" class="zf-btn primary lg full" id="ptGo">開始畫</button>
@@ -111,9 +112,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .pt-ask .pt-err{color:var(--critical);text-align:center;}
     .pt-me{margin:16px 0 0;padding:12px 16px;border-radius:var(--radius-md);background:var(--surface-sunken);font-family:var(--font-sans);font-size:var(--t-body-sm);line-height:1.8;}
     .pt-me div{display:flex;gap:16px;}
-    .pt-me dt{color:var(--text-muted);}
+    .pt-me dt{flex:none;width:4.5em;white-space:nowrap;color:var(--text-muted);}
     .pt-me dd{margin:0;color:var(--text-primary);font-variant-numeric:tabular-nums;}
     #ptSure{margin-top:16px;}
+    /* 手機：確認卡打開時，右下角的聊天圓鈕會壓到按鈕，先收起來（同上課頁 course/learn.astro）；離開確認卡就回來 */
+    @media (max-width:760px){body:has(#ptPage:not([hidden]) :is(#ptAsk,#ptSure):not([hidden])) .wc-root .wc-fab{display:none;}}
     @media (max-width:760px){.pt-main{padding:32px 20px 48px;}.pt-frame{height:440px;}.pt-state h1{font-size:23px;}.pt-state p{font-size:15.5px;}}
     @media (prefers-reduced-motion:reduce){.pt-shim,.pt-in .zf-spinner{animation:none;}}
   </style>
@@ -216,10 +219,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         $('ptSw').hidden = d.state !== 'done' || d.sets.length < 2;
         $('ptNote').hidden = d.state !== 'avatar_only';
         $('ptNote').textContent = '全身圖老師還在確認，好了會出現在這裡。';
-        if (ask) { $('ptSex').textContent = d.me ? d.me.gender : ''; $('ptBirth').textContent = d.me ? d.me.birth.split('-').map(Number).join(' / ') : ''; return; }
+        if (ask) { $('ptSex').textContent = d.me ? d.me.gender : ''; $('ptBirth').textContent = d.me ? d.me.birth.split('-').map(Number).join(' / ') : ''; hour(d.me); return; }
         if (d.state === 'done') { text('drawing'); at = 0; outfit(); }
         else if (d.state === 'avatar_only') { text('drawing'); put('avatar', '你的靈魂畫像，頭像'); }
         else text(TEXT[d.state] ? d.state : 'review');
+      }
+      /* 出生時間：跟會員中心「我的生辰」讀同一份、寫法一樣。讀不到，或跟這裡的生日對不起來，就不放這一行 */
+      function hour(me) {
+        var mine = cur;
+        $('ptHour').textContent = '…'; $('ptHourRow').hidden = false;
+        fetch('https://api.winds.tw/my-birth', { headers: auth.headers, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+          if (mine !== cur) return;
+          var b = d && d.found && d.birth, ok = !!(b && me && b.date === me.birth);
+          $('ptHourRow').hidden = !ok;
+          if (ok) $('ptHour').textContent = b.hour == null ? '時辰不確定' : ZFBirth.SHI[Math.floor(((b.hour + 1) % 24) / 2)];
+        });
       }
       /* 缺性別：用全站同一張補填卡，存好接著畫 */
       function gender() {
@@ -242,7 +256,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         call('').then(function (r) { if (!r) { cur = null; return null; } if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
           .then(function (d) {
             if (!d) return;
-            if (!d.allowed) { cur = null; message('還沒開放', '靈魂畫像還在準備，好了會在會員中心出現。', '回會員中心', '/account'); return; }
+            if (!d.allowed) { cur = null; location.replace('/account'); return; }
             render(d); next(wait());
           })
           .catch(function () { if (cur) next(10000); else failed(); })

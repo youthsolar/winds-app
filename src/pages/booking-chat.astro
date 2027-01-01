@@ -429,7 +429,7 @@ import SiteNav from '../components/SiteNav.astro';
         var rem=provs.filter(function(p){return (p.services||[]).some(function(s){return (s.locations||p.locations||[]).some(function(x){return onl.indexOf(String(x))>=0;});});}).map(function(p){return p.name;});
         if(!phys.length) return;
         el.textContent='在這裡聊聊想問的事，也能查老師有空的時段。現場地點在'+phys.join('；')+'。'+
-          (rem.length?(rem.length<provs.length?'只有'+rem.join('、')+'可以遠端，用我們的通話頁，其他老師都在現場。':'每位老師都可以遠端，用我們的通話頁，不用裝 APP。'):'目前老師都在現場。');
+          (rem.length?(rem.length<provs.length?'只有'+rem.join('、')+'可以遠端，用我們的通話頁，其他老師都在現場。':'每位老師都可以遠端，用我們的通話頁，不用裝 APP。'):'老師都在現場。');
       }).catch(function(){});
     })();
   </script>
