@@ -1599,10 +1599,14 @@ function seasonSVG(paid){
 }
 
 /* ===== talisman frame ===== */
+/* 備用卡（後端圖沒回來時）畫這一次的卦：上卦＋下卦 → 六十四卦符號；認不出來才用「乾」（2027-01-02，原本一律畫乾卦） */
+function hexGlyph(u,l){var O="乾震坎艮坤巽離兌",N={"天":"乾","雷":"震","水":"坎","山":"艮","地":"坤","風":"巽","火":"離","澤":"兌"},a=O.indexOf(N[u]||u||"?"),b=O.indexOf(N[l]||l||"?");
+  var T=[[1,34,5,26,11,9,14,43],[25,51,3,27,24,42,21,17],[6,40,29,4,7,59,64,47],[33,62,39,52,15,53,56,31],[12,16,8,23,2,20,35,45],[44,32,48,18,46,57,50,28],[13,55,63,22,36,37,30,49],[10,54,60,41,19,61,38,58]];
+  return String.fromCharCode(0x4DC0+(a<0||b<0?1:T[b][a])-1);}
 function fulu(glyph,name,big){
   var c=big?"":" sm";
   return '<div class="fulu'+c+'"><span class="chi">敕令</span>'+
-    '<div style="display:flex;flex-direction:column;align-items:center;gap:'+(big?12:7)+'px"><span class="glyph">'+glyph+'</span><span class="bar"></span><span class="name">'+name+'</span></div>'+
+    '<div style="display:flex;flex-direction:column;align-items:center;gap:'+(big?12:7)+'px"><span class="glyph">'+glyph+'</span><span class="bar"></span><span class="name" style="white-space:nowrap'+(big&&String(name).length>3?';font-size:25px':'')+'">'+name+'</span></div>'+
     '<span class="brand">找風問幸福</span></div>';
 }
 var EL_GLOW={'木':'var(--tint-sage-hi)','火':'var(--rose-100)','土':'var(--tint-clay-hi)','金':'var(--el-metal-bg)','水':'var(--el-water-bg)'};
@@ -1993,7 +1997,7 @@ function hexCardHero(paid){
     ? '<img data-fu="'+esc(HC.url)+'" src="'+esc(HCU)+'" alt="'+esc(R.hexName||'')+' 卦符" decoding="async" onerror="this.onerror=null;this.style.visibility=\'hidden\'" style="width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default">'
     : R.talismanImg
     ? '<img src="'+esc(R.talismanImg)+'" draggable="false" oncontextmenu="return false;" class="'+(paid?'':'blurred')+'" style="width:100%;height:100%;object-fit:cover">'
-    : '<div class="'+(paid?'':'blurred')+'" style="width:100%;height:100%">'+fulu('䷀',R.hexName||'靈符',true)+'</div>';
+    : '<div class="'+(paid?'':'blurred')+'" style="width:100%;height:100%">'+fulu(hexGlyph(R.upperGua,R.lowerGua),R.hexName||'靈符',true)+'</div>';
   /* 10/21：五張符都開完就不再說「會通知你回來拿新的靈符」 */
   var _F=STATE.full,_nT=(R.talismanCards&&R.talismanCards.length)||(R.talismanElements&&R.talismanElements.length)||5;
   var _noNotify=!!(paid&&(!_F||_F.unlock_step==null||Math.max(1,Number(_F.unlock_step)||1)>=_nT));   /* 還不知道開了幾張就先不講 */
