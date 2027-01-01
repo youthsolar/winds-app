@@ -258,6 +258,7 @@
 .zf-stepband{position:sticky;top:0;z-index:40;background:var(--bar-translucent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-soft);padding:16px 32px}
 .zf-stepband.solo{background:color-mix(in oklab,var(--surface-page) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .zf-stepband-in{max-width:var(--container);margin:0 auto;display:grid;grid-template-columns:180px minmax(0,1fr) 180px;align-items:center;gap:24px}
+@media(min-width:761px) and (max-width:1023px){.zf-stepband-in{grid-template-columns:96px minmax(0,1fr) 96px;gap:16px}}   /* iPad 直向：兩邊讓窄一點，步驟名稱不要變「選…」 */
 .zf-stepband-l{display:flex;justify-content:flex-start;min-width:0}
 .zf-stepband-r{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
 .zf-stepband-c{min-width:0}
