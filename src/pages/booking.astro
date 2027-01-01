@@ -245,6 +245,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         });});
         mount.querySelector('[data-back]').addEventListener('click',stepTime);
         mount.querySelector('[data-next]').addEventListener('click',function(){
+          var nb=this,me=W;
           var last=val('wzLast'),first=val('wzFirst'),name=last+first,phone=val('wzPhone'),email=val('wzEmail'),note=val('wzNote');   /* 姓名分開（10/06，跟全站統一） */
           var err=document.getElementById('wzErr');
           if(!last){return showErr(err,'請輸入姓。');}
@@ -258,7 +259,9 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           var bi=BR.read();if(!bi)return;
           W.fields={birth:BR.raw(),birthInfo:bi,name:name,last:last,first:first,phone:phone.replace(/[\s-]/g,''),email:email,topic:W.topicPick,note:note,heard:W.heardPick,heardNote:hn};
           ZFMember.remember({last:last,first:first,phone:W.fields.phone,email:email});   /* 2026-10-18 記下來，下一張表單帶入 */
-          stepConfirm();
+          /* 2027-01-01 備註寫到想不開：先關心、給電話，不往付款走。問不到就照舊，送出時後端還會再看一次 */
+          if(!note||!window.ZFCare)return stepConfirm();
+          nb.disabled=true;ZFCare.check(note).then(function(d){if(W!==me||!nb.isConnected)return;nb.disabled=false;if(d.care)ZFCare.show(d.care_card);else stepConfirm();});
         });
       }
       function fld(label,id,v,t){return '<label class="bw-fld"><span>'+label+'</span><input id="'+id+'" type="'+(t||'text')+'" value="'+esc(v)+'"></label>';}
@@ -347,6 +350,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
              if(d&&d.ok&&d.booked){/* 現場付款項目：後端已成立預約，沒有付款頁（2026-12-31） */if(window.ZFAiAsk)ZFAiAsk.done(W.fields.email);W.creating=false;window.__windsReqBooking=null;try{sessionStorage.removeItem('winds-req-booking');}catch(e){}
                shell(sn(4),'預約成立了','<div class="bw-confirm">'+row('老師',W.prov.name)+row('項目',W.svc.name)+row('預約時間',mdw(W.date)+W.time)+'<p class="bw-note">'+esc(d.message||'費用當天到現場付，線上不用先付。確認信會寄到你的信箱。')+'</p></div>',null);return;}
              if(d&&d.ok&&d.payment_url){if(window.ZFAiAsk)ZFAiAsk.done(W.fields.email);/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener('pageshow',function(e){if(e.persisted)unlockGo();},{once:true});location.href=d.payment_url;}
+             else if(d&&d.care&&window.ZFCare){unlockGo();ZFCare.show(d.care_card);}
              else if(d&&d.error==='email_verify_required'){unlockGo();if(window.ZFEmailVerify)ZFEmailVerify.clear(W.fields.email);
                if(!evRetried&&window.ZFEmailVerify){goBook(true,'');return;}
                showErr(document.getElementById('wzErr2'),d.message||'付款前先確認一下信箱。');}

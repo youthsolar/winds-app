@@ -174,7 +174,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         timed.sort(function (a, b) { return a[0] - b[0]; });
         $('tdLine').innerHTML =
           booked.map(function (b) { return row(b.time, 'calendar-check', esc(b.provider || '老師'), b.service || '你和老師約好的時間', '', '', '/bookings'); }).join('') +
-          row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), '外套、包包有一點就好') +
+          row('出門前', 'palette', '<span class="td-sw" style="background:' + esc(day.wear.hex) + '"></span>' + esc(day.wear.name), day.wear.text || '外套、包包有一點就好') +
           row('今天吃', 'bowl-steam', esc(day.eat.name), '好食 · 今天補' + day.need) +
           (day.health ? row('健康', 'leaf', esc(day.health.focus), day.health.text) : '') +
           timed.map(function (x) { return x[1]; }).join('') + quiet +

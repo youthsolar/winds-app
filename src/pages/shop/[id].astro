@@ -275,6 +275,10 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         var n = wf.elements.winds_note, er = document.getElementById('wooErr');
         if (n && n.required && !n.value.trim()) { e.preventDefault(); er.textContent = '請填寫' + n.dataset.label + '。'; er.hidden = false; n.focus(); return; }
         er.hidden = true;
+        // 2027-01-01 備註寫到想不開：先關心、給電話，不送去付款。這張表直接送 WP，只能在送出前先問後端
+        if (!n || !n.value.trim() || !window.ZFCare) return;
+        e.preventDefault(); var b = e.submitter; if (b) b.disabled = true;
+        ZFCare.check(n.value).then(function (d) { if (b) b.disabled = false; if (d.care) ZFCare.show(d.care_card); else HTMLFormElement.prototype.submit.call(wf); });
       });
     })();
   </script>
@@ -528,6 +532,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
               }
               if (d && d.error === 'email_verify_required' && window.ZFEmailVerify) { ZFEmailVerify.clear(f.email); if (!evRetried) { evRetried = true; askCode(); return; } }
               unlock();
+              if (d && d.care && window.ZFCare) { ZFCare.show(d.care_card); return; }   // 備註寫到想不開：不收錢，先關心
               if (d && d.error === 'price_changed' && d.amount) { setShownPrice(f.variant, Number(d.amount)); fail('價格剛更新為 ' + ntd(d.amount) + '（頁面原本顯示 ' + ntd(shown) + '），確認沒問題再按一次付款。'); return; }
               /* 同一份資料剛剛已經付過款：告訴客人，清掉識別碼——要再買一份，再按一次就是新的一張（明確的第二個動作） */
               if (d && d.error === 'already_paid') { dropReq(); fail('你剛剛已經用同樣的資料買過一份' + (d.trade_no ? '（訂單 ' + d.trade_no + '）' : '') + '。要再買一份，請再按一次付款。'); return; }

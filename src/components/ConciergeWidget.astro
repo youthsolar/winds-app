@@ -194,7 +194,7 @@
     function authBody(auth,b){ if(auth&&auth.sub){ if(auth.line) b.line_user_id=auth.sub; else b.google_sub=auth.sub; } return b; }
     function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }   // 2026-09-28（gpt-6-astra 體檢）：補引號——linkify 把網址放進 href="…"，網址帶 " 可跳出屬性塞 onclick
     // 網址 char class 排除結尾雜訊（中文括號/標點），避免把 …blog-192） 的 ）吃進連結→404
-    function linkify(s){ return esc(s).replace(/(https?:\/\/(?:(?!&quot;|&#39;)[^\s)）」』，。、！？!?；;])+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+    function linkify(s){ if(window.ZFCare&&/安心專線/.test(s))return ZFCare.tel(s); return esc(s).replace(/(https?:\/\/(?:(?!&quot;|&#39;)[^\s)）」』，。、！？!?；;])+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }   // 有求助電話的那幾句：電話可以直接按
     function bubble(role,text){
       var d=document.createElement('div'); d.className='wc-b '+(role==='user'?'user':'bot');
       d.innerHTML = role==='user'
