@@ -1,0 +1,55 @@
+---
+// 命書籤詩商品頁：數位版、實體版差在哪，加一張老師手寫的範例（有數位版款式才顯示）
+import Phrases from './Phrases.astro';
+import { SLIP_TALK, slipCount } from '../data/slip-poem';
+interface Props { price: number; paperPrice: number; teachers: number; sample?: string }
+const { price, paperPrice, teachers, sample } = Astro.props;
+const ntd = (n: number) => 'NT$\u00a0' + n.toLocaleString('en-US');
+const cards = [
+  { name: '數位版', price, rows: ['老師手寫籤詩的照片', '只有籤詩，不含解說', '3 天內寄到你的 Email', `${slipCount(teachers)}位老師輪流寫，也能指定`] },
+  { name: '實體版', price: paperPrice, rows: ['老師手寫的籤紙', '附 200 到 400 字解說', '7 天內寄出，超商取貨', '可以指定老師'] },
+];
+---
+<section id="versions" class="sl">
+  <div class="zf-section-heading">
+    <span class="zf-sh-eyebrow">兩種版本</span>
+    <h2 class="zf-sh-title">差在有沒有解說</h2>
+  </div>
+  <p class="sl-lede"><Phrases text="你寫下一件事，老師在水鏡裡看，把浮現的籤詩親手寫給你。" /></p>
+  <div class="sl-grid">
+    {cards.map((c) => (
+      <div class="zf-card sl-card">
+        <div class="sl-top"><h3>{c.name}</h3><b>{ntd(c.price)}</b></div>
+        <ul>{c.rows.map((r) => <li><i class="ph ph-check" aria-hidden="true"></i><span>{r}</span></li>)}</ul>
+      </div>
+    ))}
+    <figure class="sl-sample">
+      {sample ? <img src={sample} alt="老師手寫的籤詩範例" width="600" height="450" loading="lazy" /> : <div class="sl-ph"><i class="ph ph-image" aria-hidden="true"></i><span>老師手寫的範例會放這裡</span></div>}
+      <figcaption>收到的照片大概像這樣</figcaption>
+    </figure>
+  </div>
+  <p class="sl-talk"><i class="ph ph-chat-circle-dots" aria-hidden="true"></i><span>看完籤詩想聽老師講？{SLIP_TALK.days} 天內補 {ntd(SLIP_TALK.price)}，就能約同一位老師通話，約 {SLIP_TALK.minutes} 分鐘。</span></p>
+</section>
+
+<style>
+  .sl-lede { margin: 14px 0 0; font-family: var(--font-serif); font-weight: var(--w-light); font-size: 17px; line-height: 1.8; color: var(--text-secondary); text-wrap: pretty; }
+  .sl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 24px; }
+  .sl-card { box-sizing: border-box; padding: 20px 22px; }
+  .sl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+  .sl-top h3 { margin: 0; font-family: var(--font-serif); font-size: 20px; font-weight: var(--w-medium); color: var(--ink-900); }
+  .sl-top b { font-family: var(--font-serif); font-size: 20px; font-weight: var(--w-semibold); color: var(--accent-press); white-space: nowrap; }
+  .sl-card ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+  .sl-card li { display: flex; gap: 8px; align-items: flex-start; font-family: var(--font-serif); font-size: 16px; line-height: 1.6; color: var(--ink-700); }
+  .sl-card li i { flex: none; margin-top: 5px; font-size: 16px; color: var(--positive); }
+  .sl-sample { margin: 0; display: flex; flex-direction: column; }
+  .sl-sample img, .sl-ph { box-sizing: border-box; width: 100%; flex: 1; min-height: 150px; border-radius: var(--radius-lg); }
+  .sl-sample img { height: auto; object-fit: cover; border: 1px solid var(--border-soft); }
+  .sl-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--border-strong); background: var(--surface-sunken); font-family: var(--font-sans); font-size: 14px; color: var(--text-secondary); }
+  .sl-ph i { font-size: 28px; }
+  .sl-sample figcaption { margin-top: 8px; font-family: var(--font-sans); font-size: 13px; line-height: 1.6; color: var(--text-secondary); text-align: center; }
+  .sl-talk { display: flex; gap: 8px; align-items: flex-start; margin: 20px 0 0; font-family: var(--font-sans); font-size: 15px; line-height: 1.7; color: var(--text-secondary); }
+  .sl-talk i { flex: none; margin-top: 3px; font-size: 18px; color: var(--accent-press); }
+  .sl-talk span { text-wrap: pretty; }
+  @media (max-width: 1000px) { .sl-grid { grid-template-columns: 1fr 1fr; } .sl-sample { grid-column: 1 / -1; } }
+  @media (max-width: 600px) { .sl-grid { grid-template-columns: 1fr; gap: 14px; } }
+</style>

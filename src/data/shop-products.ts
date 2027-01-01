@@ -5,18 +5,19 @@
 // 價格以結帳頁（Woo）實收為準，這裡只是展示。
 export const WP_CHECKOUT = 'https://wp.winds.tw/checkout/';
 
-export type ShopVariant = { id?: number; vid?: number; title: string; price: number };
+export type ShopVariant = { id?: number; vid?: number; title: string; price: number; digital?: boolean; teachers?: string[]; sample?: string };
 export type ShopProduct = {
   id: string; wooId?: number; name: string; price: number; image: string; images: string[]; url: string;
   category: string; desc: string; page_html: string; variants: ShopVariant[];
 };
 
 // 讀不到回 null（呼叫端各自決定 503／重試頁）；timeoutMs 連讀內容一起算
-export async function getShopProducts(timeoutMs?: number): Promise<ShopProduct[] | null> {
+// digital：連手寫籤詩數位版的款式一起拿（只有商品頁用；清單、Google 商品、部落格照舊只看得到實體的）
+export async function getShopProducts(timeoutMs?: number, digital = false): Promise<ShopProduct[] | null> {
   const ac = new AbortController();
   const t = timeoutMs ? setTimeout(() => ac.abort(), timeoutMs) : null;
   try {
-    const r = await fetch('https://api.winds.tw/shop-products', { signal: ac.signal });
+    const r = await fetch('https://api.winds.tw/shop-products' + (digital ? '?digital=1' : ''), { signal: ac.signal });
     if (!r.ok) return null;
     return ((await r.json()).products || []) as ShopProduct[];
   } catch {

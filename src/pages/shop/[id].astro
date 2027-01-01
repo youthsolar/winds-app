@@ -15,7 +15,7 @@ const paidNo = Astro.url.searchParams.get('paid');
 if (paidNo) return Astro.redirect('/shop/order/?no=' + encodeURIComponent(paidNo), 302);
 // 目錄一直沒回應也不能把頁面（含付款返回）卡住：8 秒逾時，連讀內容一起算（gpt-6-astra 複核）
 // 2026-09-29：來源集中在 data/shop-products（建置時可切成讀 WooCommerce）
-const products: any[] | null = await getShopProducts(8000);
+const products: any[] | null = await getShopProducts(8000, true);   // true＝連數位籤詩的款式一起拿，只有這頁要
 if (!products) return retryPage();   // 選完門市回來剛好讀不到也講清楚資料還在＋重新整理鈕
 const prod: any = products.find((p: any) => String(p.id) === String(Astro.params.id || ''));
 if (!prod) return new Response(null, { status: 404 });
@@ -33,11 +33,15 @@ const isTalisman = /符令|符/.test(name);
 // 改成名稱是符令、或副標有寫「開光」（手環／金龍板）才標「含開光」
 const blessed = isTalisman || /開光/.test(sub);
 // D1 的款式用 id 標「有效」；Woo 的款式用 vid（款式編號，結帳要帶）
-const variants: { vid?: number; title: string; price: number }[] = (prod.variants || []).filter((v: any) => v && (v.id || v.vid));
+const variants: { vid?: number; title: string; price: number; digital?: boolean; teachers?: string[]; sample?: string }[] = (prod.variants || []).filter((v: any) => v && (v.id || v.vid));
 const multi = variants.length > 1;
+// 2027-01-02 手寫籤詩數位版：後端目錄有 digital 款式才出現（1/12 換成自家結帳之後才會有）
+const dig = prod.wooId ? undefined : variants.find((v) => v.digital);
+const paper = variants.filter((v) => !v.digital);
 const prices = variants.length ? variants.map((v) => Number(v.price)) : [Number(prod.price)];
 const minPrice = Math.min(...prices), maxPrice = Math.max(...prices);
 // 2026-12-15 Merchant Center：feed 每個款式一筆，連結帶 ?v=<款式編號>；落地頁預選那一款、大標價格與 JSON-LD 也只顯示那一款的價格，讓 Google 比對得上
+const groups = dig ? [{ t: '數位版', items: [dig] }, { t: '實體版', items: paper }] : [{ t: '', items: variants }];
 const vq = Astro.url.searchParams.get('v');
 const vIdx = vq ? variants.findIndex((v) => String(v.vid ?? v.id) === vq) : -1;
 const picked = vIdx >= 0 ? variants[vIdx] : null;
@@ -61,7 +65,7 @@ const bodyRest = nextH3 < 0 ? '' : body.slice(nextH3);
 
 const canonical = `https://winds.tw/shop/${PRODUCT_ID}/`;
 const title = `${name}｜${isTalisman ? '風易揚老師親撰開光' : '找風問幸福'}｜法器選物`;
-const description = `${lede}${tagline ? '。' + tagline : ''}。全台超商店到店，7 天內寄出。`;
+const description = `${lede}${tagline ? '。' + tagline : ''}。${dig ? '數位版 3 天內寄到 Email；實體版' : ''}全台超商店到店，7 天內寄出。`;
 const jsonLd = [{
   '@context': 'https://schema.org', '@type': 'Product', name, image: images, description, url: canonical,
   brand: { '@type': 'Brand', name: '找風問幸福' },
@@ -81,6 +85,10 @@ const note = NOTE[PRODUCT_ID] || { label: '想讓老師知道的狀況（選填�
 import CrossLink from '../../components/CrossLink.astro';
 import { productLink } from '../../lib/cross-links';
 import BirthFields from '../../components/BirthFields.astro';
+import SlipIntro from '../../components/SlipIntro.astro';
+import Phrases from '../../components/Phrases.astro';
+import SlipFields from '../../components/SlipFields.astro';
+import { SLIP_AGREE, slipCount } from '../../data/slip-poem';
 import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商品圖經 Cloudflare 縮圖
 import { PRODUCT_MEDIA } from '../../data/product-media';   // 2026-12-16 轉一圈短片＋3D 模型（金龍板起）
 const media = PRODUCT_MEDIA[PRODUCT_ID];
@@ -113,25 +121,29 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <div class="lp-hero-text">
           <span class="zf-ph-eyebrow">{isTalisman ? '開光符令 · 風易揚老師親撰開光' : `找風問幸福 · ${sub || '風易揚老師'}`}</span>
           <h1 class="lp-h1">{name}</h1>
-          {lede && <p class="lp-lede">{lede}</p>}
+          {lede && <p class="lp-lede">{dig ? <Phrases text={lede} /> : lede}</p>}
           <div class="lp-chips">
-            {chips.map((c) => <span class="zf-tag clay">{c}</span>)}
-            {sub && <span class="zf-tag neutral outline">{sub}</span>}
+            {(dig ? ['老師親手寫', '一次問一件事'] : chips).map((c) => <span class="zf-tag clay">{c}</span>)}
+            {sub && !dig && <span class="zf-tag neutral outline">{sub}</span>}
           </div>
-          <div class="lp-price"><b>{picked ? ntd(picked.price) : minPrice === maxPrice ? ntd(minPrice) : ntd(minPrice) + ' 起'}</b><span>{multi ? `${variants.length} 款` : ''}{isTalisman ? ' · 含開光' : ''}</span></div>
+          <div class="lp-price"><b>{picked ? ntd(picked.price) : minPrice === maxPrice ? ntd(minPrice) : ntd(minPrice) + ' 起'}</b><span>{dig ? '數位版、實體版' : multi ? `${variants.length} 款` : ''}{isTalisman ? ' · 含開光' : ''}</span></div>
           <div class="lp-cta">
-            <a class="zf-btn primary lg" href="#order">請這件<i class="ph ph-arrow-down"></i></a>
-            <a class="zf-btn secondary lg" href="#about">先看說明</a>
+            <a class="zf-btn primary lg" href="#order">{dig ? '寫下我的問題' : '請這件'}<i class="ph ph-arrow-down"></i></a>
+            <a class="zf-btn secondary lg" href={dig ? '#versions' : '#about'}>{dig ? '兩種差在哪' : '先看說明'}</a>
           </div>
-          <p class="lp-meta"><i class="ph ph-storefront"></i> 全台超商店到店 · 7 天內寄出 · 台灣限定</p>
+          {dig
+            ? <p class="lp-meta"><i class="ph ph-envelope-simple"></i> 數位版 3 天內寄到你的 Email</p>
+            : <p class="lp-meta"><i class="ph ph-storefront"></i> 全台超商店到店 · 7 天內寄出 · 台灣限定</p>}
         </div>
       </div>
     </section>
 
+    {dig && <div class="lp-wrap lp-block"><SlipIntro price={dig.price} paperPrice={Math.min(...paper.map((v) => v.price))} teachers={(dig.teachers || []).length} sample={dig.sample} /></div>}
+
     <!-- ② 說明（ES 搬來的內文）-->
     <section id="about" class="lp-wrap lp-block">
       <div class="zf-section-heading">
-        <span class="zf-sh-eyebrow">關於這件</span>
+        <span class="zf-sh-eyebrow">{dig ? '實體版的說明' : '關於這件'}</span>
         <h2 class="zf-sh-title">{tagline || name}</h2>
       </div>
       <div class="lp-body" set:html={bodyTop} />
@@ -143,7 +155,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     <section id="order" class="lp-wrap lp-block">
       <div class="zf-section-heading">
         <span class="zf-sh-eyebrow">訂購</span>
-        <h2 class="zf-sh-title">{fromWp ? '選好款式，下一頁填資料、付款' : '就在這裡，選門市、付款，完成'}</h2>
+        <h2 class="zf-sh-title">{fromWp ? '選好款式，下一頁填資料、付款' : dig ? '選版本、填資料、付款' : '就在這裡，選門市、付款，完成'}</h2>
       </div>
       <div class="zf-card lp-order" id="orderCard">
         {fromWp && (
@@ -178,23 +190,31 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <form id="orderForm" novalidate>
           {multi ? (
             <fieldset class="lp-fs">
-              <legend class="zf-field-label">款式</legend>
-              <div class="lp-radios">
-                {variants.map((v, i) => (
-                  <label class="lp-radio"><input type="radio" name="variant" value={v.title} checked={i === selIdx} /><span>{v.title}</span><em>{ntd(v.price)}</em></label>
-                ))}
-              </div>
+              <legend class="zf-field-label">{dig ? '版本' : '款式'}</legend>
+              {groups.map((g) => (
+                <Fragment>
+                  {g.t && <p class="lp-ver">{g.t}</p>}
+                  <div class="lp-radios">
+                    {g.items.map((v) => (
+                      <label class="lp-radio"><input type="radio" name="variant" value={v.title} checked={v === variants[selIdx]} /><span>{v.title.replace(/^數位版：/, '')}</span><em>{ntd(v.price)}</em></label>
+                    ))}
+                  </div>
+                </Fragment>
+              ))}
             </fieldset>
           ) : (
             <input type="hidden" name="variant" value={variants[0]?.title ?? ''} />
           )}
               <div class="lp-form">
                 <p class="lp-login wide" id="lpLogin" hidden>登入後，填過的資料會自動帶入。<a class="zf-text-link" id="lpLoginA" href="/login">登入</a></p>
-                {/* 2026-12-31 老師：生辰性別填過就不能再改；幫別人買的另外填，不混進本人的資料 */}
+                {dig && <div class="lp-part" data-ver="slip"><SlipFields teachers={dig.teachers || []} /></div>}
+                {/* 2026-12-31 老師：生辰性別填過就不能再改；幫別人買的另外填，不混進本人的資料。數位籤詩只限本人，不問這題 */}
+                <div class="lp-part" data-ver="paper">
                 <h3 class="lp-sec wide">這份是給誰的</h3>
                 <div class="bf-sex wide" role="radiogroup" aria-label="這份是給誰的">
                   <label><input type="radio" name="who" value="self" checked /><span>買給自己</span></label>
                   <label><input type="radio" name="who" value="other" /><span>幫別人買</span></label>
+                </div>
                 </div>
 
                 {/* 付款人的本名（ai-divination docs/member-real-name.md）：會員有就直接用、旁邊放「改」，沒有才問一次。買給自己＝收件人；幫別人買＝只存回會員，收件人另外填 */}
@@ -222,8 +242,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <p class="zf-field-hint lp-idname">誰去超商取貨就填誰，要跟身分證上的姓名一樣。<button class="zf-text-link lp-self" type="button" id="lpSelf">我自己去取</button></p>
                 </div>
                 <label class="zf-field"><span class="zf-field-label" id="lpPhoneL">手機</span><input class="zf-input" name="phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxx" required /></label>
-                <label class="zf-field"><span class="zf-field-label">Email（限 Gmail）</span><input class="zf-input" name="email" type="email" autocomplete="email" required /><span class="zf-field-hint">出貨通知與門市取貨提醒會寄到這裡。</span></label>
+                <label class="zf-field"><span class="zf-field-label">Email（限 Gmail）</span><input class="zf-input" name="email" type="email" autocomplete="email" required /><span class="zf-field-hint" id="lpMailHint">出貨通知與門市取貨提醒會寄到這裡。</span></label>
 
+                <div class="lp-part" data-ver="paper">
                 <div class="zf-field wide">
                   <span class="zf-field-label">取貨門市</span>
                   <div class="lp-cvs" id="cvsPick">
@@ -236,7 +257,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                     <div><b id="storeName"></b><span id="storeAddr"></span></div>
                     <button class="zf-btn ghost sm" type="button" id="storeChange">更換</button>
                   </div>
-                  <span class="zf-field-hint">點品牌會開啟綠界門市地圖，選好會自動回到這裡。</span>
+                  <span class="zf-field-hint">點品牌會開啟綠界門市地圖，<Phrases text="選好會自動回到這裡。" /></span>
                 </div>
 
                 <h3 class="lp-sec wide" id="lpBornT">你的生辰</h3>
@@ -244,18 +265,32 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <i class="ph ph-lock-simple" aria-hidden="true"></i>
                   <div><b id="lpMineTx"></b><span>你填過的生辰和性別，不能在這裡更改。填錯了請<a class="zf-text-link" href="https://lin.ee/tQHsgWB">用 LINE 告訴我們</a>。</span></div>
                 </div>
-                <label class="zf-field wide" id="lpOther" data-bf hidden><span class="zf-field-label">使用人的姓名</span><input class="zf-input" name="oname" type="text" autocomplete="off" maxlength="20" /><span class="zf-field-hint" data-bf-err role="alert" hidden></span><span class="zf-field-hint">下面填使用人的生辰和性別。只用在這張訂單，不會改到你的會員資料。</span></label>
+                <div class="lp-person wide" id="lpOther" hidden>   {/* 使用人：姓、名分兩格（2027-01-02 老師） */}
+                  <div class="zf-namerow">
+                    <label class="zf-field"><span class="zf-field-label">姓</span><input class="zf-input" name="olast" type="text" autocomplete="off" maxlength="20" required /><span class="zf-field-hint" data-err="olast" hidden></span></label>
+                    <label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="ofirst" type="text" autocomplete="off" maxlength="30" required /><span class="zf-field-hint" data-err="ofirst" hidden></span></label>
+                  </div>
+                  <p class="zf-field-hint lp-idname">下面填使用人的生辰和性別。只用在這張訂單，不會改到你的會員資料。</p>
+                </div>
                 <p class="zf-field-hint wide lp-once" id="lpOnce" hidden>生辰和性別送出後會記住，之後不能自己更改，送出前再看一次。</p>
                 <BirthFields names={['byear', 'bmonth', 'bday', 'bhour']} unsure="不確定" sex="bsex" />
 
                 <label class="zf-field wide"><span class="zf-field-label">{note.label}</span><textarea class="zf-textarea" name="note" rows="3" maxlength="300" placeholder={note.ph} required={note.req} data-label={note.label}></textarea></label>
-                <p class="lp-err" id="orderErr" hidden></p>
+                </div>
+                <p class="lp-err" id="orderErr" role="alert" hidden></p>
               </div>
 
-              <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="totalTxt">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
-              <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
+              <div class="lp-total"><span>總計<span data-ver="paper">（{blessed ? '含開光，' : ''}運費 0）</span></span><b id="totalTxt">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
+              {dig && (
+                <div class="lp-agree" data-ver="slip">
+                  <label><input type="checkbox" name="sa" value={SLIP_AGREE} /><span><Phrases text={SLIP_AGREE} /></span></label>
+                  <p class="zf-field-hint" id="slipAgreeErr" role="alert" hidden>付款前要先勾選這一格。</p>
+                  <p class="lp-agree-n">超過 3 天沒收到，可以全額退款。<a class="zf-text-link" href="https://winds.tw/terms/#slip">退款說明</a></p>
+                </div>
+              )}
+              <p class="lp-custom" data-ver="paper"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
               <button class="zf-btn primary lg full" type="submit" id="payBtn">確認並付款<i class="ph ph-lock-key"></i></button>
-              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。我們不保存卡號。</p>
+              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。<Phrases text="我們不保存卡號。" /></p>
         </form>
         )}
       </div>
@@ -267,10 +302,18 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <span class="zf-sh-eyebrow">常見問題</span>
         <h2 class="zf-sh-title">下單前想知道的</h2>
       </div>
-      <details><summary>多久會收到？</summary><p>老師依你的資料親手做好，7 天內寄出，全台超商店到店，到店會通知你。</p></details>
-      <details><summary>可以寄海外嗎？</summary><p>只寄台灣，用超商店到店。</p></details>
-      <details><summary>生辰不確定時辰怎麼辦？</summary><p>時辰選「不確定」就好，老師會另外處理。</p></details>
-      <details><summary>可以退換嗎？</summary><p>依你的資料親手做，不適用七天無理由退貨。有瑕疵、破損或寄錯，請聯絡我們，退換貨的運費我們付。</p></details>
+      {dig && (
+        <Fragment>
+          <details><summary>數位版會收到什麼？</summary><p>一張老師手寫籤詩的照片，寄到你填的 Email。沒有解說，也不會寄紙本。</p></details>
+          <details><summary>數位版是誰寫的？</summary><p>{(dig.teachers || []).join('、')}，{slipCount((dig.teachers || []).length)}位老師輪流寫。想指定哪一位，<Phrases text="填資料的時候選就好，不加價。" /></p></details>
+          <details><summary>問題寫得不清楚怎麼辦？</summary><p>老師看不懂會請我們寫信問你一次，等你回信的時間不算在 3 天裡。3 天沒有收到你的回信，<Phrases text="就全額退款。" /></p></details>
+          <details><summary>數位版可以取消嗎？</summary><p>老師開始寫之前都可以，直接回確認信，全額退款。開始寫之後就不能取消了。</p></details>
+        </Fragment>
+      )}
+      <details><summary>{dig ? '實體版多久會收到？' : '多久會收到？'}</summary><p>老師依你的資料親手做好，7 天內寄出，全台超商店到店，到店會通知你。</p></details>
+      <details><summary>可以寄海外嗎？</summary><p>{dig && '數位版寄 Email，人在哪裡都能收。實體版'}只寄台灣，用超商店到店。</p></details>
+      <details><summary>生辰不確定時辰怎麼辦？</summary><p>{dig && '數位版不用填生辰。實體版的'}時辰選「不確定」就好，老師會另外處理。</p></details>
+      <details><summary>{dig ? '實體版可以退換嗎？' : '可以退換嗎？'}</summary><p>依你的資料親手做，不適用七天無理由退貨。有瑕疵、破損或寄錯，請聯絡我們，<Phrases text="退換貨的運費我們付。" /></p></details>
     </section>
   </div>
 
@@ -352,7 +395,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     .lp-hero-img { margin: 0; }
     .lp-hero-img > img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-2xl); box-shadow: var(--shadow-lg); border: 1px solid var(--border-soft); background: var(--surface-card); }
     .lp-h1 { font-family: var(--font-serif); font-size: 46px; font-weight: var(--w-medium); line-height: 1.2; letter-spacing: var(--ls-heading); color: var(--ink-900); margin: 14px 0 0; }
-    .lp-lede { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 20px; line-height: 1.7; color: var(--text-secondary); margin: 14px 0 0; }
+    .lp-lede { text-wrap: pretty; font-family: var(--font-serif); font-weight: var(--w-light); font-size: 20px; line-height: 1.7; color: var(--text-secondary); margin: 14px 0 0; }
     .lp-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
     .lp-price { display: flex; align-items: baseline; gap: 12px; margin-top: 24px; }
     .lp-price b { font-family: var(--font-serif); font-size: 34px; font-weight: var(--w-semibold); color: var(--accent-press); }
@@ -392,6 +435,18 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     .lp-radio em { font-style: normal; font-family: var(--font-sans); font-size: 12.5px; color: var(--text-muted); }
     .lp-radio:has(input:checked) { border-color: var(--rose-300); background: var(--rose-50); }
     .lp-radio:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--focus-ring); }
+    .lp-ver { margin: 14px 0 0; font-family: var(--font-serif); font-size: 16px; font-weight: var(--w-medium); color: var(--ink-900); }
+    .lp-part { display: contents; }
+    .lp-part[hidden], .lp-custom[hidden], .lp-agree[hidden], .lp-total [hidden] { display: none; }
+    .lp-agree { margin: 16px 0 14px; }
+    .lp-agree label { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); cursor: pointer; font-family: var(--font-sans); font-size: 14px; line-height: 1.7; color: var(--ink-900); }
+    .lp-agree label span, #orderForm .zf-field-hint { text-wrap: pretty; }
+    #lpMeEdit { min-height: 44px; }
+    .lp-agree input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+    .lp-agree label:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--focus-ring); }
+    .lp-agree.invalid label { border-color: var(--critical); }
+    .lp-agree.invalid #slipAgreeErr { color: var(--critical); }
+    .lp-agree-n { margin: 10px 0 0; font-family: var(--font-sans); font-size: 14px; line-height: 1.7; color: var(--text-secondary); }
     .lp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .lp-form .wide { grid-column: 1 / -1; }
     .zf-namerow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }   /* 姓、名 1：2、中間 8（ai-divination docs/member-fields.md） */
@@ -433,7 +488,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     .lp-faq summary::-webkit-details-marker { display: none; }
     .lp-faq summary::after { content: '+'; color: var(--text-muted); }
     .lp-faq details[open] summary::after { content: '−'; }
-    .lp-faq p { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 15px; line-height: 1.85; color: var(--text-secondary); margin: 0 0 16px; }
+    .lp-faq p { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 15px; line-height: 1.85; color: var(--text-secondary); margin: 0 0 16px; text-wrap: pretty; }
     .lp-faq .zf-section-heading { margin-bottom: 12px; }
 
     @media (max-width: 860px) {
@@ -460,6 +515,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     .lp-body, .lp-next { max-width: 720px; }
     .lp-body :global(h3) { font-family: var(--font-serif); font-size: 21px; font-weight: var(--w-medium); color: var(--ink-900); margin: 36px 0 10px; }
     .lp-body :global(p), .lp-body :global(li) { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 16px; line-height: 1.85; color: var(--ink-700); }
+    .lp-body :global(p), .lp-body :global(li) { text-wrap: pretty; }
     .lp-body :global(p) { margin: 0 0 12px; }
     .lp-body :global(ul), .lp-body :global(ol) { padding-left: 22px; margin: 0; }
     .lp-body :global(li) { margin: 0 0 6px; }
@@ -484,12 +540,30 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         var f = form.elements;
         var o = who === 'other', ln = f[o ? 'rlast' : 'last'].value.trim(), fn = f[o ? 'rfirst' : 'first'].value.trim();   // 收件人
         fn = joinName(ln, fn).slice(ln.length);   // 外文姓名中間的空格
-        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: ln + fn, phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
+        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: ln + fn, phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', olast: f.olast.value.trim(), ofirst: f.ofirst.value.trim(), email: f.email.value.trim(), note: f.note.value.trim(),
+          sq: f.sq ? f.sq.value.trim() : '', ss: f.ss ? f.ss.value.trim() : '', sw: (form.querySelector('[name=sw]:checked') || {}).value || '', st: f.st ? f.st.value : '' };
       }
       /* ── 生辰：本人一份、對方一份，切換時各放各的。登入的人填過的（lock）只顯示、不能改；缺時辰或性別才露出那一格 ── */
       var who = 'self', kept = { self: null, other: null }, lock = null, signedIn = false;
       var mine = null, editName = false, keptPhone = '', keptStore = null;   // mine＝會員的本名；keptPhone、keptStore＝切換前那一邊的（收件人不同，手機和門市各放各的）
       var SHI0 = 2;   // 時辰下拉：請選擇、不確定、子時…
+      /* ── 手寫籤詩數位版：選到這款時，換成問問題那幾格，收起收件、門市、生辰 ── */
+      var slipAsked = '';   // 已經提醒過「像是問了兩件事」的那句，同一句再按一次就放行
+      function isSlip() { var s = fields().variant; return (D.variants || []).some(function (x) { return x.title === s && x.digital; }); }
+      function drawVer() {
+        var on = isSlip(); if (on && who === 'other') setWho('self');
+        form.querySelectorAll('[data-ver]').forEach(function (el) { el.hidden = (el.dataset.ver === 'slip') !== on; });
+        document.getElementById('lpMailHint').textContent = on ? '籤詩照片會寄到這裡。' : '出貨通知與門市取貨提醒會寄到這裡。';
+        drawName();
+      }
+      function serr(n, msg) { var el = form.querySelector('[name=' + n + ']'), b = el.closest('.zf-field'), h = b.querySelector('[data-serr]'); h.textContent = msg || ''; h.hidden = !msg; b.classList.toggle('invalid', !!msg); if (msg) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); } return !msg; }
+      function slipOk(f) {
+        if (!f.sq) return serr('sq', '寫下你想問的那件事。');
+        if (slipAsked !== f.sq && (f.sq.match(/[？?]/g) || []).length > 1) { slipAsked = f.sq; return serr('sq', '看起來像問了兩件事。留下最想問的那件，或確定是同一件，就再按一次付款。'); }
+        if (!f.ss) return serr('ss', '簡單寫一下現在的狀況，老師比較好下筆。');
+        if (!f.sw) return serr('sw', '選一個最想知道的。');
+        return true;
+      }
       function bbox(n) { return form.querySelector('[name=' + n + ']').closest('[data-bf]'); }
       function bget() { var f = form.elements; return { y: f.byear.value, m: f.bmonth.value, d: f.bday.value, h: f.bhour.value, s: fields().bsex }; }
       function bset(v) {
@@ -501,10 +575,10 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         var f = form.elements, gift = who === 'other', ok = !!mine && !editName;
         if (ok) { f.last.value = mine.last; f.first.value = mine.first; document.getElementById('lpMeTx').textContent = joinName(mine.last, mine.first); }
         document.getElementById('lpMe').hidden = gift && !signedIn;   // 沒登入又是幫別人買：不用問付款人
-        document.getElementById('lpMeT').textContent = gift ? '付款人' : '收件人';
+        document.getElementById('lpMeT').textContent = gift ? '付款人' : isSlip() ? '你的本名' : '收件人';
         document.getElementById('lpMeOk').hidden = !ok; document.getElementById('lpNameRow').hidden = ok;
-        document.getElementById('lpMeHint').textContent = gift ? '你的本名。' : '要跟身分證上的姓名一樣，不然超商取不到貨。';
-        document.getElementById('lpIdHint').textContent = gift ? '你的本名。會存進你的會員資料，下次不用再填。' : '請填你身分證上的姓名，不然超商取不到貨。';
+        document.getElementById('lpMeHint').textContent = gift ? '你的本名。' : isSlip() ? '老師寫籤時會用到。' : '要跟身分證上的姓名一樣，不然超商取不到貨。';
+        document.getElementById('lpIdHint').textContent = gift ? '你的本名。會存進你的會員資料，下次不用再填。' : isSlip() ? '請填真正的姓名，老師寫籤時會用到。' : '請填你身分證上的姓名，不然超商取不到貨。';
         document.getElementById('lpTo').hidden = !gift; document.getElementById('lpSelf').hidden = !signedIn;
         document.getElementById('lpPhoneL').textContent = gift ? '收件人手機' : '手機';
         document.getElementById('lpBornT').textContent = gift ? '使用人' : '你的生辰';
@@ -542,7 +616,8 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function restore() {
         try {
           var s = readDraft(); if (!s) return;
-          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.rlast.value = s.rlast || ''; f.rfirst.value = s.rfirst || ''; f.phone.value = s.phone || ''; keptPhone = s.keptPhone || ''; keptStore = s.keptStore || null; f.email.value = s.email || ''; f.note.value = s.note || ''; f.oname.value = s.oname || '';
+          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.rlast.value = s.rlast || ''; f.rfirst.value = s.rfirst || ''; f.phone.value = s.phone || ''; keptPhone = s.keptPhone || ''; keptStore = s.keptStore || null; f.email.value = s.email || ''; f.note.value = s.note || ''; f.olast.value = s.olast || ''; f.ofirst.value = s.ofirst || '';
+          if (f.sq) { f.sq.value = s.sq || ''; f.ss.value = s.ss || ''; f.st.value = s.st || ''; if (f.st.selectedIndex < 0) f.st.value = ''; form.querySelectorAll('[name=sw]').forEach(function (x) { x.checked = x.value === s.sw; }); }
           noFill = !!s.noFill; kept = s.kept || kept; who = s.who === 'other' ? 'other' : 'self'; bset(kept[who]); setWho(who);
           var r = !qv || qv === s.qv ? form.querySelector('[name=variant][value="' + (s.variant || '').replace(/"/g, '') + '"]') : null; if (r) r.checked = true;   // 從別的連結指定了款式，就用連結的
           if (s.store) showStore(s.store);
@@ -554,7 +629,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         } catch (e) {}
       }
       function save(v) {   // v：送單當下的草稿版本（付款成功只清這一版）
-        var f = fields(), o = { variant: f.variant, qv: qv, last: f.last, first: f.first, rlast: f.rlast, rfirst: f.rfirst, phone: f.phone, keptPhone: keptPhone, keptStore: keptStore, email: f.email, note: f.note, oname: f.oname, who: who, kept: { self: kept.self, other: kept.other }, store: store, noFill: noFill, _t: Date.now() };
+        var f = fields(), o = { variant: f.variant, qv: qv, last: f.last, first: f.first, rlast: f.rlast, rfirst: f.rfirst, phone: f.phone, keptPhone: keptPhone, keptStore: keptStore, email: f.email, note: f.note, sq: f.sq, ss: f.ss, sw: f.sw, st: f.st, olast: f.olast, ofirst: f.ofirst, who: who, kept: { self: kept.self, other: kept.other }, store: store, noFill: noFill, _t: Date.now() };
         o.kept[who] = bget(); if (v) o._v = v;
         try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
         try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) {}
@@ -575,12 +650,16 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         var sel = fields().variant; var vv = (D.variants || []).filter(function (x) { return x.title === sel; })[0];
         if (!vv && (D.variants || []).length === 1) vv = D.variants[0];
         document.getElementById('totalTxt').textContent = ntd(vv ? vv.price : (D.price || 0));
+        drawVer();
       });
+      ['sq', 'ss', 'sw'].forEach(function (n) { form.querySelectorAll('[name=' + n + ']').forEach(function (el) { el.addEventListener('input', function () { serr(n, ''); }); }); });
+      if (form.elements.sa) form.elements.sa.addEventListener('change', function () { agreeErr(false); });
+      function agreeErr(on) { document.getElementById('slipAgreeErr').hidden = !on; form.querySelector('.lp-agree').classList.toggle('invalid', on); if (on) form.elements.sa.focus(); return !on; }
 
       var qs = new URLSearchParams(location.search);
       function hideErr(ks) { ks.forEach(function (k) { var h = form.querySelector('[data-err="' + k + '"]'); h.hidden = true; h.parentNode.classList.remove('invalid'); }); }
       ['last', 'first', 'rlast', 'rfirst'].forEach(function (k) { form.elements[k].addEventListener('input', function () { hideErr([k]); }); });   // 打字就收起「請輸入姓／名。」
-      restore();
+      restore(); drawVer();
 
       /* ── 帶入（2026-12-31 老師：買東西沒帶入登入的資料）──
          登入的人只用會員自己的資料：本名、手機、信箱（ZFMember），生辰性別、上次的門市（/my-shop-info）。不帶這支手機上次填的，可能是家人的，而這張表單會存回會員。
@@ -666,29 +745,34 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         ev.preventDefault(); err.hidden = true;
         var f = fields();
         if (!f.variant && D.variants.length > 1) return fail('請選擇款式。');
+        var slip = isSlip(); if (slip && !slipOk(f)) return;
         // 姓、名各自標錯（DS v1 ②：字同預約表單，紅框＋格子下方小字）
         var nameBad = false;
-        (who === 'self' ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : (signedIn ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : []).concat([['rlast', '請輸入姓。'], ['rfirst', '請輸入名。']])).forEach(function (x) {
+        (who === 'self' ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : (signedIn ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : []).concat([['rlast', '請輸入姓。'], ['rfirst', '請輸入名。'], ['olast', '請輸入姓。'], ['ofirst', '請輸入名。']])).forEach(function (x) {
           var bad = !f[x[0]], h = form.querySelector('[data-err="' + x[0] + '"]');
           h.textContent = bad ? x[1] : ''; h.hidden = !bad; h.parentNode.classList.toggle('invalid', bad);
           if (bad) nameBad = true;
         });
         if (nameBad) { form.querySelector('.lp-person .invalid').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
         if (!/^09\d{8}$/.test(f.phone)) return fail('請輸入正確手機（09xxxxxxxx）。');
-        var on = form.elements.oname; if (who === 'other' && !f.oname) { ZFBirth.err(on, '請填使用人的姓名'); return; }
+        if (!slip) {
         if (!ZFBirth.date(form.elements.byear, form.elements.bmonth, form.elements.bday)) return;   // 沒選完或沒有這一天：在生日那一格下面標出來
         if (!ZFBirth.hour(form.elements.bhour)) return;   // 時辰必選（可以選「不確定」）
         if (!ZFBirth.pick(form, 'bsex')) return;
+        }
         if (!/^[^\s@]+@gmail\.com$/i.test(f.email)) return fail('請填 Gmail 信箱（@gmail.com 結尾）。');   // 10/21 Jeffery：商城也只收 Gmail（驗證碼只寄 Gmail，同預約）
-        if (form.elements.note.required && !f.note) return fail('請填寫' + form.elements.note.dataset.label + '。');
-        if (!store) return fail('請先選取貨門市。');
+        if (!slip && form.elements.note.required && !f.note) return fail('請填寫' + form.elements.note.dataset.label + '。');
+        if (!slip && !store) return fail('請先選取貨門市。');
+        if (slip && !form.elements.sa.checked) return agreeErr(true);
         // 記下來給下一張表單帶（會員資料已經有的不記）。幫別人買的整張都不記
-        if (who === 'self') ZFMember.remember({ last: f.last, first: f.first, phone: f.phone, email: f.email, birth: f.bdate, shi: form.elements.bhour.selectedIndex - SHI0 });
+        if (who === 'self') ZFMember.remember({ last: f.last, first: f.first, phone: f.phone, email: f.email, birth: slip ? '' : f.bdate, shi: slip ? -1 : form.elements.bhour.selectedIndex - SHI0 });
         var btn = document.getElementById('payBtn');
         var shown = shownAmount();
         lockForm(true); btn.textContent = '建立訂單中…';
         function unlock() { lockForm(false); btn.innerHTML = '確認並付款<i class="ph ph-lock-key"></i>'; }
-        var payload = { product_id: D.id, variant: f.variant, name: f.name, last_name: who === 'self' ? f.last : undefined, first_name: who === 'self' ? f.first : undefined, payer_last_name: who === 'other' && signedIn ? f.last : undefined, payer_first_name: who === 'other' && signedIn ? f.first : undefined, self: who === 'self', birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: f.oname, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
+        // 數位版沒有門市（store 是 null），兩種單分開組
+        var payload = slip ? { product_id: D.id, variant: f.variant, name: joinName(f.last, f.first), last_name: f.last, first_name: f.first, self: true, phone: f.phone, email: f.email, slip: { question: f.sq, situation: f.ss, want: f.sw, teacher: f.st, agreed: form.elements.sa.value }, back_url: pageUrl }
+          : { product_id: D.id, variant: f.variant, name: f.name, last_name: who === 'self' ? f.last : undefined, first_name: who === 'self' ? f.first : undefined, payer_last_name: who === 'other' && signedIn ? f.last : undefined, payer_first_name: who === 'other' && signedIn ? f.first : undefined, self: who === 'self', birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: joinName(f.olast, f.ofirst), last_name: f.olast, first_name: f.ofirst, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
         try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源，跟預約同一套
         // 2026-10-21 Jeffery：商城付款前也要收 6 位數碼確認信箱（同預約；這個瀏覽器 30 天內驗過就跳過）
         var evRetried = false;

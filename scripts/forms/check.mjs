@@ -29,8 +29,7 @@ export function scanForms(dirs, skip = {}) {
 }
 
 /* ── 建置前檢查 ── */
-const WAIT = { 'pages/shop/[id].astro': '使用人的姓名，法器搬家那支（#81）會換成兩格；合併後把這行刪掉' };
-const bad = scanForms(['src', 'public/assets'], WAIT).map((x) => `姓名只有一格：${x}`);
+const bad = scanForms(['src', 'public/assets']).map((x) => `姓名只有一格：${x}`);
 if (singleNameInputs('<label>真實姓名</label><input name="real_name">').length !== 1) bad.push('檢查本身壞了：抓不到一格的姓名');
 
 // Astro 畫的兩格，要跟前端畫的一字不差

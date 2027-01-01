@@ -1,0 +1,7 @@
+---
+// 一句話只在標點後換行，手機上不會掉一兩個字到下一行（放不下的長句照常斷）。用在短句，長文不要用
+interface Props { text: string }
+const parts = Astro.props.text.match(/[^，。？：；]+[，。？：；]*/g) || [];
+---
+{parts.map((p) => <span class="phr">{p}</span>)}
+<style>.phr { display: inline-block; text-wrap: pretty; }</style>
