@@ -10,8 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          mkdir -p layout-out; node tools/layout-check/cook.mjs; node tools/layout-check/measure.mjs --out layout-out --tabs 4 || true
+          mkdir -p layout-out; node tools/layout-check/cook.mjs
       - if: always()
         run: |
-          cd layout-out && git init -q -b layout-out/live && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/live
+          cd layout-out && git init -q -b layout-out/livecook && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/livecook
