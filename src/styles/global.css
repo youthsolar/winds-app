@@ -20,7 +20,7 @@ i[class^="ph"],i[class*=" ph-"]{display:inline-flex;align-items:center;justify-c
 
     --paper: #FFFDF8;   /* DS colors.css：lifted card white（2026-09-26 由 #FBF8F3＝頁底色 改正）*/
     --surface: #FFFDF8;
-    --accent: #C18C84;
+    --accent: #A0665C;  /* 2027-01-01 老師：主按鈕底色加深（原 rose-400 #C18C84，白字只有 2.81；現 4.54）。裝飾用的 rose-400 不動；深色版不動 */
     --font-sans: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", sans-serif;
     --radius-xs:6px; --radius-sm:10px; --radius-md:14px; --radius-lg:20px; --radius-xl:28px; --radius-2xl:36px; --radius-pill:999px;
     /* 間距 token 逐值抄 winds-design-tokens/tokens.css:109-111（2026-09-03 補：ds.css .zf-card 用 --space-6 卻沒定義 → 內距變 0） */
@@ -41,7 +41,7 @@ i[class^="ph"],i[class*=" ph-"]{display:inline-flex;align-items:center;justify-c
     --text-muted:     var(--ink-400);
     --text-on-accent: #FFFDF8;
     /* accent states */
-    --accent-hover:  var(--rose-500);
+    --accent-hover:  var(--rose-600);  /* 滑過要比底色更深（白字 5.8） */
     --accent-press:  var(--rose-600);
     --accent-tint:   var(--rose-100);
     --accent-quiet:  var(--rose-50);
@@ -68,7 +68,7 @@ i[class^="ph"],i[class*=" ph-"]{display:inline-flex;align-items:center;justify-c
     --disc-frost:rgba(255,253,248,0.62); --disc-frost-hair:rgba(255,253,248,0.50); --disc-frost-soft:rgba(255,253,248,0.72);
     --photo-scrim:rgba(46,40,35,0.42); --photo-scrim-shadow:rgba(46,40,35,0.30); --text-on-accent-soft:rgba(255,253,248,0.80);
     --ink-on-photo:#F6EFE6; --frost-on-accent:rgba(255,253,248,0.22); --frost-btn:rgba(255,253,248,0.86); --shadow-sheet-up:0 -8px 32px rgba(70,52,40,0.18);
-    --el-wood-bg:var(--tint-sage-disc); --el-wood-tx:var(--sage-500); --el-fire-bg:var(--rose-100); --el-fire-tx:var(--rose-500);
+    --el-wood-bg:var(--tint-sage-disc); --el-wood-tx:var(--sage-500); --el-fire-bg:#F0DAD3; --el-fire-tx:#8A4B40; /* 火固定紅：不跟 rose 走（子站會把 rose 換成自己的站色，火會變綠、灰藍、紫） */
     --el-earth-bg:var(--tint-clay-hi); --el-earth-tx:#8B6844; --el-metal-bg:#F4EDD8; --el-metal-tx:#7A6130; --el-water-bg:#E2EBF0; --el-water-tx:#3A5F7A;
     /* 水鏡（DS tokens-additions 2026-09-09）：鏡面＝五行水色、黑漆鏡緣＋細金邊；兩主題皆不翻（鏡子是實物） */
     --el-water-hi:#7E9DB3; --el-water-deep:#223A4C;
@@ -125,7 +125,7 @@ i[class^="ph"],i[class*=" ph-"]{display:inline-flex;align-items:center;justify-c
   p { margin: 0 0 1em; }
 
   a { color: var(--accent-press); text-decoration: none; }
-  a:hover { color: var(--accent-hover); }
+  a:hover { color: var(--accent); }
 
   /* DS base.css：反白選字＋鍵盤聚焦玫瑰外框（never blue） */
   ::selection { background: var(--accent-tint); color: var(--ink-900); }

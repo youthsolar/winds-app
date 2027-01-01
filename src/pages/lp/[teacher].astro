@@ -294,6 +294,7 @@ const jsonLd = prov ? [
     .lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 12.5px; letter-spacing: .02em; color: var(--accent-press); }
     .lp-eyebrow::before { content: ''; width: 5px; height: 5px; border-radius: 999px; background: var(--accent-press); }
     .lp-head { display: flex; flex-direction: column; margin-bottom: 32px; }
+    .lp-root :is(h2, h3), .lp-h2, .lp-fcard h3, .lp-post h3, .lp-s-nm { text-wrap: pretty; }   /* 標題不掉一個字 */
     .lp-h2 { margin: 8px 0 0; font-family: var(--font-serif); font-size: 32px; font-weight: 500; line-height: 1.3; color: var(--text-primary); }
     .lp-lede-s, .lp-p { margin: 12px 0 0; font-family: var(--font-serif); font-size: 16.5px; font-weight: 300; line-height: 1.85; color: var(--text-secondary); max-width: none; }
     .lp-p { margin: 0; }
@@ -675,7 +676,7 @@ const jsonLd = prov ? [
           document.getElementById('wzHeardNoteLabel').textContent = W.heardPick === 'other' ? '是哪裡呢？（選填）' : '介紹人（選填）';
         });
         on('[data-back]', stepTime);
-        on('[data-next]', function () {
+        on('[data-next]', function (nb) {
           var last = val('wzLast'), first = val('wzFirst'), name = last + first, phone = val('wzPhone').replace(/[\s-]/g, ''), email = val('wzEmail');   // 姓名分開（10/06，跟全站統一）
           // 錯誤一次全標在各格底下（10/06 拍板用 DS 的字）
           var errs = { wzLast: last ? '' : '請輸入姓。', wzFirst: first ? '' : '請輸入名。', wzPhone: !phone ? '請輸入手機號碼。' : /^09\d{8}$/.test(phone) ? '' : '請輸入 09 開頭的 10 碼手機號碼。', wzEmail: !email ? '請輸入 Gmail 信箱。' : GMAIL.test(email) ? '' : '請填 Gmail 信箱（@gmail.com 結尾）。', heard: W.heardPick ? '' : '請選一個' };
@@ -690,7 +691,11 @@ const jsonLd = prov ? [
           var bi = BR.read(); if (!bi) return;
           W.fields = { birth: BR.raw(), birthInfo: bi, name: name, last: last, first: first, phone: phone, email: email, topic: W.topicPick, note: val('wzNote'), heard: W.heardPick, heardNote: (W.heardPick === 'friend' || W.heardPick === 'other') ? val('wzHeardNote') : '' };
           ZFMember.remember({ last: last, first: first, phone: phone, email: email });   // 2026-10-18 記下來，下一張表單帶入
-          stepConfirm();
+          // 2027-01-01 備註寫到想不開：先關心、給電話，不往付款走。問不到就照舊，送出時後端還會再看一次
+          var note = val('wzNote'), me = W;
+          if (!note || !window.ZFCare) return stepConfirm();
+          nb.disabled = true;
+          ZFCare.check(note).then(function (d) { if (W !== me || !nb.isConnected) return; nb.disabled = false; if (d.care) ZFCare.show(d.care_card); else stepConfirm(); });
         });
       }
       function mdw(s) { var d = new Date(s + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（週' + '日一二三四五六'.charAt(d.getDay()) + '）'; }
@@ -765,6 +770,7 @@ const jsonLd = prov ? [
                 try { if (window.fbq) fbq('track', 'InitiateCheckout', { currency: 'TWD', value: Number(dep) || 0 }); } catch (e) {}   // 2026-12-13 FB 廣告：送 Meta「開始結帳」，之後可追「到付款頁沒付」的人
                 location.href = d.payment_url + (String(d.payment_url).indexOf('?') < 0 ? '?' : '&') + 'back=' + encodeURIComponent(location.origin + location.pathname); return; }
               unlockGo();
+              if (d && d.care && window.ZFCare) { ZFCare.show(d.care_card); return; }
               if (d && d.error === 'email_verify_required') {
                 if (window.ZFEmailVerify) ZFEmailVerify.clear(W.fields.email);
                 if (!evRetried && window.ZFEmailVerify) { goBook(btn, true, ''); return; }
