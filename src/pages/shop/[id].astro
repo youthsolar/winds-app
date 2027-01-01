@@ -71,10 +71,7 @@ const NOTE: Record<string, { label: string; ph: string; req: boolean }> = {
   '6910309': { label: '想讓老師知道的狀況（選填）', ph: '例如：店剛搬到新地點，想把財位重新定好', req: false },
 };
 const note = NOTE[PRODUCT_ID] || { label: '想讓老師知道的狀況（選填）', ph: '例如：最近半年換了兩次工作、存款一直存不到十萬…', req: false };
-const HOURS = ['子時 23–01', '丑時 01–03', '寅時 03–05', '卯時 05–07', '辰時 07–09', '巳時 09–11', '午時 11–13', '未時 13–15', '申時 15–17', '酉時 17–19', '戌時 19–21', '亥時 21–23'];
-const YEARS = Array.from({ length: 2026 - 1940 + 1 }, (_, i) => 2026 - i);   // 同占卜頁 2026→1940
-const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+import BirthFields from '../../components/BirthFields.astro';
 import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商品圖經 Cloudflare 縮圖
 import { PRODUCT_MEDIA } from '../../data/product-media';   // 2026-12-16 轉一圈短片＋3D 模型（金龍板起）
 const media = PRODUCT_MEDIA[PRODUCT_ID];
@@ -160,7 +157,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
             <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="wooTotal">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
             <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
             <button class="zf-btn primary lg full" type="submit">前往填資料與付款<i class="ph ph-arrow-right"></i></button>
-            <p class="lp-paynote">下一頁填本人姓名、西元生日與時辰、取貨門市，再付款。付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
+            <p class="lp-paynote">下一頁填本人姓名、生日與時辰、取貨門市，再付款。付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。我們不保存卡號。</p>
           </form>
         )}
         {!fromWp && (
@@ -183,16 +180,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="first" type="text" autocomplete="given-name" required /><span class="zf-field-hint" data-err="first" hidden></span></label>
                 </div>
                 <label class="zf-field wide"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" inputmode="numeric" placeholder="09xxxxxxxx" required /></label>
-                <label class="zf-field"><span class="zf-field-label">西元生日</span>
-                  <div class="zf-select-row">
-                    <div class="zf-select-wrap"><select class="zf-select" name="byear" required><option value="" disabled selected>年</option>{YEARS.map((y) => <option value={y}>{y} 年</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                    <div class="zf-select-wrap"><select class="zf-select" name="bmonth" required><option value="" disabled selected>月</option>{MONTHS.map((m) => <option value={m}>{m} 月</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                    <div class="zf-select-wrap"><select class="zf-select" name="bday" required><option value="" disabled selected>日</option>{DAYS.map((d) => <option value={d}>{d} 日</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                  </div>
-                </label>
-                <label class="zf-field"><span class="zf-field-label">出生時辰</span>
-                  <div class="zf-select-wrap"><select class="zf-select" name="bhour"><option value="不確定">不確定</option>{HOURS.map((h) => <option value={h}>{h}</option>)}</select><span class="caret"><i class="ph-bold ph-caret-down"></i></span></div>
-                </label>
+                <BirthFields names={['byear', 'bmonth', 'bday', 'bhour']} unsure="不確定" />
                 <label class="zf-field wide"><span class="zf-field-label">Email（限 Gmail）</span><input class="zf-input" name="email" type="email" autocomplete="email" required /><span class="zf-field-hint">出貨通知與門市取貨提醒會寄到這裡。</span></label>
 
                 <div class="zf-field wide">
@@ -217,7 +205,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
               <div class="lp-total"><span>總計（{blessed ? '含開光，' : ''}運費 0）</span><b id="totalTxt">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
               <p class="lp-custom"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
               <button class="zf-btn primary lg full" type="submit" id="payBtn">確認並付款<i class="ph ph-lock-key"></i></button>
-              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay；本站不會保存你的卡號。</p>
+              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。我們不保存卡號。</p>
         </form>
         )}
       </div>
@@ -230,9 +218,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <h2 class="zf-sh-title">下單前想知道的</h2>
       </div>
       <details><summary>多久會收到？</summary><p>老師依你的資料親手做好，7 天內寄出，全台超商店到店，到店會通知你。</p></details>
-      <details><summary>可以寄海外嗎？</summary><p>目前台灣限定，僅提供超商店到店。</p></details>
+      <details><summary>可以寄海外嗎？</summary><p>目前只寄台灣，用超商店到店。</p></details>
       <details><summary>生辰不確定時辰怎麼辦？</summary><p>時辰選「不確定」就好，老師會另外處理。</p></details>
-      <details><summary>可以退換嗎？</summary><p>每一份都依個案親製，售出後不接受退換；收到時如有破損或寄錯，請聯絡我們。</p></details>
+      <details><summary>可以退換嗎？</summary><p>依你的資料親手做，不適用七天無理由退貨。有瑕疵、破損或寄錯，請聯絡我們，退換貨的運費我們付。</p></details>
     </section>
   </div>
 
@@ -287,13 +275,17 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         var n = wf.elements.winds_note, er = document.getElementById('wooErr');
         if (n && n.required && !n.value.trim()) { e.preventDefault(); er.textContent = '請填寫' + n.dataset.label + '。'; er.hidden = false; n.focus(); return; }
         er.hidden = true;
+        // 2027-01-01 備註寫到想不開：先關心、給電話，不送去付款。這張表直接送 WP，只能在送出前先問後端
+        if (!n || !n.value.trim() || !window.ZFCare) return;
+        e.preventDefault(); var b = e.submitter; if (b) b.disabled = true;
+        ZFCare.check(n.value).then(function (d) { if (b) b.disabled = false; if (d.care) ZFCare.show(d.care_card); else HTMLFormElement.prototype.submit.call(wf); });
       });
     })();
   </script>
 
   <style>
     .lp { --lp-max: 1040px; }
-    .lp-wrap { max-width: var(--lp-max); margin: 0 auto; padding: 0 28px; box-sizing: border-box; }
+    .lp-wrap { max-width: var(--lp-max); margin: 0 auto; padding: 0 32px; box-sizing: border-box; }
     .lp-block { padding-top: 64px; padding-bottom: 8px; }
     .lp-empty { text-align: center; padding: 80px 20px; font-family: var(--font-serif); color: var(--text-muted); }
 
@@ -377,9 +369,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       .lp-h1 { font-size: 34px; }
       .lp-two, .lp-variants, .lp-notes, .lp-radios, .lp-form { grid-template-columns: 1fr; }
       .lp-steps { grid-template-columns: 1fr 1fr; }
-      .lp-wrap { padding: 0 18px; }
       .lp-block { padding-top: 48px; }
     }
+    @media (max-width: 760px) { .lp-wrap { padding-left: 20px; padding-right: 20px; } }
     .lp-hero-img.fit-contain > img { object-fit: contain; }
     .lp-media { margin-top: 12px; }
     .lp-media-stage :global(.lp-media-err) { margin: 0; padding: 24px; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; color: var(--text-muted); }
@@ -413,7 +405,6 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function ntd(n) { return 'NT$ ' + (Number(n) || 0).toLocaleString('en-US'); }
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function ymd(y, m, d) { return (y && m && d) ? y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) : ''; }
-      function validYmd(s) { var t = new Date(s + 'T12:00:00'); return !isNaN(t) && t.toISOString().slice(0, 10) === s; }
       function fail(m) { err.textContent = m; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       function fields() {
         var f = form.elements;
@@ -422,7 +413,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function restore() {
         try {
           var s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (!s) return;
-          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.phone.value = s.phone || ''; var b = String(s.bdate || '').split('-'); f.byear.value = b[0] ? String(+b[0]) : ''; f.bmonth.value = b[1] ? String(+b[1]) : ''; f.bday.value = b[2] ? String(+b[2]) : ''; f.bhour.value = s.bhour || '不確定'; f.email.value = s.email || ''; f.note.value = s.note || '';
+          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.phone.value = s.phone || ''; var b = String(s.bdate || '').split('-'); f.byear.value = b[0] ? String(+b[0]) : ''; f.bmonth.value = b[1] ? String(+b[1]) : ''; f.bday.value = b[2] ? String(+b[2]) : ''; f.bhour.value = s.bhour || ''; f.email.value = s.email || ''; f.note.value = s.note || '';
           var r = form.querySelector('[name=variant][value="' + (s.variant || '').replace(/"/g, '') + '"]'); if (r) r.checked = true;
           if (s.store) showStore(s.store);
           /* 2026-09-26（Codex 複審抓到）：用程式設 checked 不會觸發 change，而更新總計的程式在
@@ -508,12 +499,12 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         });
         if (nameBad) { document.getElementById('lpNameRow').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
         if (!/^09\d{8}$/.test(f.phone)) return fail('請輸入正確手機（09xxxxxxxx）。');
-        if (!f.bdate) return fail('請選擇西元生日。');
-        if (!validYmd(f.bdate)) return fail('這一天不存在，請再確認生日。');
+        if (!ZFBirth.date(form.elements.byear, form.elements.bmonth, form.elements.bday)) return;   // 沒選完或沒有這一天：在生日那一格下面標出來
+        if (!ZFBirth.hour(form.elements.bhour)) return;   // 時辰必選（可以選「不確定」）
         if (!/^[^\s@]+@gmail\.com$/i.test(f.email)) return fail('請填 Gmail 信箱（@gmail.com 結尾）。');   // 10/21 Jeffery：商城也只收 Gmail（驗證碼只寄 Gmail，同預約）
         if (form.elements.note.required && !f.note) return fail('請填寫' + form.elements.note.dataset.label + '。');
         if (!store) return fail('請先選取貨門市。');
-        if (window.ZFContact) ZFContact.save({ last: f.last, first: f.first, phone: f.phone, email: f.email, birth: f.bdate, shi: form.elements.bhour.selectedIndex - 1 });   // 2026-10-18 記下來，下一張表單帶入（時辰「不確定」＝-1）
+        if (window.ZFContact) ZFContact.save({ last: f.last, first: f.first, phone: f.phone, email: f.email, birth: f.bdate, shi: form.elements.bhour.selectedIndex - 2 });   // 2026-10-18 記下來，下一張表單帶入（時辰「不確定」＝-1）
         var btn = document.getElementById('payBtn');
         var shown = shownAmount();
         lockForm(true); btn.textContent = '建立訂單中…';
@@ -541,6 +532,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
               }
               if (d && d.error === 'email_verify_required' && window.ZFEmailVerify) { ZFEmailVerify.clear(f.email); if (!evRetried) { evRetried = true; askCode(); return; } }
               unlock();
+              if (d && d.care && window.ZFCare) { ZFCare.show(d.care_card); return; }   // 備註寫到想不開：不收錢，先關心
               if (d && d.error === 'price_changed' && d.amount) { setShownPrice(f.variant, Number(d.amount)); fail('價格剛更新為 ' + ntd(d.amount) + '（頁面原本顯示 ' + ntd(shown) + '），確認沒問題再按一次付款。'); return; }
               /* 同一份資料剛剛已經付過款：告訴客人，清掉識別碼——要再買一份，再按一次就是新的一張（明確的第二個動作） */
               if (d && d.error === 'already_paid') { dropReq(); fail('你剛剛已經用同樣的資料買過一份' + (d.trade_no ? '（訂單 ' + d.trade_no + '）' : '') + '。要再買一份，請再按一次付款。'); return; }

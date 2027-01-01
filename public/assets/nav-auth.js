@@ -80,6 +80,7 @@
   function signOut(opts) {
     var hadWp = null;
     try { hadWp = localStorage.getItem('winds_wp_sso'); } catch (er) {}
+    try { document.cookie = 'winds_in=; Domain=.winds.tw; Path=/; Max-Age=0; Secure; SameSite=Lax'; } catch (er) {}   // 2026-12-31 登入一站全部通用：共用記號先刪，五個子站的登入馬上跟著失效（斷線也有效）
     /* 2026-09-28（gpt-6-astra 體檢）：原本只清 Google token，同一台裝置下一個人打開占卜頁
        還會用 winds_ff_log／k 撈到前一個人的姓名、生日、信箱。跟會員中心登出同一套：清掉所有 winds_ 開頭的鍵。 */
     try {

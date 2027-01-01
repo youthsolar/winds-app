@@ -18,7 +18,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       <div class="bk-intro">
         <span class="bk-eyebrow"><span class="bk-eyebrow-dot"></span>預約老師</span>
         <h1 class="bk-title">找一位，好好說說話。</h1>
-        <p class="bk-lede">還不確定找哪位？先看看每位老師的專長和風格，從你最在意的事開始選。</p>
+        <p class="bk-lede">還不確定找哪位？先看看每位老師的專長和風格，從你最在意的事開始選。預約只限本人。</p>
       </div>
 
       <!-- 風格篩選 -->
@@ -44,6 +44,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
 
 
   <script is:inline src="/assets/ai-ask.js?v=1"></script>   <!-- 2026-12-24 預約時問一次 AI 同意 -->
+  <script is:inline src="/assets/member-profile.js?v=1"></script>   <!-- 2026-12-31 登入會員的資料帶進表單 -->
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：預約帶網站 LINE 登入 -->
   <script is:inline>
     (function () {
@@ -51,6 +52,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       var PERSONAS = JSON.parse(document.getElementById('bkPersonas').textContent);
       var descMap = {}; PERSONAS.forEach(function (p) { descMap[p.key] = p.desc; });
       var TONE = { love: 'rose', life: 'sage' };
+      ZFMember.load();   /* 先讀好，走到填資料那一步就能直接帶入 */
       var active = 'all';
       var teachers = [], LOCATIONS = [], REMOTE_FULL = false;   /* 遠端一次付清（老師 12/24）：後端回 remote_pay_full 才生效 */
       function payFull(){return !!(REMOTE_FULL&&W&&W.loc&&W.loc.type==='online');}
@@ -175,6 +177,9 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
             if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;
             var slots=(d&&d.slots)||{}; var dates=Object.keys(slots).sort();
             if(!dates.length){shell(sn(2),'選時間','<p class="bw-none">這位老師接下來四週都約滿了，可以換一位老師，或過幾天再來看看。</p>');return;}
+            var bk0=W.back; W.back=null;   /* 登入回來：原本選的時段還在就直接回到填資料那一步 */
+            if(bk0&&(slots[bk0.date]||[]).indexOf(bk0.time)>=0){W.date=bk0.date;W.time=bk0.time;stepInfo();return;}
+            if(bk0)W.notice='你剛才選的時間被約走了，再選一個時間，填好的資料都還在。';
             W.date=W.date&&slots[W.date]?W.date:dates[0]; W.time=null;
             renderTime(slots,dates);
           }).catch(function(){if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;shell(sn(2),'選時間','<p class="bw-none">有空的時間讀不到，等一下再試一次。</p>');});
@@ -204,6 +209,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           '<div class="bw-namerow">'+fld('姓','wzLast',f.last||'')+fld('名','wzFirst',f.first||'')+'</div>'+fld('手機','wzPhone',f.phone||'','tel')+
           fld('Email（限 Gmail）','wzEmail',f.email||'','email')+
           '<p class="bw-note">確認信和前一天的提醒，會寄到這個 Gmail 信箱。</p>'+
+          '<div id="wzBirth"></div>'+
           '<div class="bw-fld"><span>想聊的主題（選填）</span><div class="bw-topics">'+TOPICS.map(function(tp){
             return '<button class="bk-chip'+(f.topic===tp?' on':'')+'" data-topic="'+tp+'" type="button">'+tp+'</button>';
           }).join('')+'</div></div>'+
@@ -216,7 +222,11 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-next type="button">下一步</button>';
         shell(sn(3),'留下聯絡方式',inner,foot);
         /* 2026-10-18 全站自動帶入：第一次打開這一步，帶入在別張表單填過的姓名、手機、Gmail（只補空格，客人可改；見 contact-memory.js） */
-        if(!W.fields&&window.ZFContact)ZFContact.autofill({name:{last:document.getElementById('wzLast'),first:document.getElementById('wzFirst')},phone:document.getElementById('wzPhone'),email:document.getElementById('wzEmail')},{notice:document.getElementById('wzLast').closest('.bw-namerow')});   /* DS v1 ①：帶入時「姓／名」上方出現「不是你？清除」 */
+        if(!W.fields||W.fields.refill)ZFMember.fill({name:{last:document.getElementById('wzLast'),first:document.getElementById('wzFirst')},phone:document.getElementById('wzPhone'),email:document.getElementById('wzEmail')},{notice:document.getElementById('wzLast').closest('.bw-namerow')});   /* DS v1 ①：帶入時「姓／名」上方出現「不是你？清除」 */
+        var BR=ZFMember.birth(document.getElementById('wzBirth'),f.birth,{loginHref:function(){
+          return '/login?return='+encodeURIComponent('/booking/?resume='+ZFMember.keep({book:W.prov.id,svc:W.svc.id,loc:W.loc?W.loc.id:null,date:W.date,time:W.time,
+            f:{last:ZFMember.typed('wzLast'),first:ZFMember.typed('wzFirst'),phone:ZFMember.typed('wzPhone'),email:ZFMember.typed('wzEmail'),topic:W.topicPick,heard:W.heardPick,heardNote:val('wzHeardNote'),note:val('wzNote'),birth:BR.raw(),refill:true}}));
+        }});
         W.topicPick=f.topic||'';
         mount.querySelectorAll('[data-topic]').forEach(function(b){b.addEventListener('click',function(){
           W.topicPick=(W.topicPick===b.dataset.topic)?'':b.dataset.topic;
@@ -232,6 +242,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         });});
         mount.querySelector('[data-back]').addEventListener('click',stepTime);
         mount.querySelector('[data-next]').addEventListener('click',function(){
+          var nb=this,me=W;
           var last=val('wzLast'),first=val('wzFirst'),name=last+first,phone=val('wzPhone'),email=val('wzEmail'),note=val('wzNote');   /* 姓名分開（10/06，跟全站統一） */
           var err=document.getElementById('wzErr');
           if(!last){return showErr(err,'請輸入姓。');}
@@ -242,9 +253,12 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           if(!GMAIL.test(email)){return showErr(err,'請填 Gmail 信箱（@gmail.com 結尾）。');}
           if(!W.heardPick){return showErr(err,'請選一下你是從哪裡知道'+W.prov.name+'的（記不得就選「忘了」）。');}
           var hn=(W.heardPick==='friend'||W.heardPick==='other')?val('wzHeardNote'):'';
-          W.fields={name:name,last:last,first:first,phone:phone.replace(/[\s-]/g,''),email:email,topic:W.topicPick,note:note,heard:W.heardPick,heardNote:hn};
-          if(window.ZFContact)ZFContact.save({last:last,first:first,phone:W.fields.phone,email:email});   /* 2026-10-18 記下來，下一張表單帶入 */
-          stepConfirm();
+          var bi=BR.read();if(!bi)return;
+          W.fields={birth:BR.raw(),birthInfo:bi,name:name,last:last,first:first,phone:phone.replace(/[\s-]/g,''),email:email,topic:W.topicPick,note:note,heard:W.heardPick,heardNote:hn};
+          ZFMember.remember({last:last,first:first,phone:W.fields.phone,email:email});   /* 2026-10-18 記下來，下一張表單帶入 */
+          /* 2027-01-01 備註寫到想不開：先關心、給電話，不往付款走。問不到就照舊，送出時後端還會再看一次 */
+          if(!note||!window.ZFCare)return stepConfirm();
+          nb.disabled=true;ZFCare.check(note).then(function(d){if(W!==me||!nb.isConnected)return;nb.disabled=false;if(d.care)ZFCare.show(d.care_card);else stepConfirm();});
         });
       }
       function fld(label,id,v,t){return '<label class="bw-fld"><span>'+label+'</span><input id="'+id+'" type="'+(t||'text')+'" value="'+esc(v)+'"></label>';}
@@ -264,12 +278,13 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           (W.loc?row('見面方式',locLabel(W.loc)+'：'+locNote):'')+row('預約時間',mdw(W.date)+W.time)+
           (W.svc.duration?row('預約長度',W.svc.duration+' 分鐘'):'')+
           row('聯絡資料',W.fields.name+' · '+W.fields.phone+' · '+W.fields.email)+
+          (W.fields.birthInfo.text?row('生辰',W.fields.birthInfo.text):'')+
           (W.fields.topic?row('想聊的主題',W.fields.topic):'')+
           (W.fields.note?row('想先讓老師知道的事',W.fields.note):'')+
           (W.fields.heard?row('從哪裡知道',(HEARD_LABEL[W.fields.heard]||'')+(W.fields.heardNote?'（'+W.fields.heardNote+'）':'')):'')+
           '<div class="bw-dep"><span>'+(isDep?'本次訂金':'本次付款金額')+'</span><b>NT$ '+dep.toLocaleString('en-US')+'</b></div>'+
           /* 2026-10-01（廣告前全站掃描）：原本寫可用 CVS 付款，但綠界收銀台已排除 CVS／BARCODE（ecpay.ts IgnorePayment），客人進收銀台找不到；改成只寫線上付款 */
-          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的'+(online?'照老師說的方式付':'到現場再付')+'。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'要改時間，請在開始前 24 小時以前跟右下角「風小編」或 LINE 說。不到 24 小時或想取消，請聯絡我們。')+'</p>'+
+          '<p class="bw-note">'+(isDep?'項目總額 NT$ '+(Number(W.svc.price)||0).toLocaleString('en-US')+'。先在線上付訂金留住時段，剩下的當天付。':'線上付清，時段就幫你留著。')+(payFull()?'開始前 24 小時以前可以改期或全額退款；不到 24 小時不能退款，可以改期一次。要改或取消，跟右下角「風小編」或 LINE 說。':'開始前 24 小時以前可以改期，跟右下角「風小編」或 LINE 說。不到 24 小時或要取消，請聯絡我們。')+'</p>'+
           (window.ZFAiAsk?ZFAiAsk.html(W.fields.email):'')+
           '<p class="bw-err" id="wzErr2" hidden></p></div>';
         var foot='<button class="zfbtn md secondary" data-back type="button">上一步</button><button class="zfbtn md primary" data-go type="button">'+goLabel+'</button>';
@@ -305,6 +320,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
              不會多開一張、也不會被自己保留的時段擋住；資料有改就換新的 */
           var payload={service:W.svc.id,provider:W.prov.id,datetime:W.date+' '+W.time+':00',location:W.loc?W.loc.id:null,
               name:W.fields.name,last_name:W.fields.last,first_name:W.fields.first,phone:W.fields.phone,email:W.fields.email,topic:W.fields.topic||null,note:W.fields.note||null,
+              with_birth:true,birth_date:W.fields.birthInfo.birth_date,birth_shi:W.fields.birthInfo.birth_shi,gender:W.fields.birthInfo.gender,   /* 隨單給老師；會員填過的，後端一律以會員資料為準；沒填過的存回會員資料 */
               heard_from:W.fields.heard||null,heard_from_note:W.fields.heardNote||null};
           /* 識別碼存在這個分頁的 sessionStorage：重新整理、關掉精靈再開，資料沒改、一小時內還是同一個（gpt-6-astra 金流第五輪複核） */
           var REQ_KEY='winds-req-booking',fp=JSON.stringify(payload),st=null,rid='';
@@ -326,6 +342,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
             body:JSON.stringify(payload)})
            .then(function(r){return r.json().then(function(d){return{st:r.status,d:d};});}).then(function(o){var d=o.d;clearTimeout(to);
              if(d&&d.ok&&d.payment_url){if(window.ZFAiAsk)ZFAiAsk.done(W.fields.email);/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener('pageshow',function(e){if(e.persisted)unlockGo();},{once:true});location.href=d.payment_url;}
+             else if(d&&d.care&&window.ZFCare){unlockGo();ZFCare.show(d.care_card);}
              else if(d&&d.error==='email_verify_required'){unlockGo();if(window.ZFEmailVerify)ZFEmailVerify.clear(W.fields.email);
                if(!evRetried&&window.ZFEmailVerify){goBook(true,'');return;}
                showErr(document.getElementById('wzErr2'),d.message||'付款前先確認一下信箱。');}
@@ -358,6 +375,8 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         LOCATIONS = (d && d.locations) || []; REMOTE_FULL = !!(d && d.remote_pay_full === true);
         if (!teachers.length){ grid.innerHTML=''; empty.hidden=false; empty.textContent='現在沒有可以預約的老師，晚點再來看看。'; return; }
         apply();
+        var rs = ZFMember.resume();   /* 先選時段、後登入：回來接著填 */
+        if (rs) { openWiz(rs.book, rs.svc); if (W && W.fixSvc) { W.loc = W.locOpts.filter(function (l) { return l.id === rs.loc; })[0] || W.loc || null; W.fields = rs.f; W.back = { date: rs.date, time: rs.time }; if (W.loc || !W.multiLoc) stepService(); return; } }
         var bp = new URLSearchParams(location.search).get('book'); if (bp) openWiz(bp, SVC_Q);
       }).catch(function(){ grid.innerHTML=''; empty.hidden=false; empty.textContent='老師名單讀不到，等一下再試一次。'; });
     })();
