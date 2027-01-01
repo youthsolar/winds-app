@@ -265,6 +265,7 @@
 .zf-stepband{position:sticky;top:0;z-index:40;background:var(--bar-translucent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-soft);padding:16px 32px}
 .zf-stepband.solo{background:color-mix(in oklab,var(--surface-page) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .zf-stepband-in{max-width:var(--container);margin:0 auto;display:grid;grid-template-columns:180px minmax(0,1fr) 180px;align-items:center;gap:24px}
+@media(min-width:761px) and (max-width:1023px){.zf-stepband-in{grid-template-columns:96px minmax(0,1fr) 96px;gap:16px}}   /* iPad 直向：兩邊讓窄一點，步驟名稱不要變「選…」 */
 .zf-stepband-l{display:flex;justify-content:flex-start;min-width:0}
 .zf-stepband-r{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
 .zf-stepband-c{min-width:0}
@@ -309,3 +310,8 @@
 .zf-help a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-press);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .zf-footer .zf-help+.zf-footer-legal{margin-top:16px}
 @media(max-width:760px){.zf-help{display:grid;grid-template-columns:1fr 1fr}.zf-help span{grid-column:1/-1}}
+
+/* 你選的（2026-12-31 預約各步固定在上面的小結：老師、項目、遠端或現場、時間、多少錢；預約頁、老師頁、子站、LINE 同一塊）
+ * markup：<div class="zf-pick"><b>你選的</b><span>…</span><span>…</span></div>；每一項自己不拆開，太長才換行 */
+.zf-pick{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 14px;background:var(--surface-tint);border:1px solid var(--border-soft);border-radius:var(--radius-md);font-family:var(--font-sans);font-size:13.5px;line-height:1.6;color:var(--text-primary)}
+.zf-pick b{font-weight:500;color:var(--accent-press)}

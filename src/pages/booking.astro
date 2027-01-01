@@ -112,7 +112,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         mount.innerHTML='';document.body.style.overflow='';W=null;}   /* 2026-09-27：也要清掉 W，否則慢回來的時段請求會把精靈自己彈回來 */
       function shell(step, title, inner, footer){
         /* 2026-10-08：同一步重畫（選日期／時段）保留視窗內捲動位置，換步才回最上面 */
-        var ob=mount.querySelector('.bw-body'),keep=(ob&&W.step===step)?ob.scrollTop:0;
+        var same=W.step===step,ob=mount.querySelector('.bw-body'),keep=(ob&&same)?ob.scrollTop:0,od=mount.querySelector('.bw-dates'),keepX=(od&&same)?od.scrollLeft:null;   /* 日期列也留在原本滑到的地方（2027-01-01） */
         W.step=step;   /* 記住目前在第幾步：時段請求回來時已經不在「選時間」就丟掉（gpt-6-astra 複核） */
         var nn=W.nSteps||4, arr=[]; for(var i=1;i<=nn;i++)arr.push(i);
         var dots=arr.map(function(n){return '<span class="bw-dot'+(n<=step?' on':'')+'"></span>';}).join('');
@@ -120,14 +120,26 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           '<button class="bw-x" data-wclose type="button"><i class="ph ph-x"></i></button>'+
           '<div class="bw-prog">'+dots+'</div>'+
           '<div class="bw-title">'+esc(title)+'</div>'+
-          '<div class="bw-sub">'+esc(W.prov?W.prov.name:'')+'</div>'+
-          /* 2026-10-08 Jeffery：選時間、填資料也要看得到項目，樣式同老師名字 */
-          (W.svc&&step>=sn(2)&&step<sn(4)?'<div class="bw-sub">'+esc(W.svc.name)+'</div>':'')+'</div>'+
+          pick(step)+'</div>'+
           '<div class="bw-body">'+inner+'</div>'+(footer?'<div class="bw-foot">'+footer+'</div>':'')+'</div>';
         document.body.style.overflow='hidden';
         if(keep){var nb=mount.querySelector('.bw-body');if(nb)nb.scrollTop=keep;}
+        var nd=mount.querySelector('.bw-dates'),dOn=nd&&nd.querySelector('.on');
+        if(nd)nd.scrollLeft=keepX!=null?keepX:dOn?Math.max(0,dOn.getBoundingClientRect().left-nd.getBoundingClientRect().left-24):0;   /* 按上一步回來：直接滑到選過的那天 */
         mount.querySelectorAll('[data-wclose]').forEach(function(el){el.addEventListener('click',wizClose);});
       }
+      /* 你選的（2027-01-01 檢查）：選過的固定寫在標題下面，錢和遠端或現場不用等到最後一步才看到；最後一步本來就整張列出來，不重複 */
+      function pick(step){
+        var a=[W.prov?W.prov.name:''], s=W.svc;
+        if(step<sn(4)){
+          if(s&&step>=sn(2))a.push(s.name);
+          if(W.loc&&step>=sn(1))a.push(locLabel(W.loc));
+          if(s&&step>=sn(2)&&W.date&&W.time)a.push(mdw(W.date)+W.time);
+          if(s&&step>=sn(2))a.push(payTxt(s));
+        }
+        return a.length<2?'<div class="bw-sub">'+esc(a[0])+'</div>':'<div class="zf-pick" style="margin-top:10px"><b>你選的</b>'+a.map(function(x){return '<span>'+esc(x)+'</span>';}).join('')+'</div>';
+      }
+      function payTxt(s){var t=Number(s.price)||0,d=depOf(s),n=function(x){return 'NT$ '+x.toLocaleString('en-US');};return n(t)+(onsite(s)?'，當天現場付':d>0&&d<t?'（先付訂金 '+n(d)+'）':'');}
       function openWiz(id, svcId){
         if(W&&W.creating)return;
         W = { prov: teachers.filter(function(t){return String(t.id)===String(id);})[0] };
@@ -144,7 +156,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
       function stepLocation(){
         var inner = '<div class="bw-list">'+W.locOpts.map(function(l,i){
           var ic = l.type==='online' ? 'phone' : 'map-pin';
-          return '<button class="bw-opt" data-loc="'+i+'" type="button"><span class="bw-opt-main">'+
+          return '<button class="bw-opt'+(W.loc===l?' on':'')+'" data-loc="'+i+'" type="button"><span class="bw-opt-main">'+
             '<span class="bw-opt-nm"><i class="ph ph-'+ic+'" style="margin-right:7px;color:var(--rose-400)"></i>'+locLabel(l)+'</span>'+
             (l.note?'<span class="bw-opt-meta">'+esc(l.note)+'</span>':'')+'</span></button>';
         }).join('')+'</div>';
@@ -157,14 +169,14 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         var svcs = (W.prov.services||[]).filter(function(s){return !W.loc||!s.locations||s.locations.indexOf(W.loc.id)>=0;});
         if(W.fixSvc&&svcs.indexOf(W.fixSvc)>=0){W.svc=W.fixSvc;stepTime();return;}
         var inner = !svcs.length ? '<p class="bw-note">這個見面方式目前沒有可預約的項目，請回上一步換一個。</p>' : '<div class="bw-list">'+svcs.map(function(s,i){
-          return '<button class="bw-opt" data-svc="'+i+'" type="button"><span class="bw-opt-main"><span class="bw-opt-nm">'+esc(s.name)+'</span>'+
+          return '<button class="bw-opt'+(W.svc===s?' on':'')+'" data-svc="'+i+'" type="button"><span class="bw-opt-main"><span class="bw-opt-nm">'+esc(s.name)+'</span>'+
             (s.desc?'<span class="bw-opt-ds">'+esc(s.desc)+'</span>':'')+
             (s.duration?'<span class="bw-opt-meta">'+s.duration+' 分鐘</span>':'')+'</span>'+
             '<span class="bw-opt-price">NT$ '+(Number(s.price)||0).toLocaleString('en-US')+(onsite(s)?'<span class="bw-opt-dep">現場付</span>':depOf(s)?'<span class="bw-opt-dep">訂金 NT$ '+Number(s.deposit).toLocaleString('en-US')+'</span>':'')+'</span></button>';
         }).join('')+'</div>';
         var foot = W.multiLoc ? '<button class="zfbtn md secondary" data-back type="button">上一步</button>' : null;
         shell(sn(1),'選一個項目',inner,foot);
-        mount.querySelectorAll('[data-svc]').forEach(function(b){b.addEventListener('click',function(){W.svc=svcs[+b.dataset.svc];stepTime();});});
+        mount.querySelectorAll('[data-svc]').forEach(function(b){b.addEventListener('click',function(){var s=svcs[+b.dataset.svc];if(W.svc!==s){W.date=null;W.time=null;}W.svc=s;stepTime();});});
         if(W.multiLoc){var bk=mount.querySelector('[data-back]');if(bk)bk.addEventListener('click',stepLocation);}
       }
       function stepTime(){
@@ -179,14 +191,16 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
           .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(d){   /* 502 不能當成「沒有空檔」 */
             if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;
             var slots=(d&&d.slots)||{}; var dates=Object.keys(slots).sort();
-            if(!dates.length){shell(sn(2),'選時間','<p class="bw-none">這位老師接下來四週都約滿了，可以換一位老師，或過幾天再來看看。</p>');return;}
+            if(!dates.length){shell(sn(2),'選時間','<p class="bw-none">這位老師接下來四週都約滿了，可以換一位老師，或過幾天再來看看。</p>',BACK1);backWire();return;}
             var bk0=W.back; W.back=null;   /* 登入回來：原本選的時段還在就直接回到填資料那一步 */
             if(bk0&&(slots[bk0.date]||[]).indexOf(bk0.time)>=0){W.date=bk0.date;W.time=bk0.time;stepInfo();return;}
             if(bk0)W.notice='你剛才選的時間被約走了，再選一個時間，填好的資料都還在。';
-            W.date=W.date&&slots[W.date]?W.date:dates[0]; W.time=null;
+            W.date=W.date&&slots[W.date]?W.date:dates[0]; if((slots[W.date]||[]).indexOf(W.time)<0)W.time=null;   /* 按上一步回來，選過的時間還在就留著 */
             renderTime(slots,dates);
-          }).catch(function(){if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;shell(sn(2),'選時間','<p class="bw-none">有空的時間讀不到，等一下再試一次。</p>');});
+          }).catch(function(){if(req!==W||seq!==W.slotSeq||W.step!==sn(2)) return;shell(sn(2),'選時間','<p class="bw-none">有空的時間讀不到，等一下再試一次。</p>',BACK1);backWire();});
       }
+      var BACK1='<button class="zfbtn md secondary" data-back type="button">上一步</button>';
+      function backWire(){var bk=mount.querySelector('[data-back]'); if(bk)bk.addEventListener('click',function(){W.fixSvc=null;stepService();});}   /* 項目頁帶進來的項目，按上一步就放開讓他改選 */
       function renderTime(slots,dates){
         var WK=['日','一','二','三','四','五','六'];
         function dobj(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
@@ -201,7 +215,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
         mount.querySelectorAll('[data-d]').forEach(function(b){b.addEventListener('click',function(){W.date=b.dataset.d;W.time=null;renderTime(slots,dates);});});
         mount.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){W.time=b.dataset.t;renderTime(slots,dates);});});
         var nx=mount.querySelector('[data-next]'); if(nx)nx.addEventListener('click',function(){if(W.time)stepInfo();});
-        var bk=mount.querySelector('[data-back]'); if(bk)bk.addEventListener('click',function(){W.fixSvc=null;stepService();});   /* 項目頁帶進來的項目，按上一步就放開讓他改選 */
+        backWire();
       }
       function stepInfo(){
         var f=W.fields||{};
