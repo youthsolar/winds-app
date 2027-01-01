@@ -250,7 +250,7 @@ const jsonLd = prov ? [
             <details><summary>訂金是多少？剩下的什麼時候付？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>每個項目的訂金寫在上面項目旁邊，線上付款就幫你留時段。{faqBalance}</p></details>
             {hasOnline && (<details><summary>遠端通話怎麼進行？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>打開確認信或前一天提醒裡的連結，用預約時的 Gmail 收驗證碼，就能進等候室。開始前 30 分鐘開放，時間到了老師會接通。</p></details>)}
             <!-- 2026-10-01（廣告前全站掃描）：遠端那題原本寫「自動開啟會議室連結」，實際沒有程式會產生；照確認信的說法 -->
-            <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到你填的信箱。為了讓通知順利寄到，請填 Gmail，用你平常會看的帳號。</p></details>
+            <details><summary>為什麼信箱只收 Gmail？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>確認信會寄到這裡，Gmail 比較收得到，填你常看的就好。</p></details>
             <details><summary>可以幫家人或朋友預約嗎？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>預約只限本人。家人朋友想問，請他用自己的帳號來約，這是尊重當事人的隱私。</p></details>
             <details><summary>要準備什麼？<i class="ph ph-plus lp-pl"></i><i class="ph ph-minus lp-mi"></i></summary><p>準備好本人的姓名和西元生日。知道出生時辰的話，也一起告訴老師。</p><p>先想好最想問的一兩件事，來了直接說就好。</p></details>
           </div>
@@ -856,7 +856,7 @@ const jsonLd = prov ? [
             if (n < 6) { view('clock', '正在確認付款結果…', '付款結果要一點時間更新。'); setTimeout(function () { if (my === PAID_SEQ) checkPaid(tradeNo, n + 1); }, 5000); return; }
             view('clock', '還沒收到付款結果', '已經付款的話，過幾分鐘再查，先別重複付款。', retry);
           })
-          .catch(function () { clearTimeout(to); if (my !== PAID_SEQ) return; view('warning', '暫時查不到付款結果', '還不能確定付款有沒有完成。請先別重複付款，過一下再查。', retry); });
+          .catch(function () { clearTimeout(to); if (my !== PAID_SEQ) return; view('warning', '暫時查不到付款結果', '先別再付一次，過一下再查。', retry); });
       }
 
       // DS：預約區進入畫面時收起手機底部列與風小編浮動鈕，不蓋表單

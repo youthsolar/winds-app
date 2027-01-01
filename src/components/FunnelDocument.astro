@@ -800,7 +800,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 )}{mode === 'divination' && (
   <!-- 占卜漏斗的靜態版（2026-09-24）：不跑 JavaScript 的抓取工具只看得到這一段；render() 一啟動整塊換掉。文字對齊 viewTopic() 與首頁定稿 -->
   <main class="shell narrow ff hg">
-    <section class="hg-hero"><span class="eyebrow"><span class="dot"></span>找風問幸福 · 想問一件事</span><h1 class="hg-h1">今天，想聊聊哪件事？</h1><p class="lede">先選一個主題，我陪你找個最接近心事的問題</p></section>
+    <section class="hg-hero"><span class="eyebrow"><span class="dot"></span>找風問幸福 · 想問一件事</span><h1 class="hg-h1">今天，想聊聊哪件事？</h1><p class="lede">先選一個主題，再挑最像你的問題</p></section>
     <section class="hg-cols">
       <div class="zf-card hg-card"><h3>感情與婚姻</h3><p>他到底怎麼想、還要不要走下去。</p></div>
       <div class="zf-card hg-card"><h3>事業與財富</h3><p>該不該換工作、錢怎麼都留不住。</p></div>
@@ -1121,7 +1121,7 @@ function viewTopic(){
   var h='';
   var intro = dir
     ? {e:"想問一件事",t:"好，我們繼續往下看。",l:"先選一個最接近你的問題。"}
-    : {e:"想問一件事",t:"今天，想聊聊哪件事？",l:"先選一個主題，我陪你找個最接近心事的問題"};
+    : {e:"想問一件事",t:"今天，想聊聊哪件事？",l:"先選一個主題，再挑最像你的問題"};
   h+='<div class="step-intro"><span class="eyebrow"><span class="dot"></span>'+intro.e+'</span><h1>'+intro.t+'</h1><p class="lede">'+intro.l+'</p></div>';
   if(dir){
     h+='<div class="crumbs"><button class="crumb" onclick="pickDir(null)">'+esc(dir.title)+ic("pencil-simple")+'</button>';
@@ -1137,13 +1137,13 @@ function viewTopic(){
     h+='<div class="fade"><p class="section-q">關於「'+esc(dir.title)+'」，比較接近哪一種？</p><div class="q-list">'+
       dir.subs.map(function(s){return '<button class="q-item" onclick="pickSub(\''+s.key+'\')"><span><span style="display:block;font-weight:500">'+esc(s.name)+'</span><span style="display:block;font-family:var(--font-sans);font-size:13px;color:var(--text-muted);margin-top:3px">'+esc(s.desc||'')+'</span></span></button>'}).join("")+'</div></div>';
   } else {
-    h+='<div class="fade"><p class="section-q c">哪個狀況最接近你現在想問的問題？</p><div class="q-list">'+
+    h+='<div class="fade"><p class="section-q c">哪一個最像你現在想問的？</p><div class="q-list">'+
       sub.qs.map(function(q){var on=STATE.q===q.q;
         return '<button class="q-item'+(on?' on':'')+'" style="align-items:flex-start" onclick="pickQ(this,\''+esc(q.q).replace(/'/g,"\\'")+'\')"><span class="q-radio" style="margin-top:3px">'+(on?ic("check","bold"):"")+'</span><span><span style="display:block">'+esc(q.q)+'</span><span class="q-desc">'+esc(q.desc||'')+'</span></span></button>';
       }).join("")+'</div>';
     if(STATE.q){
       h+='<div class="fade"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">'+
-        '<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700)">請補上實際情況，寫得越具體，老師看得越清楚。</span>'+
+        '<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700)">發生什麼事？寫得越細，老師看得越清楚。</span>'+
         '<span style="font-family:var(--font-sans);font-size:12px;color:var(--text-muted);flex:none;margin-left:12px;white-space:nowrap">'+STATE.text.length+' / 300</span></div>'+
         '<textarea class="f-textarea" maxlength="300" rows="'+Math.max(4,Math.min(10,Math.ceil(STATE.text.length/22)+1))+'" oninput="STATE.text=this.value;this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" style="font-size:18px">'+esc(STATE.text)+'</textarea>'+
         '<p class="hint" style="margin-top:8px">'+ic("sparkle")+'心裡想著你相信的神明或天使，再開始。</p>'+
@@ -1742,7 +1742,7 @@ function viewResult(){
   /* 2026-09-24 收版面（Jeffery 拍板）：免費頁不再顯示五張牌、籤詩與神數，兩者只活在解讀文字裡；付費報告照舊 */
   /* 2026-09-24 分流（Jeffery 拍板）：LLM 判斷這件事該先讓老師看 → 預約排前面，NT$360 仍在下面照常顯示 */
   h+=teacherFirstBlock();
-  if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("完整解讀與你的靈符",(LOVE?(lvSingle()?"看懂你現在的桃花，也看看現在還能為自己做些什麼。":"看懂這段感情，也看看現在還能為自己做些什麼。"):HOME?"接著看這次居家問題的完整解讀，整理值得留意的方向。":"看了這一卦的簡答，也看看接下來能為自己做些什麼。"),hexTalismans(paid)+'<div style="margin-top:20px">'+paywall(paid)+'</div>',true);
+  if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("完整解讀與你的靈符",(LOVE?(lvSingle()?"看懂你現在的桃花，也看看現在還能為自己做些什麼。":"看懂這段感情，也看看現在還能為自己做些什麼。"):HOME?"短的看完了，接著看怎麼做。":"短的看完了，接著看怎麼做。"),hexTalismans(paid)+'<div style="margin-top:20px">'+paywall(paid)+'</div>',true);
   else h+=block("完整解讀","",paywall(paid));
   h+=recsSection();
   h+=crossCard(R);
@@ -2201,23 +2201,23 @@ function recsSection(){
   return '<section class="recs" id="recsMount">'+recsInner(recs)+'</section>';
 }
 var REC_COPY={
-  "18":{title:"想把一件事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"感情、工作、財運，有件事一直想不通？請風易揚老師往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"},
-  "17":{title:"最近整個人都不太順",name:"元辰宮代觀｜看整體運勢與狀態",desc:"感情、工作、財運，好像都卡卡的？從元辰宮看看，問題落在哪裡。",cta:"預約元辰宮代觀"}
+  "18":{title:"想把一件事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"感情、婚姻、工作、財運或人際，有件事一直想不通，可以預約通靈水鏡法。風易揚老師會往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"},
+  "17":{title:"想看的不是一件事，而是最近整體的自己",name:"元辰宮代觀｜看整體運勢與狀態",desc:"不只一件事卡住，最近感情、工作、財運、生活都不太對勁？可以從元辰宮的狀態，看看問題落在哪裡。",cta:"預約元辰宮代觀"}
 };
 /* 2026-09-26 好愛專用（原為規格 17／18 逐字；2026-12-20 老師看過改前改後同意縮短）；沒對到的項目自動退回 REC_COPY */
 var LOVE_REC_COPY={
-  "18":{title:"有個人，有件事想問清楚",name:"通靈水鏡法｜問感情・查因果",desc:"會不會復合、他愛不愛我，都可以問。也看你們現在卡在哪，還有你一直想不通的地方。",cta:"預約通靈水鏡法"},
-  "17":{title:"最近不只感情，整個人都不太對",name:"元辰宮代觀｜看整體運勢與狀態",desc:"工作、財運、人際，連心情都一起不順？先看看你自己現在的狀態。",cta:"預約元辰宮代觀"}
+  "18":{title:"有個人，有件事想問清楚",name:"通靈水鏡法｜問感情・查因果",desc:"心裡有明確的對象，也有件事想弄清楚。不只問會不會復合、他愛不愛我，也看你們現在的狀態、卡在哪，還有你一直想不通的地方。",cta:"預約通靈水鏡法"},
+  "17":{title:"最近不只感情，整個人都不太對",name:"元辰宮代觀｜看整體運勢與狀態",desc:"工作、財運、人際、生活，連心情都一起不順？那要看的也許不只是你和他，而是你自己現在整體的狀態。",cta:"預約元辰宮代觀"}
 };
 /* 10/22 第 3 批（三 5）：家裡的符只換通靈水鏡法那張；元辰宮沒對到自動退回 REC_COPY */
 var HOME_REC_COPY={
-  "18":{title:"想把住處的事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"住的地方有件事一直想不通？請風易揚老師往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"}
+  "18":{title:"想把住處的事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"住的地方有件事一直想不通，可以預約通靈水鏡法。風易揚老師會往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"}
 };
 function recsInner(recs){
   /* 2026-09-26：好愛「有那個人」時改用規格 16（桃花版 Jeffery 沒寫，維持原本通用那段）；2026-12-20 老師看過改前改後同意縮短 */
   return (LOVE&&!lvSingle()
     ?'<div class="head"><h2>如果看完這次解讀，還有想釐清的問題</h2><p>想知道他為什麼突然變了、現在怎麼看你？可以預約風易揚老師，慢慢談。</p></div>'
-    :(LOVE||HOME)?'<div class="head"><h2>如果看完這次解讀，還有想釐清的問題</h2><p>可以預約風易揚老師詳談。</p></div>'
+    :(LOVE||HOME)?'<div class="head"><h2>如果看完這次解讀，還有想釐清的問題</h2><p>直接約風易揚老師聊。</p></div>'
     :'<div class="head"><h2>看完這一卦，還是放不下？</h2><p>卦先給你方向，想問得更細，再找老師聊。</p></div>')+
     '<div class="rec-grid">'+recs.map(function(r){
       var book=r.source==='simplybook';var price=r.price?('NT$ '+Number(r.price).toLocaleString()):'';
@@ -2319,7 +2319,7 @@ function viewCooldown(){
     (when?'<div class="when">'+ic("clock")+'<span>這一題，<b>'+esc(when)+'</b>可以再問</span></div>':'<div style="height:24px"></div>')+
     (c.last_log_id
       ?(ffGiftCheck(),giftOn()?'':trialPriceHtml(true))+pwDemoLink("/demo/gua/",true)+'<div class="cool-btns"><button class="zf-btn primary md" id="unlockBtn" onclick="STATE.logId=String(STATE.cooldown.last_log_id);createOrder()">'+ic("sparkle")+payLabel()+'</button><button class="zf-btn secondary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button><button class="zf-btn secondary md" onclick="exitFlow()">'+ic("house-simple")+'回首頁</button></div>'+
-       '<p style="font-family:var(--font-sans);font-size:12px;color:var(--text-secondary);margin-top:14px">不想等的話，解鎖後 7 天陪伴期內，這一題隨時可以再問。</p>'
+       '<p style="font-family:var(--font-sans);font-size:12px;color:var(--text-secondary);margin-top:14px">不想等？解鎖後 7 天內，這一題隨時可以再問。</p>'
       :'<div class="cool-btns"><button class="zf-btn primary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button><button class="zf-btn secondary md" onclick="exitFlow()">'+ic("house-simple")+'回首頁</button><button class="zf-btn secondary md" onclick="openOA()">到 LINE 看看 '+ic("arrow-right")+'</button></div>')+
     '</div></div>';
 }
@@ -2612,7 +2612,7 @@ function submitFree(){
          ZFEmailVerify.ensure({email:payload.email,masked:d.email_masked}).then(function(t){
            if(t&&ZFEmailVerify.lastLink){STATE.linkFail=true;STATE.linkFailPending=true;}   /* DS ⑥：信箱驗好了但帳號沒連上（結果頁付款卡上方提示；拿到這一卦的編號後記住） */
            if(t){sendFree(t);return;}   /* 10/19（Astra 第 5 輪）：用同一份資料重送，不重組 */
-           STATE.evAsked=false;showFfErr(d.cancel_message||"這個信箱之前在這裡用過，要收信確認是你本人才能接著看。不是你的信箱，就回上一步換一個。");   /* 10/19 起新信箱也要驗：後端依新舊信箱給不同的句子 */
+           STATE.evAsked=false;showFfErr(d.cancel_message||"這個信箱用過了，收個信確認是你，就能接著看。不是你的，回上一步換一個。");   /* 10/19 起新信箱也要驗：後端依新舊信箱給不同的句子 */
          });
          return null;}
        if(d.error==="phone_invalid"){STATE.submitting=false;if(STATE.ret)STATE.retPhone=true;STATE.ask=ASK.indexOf("phone");go("ask");setTimeout(function(){showFfErr(d.message||"手機號碼格式不對，再看一下。");},60);return null;}
@@ -2643,7 +2643,7 @@ function submitFree(){
      if(data.pending){if(data.warm_urls&&data.warm_urls.length){warmCards(data.warm_urls.slice());}pollStatus(data.log_id||"",true);return;}
      finishResult(data);
    })
-   .catch(function(e){STATE.submitting=false;STATE.evAsked=false;go(STATE.ret?"ret":"ask");setTimeout(function(){showFfErr((e&&e.srv)?e.message:"送出的時候斷線了，再試一次；一直不行的話，來 LINE 跟我們說一聲。");},60);});
+   .catch(function(e){STATE.submitting=false;STATE.evAsked=false;go(STATE.ret?"ret":"ask");setTimeout(function(){showFfErr((e&&e.srv)?e.message:"剛剛斷線了，再試一次。還是不行，來 LINE 找我們。");},60);});
   }
 }
 
@@ -2749,7 +2749,7 @@ function startPayConfirm(){
   stopPayConfirm();STATE.payConfirming=true;
   /* Astra 複核：回呼一律核對還是不是同一輪、同一卦；兩分鐘截止獨立計時（請求卡住也會停）；逾時都給同一句提示 */
   function alive(){return STATE.payConfirming&&STATE.payTimer===t&&myGen===STATE.flowGen&&id===String(STATE.logId||STATE.reportLogId);}
-  function timeout(){stopPayConfirm();go("result");setTimeout(function(){showFfErr("付款還在確認。已經扣款的話先別再付，過幾分鐘重新整理這一頁。");},60);}
+  function timeout(){stopPayConfirm();go("result");setTimeout(function(){showFfErr("付款確認中。已經扣款先別再付，過幾分鐘重新整理。");},60);}
   var t=STATE.payTimer=setInterval(function(){
     if(!alive()){if(STATE.payTimer===t)stopPayConfirm();else clearInterval(t);return;}
     if(Date.now()>deadline){timeout();return;}
@@ -2893,7 +2893,7 @@ function createOrder(shown,gsSnap){
        var w=window.open(d.pay_url,"_blank");if(!w){/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener("pageshow",function(e){if(e.persisted&&btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付完款，點這裡看解讀';btn.onclick=function(){location.reload();};}},{once:true});location.href=d.pay_url;return;}
        if(btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付完款，點這裡看解讀';btn.onclick=function(){location.reload();};}
      }else{ffOrderEnd(btn,_gs);alert(d.message||d.error||"付款頁沒打開，再按一次就好。");}   /* 2026-10-01（廣告前全站掃描）：後端 errorResponse 回的是 error 欄位（例如「登入身分與請求不符，請重新登入」），原本只讀 message，只看得到通用訊息 */
-   }).catch(function(e){STATE.ordering=false;STATE.orderEvAsked=false;ffOrderEnd(btn,_gs);alert("付款這邊卡住了，再試一次；一直不行的話，直接來 LINE 找老師。");});
+   }).catch(function(e){STATE.ordering=false;STATE.orderEvAsked=false;ffOrderEnd(btn,_gs);alert("付款卡住了，再試一次。還是不行，來 LINE 找老師。");});
 }
 
 /* ===== 分享（Web Share API / 剪貼簿）===== */
@@ -3134,7 +3134,7 @@ function ffRetAsk(P){
       '<div style="margin:6px 0 0 44px;padding:10px 14px;border-radius:var(--radius-md);background:var(--surface-sunken);display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 8px;align-items:baseline">'+
       '<span style="'+lab+'">上次這一卦</span><span style="'+val+'">'+ffMaskHtml(P.a)+'</span><span style="'+lab+'">最近填的</span><span style="'+val+'">'+ffMaskHtml(P.b)+'</span></div>'+
       btns("維持 …"+ffMark(P.xa)+"…","改用 …"+ffMark(P.xb)+"…");}
-  if(P.mode==="B")return ffBub("你最近在別的地方留了另一個信箱，這次要改用最近填的嗎？")+btns("維持上次的","改用最近填的");
+  if(P.mode==="B")return ffBub("你最近填了另一個信箱，這次要改用那個嗎？")+btns("維持上次的","改用最近填的");
   return ffBub("你最近用的是 "+esc(P.b.str)+"，這次要改用這個嗎？")+btns("維持 "+esc(P.a.str.split("@")[0]),"改用 "+esc(P.b.str.split("@")[0]));}
 function ffRetMismatch(){var r=STATE.retInfo||{},n=String(STATE.afEmail||"").toLowerCase(),o=String(r.email||"").toLowerCase();return !STATE.retEmailPick&&n&&o&&n!==o?n:"";}
 /* 最近的信箱晚到（逾時之後才回來）又跟先前不一樣：先前的選擇作廢、換回原本的信箱，重新問（Astra v2c） */

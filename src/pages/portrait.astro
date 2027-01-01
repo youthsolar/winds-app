@@ -131,7 +131,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function show(id) { ['ptLoading', 'ptMsg', 'ptGender', 'ptPage'].forEach(function (k) { $(k).hidden = k !== id; }); }
       function message(h, p, label, href) { $('ptMsgH').textContent = h; $('ptMsgP').textContent = p; $('ptMsgA').textContent = label; $('ptMsgA').href = href; show('ptMsg'); }
       function askLogin(expired) { message(expired ? '登入過期了' : '看看你的靈魂畫像', expired ? '再登入一次就好，你的畫像還在。' : '畫像是 AI 依你的側寫畫的，要先登入。', '登入', '/login?return=/portrait'); }
-      function failed() { message('暫時讀不到', '系統剛好沒回應，等一下再重新整理這一頁。', '重新整理', '/portrait'); }
+      function failed() { message('暫時讀不到', '現在讀不到，等一下重新整理就好。', '重新整理', '/portrait'); }
 
       /* Google 先、再 LINE，跟會員中心其他頁同順序 */
       function login() {
