@@ -23,7 +23,6 @@
     '.td-card-h+.td-card-r{margin-top:16px}' +
     '.td-card-l{flex:none;width:2.3em;white-space:nowrap;font-size:13px;color:var(--text-secondary)}' +
     '.td-card-v{min-width:0;overflow-wrap:anywhere}' +
-    '.td-card-v,.td-card-p,.td-card-f{text-wrap:pretty}' +
     '.td-card-w{display:inline-block}' +
     '.td-card-s{display:inline-block;width:16px;height:16px;box-sizing:border-box;border-radius:999px;border:1px solid var(--border-strong);margin-right:8px;vertical-align:-2px}' +
     '.td-card-r.top{align-items:flex-start}' +
@@ -96,7 +95,7 @@
   }
   function row(label, body, top) { return '<div class="td-card-r' + (top ? ' top' : '') + '"><span class="td-card-l">' + label + '</span><span class="td-card-v">' + body + '</span></div>'; }
   /* 換行（2027-01-02 老師：最後一行不要只剩一個字）：放不下時，最後一個標點後面那一小句整段換下去。
-     不只靠 text-wrap:pretty，舊一點的 iPhone 不認得；字一個都不動 */
+     不用 text-wrap:pretty：舊 iPhone 不認得，新的會把「簽約」拆成兩行；字一個都不動 */
   function wrap(s) {
     var m = /^(.*[，。！？｜])([^，。！？｜]+[，。！？｜]?)$/.exec(s == null ? '' : String(s));
     return m ? esc(m[1]) + '<span class="td-card-w">' + esc(m[2]) + '</span>' : esc(s);
