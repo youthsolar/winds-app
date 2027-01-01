@@ -527,6 +527,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     @media(max-width:760px){.sum-body{font-size:16px}}
 
     /* 社群追蹤 CTA（結果頁尾；把看完占卜的人接進社群陪伴）*/
+    main .zf-next{margin:44px 0 0}
     .social-cta{margin-top:56px;background:linear-gradient(160deg,var(--surface-tint),var(--surface-card) 62%);border:1px solid var(--border-accent);border-radius:var(--radius-xl);padding:44px 34px 40px;box-shadow:var(--shadow-md);text-align:center}
     .social-cta .sc-eyebrow{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.14em;color:var(--rose-500);margin-bottom:16px}
     .social-cta .sc-eyebrow i{font-size:15px}
@@ -1688,6 +1689,7 @@ function viewReportPaid(R,q){
   h+=qianBlockFull(R);
   if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("風易揚老師的靈符解方","靈符會照下面的日期開放。開了就點開存大圖，設成手機桌布。",hexTalismans(true),true);
   h+=recsSection();
+  h+=crossCard(R);
   h+='<div class="res-end" style="display:flex;flex-direction:column;align-items:center;gap:14px">'+
     '<button class="zf-btn primary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button>'+
     shareBtnHtml()+
@@ -1728,6 +1730,7 @@ function viewResult(){
   if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("完整解讀與你的靈符",(LOVE?(lvSingle()?"看懂你現在的桃花，也看看現在還能為自己做些什麼。":"看懂這段感情，也看看現在還能為自己做些什麼。"):HOME?"接著看這次居家問題的完整解讀，整理值得留意的方向。":"看了這一卦的簡答，也看看接下來能為自己做些什麼。"),hexTalismans(paid)+'<div style="margin-top:20px">'+paywall(paid)+'</div>',true);
   else h+=block("完整解讀","",paywall(paid));
   if(!R.careNote)h+=recsSection();   /* 很難受的人不推商品 */
+  h+=crossCard(R);
   h+=blogSection();
   h+=socialCta();
   /* 10/10 Jeffery 選項卡：好愛結尾「還有另一個人…」那段拿掉，好愛／家結尾一致 */
@@ -2215,6 +2218,32 @@ function recsInner(recs){
         '<div class="foot"><span class="price">'+price+'</span>'+(url?'<span class="cta">'+(book?'看時間':'看看這個')+' '+ic("arrow-right")+'</span>':'')+'</div></div>';
       return url?'<a class="rec" href="'+esc(url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="rec">'+inner+'</div>';
     }).join("")+'</div>';
+}
+
+/* ===== 站跟站帶路（2027-01-02 老師：「再做這三條帶路連結」）=====
+   感情結果接好愛、「家裡的符」結果接好宅。樣子是 DS 的 .zf-next（五個子站的連結卡同一個樣子，字在 ai-divination decision-worker/src/cross-link.ts）。
+   不放的：很難受的人（careNote）、失戀和想復合的、還沒滿十八歲的（好愛要滿十八）、看不出是哪一種的。 */
+var CROSS={
+  couple:{to:"找風問好愛",t:"你跟他，接下來怎麼走？",d:"說說你們的狀況，不知道他生日也能問",u:"https://love.winds.tw/ask"},
+  single:{to:"找風問好愛",t:"想認識合得來的人嗎？",d:"看生日，找合得來的人",u:"https://love.winds.tw/join"},
+  living:{to:"找風問好宅",t:"家裡哪裡要調？",d:"畫出你家格局，免費看",u:"https://home.winds.tw/my"},
+  choosing:{to:"找風問好宅",t:"房子還在挑？",d:"看房源，每一間都先看風水",u:"https://home.winds.tw/"}
+};
+var CROSS_NO=/分手|分開|復合|挽回|挽留|失戀|離婚|前任|前男友|前女友|前夫|前妻|舊愛|放不下|忘不了|被甩|斷聯/;
+function crossKey(R){
+  if(R.careNote)return "";
+  if(HOME){var h=STATE.data.home;return h==="choosing"?"choosing":h?"living":"";}
+  var ask=(STATE.q||"")+(STATE.text||"")+(R.ask||""),y=+(STATE.data.year||0);
+  if(CROSS_NO.test(ask)||(y&&new Date().getFullYear()-y<19))return "";   /* 只知道年份，今年滿十八的也先不放 */
+  if(LOVE)return STATE.data.loveWho==="single"?"single":STATE.data.loveWho==="someone"?"couple":"";
+  /* 一般起卦：看他點的是哪一題（回來看時只剩題目那一句） */
+  var q=STATE.q||R.ask,sub=((TOPICS[0]||{}).subs||[]).filter(function(x){return x.qs.some(function(o){return o.q===q;});})[0];
+  return !sub?"":sub.key==="single"?"single":sub.key==="crush"||sub.key==="partner"?"couple":"";
+}
+function crossCard(R){
+  var k=crossKey(R),c=CROSS[k];if(!c)return "";
+  return '<a class="zf-card interactive zf-next" href="'+c.u+'?utm_source='+(HOME?"home_gua":LOVE?"love_gua":"divination")+'&amp;utm_medium=cross_link&amp;utm_content='+k+'">'+
+    '<span class="zf-next-t"><span>'+c.to+'</span><b>'+c.t+'</b><span>'+c.d+'</span></span>'+ic("caret-right")+'</a>';
 }
 
 /* ===== 延伸閱讀（部落格）===== */
