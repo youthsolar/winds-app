@@ -192,6 +192,8 @@
         run.push(n);
       }
       tailRun(run, min);
+      /* text-wrap:pretty 會把看不見的字元也算進去，反而斷成「挑一／件法器？」；最後兩個字已經接住，改回一般換行就好 */
+      if (/pretty/.test(getComputedStyle(block).textWrap || '')) block.style.textWrap = 'wrap';
     });
   }
 
