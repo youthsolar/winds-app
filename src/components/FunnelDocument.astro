@@ -1758,7 +1758,7 @@ function viewResult(){
 function teacherFirstBlock(){
   var NS=(STATE.result&&STATE.result.nextStep)||null;
   if(!NS||!NS.needs_teacher)return '';
-  return block("這件事，可以找老師聊聊","",'<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;line-height:1.8;color:var(--text-secondary);margin:0">'+esc('如果想補充這件事的來龍去脈，可以預約風易揚老師詳談。')+'</p>'+
+  return block("這件事，可以找老師聊聊","",'<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;line-height:1.8;color:var(--text-secondary);margin:0">'+esc('想多說一點，就約風易揚老師聊。')+'</p>'+
     '<div style="margin-top:14px"><button class="zf-btn primary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button></div></div>');
 }
 /* 付費牆上方兩句（2026-09-24 拍板「系統每次自己寫」）：有才顯示 */
@@ -1954,7 +1954,7 @@ function spiritCardInner(paid){
         (lvSingle()
           ?'遇到新對象，不知道怎麼判斷，可以找它聊。'
           :'想傳訊息又不知道該不該傳，可以先找它聊。'))
-      :(HOME?'拿到靈符解方後，可以跟分靈體接著聊這次的居家問題。':'拿到靈符解方後，分靈體會依這次的卦象和你的狀態，陪你聊聊心事。')+'<br>接下來 7 天，它會陪著你，有想不通的事隨時可以問它。';
+      :(HOME?'拿到靈符解方，就能跟分靈體接著聊家裡這件事。':'拿到靈符解方，分靈體就照這一卦陪你聊。')+'<br>接下來 7 天，想不通的都可以問它。';
     return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">'+sTxt+'</p></div>';
   }
   /* 付款後、還沒有側寫：按鈕生成（2026-09-11） */
@@ -2201,24 +2201,24 @@ function recsSection(){
   return '<section class="recs" id="recsMount">'+recsInner(recs)+'</section>';
 }
 var REC_COPY={
-  "18":{title:"想把一件事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"感情、婚姻、工作、財運或人際，有件事一直想不通，可以預約通靈水鏡法。風易揚老師會往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"},
-  "17":{title:"想看的不是一件事，而是最近整體的自己",name:"元辰宮代觀｜看整體運勢與狀態",desc:"不只一件事卡住，最近感情、工作、財運、生活都不太對勁？可以從元辰宮的狀態，看看問題落在哪裡。",cta:"預約元辰宮代觀"}
+  "18":{title:"想把一件事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"感情、工作、財運，有件事一直想不通？請風易揚老師往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"},
+  "17":{title:"最近整個人都不太順",name:"元辰宮代觀｜看整體運勢與狀態",desc:"感情、工作、財運，好像都卡卡的？從元辰宮看看，問題落在哪裡。",cta:"預約元辰宮代觀"}
 };
 /* 2026-09-26 好愛專用（原為規格 17／18 逐字；2026-12-20 老師看過改前改後同意縮短）；沒對到的項目自動退回 REC_COPY */
 var LOVE_REC_COPY={
-  "18":{title:"有個人，有件事想問清楚",name:"通靈水鏡法｜問感情・查因果",desc:"心裡有明確的對象，也有件事想弄清楚。不只問會不會復合、他愛不愛我，也看你們現在的狀態、卡在哪，還有你一直想不通的地方。",cta:"預約通靈水鏡法"},
-  "17":{title:"最近不只感情，整個人都不太對",name:"元辰宮代觀｜看整體運勢與狀態",desc:"工作、財運、人際、生活，連心情都一起不順？那要看的也許不只是你和他，而是你自己現在整體的狀態。",cta:"預約元辰宮代觀"}
+  "18":{title:"有個人，有件事想問清楚",name:"通靈水鏡法｜問感情・查因果",desc:"會不會復合、他愛不愛我，都可以問。也看你們現在卡在哪，還有你一直想不通的地方。",cta:"預約通靈水鏡法"},
+  "17":{title:"最近不只感情，整個人都不太對",name:"元辰宮代觀｜看整體運勢與狀態",desc:"工作、財運、人際，連心情都一起不順？先看看你自己現在的狀態。",cta:"預約元辰宮代觀"}
 };
 /* 10/22 第 3 批（三 5）：家裡的符只換通靈水鏡法那張；元辰宮沒對到自動退回 REC_COPY */
 var HOME_REC_COPY={
-  "18":{title:"想把住處的事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"住的地方有件事一直想不通，可以預約通靈水鏡法。風易揚老師會往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"}
+  "18":{title:"想把住處的事查得更清楚",name:"通靈水鏡法｜問事・查因果",desc:"住的地方有件事一直想不通？請風易揚老師往下看，問題卡在哪裡。",cta:"預約通靈水鏡法"}
 };
 function recsInner(recs){
   /* 2026-09-26：好愛「有那個人」時改用規格 16（桃花版 Jeffery 沒寫，維持原本通用那段）；2026-12-20 老師看過改前改後同意縮短 */
   return (LOVE&&!lvSingle()
     ?'<div class="head"><h2>如果看完這次解讀，還有想釐清的問題</h2><p>想知道他為什麼突然變了、現在怎麼看你？可以預約風易揚老師，慢慢談。</p></div>'
     :(LOVE||HOME)?'<div class="head"><h2>如果看完這次解讀，還有想釐清的問題</h2><p>可以預約風易揚老師詳談。</p></div>'
-    :'<div class="head"><h2>如果看完這一卦，心裡還放不下</h2><p>有些問題，卦象可以給你方向；如果有些事情，想要更深入了解，可以再找老師談談。</p></div>')+
+    :'<div class="head"><h2>看完這一卦，還是放不下？</h2><p>卦先給你方向，想問得更細，再找老師聊。</p></div>')+
     '<div class="rec-grid">'+recs.map(function(r){
       var book=r.source==='simplybook';var price=r.price?('NT$ '+Number(r.price).toLocaleString()):'';
       var url=r.url||r.purchase_url||'';
@@ -2632,7 +2632,7 @@ function submitFree(){
      if(data.blocked){STATE.cooldown={message:data.message,available_at:data.available_at,last_log_id:data.last_log_id||null};STATE.submitting=false;go("cooldown");return;}
      STATE.evAsked=false;
      if(data.success!==false&&STATE.ffDraftId){ffDraftDrop(STATE.ffDraftId);STATE.ffDraftId="";}   /* 2026-10-21：這一頁接回的那份進度，送出成功就刪（有生日手機，不留） */
-     if(data.success===false){STATE.submitting=false;go(STATE.ret?"ret":"ask");setTimeout(function(){showFfErr(data.message||"發生錯誤，請再試一次。");},60);return;}
+     if(data.success===false){STATE.submitting=false;go(STATE.ret?"ret":"ask");setTimeout(function(){showFfErr(data.message||"剛剛沒送出去，再按一次就好。");},60);return;}
      /* 2026-10-06（Astra V73，同 LINE 版 1f23f00）：按「改」送出成功後，回訪那一行換成剛送出的資料（確認與否已交給後端判斷） */
      if(STATE.ret&&STATE.retInfo&&payload.phone)STATE.retInfo.has_phone=true;STATE.retPhone=false;
      if(STATE.retHour){STATE.retHour=false;STATE.retInfo.date_of_birth=payload.date_of_birth;STATE.retInfo.hour_state=/ /.test(payload.date_of_birth)?"locked":"open";}
@@ -2892,7 +2892,7 @@ function createOrder(shown,gsSnap){
        try{sessionStorage.setItem("winds_pending_log_id",STATE.logId);sessionStorage.setItem("winds_pending_path",location.pathname);}catch(e){}
        var w=window.open(d.pay_url,"_blank");if(!w){/* 從付款頁按上一頁回來（BFCache 會保留「處理中、按鈕鎖住」的狀態）→ 解鎖；預約識別碼還在，再按一次會拿回同一張單（Astra 最終驗收 #6） */window.addEventListener("pageshow",function(e){if(e.persisted&&btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付完款，點這裡看解讀';btn.onclick=function(){location.reload();};}},{once:true});location.href=d.pay_url;return;}
        if(btn){btn.disabled=false;btn.innerHTML=ic("arrow-clockwise")+'付完款，點這裡看解讀';btn.onclick=function(){location.reload();};}
-     }else{ffOrderEnd(btn,_gs);alert(d.message||d.error||"建立訂單失敗，請再試一次。");}   /* 2026-10-01（廣告前全站掃描）：後端 errorResponse 回的是 error 欄位（例如「登入身分與請求不符，請重新登入」），原本只讀 message，只看得到通用訊息 */
+     }else{ffOrderEnd(btn,_gs);alert(d.message||d.error||"付款頁沒打開，再按一次就好。");}   /* 2026-10-01（廣告前全站掃描）：後端 errorResponse 回的是 error 欄位（例如「登入身分與請求不符，請重新登入」），原本只讀 message，只看得到通用訊息 */
    }).catch(function(e){STATE.ordering=false;STATE.orderEvAsked=false;ffOrderEnd(btn,_gs);alert("付款這邊卡住了，再試一次；一直不行的話，直接來 LINE 找老師。");});
 }
 

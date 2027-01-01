@@ -196,7 +196,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       /* 登入了卻看不到課：多半是跟以前買課的不是同一個帳號。先說清楚，免得再付一次 */
       function lost(paid) {
         var c = cred(), how = c && c.k === 'winds_line_token' ? 'LINE' : 'Google', name = me && me.name ? '「' + esc(me.name) + '」' : '';
-        var t = '你現在是用 ' + how + ' 帳號' + name + '登入，可能跟以前上課的不是同一個。先登出，再用以前那個帳號登入，課和進度就會回來。還是看不到的話，<a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用官方 LINE 告訴我們</a>，我們幫你接上。';
+        var t = '你現在是用 ' + how + ' 帳號' + name + '登入，可能不是以前上課的那個。換以前的帳號登入，課和進度就回來了。還是沒有，<a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用官方 LINE 告訴我們</a>。';
         var b = '<div class="cl-act"><button type="button" class="zf-btn secondary sm" data-relogin>登出，換帳號</button></div>';
         /* 付款頁多半是新學員：收成一行，點開才看，不擋報名 */
         if (paid) return '<details class="cl-lost"><summary>以前買過這門課？先不要付款</summary>' + notice('info', 'info', t) + b + '</details>';
@@ -389,7 +389,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             if (d.error === 'not_found') { location.replace(url(c.id)); return; }
             if (d.ok && has(c.id)) { location.replace(url(c.id)); return; }
             if (++n >= 10) {
-              say('還沒收到付款結果', '如果你已經付款，課程會在幾分鐘內自動開通，不用再付一次。還沒付款的話，可以回課程頁重新報名。', '回課程頁', url(c.id)); return;
+              say('還沒收到付款結果', '已經付了，課程幾分鐘內會自動開，不用再付一次。還沒付，就回課程頁重新報名。', '回課程頁', url(c.id)); return;
             }
             setTimeout(function () { api('/course/me').then(function (m) { if (m.ok) me = m; poll(); }).catch(poll); }, 3000);
           }).catch(function () { if (++n >= 10) broken(); else setTimeout(poll, 3000); });
