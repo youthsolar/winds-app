@@ -116,6 +116,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     #root{min-height:100vh}
     .shell{max-width:var(--container);margin:0 auto;padding:48px 32px 88px}
     .shell.narrow{max-width:720px}   /* 選題、逐題問：內容 656，同五個子站的填表頁 */
+    .shell p,.shell li,.res-note-tag .zf-tag{text-wrap:pretty}   /* 2027-01-01：最後一行不要只剩一個字（同 LINE） */
     @media(max-width:760px){.shell{padding:28px 20px 56px}}
 
     /* eyebrow（中文 → 不大寫、窄字距 0.02em，依新設計）*/
