@@ -175,8 +175,8 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
           ok = localStorage.getItem('winds_google_token') === resp.credential;
         } catch (e) {}
         var hint = document.getElementById('lgHint');
-        /* 2026-10-18（發片前走查 Astra 必改 #3）：這個瀏覽器存不了登入資料（無痕、擋網站資料），跳回去還是沒登入、又被帶回來，一直繞圈 → 存不進就停在這裡講清楚 */
-        if (!ok) { if (hint) { hint.textContent = '這個瀏覽器存不了登入資料。請改用 Safari 或 Chrome 打開，或用領取信裡的連結回到你的卦。'; hint.hidden = false; } return; }
+        /* 2026-10-18（發片前走查 Astra 必改 #3）：這個瀏覽器記不住登入（無痕、擋網站資料），跳回去還是沒登入、又被帶回來，一直繞圈 → 存不進就停在這裡講清楚 */
+        if (!ok) { if (hint) { hint.textContent = '這個瀏覽器記不住登入。請改用 Safari 或 Chrome 打開，或用領取信裡的連結回到你的卦。'; hint.hidden = false; } return; }
         if (hint) hint.hidden = false;
         /* 2026-12-22 主站 30 天登入：等 30 天登入開好再跳（最多 2.5 秒；開不成照舊） */
         var go = function () { if (window.WindsLine && dest === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(dest); };
@@ -228,8 +228,8 @@ import FacebookLoginButton from '../components/FacebookLoginButton.astro';
               '<div class="lg-fb-row"><a class="zf-btn primary sm" href="' + extUrl.replace(/"/g, '&quot;') + '"><i class="ph ph-arrow-square-out"></i>用瀏覽器打開</a></div></div>'
           : '<div class="lg-fb">' +
             '<p class="lg-fb-d">' + G + '<span>' + (force
-              ? '要用 Google 登入，請先用手機的瀏覽器打開這一頁。Instagram、Threads 裡打不開 Google 登入。'
-              : '這個瀏覽器不支援 Google 登入。請點右上角「⋯」選「在瀏覽器開啟」，用 Safari 或 Chrome 打開就能登入。') + '</span></p>' +
+              ? 'Instagram、Threads 裡打不開 Google 登入，先用手機瀏覽器打開這一頁。'
+              : '這裡不能用 Google 登入。點右上角「⋯」，用 Safari 或 Chrome 打開就行。') + '</span></p>' +
             '<div class="lg-fb-row"><button type="button" class="zf-btn secondary sm" id="lgCopy"><i class="ph ph-copy"></i>複製網址</button>' +
             (/Android/i.test(navigator.userAgent)
               ? '<a class="zf-btn quiet sm" href="intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end"><i class="ph ph-arrow-square-out"></i>用瀏覽器打開</a>'

@@ -183,7 +183,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       function say(title, text, btn, href) {
         main.innerHTML = crumb([['線上課程']]) + '<h1 class="cl-h1">' + title + '</h1><p class="cl-p">' + text + '</p><div class="cl-act"><a class="zf-btn primary md" href="' + href + '">' + btn + '</a></div>';
       }
-      function broken() { say('課程暫時讀不到', '你的課程和進度都還在，只是系統剛好沒回應。等一下再重新整理就好。', '重新整理', esc(location.pathname + location.search)); }
+      function broken() { say('課程暫時讀不到', '課程和進度都還在，等一下重新整理就好。', '重新整理', esc(location.pathname + location.search)); }
       function login(mid) {
         var n = document.getElementById('clLogin').content.cloneNode(true), box = n.querySelector('.cl-login'), ret = encodeURIComponent(location.pathname + location.search);
         if (mid) box.classList.add('mid');
@@ -397,7 +397,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       }
 
       Promise.all([api('/course/catalog'), cred() ? api('/course/me') : null]).then(function (r) {
-        if (r[0].status === 404) { say('線上課程還在準備', '這裡很快就會開放。現在要上課，請先從課程頁進去。', '看課程', '/course'); return; }
+        if (r[0].status === 404) { say('請從課程頁上課', '你的課都在課程頁，從那裡進去就好。', '看課程', '/course'); return; }
         if (!r[0].ok) return broken();
         courses = r[0].courses; me = r[1] && r[1].ok ? r[1] : null;
         if (r[1] && !r[1].ok && r[1].status !== 401) return broken();
