@@ -121,14 +121,19 @@
     if (!c || !c.show || !/^https:\/\/api\.winds\.tw\/t\/q\//.test(c.img || '')) return '';
     return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img + (document.documentElement.getAttribute('data-theme') === 'dark' ? (c.img.indexOf('?') < 0 ? '?' : '&') + 'theme=dark' : '')) + '" alt="卦符" width="45" height="80"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
   }
+  /* 附近走走（2027-01-02 老師：平常都能點）：後端只給主站（outing），五個子站沒有這個欄位就不出現；點了到 /today 直接打開 */
+  function walk(o, todayHref, good) {
+    if (!o || !!o.good !== good) return '';
+    return row('走走', (good ? '這陣子比較順，去說聲謝謝' : '附近走走') + '<a class="td-card-g" href="' + esc(todayHref) + '?walk=1">看附近的百年古廟和教堂</a>', true);
+  }
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need], wx = encodeURIComponent(d.need);
     var hex = /^#[0-9a-f]{3,8}$/i.test(d.wear.hex || '') ? d.wear.hex : '';
     el.innerHTML = '<div class="td-card-h"><div><div class="td-card-d">' + NAME + dayText(n) + ' · ' + esc(d.day_pillar) + '日</div><div class="td-card-t">今天補' + esc(d.need) + '</div></div>' +
       '<span class="td-card-b" aria-hidden="true" style="background:var(--el-' + k + '-bg);color:var(--el-' + k + '-tx)">' + esc(d.need) + '</span></div>' +
-      calm(d.calm, todayHref) +
+      calm(d.calm, todayHref) + walk(d.outing, todayHref, true) +
       slots('財運', d.money) + slots('感情', d.love) +
-      (d.health ? row('健康', esc(d.health.focus) + note(d.health.text), true) : '') +
+      (d.health ? row('健康', esc(d.health.focus) + note(d.health.text), true) : '') + walk(d.outing, todayHref, false) +
       row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name) + (d.wear.text ? note(d.wear.text) : '') + go('beauty', '/colors#wx-' + wx, '看更多屬' + d.need + '的顏色'), true) +
       row('吃', esc(d.eat.name) + go('food', '/cook?wx=' + wx, '想自己煮，看屬' + d.need + '的菜'), true) +
       (d.move ? row('好宅', esc(d.move.text) + go('home', '/my', '先看我家風水'), true) : '') +
