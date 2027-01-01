@@ -1,4 +1,4 @@
-/* 「今日」小卡 — 主站和五個子站共用同一支（2026-12-28 老師：手機小工具的內容，網站版也要有）
+/* 「今日命書」小卡（2026-12-29 老師改名，原名「今日」）— 主站和五個子站共用同一支（2026-12-28 老師：手機小工具的內容，網站版也要有）
  * 用法：頁面放 <div data-today-card></div>，再載入這支。顏色只吃 DS token，各站主題色自動套上。
  *   主站：不用帶屬性，直接打 api.winds.tw/today（登入憑證同 /today 頁）。
  *   子站：由 decision-worker 的 todayCard() 產生標籤，data-src="/api/today"（子站自己的登入）。
@@ -16,6 +16,7 @@
   var CSS = '.td-card{display:block;margin:0 0 20px;text-align:left;box-sizing:border-box;padding:20px 20px 4px;border:1px solid var(--border-soft);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-sm);color:var(--text-primary);font-family:var(--font-sans);font-size:16px;line-height:1.5}' +
     '.td-card-h{display:flex;align-items:center;justify-content:space-between;gap:12px}' +
     '.td-card-d{font-size:13px;color:var(--text-secondary);font-variant-numeric:tabular-nums}' +
+    '.td-card-d b{font-weight:500;color:var(--accent-press)}' +
     '.td-card-t{margin-top:4px;font-family:var(--font-serif);font-size:20px;font-weight:500;line-height:1.4}' +
     '.td-card-b{flex:none;width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:20px;font-weight:500;line-height:1}' +
     '.td-card-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border-soft)}' +
@@ -46,6 +47,7 @@
     '.td-card a.td-card-m:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-xs)}';
   var EL = { '木': 'wood', '火': 'fire', '土': 'earth', '金': 'metal', '水': 'water' };
   var MAIN = 'https://winds.tw';
+  var NAME = '<b>今日命書</b> · ';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -87,7 +89,7 @@
   }
   /* 沒登入、沒生辰、讀不到：只有日期和干支，不拿別人的內容充數 */
   function plain(el, n, text, href, label) {
-    el.innerHTML = '<div class="td-card-d">' + dayText(n) + '</div><div class="td-card-t">' + pillar(n) + '日</div>' +
+    el.innerHTML = '<div class="td-card-d">' + NAME + dayText(n) + '</div><div class="td-card-t">' + pillar(n) + '日</div>' +
       (text ? '<p class="td-card-p">' + text + '</p>' : '<div style="height:12px"></div>') + (href ? link(href, label) : '');
   }
   function row(label, body, top) { return '<div class="td-card-r' + (top ? ' top' : '') + '"><span class="td-card-l">' + label + '</span><span class="td-card-v">' + body + '</span></div>'; }
@@ -115,7 +117,7 @@
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need], wx = encodeURIComponent(d.need);
     var hex = /^#[0-9a-f]{3,8}$/i.test(d.wear.hex || '') ? d.wear.hex : '';
-    el.innerHTML = '<div class="td-card-h"><div><div class="td-card-d">' + dayText(n) + ' · ' + esc(d.day_pillar) + '日</div><div class="td-card-t">今天補' + esc(d.need) + '</div></div>' +
+    el.innerHTML = '<div class="td-card-h"><div><div class="td-card-d">' + NAME + dayText(n) + ' · ' + esc(d.day_pillar) + '日</div><div class="td-card-t">今天補' + esc(d.need) + '</div></div>' +
       '<span class="td-card-b" aria-hidden="true" style="background:var(--el-' + k + '-bg);color:var(--el-' + k + '-tx)">' + esc(d.need) + '</span></div>' +
       calm(d.calm, todayHref) +
       slots('財運', d.money) + slots('感情', d.love) +
@@ -125,7 +127,7 @@
       (d.move ? row('好宅', esc(d.move.text) + go('home', '/my', '先看我家風水'), true) : '') +
       (d.wine ? row('好酒', more(d.wine) + note(d.wine.warning), true) : '') +
       (d.health ? '<p class="td-card-f">內容供參考。健康是生活提醒，不能代替看醫生。</p>' : '') +
-      link(todayHref, '看完整的今天');
+      link(todayHref, '看完整的今日命書');
     /* 圖讀不到（第一次出圖還沒好）就整行拿掉；下一行接在標題後面，間距由 CSS 自己補 */
     var pic = el.querySelector('.td-card-c img');
     if (pic) pic.onerror = function () { var a = pic.parentNode; if (a.parentNode) a.parentNode.removeChild(a); };
@@ -136,7 +138,7 @@
     var today = src ? MAIN + '/today' : '/today';
     var login = src ? '/login?next=' + encodeURIComponent(here) : '/login?return=' + encodeURIComponent(here);
     var birth = el.getAttribute('data-birth') || (src ? MAIN + '/divination' : '/divination');
-    var askLogin = function () { plain(el, n, '登入後，看你今天的財運、感情、健康，還有吃什麼、穿什麼。', login, '登入看我的今天'); };
+    var askLogin = function () { plain(el, n, '登入後，看你今天的財運、感情、健康，還有吃什麼、穿什麼。', login, '登入看我的今日命書'); };
     el.setAttribute('data-day', n);
     if (!el.innerHTML.trim()) plain(el, n);
     var url = src, opt = { cache: 'no-store', credentials: 'same-origin' };
@@ -156,10 +158,10 @@
       return r.json();
     }).then(function (d) {
       if (!d) return;
-      if (d.need_birth) { plain(el, n, '留一次生日，就看得到你的今天。', birth, '去留生日'); return; }
+      if (d.need_birth) { plain(el, n, '留一次生日，就看得到你的今日命書。', birth, '去留生日'); return; }
       if (!EL[d.need] || !d.wear || !d.eat || !/^\d{4}-\d\d-\d\d$/.test(d.date || '')) throw new Error('bad data');
       full(el, d, today);
-    }).catch(function () { plain(el, n, '', today, '看今天'); });
+    }).catch(function () { plain(el, n, '', today, '看今日命書'); });
   }
 
   function start() {
@@ -171,7 +173,7 @@
     Array.prototype.forEach.call(cards, function (el) {
       el.classList.add('td-card');
       el.setAttribute('role', 'region');
-      el.setAttribute('aria-label', '今日');
+      el.setAttribute('aria-label', '今日命書');
       load(el);
     });
     /* 頁面開著放到隔天，回來時換成新的一天 */
