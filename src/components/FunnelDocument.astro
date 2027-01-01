@@ -269,6 +269,8 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .pf-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
     .pf-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
     @media(max-width:760px){.pf-grid4,.pf-grid3{grid-template-columns:1fr 1fr}}
+    @media(min-width:761px){.pf-grid4.n3{grid-template-columns:repeat(3,1fr)}.pf-grid4.n2{grid-template-columns:1fr 1fr}.pf-grid4.n1{grid-template-columns:1fr}} /* 少一格（沒有星宿）或只有五行分布時也排滿，右邊不留空 */
+    .profile-lower>:only-child{grid-column:1/-1}
     .pf-grid3.n1{grid-template-columns:1fr}.pf-grid3.n2{grid-template-columns:1fr 1fr} /* 10/18 版面：星君／太歲不足三張時不留空格、不孤立 */
     @media(max-width:760px){.pf-grid4>.ftile:last-child:nth-child(odd),.pf-grid3>.ftile:last-child:nth-child(odd){grid-column:1/-1}}
     .ftile{background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:16px 18px}
@@ -1834,7 +1836,7 @@ function profileCard(paid){
   if(R.star)tiles.push(ftile2('星座',esc(R.star),starSub(R.star)));
   if(R.zodiac)tiles.push(ftile2('生肖',esc(R.zodiac),ZODIAC_BRANCH[R.zodiac]||''));
   if(R.mansion)tiles.push(ftile2('星宿',esc(R.mansion),xiuGroup(R.mansion)));
-  if(tiles.length)h+='<div class="pf-grid4">'+tiles.join("")+'</div>';
+  if(tiles.length)h+='<div class="pf-grid4 n'+tiles.length+'">'+tiles.join("")+'</div>';
   var tiles3=[];
   if(R.deityBirth)tiles3.push(ftile2('本命星君',esc(R.deityBirth)));
   if(R.deityYear)tiles3.push(ftile2('流年星君',esc(R.deityYear)));
@@ -2029,7 +2031,7 @@ function hexTalismans(paid){
     /* 2026-09-26 逐值對齊 DS step4-result.jsx L398-403：標題 17 與標籤同列 gap 10、margin 0 0 6px、標籤 12/字距 0、說明 14（手機 13.5）；區塊上方留 DS hero 卡的 margin-bottom 20（手機 16） */
     h+='<div class="tal5-sec"><div style="display:flex;align-items:center;gap:10px;margin:0 0 6px;flex-wrap:wrap"><span class="tal5-t">'+list.length+' 張靈符</span><span class="zf-tag rose outline" style="font-size:12px;letter-spacing:0;white-space:nowrap">'+(R.tian?'隨命卦「'+esc(R.tian.name)+'」而對應':R.tianPending?'隨你的命卦而對應':'隨「'+esc(R.hexName||'本')+'卦」而對應')+'</span>'+(paid?'':'<span style="font-family:var(--font-sans);font-size:12px;color:var(--rose-500)">'+ic("lock-simple")+' 解鎖後取得</span>')+'</div>'+
       /* 10/22 Jeffery 審核頁：好愛換愛卦 14 改寫②、愛卦 13 改寫①（13 已說命卦，好愛不再接下面那句） */
-      '<p class="tal5-p">五張靈符都是風易揚老師親手畫的，依你的命卦搭配。</p>'+
+      '<p class="tal5-p">'+(list.length===5?'五張':'這幾張')+'靈符都是風易揚老師親手畫的，依你的命卦搭配。</p>'+
       /* 2026-10-06 天卦制：免費看到的是運卦，這五張配的是依生辰起的命卦，付款後揭曉（文案待 Jeffery 改定） */
       (!LOVE&&!HOME&&!paid&&R.tianPending?'<p class="tal5-p">上面那一卦看的是現在的運，這五張看的是你的生辰。</p>':'')+'</div>';
     h+='<div class="tal5-grid">'+list.map(function(c,i){
