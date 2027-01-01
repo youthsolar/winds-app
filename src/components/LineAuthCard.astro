@@ -1,7 +1,7 @@
 ---
 /* LINE 登入過場卡（DS line-login v1 ③，2026-10-16）：/auth/line-start 與 /auth/line-callback 共用。
    每個狀態一個 data-st 區塊，頁面腳本呼叫 window.lcShow('狀態') 切換；預設顯示 busy。
-   狀態：busy（轉圈）／app（手機 APP 的登入，請他回 APP）／cancel／fail／storage（瀏覽器存不了資料）／noscript（頁面程式沒載到）。
+   狀態：busy（轉圈）／app（手機 APP 的登入，請他回 APP）／sub（好宅刊登頁來的，LINE 換了瀏覽器，請他在這裡再登入一次）／cancel／fail／storage（瀏覽器存不了資料）／noscript（頁面程式沒載到）。
    錯誤圖示圓一律玫瑰色不用紅：這些都不是客人做錯事。 */
 interface Props { busyTitle: string; busyBody: string; }
 const { busyTitle, busyBody } = Astro.props;
@@ -18,6 +18,12 @@ const lineBtn = (label: string) => `<span class="ic"><img src="/assets/line-btn-
       <h1 class="lc-h1">回到 APP 完成登入</h1>
       <p class="lc-sub">沒有自動跳回去的話，按下面這顆。</p>
       <div class="lc-actions"><a class="zf-btn primary lg full lc-app-go" href="winds://auth">回到 APP</a></div>
+    </div>
+    <div data-st="sub" hidden>
+      <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-browser"></i></span></div>
+      <h1 class="lc-h1">再按一次就好</h1>
+      <p class="lc-sub">LINE 換了一個瀏覽器打開，所以剛才的登入沒接上。在這裡再登入一次，就會回到刊登頁。</p>
+      <div class="lc-actions"><a class="zf-line-btn lc-sub-go" href="https://home.winds.tw/agent" set:html={lineBtn('用 LINE 登入')}></a></div>
     </div>
     <div data-st="cancel" hidden>
       <div class="lc-top"><span class="zf-icon-disc lc-disc"><i class="ph-thin ph-hand"></i></span></div>
@@ -69,7 +75,7 @@ const lineBtn = (label: string) => `<span class="ic"><img src="/assets/line-btn-
   .lc-actions{margin-top:28px;display:flex;flex-direction:column;gap:12px;align-items:stretch;}
   .lc-actions .zf-btn i{font-size:16px;}
   @media (max-width:760px){
-    .lc-wrap{padding:28px 16px 40px;min-height:calc(100vh - 64px);}
+    .lc-wrap{padding:28px 20px 40px;min-height:calc(100vh - 64px);}
     .lc-card{padding:32px 24px;}
     .lc-h1{font-size:23px;}
     .lc-sub{font-size:15px;}

@@ -12,7 +12,7 @@ const SITE = 'https://winds.tw';
 const BRAND = '找風問幸福';
 const COURSE = 'rumen', COURSE_GID = 'WOO-2054';
 const COURSE_URL = `${SITE}/course/`;
-const COURSE_DESC = '風易揚老師的靈修入門班，全修班第一段。6 堂線上課，買一次永久觀看，第 1 堂〈太極炁與大宇宙〉、第 2 堂〈混沌與陰陽〉已上架，其餘各堂陸續上架。';
+const COURSE_DESC = '風易揚老師的靈修入門班，全修班第一段。6 堂線上課，買一次永久觀看，現在可以看第 1 堂〈太極炁與大宇宙〉和第 2 堂〈混沌與陰陽〉。';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')

@@ -115,8 +115,8 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <style is:global>
     #root{min-height:100vh}
     .shell{max-width:var(--container);margin:0 auto;padding:48px 32px 88px}
-    .shell.narrow{max-width:680px}
-    .shell.narrow.ff{max-width:720px}   /* 逐題問：內容 656，同五個子站 */
+    .shell.narrow{max-width:720px}   /* 選題、逐題問：內容 656，同五個子站的填表頁 */
+    .shell p,.shell li,.res-note-tag .zf-tag{text-wrap:pretty}   /* 2027-01-01：最後一行不要只剩一個字（同 LINE） */
     @media(max-width:760px){.shell{padding:28px 20px 56px}}
 
     /* eyebrow（中文 → 不大寫、窄字距 0.02em，依新設計）*/
@@ -365,6 +365,10 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .qpoem{display:grid;grid-template-columns:max-content max-content;justify-content:start;gap:6px 1em}
     .qpoem span{font-family:var(--font-serif);font-size:18px;line-height:1.8;color:var(--ink-900)}
     .kpoem{font-family:var(--font-serif);font-size:18px;line-height:1.8;color:var(--ink-900);margin:0}
+    /* 2027-01-01 老師：籤詩原文不動，旁邊加一句白話說明（字在後端 oracle-notes.ts；樣式同 DS 的 zf-notice，網站、LINE 三頁同一份） */
+    .qnote{margin:12px 0 0;padding:12px 14px;border:1px solid var(--border-accent);border-radius:var(--radius-md);background:var(--surface-tint);text-align:left}
+    .qnote b{display:block;margin:0 0 4px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.06em;line-height:1.5;color:var(--accent-press)}
+    .qnote p{margin:0;font-family:var(--font-serif);font-size:15px;font-weight:400;line-height:1.75;color:var(--text-primary);text-wrap:pretty}
     @media(max-width:760px){.qpoem{gap:6px 0.8em}.qpoem span{font-size:16px}.kpoem{font-size:16px}}
 
     /* talisman */
@@ -523,6 +527,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     @media(max-width:760px){.sum-body{font-size:16px}}
 
     /* 社群追蹤 CTA（結果頁尾；把看完占卜的人接進社群陪伴）*/
+    main .zf-next{margin:44px 0 0;padding:var(--space-4) var(--space-4) var(--space-4) var(--space-5)}   /* 這頁的 .zf-card 有自己的內距，這裡換回 DS 的，六站才一樣 */
     .social-cta{margin-top:56px;background:linear-gradient(160deg,var(--surface-tint),var(--surface-card) 62%);border:1px solid var(--border-accent);border-radius:var(--radius-xl);padding:44px 34px 40px;box-shadow:var(--shadow-md);text-align:center}
     .social-cta .sc-eyebrow{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.14em;color:var(--rose-500);margin-bottom:16px}
     .social-cta .sc-eyebrow i{font-size:15px}
@@ -546,7 +551,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     body:not(.show-concierge) .wc-root{display:none!important}
 
     /* ===== 去表單化（2026-09-10）：水鏡起卦／老師逐題問／回訪一行——DS ui_kits/free-flow 逐值 ===== */
-    .ff .ff-h{font-size:22px;line-height:1.35;font-weight:500;margin:8px 0 6px;text-wrap:auto}
+    .ff .ff-h{font-size:22px;line-height:1.35;font-weight:500;margin:8px 0 6px;text-wrap:pretty}
     .ff .step-intro{gap:0;margin-bottom:0}
     .ff .step-intro .lede{margin:0 0 12px}
     .ff .eyebrow{font-size:11.5px;gap:7px;font-weight:400}
@@ -617,6 +622,9 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .hg-card p{font-family:var(--font-serif);font-weight:300;font-size:16px;line-height:1.85;color:var(--ink-700);margin:0}
     .hg-card p+p{margin-top:8px}
     .hg-guide.hg-q{margin-top:18px}
+    .ff-free{margin:14px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--font-sans);font-size:14px;line-height:1.7;color:var(--text-secondary);text-align:center;max-width:none}
+    .ff-free b{font-size:15px;font-weight:500;color:var(--text-primary)}
+    @media(min-width:761px){.ff-free.l{align-items:flex-start;text-align:left}}   /* 電腦、iPad 的按鈕靠左，這兩行跟著靠左 */
     .hg-list{list-style:none;padding:0;margin:8px 0 0;font-family:var(--font-serif);font-size:16px;line-height:1.9;color:var(--ink-700)}
     .hg-teacher{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border-soft);border-radius:var(--radius-lg,16px);margin-bottom:30px}
     .hg-teacher .ff-av{margin:0}
@@ -1056,6 +1064,7 @@ function buildResult(d){
     profile:d.personality_profile||"",profileGenerating:!!d.personality_generating,accountHidden:!!d.account_hidden,
     oracle:parseOracle(d.oracle_type,d.oracle_sign_text),oracleRaw:d.oracle_sign_text||"",
     kongming:parseKongmingText(d.secondary_oracle_sign_text),
+    oracleNote:d.oracle_note||"",kongmingNote:d.secondary_oracle_note||"",
     recs:null
   };
 }
@@ -1133,17 +1142,17 @@ function viewTopic(){
     if(STATE.q){
       h+='<div class="fade"><div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">'+
         '<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-700)">請補上實際情況，寫得越具體，老師看得越清楚。</span>'+
-        '<span style="font-family:var(--font-sans);font-size:12px;color:var(--text-muted)">'+STATE.text.length+' / 300</span></div>'+
+        '<span style="font-family:var(--font-sans);font-size:12px;color:var(--text-muted);flex:none;margin-left:12px;white-space:nowrap">'+STATE.text.length+' / 300</span></div>'+
         '<textarea class="f-textarea" maxlength="300" rows="'+Math.max(4,Math.min(10,Math.ceil(STATE.text.length/22)+1))+'" oninput="STATE.text=this.value;this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" style="font-size:18px">'+esc(STATE.text)+'</textarea>'+
         '<p class="hint" style="margin-top:8px">'+ic("sparkle")+'心裡想著你相信的神明或天使，再開始。</p>'+
         '<p class="hint" style="margin-top:4px">'+ic("heart")+'一次問一件事，解讀會更清楚。</p>'+
-        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="askFirst(this)">就問這個 '+ic("arrow-right")+'</button></div></div>';
+        '<div style="margin-top:28px"><button class="zf-btn primary lg go-btn" onclick="askFirst(this)">就問這個 '+ic("arrow-right")+'</button>'+ffFreeLine("l")+'</div></div>';
     }
     h+='</div>';
   }
   // 選方向那一步是三欄卡片，塞進 680px narrow 只剩每行 9 個中文字（實測 137px／15px），
   // 「那個人」「收入」「壓力」都被拆行、末行還空掉 78% 的寬度。只有這一步放寬到 1120px
-  // （每行 ~19 字）；後面的問題清單與補述框仍走 narrow——那是閱讀／填寫欄，680px 才對。
+  // （每行 ~19 字）；後面的問題清單與補述框仍走 narrow——那是閱讀／填寫欄，內容 656 才對。
   return '<main class="shell'+(dir?' narrow':'')+'">'+h+'</main>';
 }
 /* 2027-01-01 老師「想不開的客人，全站先改」：寫到想死、想傷害自己，起卦前就先關心、給電話，不起卦。問不到後端就照常走，送出時還會再看一次 */
@@ -1227,7 +1236,7 @@ function lpHero(eyebrow,h1,lede){
 }
 function lpMirror(){
   return '<div class="lc-mirror">'+ffMirror("cast",{size:window.innerWidth<900?216:256,hint:"按住水鏡起卦",code:(STATE.cast&&STATE.cast.code)||"000000",rising:0,name:(STATE.cast&&STATE.cast.name)||""})+
-    '<div class="ff-clock" id="ffClock"></div></div>';
+    '<div class="ff-clock" id="ffClock"></div></div>'+ffFreeLine();   /* 放在水鏡外面：還沒選情況時水鏡是淡的，這兩行要看得清楚 */
 }
 function lpFolds(cards){
   return '<section class="lpd-folds">'+cards.map(function(c){
@@ -1271,8 +1280,10 @@ function viewCast(){
   return '<main class="shell narrow ff"><div class="step-intro"><span class="eyebrow"><span class="dot"></span>起卦</span><h1 class="ff-h">'+esc(STATE.q||"")+'</h1>'+
     '<p class="lede">把心裡的事想一遍，按住鏡面讓漣漪靜下來，卦象就出來了。</p></div>'+
     ffMirror("cast",{code:(STATE.cast&&STATE.cast.code)||"000000",rising:0,name:(STATE.cast&&STATE.cast.name)||""})+
-    '<div class="ff-clock" id="ffClock"></div></main>';
+    '<div class="ff-clock" id="ffClock"></div>'+ffFreeLine()+'</main>';
 }
+/* 起卦免費、按多久、什麼時候才付錢（2027-01-01 老師：客人以為按下去就要付錢）。價格交給 zf-price.js 依後端改；首頁 index.astro 的 .hc-free 是同一句 */
+function ffFreeLine(c){return '<p class="ff-free'+(c?" "+c:"")+'"><b>起卦免費，按住 3 秒</b><span>想看完整解讀再付 <span data-zf-price="num">NT$'+TALISMAN_PRICE+'</span></span></p>';}
 function ffCastWire(){
   var m=document.getElementById("ffMirror");if(!m)return;
   /* 2026-10-04（Astra 10/2 順帶抓到、Jeffery 選項卡「現在修」）：起卦動畫跑到一半按上一步、再回到起卦畫面，
@@ -1379,7 +1390,7 @@ function viewAsk(){
   if(k==="phone"){var pb=ffPhoneBad(d.phone);ctl='<input class="ff-inp'+(pb?' bad':'')+'" id="ffPhone" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(d.phone)+'" placeholder="0912345678" aria-label="手機" oninput="STATE.data.phone=this.value.trim();ffTouch(\'phone\');ffNextState()">'+
     '<div class="ff-hint" id="ffPhoneHint">'+(pb?'台灣手機請填 09 開頭 10 碼，國外號碼請加 + 國碼':'')+'</div><p class="ff-login-note">你的資料怎麼用，寫在<a href="/privacy" target="_blank" rel="noopener">隱私權政策</a>和<a href="/terms" target="_blank" rel="noopener">使用條款</a>。</p>';}
   if(k==="email"){var bad=!!d.email&&!validGmail(d.email);ctl='<input class="ff-inp'+(bad?' bad':'')+'" id="ffEmail" type="email" inputmode="email" autocomplete="email" value="'+esc(d.email)+'" placeholder="信箱" oninput="STATE.data.email=this.value.trim();ffTouch(\'email\');ffNextState()">'+
-    '<div class="ff-hint" id="ffEmailHint">'+ffEmailBadText(d.email)+'</div>'+'<p class="ff-login-note">目前只收 Gmail 信箱</p>'+(STATE.retPhone?'':ffLoginBlock());}
+    '<div class="ff-hint" id="ffEmailHint">'+ffEmailBadText(d.email)+'</div>'+'<p class="ff-login-note">請填 Gmail 信箱</p>'+(STATE.retPhone?'':ffLoginBlock());}
   var canNext=!((k==="month"&&!d.month)||(k==="day"&&!d.day)||(k==="shi"&&d.shi===null)||(k==="gender"&&!d.gender)||(k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));
   return '<main class="shell narrow ff">'+
     '<p class="ff-qn">'+(one?'第 1 題，共 1 題':'第 '+(STATE.ask+1)+' 題，共 '+ASK.length+' 題')+'</p>'+   /* DS 第 6 輪：8 段細進度換一行字；回訪只補問手機時只有這一題 */
@@ -1483,11 +1494,12 @@ function ffSet(key,val){STATE.data[key]=val;ffTouch(key);STATE.ffStill=true;var 
 function ffPickSex(g){STATE.data.gender=g;ffTouch("gender");var b=document.getElementById("ffNext");if(b)b.disabled=false;}   /* 不重畫：重畫會讓鍵盤焦點跑掉 */
 function ffNextState(){var b=document.getElementById("ffNext");if(!b)return;var d=STATE.data,k=ASK[STATE.ask];var ok=!((k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));b.disabled=!ok;ffPhoneHint();var h=document.getElementById("ffEmailHint"),inp=document.getElementById("ffEmail");if(h){var bad=!!d.email&&!validGmail(d.email);h.textContent=ffEmailBadText(d.email);if(inp)inp.classList.toggle("bad",bad);}}
 /* 10/22 第 3 批（三 11）：好愛／家裡的符把「格式不對」跟「不是 Gmail」分開說；一般模式照舊一句 */
-function ffEmailBadText(e){if(!e||validGmail(e))return '';return (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))?'信箱格式好像不對，再看一下。':'目前只收 Gmail 信箱，再看一下拼法';}
+function ffEmailBadText(e){if(!e||validGmail(e))return '';return (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))?'信箱格式好像不對，再看一下。':'請填 Gmail 信箱，再看一下拼法';}
 function ffPrev(){if(STATE.retPhone||STATE.retHour){STATE.retPhone=STATE.retHour=false;go("ret");return;}if(STATE.ask>0){STATE.ask--;render();}}
 function ffNext(){
   STATE.afClearedAt=-1;   /* 「已清空」只留在按清除的那一題 */
   var k=ASK[STATE.ask],d=STATE.data;
+  if(k==="name"&&!String(d.surname||"").trim()!==!String(d.given||"").trim()){showFfErr("姓和名要一起填，不想留就兩格都空著。");return;}   /* 2027-01-02 姓、名分開：不收半個姓名（ai-divination docs/member-fields.md） */
   if(k==="day"&&d.month&&d.day>new Date(d.year,d.month,0).getDate()){showFfErr(d.month+" 月沒有 "+d.day+" 日，再選一次。");return;}
   if(k==="phone"&&STATE.retPhone){if(!phoneE164(d.phone)){ffNextState();return;}submitFree();return;}
   if(k==="shi"&&STATE.retHour){submitFree();return;}
@@ -1617,6 +1629,8 @@ function tarotBlockFull(R){
   }
   return h?block("塔羅牌陣","",h):'';
 }
+/* 籤詩旁邊的白話說明：後端給才有（oracle_note／secondary_oracle_note） */
+function qnote(t){return t?'<div class="qnote" role="note"><b>白話說明</b><p>'+esc(t)+'</p></div>':'';}
 function qianBlockFull(R){
   var oc=R.oracle,km=R.kongming;
   if(!oc&&!(km&&km.curHex))return '';
@@ -1625,13 +1639,13 @@ function qianBlockFull(R){
     var fullLines=(R.oracleRaw||'').split('\n').slice(1).filter(function(l){return l.indexOf('詩：')!==0;}).join('\n');
     qk+='<div class="zf-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><span style="font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900)">'+esc(oc.type)+' · 完整解讀</span>'+(oc.level?'<span class="zf-tag rose outline" style="font-size:12px">'+esc(oc.level)+'</span>':'')+'</div>'+
       (oc.no?'<div class="qno">'+esc(oc.no)+'</div>':'')+
-      (oc.poem?'<div class="qpoem">'+oc.poem.split(/[，。、；;\s]+/).filter(Boolean).map(function(l){return '<span>'+esc(l)+'</span>'}).join("")+'</div>':'')+
+      (oc.poem?'<div class="qpoem">'+oc.poem.split(/[，。、；;\s]+/).filter(Boolean).map(function(l){return '<span>'+esc(l)+'</span>'}).join("")+'</div>':'')+qnote(R.oracleNote)+
       (fullLines?'<p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.7;color:var(--text-secondary);margin:10px 0 0">'+md(fullLines)+'</p>':'')+'</div>';
   }
   if(km&&km.curHex){
     qk+='<div class="zf-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900)">孔明大易神數 · 完整解讀</span>'+(km.fortuneLevel?'<span class="zf-tag rose outline" style="font-size:12px">'+esc(km.fortuneLevel)+'</span>':'')+'</div>'+
       '<div class="qno" style="font-family:var(--font-sans);color:var(--rose-500);letter-spacing:.06em;margin-bottom:10px">'+esc(km.curHex)+(km.chgHex?' → '+esc(km.chgHex):'')+(km.trigger?' · 變爻 '+esc(km.trigger):'')+'</div>'+
-      (km.poem?'<p class="kpoem" style="font-weight:500">'+esc(km.poem)+'</p>':'')+
+      (km.poem?'<p class="kpoem" style="font-weight:500">'+esc(km.poem)+'</p>':'')+qnote(R.kongmingNote)+
       (km.interp?'<p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.7;color:var(--text-secondary);margin:10px 0 0">'+esc(km.interp)+'</p>':'')+'</div>';
   }
   return block("解籤","",qk+'</div>');
@@ -1676,6 +1690,7 @@ function viewReportPaid(R,q){
   h+=qianBlockFull(R);
   if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("風易揚老師的靈符解方","靈符會照下面的日期開放。開了就點開存大圖，設成手機桌布。",hexTalismans(true),true);
   h+=recsSection();
+  h+=crossCard(R);
   h+='<div class="res-end" style="display:flex;flex-direction:column;align-items:center;gap:14px">'+
     '<button class="zf-btn primary md" data-wc-open>'+ic("calendar-heart","thin")+'預約老師</button>'+
     shareBtnHtml()+
@@ -1716,6 +1731,7 @@ function viewResult(){
   if(R.talismanImg||R.hexName||(R.talismanElements&&R.talismanElements.length))h+=block("完整解讀與你的靈符",(LOVE?(lvSingle()?"看懂你現在的桃花，也看看現在還能為自己做些什麼。":"看懂這段感情，也看看現在還能為自己做些什麼。"):HOME?"接著看這次居家問題的完整解讀，整理值得留意的方向。":"看了這一卦的簡答，也看看接下來能為自己做些什麼。"),hexTalismans(paid)+'<div style="margin-top:20px">'+paywall(paid)+'</div>',true);
   else h+=block("完整解讀","",paywall(paid));
   if(!R.careNote)h+=recsSection();   /* 很難受的人不推商品 */
+  h+=crossCard(R);
   h+=blogSection();
   h+=socialCta();
   /* 10/10 Jeffery 選項卡：好愛結尾「還有另一個人…」那段拿掉，好愛／家結尾一致 */
@@ -2203,6 +2219,32 @@ function recsInner(recs){
         '<div class="foot"><span class="price">'+price+'</span>'+(url?'<span class="cta">'+(book?'看時間':'看看這個')+' '+ic("arrow-right")+'</span>':'')+'</div></div>';
       return url?'<a class="rec" href="'+esc(url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="rec">'+inner+'</div>';
     }).join("")+'</div>';
+}
+
+/* ===== 站跟站帶路（2027-01-02 老師：「再做這三條帶路連結」）=====
+   感情結果接好愛、「家裡的符」結果接好宅。樣子是 DS 的 .zf-next（五個子站的連結卡同一個樣子，字在 ai-divination decision-worker/src/cross-link.ts）。
+   不放的：很難受的人（careNote）、失戀和想復合的、還沒滿十八歲的（好愛要滿十八）、看不出是哪一種的。 */
+var CROSS={
+  couple:{to:"找風問好愛",t:"你跟他，接下來怎麼走？",d:"說說你們的狀況，不知道他生日也能問",u:"https://love.winds.tw/ask"},
+  single:{to:"找風問好愛",t:"想認識合得來的人嗎？",d:"看生日，找合得來的人",u:"https://love.winds.tw/join"},
+  living:{to:"找風問好宅",t:"家裡哪裡要調？",d:"畫出你家格局，免費看",u:"https://home.winds.tw/my"},
+  choosing:{to:"找風問好宅",t:"房子還在挑？",d:"看房源，每一間都先看風水",u:"https://home.winds.tw/"}
+};
+var CROSS_NO=/分手|分開|復合|挽回|挽留|失戀|離婚|前任|前男友|前女友|前夫|前妻|舊愛|放不下|忘不了|被甩|斷聯/;
+function crossKey(R){
+  if(R.careNote)return "";
+  if(HOME){var h=STATE.data.home;return h==="choosing"?"choosing":h?"living":"";}
+  var ask=(STATE.q||"")+(STATE.text||"")+(R.ask||""),y=+(STATE.data.year||0);
+  if(CROSS_NO.test(ask)||(y&&new Date().getFullYear()-y<19))return "";   /* 只知道年份，今年滿十八的也先不放 */
+  if(LOVE)return STATE.data.loveWho==="single"?"single":STATE.data.loveWho==="someone"?"couple":"";
+  /* 一般起卦：看他點的是哪一題（回來看時只剩題目那一句） */
+  var q=STATE.q||R.ask,sub=((TOPICS[0]||{}).subs||[]).filter(function(x){return x.qs.some(function(o){return o.q===q;});})[0];
+  return !sub?"":sub.key==="single"?"single":sub.key==="crush"||sub.key==="partner"?"couple":"";
+}
+function crossCard(R){
+  var k=crossKey(R),c=CROSS[k];if(!c)return "";
+  return '<a class="zf-card interactive zf-next" href="'+c.u+'?utm_source='+(HOME?"home_gua":LOVE?"love_gua":"divination")+'&amp;utm_medium=cross_link&amp;utm_content='+k+'">'+
+    '<span class="zf-next-t"><span>'+c.to+'</span><b>'+c.t+'</b><span>'+c.d+'</span></span>'+ic("caret-right")+'</a>';
 }
 
 /* ===== 延伸閱讀（部落格）===== */
@@ -3117,7 +3159,7 @@ if(document.body.getAttribute("data-tarot")!=="1"&&!document.body.hasAttribute("
 </script>
 {tarot && <script is:inline src="/assets/tarot/engine.js?v=1"></script>}
 {tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=13"></script>}
-{demo && <script is:inline src="/assets/demo/paid-demo.js?v=4"></script>}
+{demo && <script is:inline src="/assets/demo/paid-demo.js?v=5"></script>}
 <!-- 帶 utm 進站記點（2026-09-06 補）：占卜頁沒用 BaseLayout，之前從活動頁／社群帶 utm 進來的人 D1 一列都沒有，
      漏斗第四站是瞎的。與 BaseLayout 那段逐字相同：sendBeacon → api.winds.tw/hit → D1 link_hits。 -->
 <script is:inline>
