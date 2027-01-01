@@ -1,5 +1,6 @@
 ---
 import FacebookLoginButton from '../components/FacebookLoginButton.astro';
+import NameFields from '../components/NameFields.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 // 合作分潤自助頁（2026-10-23 Jeffery 拍板，正本＝Design System ui_kits/partner/partner.jsx；規則文案逐字照「合作規則定稿-2026-10-23」）。
@@ -67,7 +68,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
         <div class="pt-note" id="ptBankNote"><i class="ph ph-bank"></i><span>你的分潤已滿 NT$300，請補上轉帳資料，10 號就能轉給你。</span></div>
         <div class="pt-card pt-bank-form" id="ptBankForm">
           <div class="pt-grid2">
-            <label class="pt-field"><span class="pt-lbl">真實姓名</span><input id="bkName" type="text" maxlength="40" autocomplete="name"></label>
+            <NameFields label="真實姓名" names={['bkLast', 'bkFirst']} field="pt-field" labelClass="pt-lbl" input="" />
             <label class="pt-field"><span class="pt-lbl">身分證字號</span><input id="bkId" type="text" maxlength="10" autocomplete="off"></label>
             <label class="pt-field"><span class="pt-lbl">銀行代碼</span><input id="bkCode" type="text" inputmode="numeric" maxlength="3"></label>
             <label class="pt-field"><span class="pt-lbl">分行</span><input id="bkBranch" type="text" maxlength="40"></label>
@@ -368,6 +369,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
     })();
   </script>
   <script is:inline src="/assets/line-login.js"></script>
+  <script is:inline src="/assets/member-name.js?v=1"></script>   <!-- 姓、名兩格：全站共用 -->
   <script is:inline src="/assets/fb-login.js?v=1"></script>
   <script is:inline>
     (function () {
@@ -487,14 +489,16 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
       });
       /* 補轉帳資料 */
       $('ptBankBtn').addEventListener('click', function () {
-        var btn = this; btn.disabled = true; $('ptBankErr').hidden = true;
-        var body = { real_name: $('bkName').value.trim(), id_no: $('bkId').value.trim().toUpperCase(), bank_code: $('bkCode').value.trim(), bank_branch: $('bkBranch').value.trim(), account_no: $('bkAcct').value.trim(), account_holder: $('bkHolder').value.trim() };
+        var btn = this, who = ZFName.read(document.querySelector('#ptBankForm [data-zf-name]'), true); $('ptBankErr').hidden = true;
+        if (!who) return;
+        btn.disabled = true;
+        var body = { last_name: who.last, first_name: who.first, real_name: who.name, id_no: $('bkId').value.trim().toUpperCase(), bank_code: $('bkCode').value.trim(), bank_branch: $('bkBranch').value.trim(), account_no: $('bkAcct').value.trim(), account_holder: $('bkHolder').value.trim() };
         fetch(API + '/partner/payout-info', { method: 'POST', headers: hdrs(true), body: JSON.stringify(body) })
           .then(function (r) { if (r.status === 401) throw 'auth'; return r.json().catch(function () { return {}; }); })
           .then(function (d) {
             btn.disabled = false;
             if (d && d.success) {
-              ['bkName', 'bkId', 'bkCode', 'bkBranch', 'bkAcct', 'bkHolder'].forEach(function (k) { $(k).value = ''; });   /* 送出後清掉畫面上的個資 */
+              ['bkLast', 'bkFirst', 'bkId', 'bkCode', 'bkBranch', 'bkAcct', 'bkHolder'].forEach(function (k) { $(k).value = ''; });   /* 送出後清掉畫面上的個資 */
               me.needs_payout_info = false; me.just_sent_bank = true; me.partner.payout_info = { submitted: true }; renderHome(); return;
             }
             $('ptBankErr').textContent = (d && (d.error || d.message)) || '送出沒有成功，請確認每一欄都填好。'; $('ptBankErr').hidden = false;

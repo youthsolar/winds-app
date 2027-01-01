@@ -63,7 +63,7 @@ const jsonLd = [{
 
 // 2026-10-22 商城文案 商 5／商 6（Jeffery 拍板）：說明要客人提供的資料，備註欄依商品換標題並改必填；範例句也依商品換
 const NOTE: Record<string, { label: string; ph: string; req: boolean }> = {
-  '9919735': { label: '對方的本名', ph: '例如：王小明。上個月吵架後冷戰到現在，他還會回訊息', req: true },
+  '9919735': { label: '對方的本名，和你們現在的狀況', ph: '例如：王小明。上個月吵架後冷戰到現在，他還會回訊息', req: true },
   '10057656': { label: '要淨化的地點與住在那裡的人', ph: '例如：剛搬進舊公寓，半夜常驚醒', req: true },
   '12259935': { label: '目前的感情狀況', ph: '例如：單身兩年，想遇到正緣', req: true },
   '12117493': { label: '想問的一件事', ph: '例如：明年要不要轉職', req: true },
@@ -254,7 +254,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <h2 class="zf-sh-title">下單前想知道的</h2>
       </div>
       <details><summary>多久會收到？</summary><p>老師依你的資料親手做好，7 天內寄出，全台超商店到店，到店會通知你。</p></details>
-      <details><summary>可以寄海外嗎？</summary><p>目前只寄台灣，用超商店到店。</p></details>
+      <details><summary>可以寄海外嗎？</summary><p>只寄台灣，用超商店到店。</p></details>
       <details><summary>生辰不確定時辰怎麼辦？</summary><p>時辰選「不確定」就好，老師會另外處理。</p></details>
       <details><summary>可以退換嗎？</summary><p>依你的資料親手做，不適用七天無理由退貨。有瑕疵、破損或寄錯，請聯絡我們，退換貨的運費我們付。</p></details>
     </section>
@@ -374,7 +374,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     .lp-radio:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--focus-ring); }
     .lp-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .lp-form .wide { grid-column: 1 / -1; }
-    .zf-namerow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }   /* 手機、電腦都並排（同預約表單） */
+    .zf-namerow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }   /* 姓、名 1：2、中間 8（ai-divination docs/member-fields.md） */
     .lp-sec { margin: 10px 0 0; font-family: var(--font-serif); font-size: 18px; font-weight: var(--w-medium); color: var(--ink-900); }
     .lp-login { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 1.7; color: var(--text-secondary); }
     .lp-idname { display: block; margin: 8px 0 0; }
@@ -388,7 +388,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     .lp-self { all: unset; box-sizing: border-box; cursor: pointer; color: var(--accent-press); border-bottom: 1px solid var(--rose-200); }
     .lp-self:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .lp-login[hidden], .lp-mine[hidden], .lp-person[hidden], .lp-self[hidden], #lpNameRow[hidden], .lp-form :global([data-bf][hidden]) { display: none; }
-    .lp-cvs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .lp-cvs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }   /* 三家一行、等寬 */
+    .lp-cvs[hidden] { display: none; }
+    .lp-cvs .zf-btn { padding-inline: 4px; }
     .lp-store { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--sage-300); background: var(--tint-sage-disc); border-radius: var(--radius-md); }
     .lp-store i { font-size: 22px; color: var(--sage-500); }
     .lp-store div { flex: 1; min-width: 0; }
@@ -456,10 +458,11 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function ymd(y, m, d) { return (y && m && d) ? y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) : ''; }
       function fail(m) { err.textContent = m; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      function joinName(a, b) { return a && b && !/^[\u3400-\u9fff\uf900-\ufaff·．]+$/.test(a + b) ? a + ' ' + b : a + b; }   // 外文姓名中間空一格，同 ZFName.join
       function fields() {
         var f = form.elements;
         var o = who === 'other', ln = f[o ? 'rlast' : 'last'].value.trim(), fn = f[o ? 'rfirst' : 'first'].value.trim();   // 收件人
-        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: ln + fn, phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
+        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: joinName(ln, fn), phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
       }
       /* ── 生辰：本人一份、對方一份，切換時各放各的。登入的人填過的（lock）只顯示、不能改；缺時辰或性別才露出那一格 ── */
       var who = 'self', kept = { self: null, other: null }, lock = null, signedIn = false;
@@ -474,7 +477,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       }
       function drawName() {
         var f = form.elements, gift = who === 'other', ok = !!mine && !editName;
-        if (ok) { f.last.value = mine.last; f.first.value = mine.first; document.getElementById('lpMeTx').textContent = mine.last + mine.first; }
+        if (ok) { f.last.value = mine.last; f.first.value = mine.first; document.getElementById('lpMeTx').textContent = joinName(mine.last, mine.first); }
         document.getElementById('lpMe').hidden = gift && !signedIn;   // 沒登入又是幫別人買：不用問付款人
         document.getElementById('lpMeT').textContent = gift ? '付款人' : '收件人';
         document.getElementById('lpMeOk').hidden = !ok; document.getElementById('lpNameRow').hidden = ok;

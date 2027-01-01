@@ -6,7 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 // src/pages/services/[slug].astro，本頁只保留列表與舊 ?id= 的轉送。
 const pageTitle = '預約項目｜通靈水鏡法：查因果｜找風問幸福';
 const pageDesc =
-  '找風問幸福可預約元辰宮代觀、通靈水鏡法、準提水鏡法與命書籤詩問事。現場在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站）。';
+  '找風問幸福可預約元辰宮代觀、通靈水鏡法、準提水鏡法與命書籤詩問事。現場在台北市大安區（捷運忠孝復興站）、信義區（捷運永春站），多數項目也可以遠端。';
 ---
 
 <BaseLayout title={pageTitle} description={pageDesc} ogType="website">
@@ -31,7 +31,7 @@ const pageDesc =
     .services-root { background: var(--surface-page); }
     .services-shell { max-width: var(--container); margin: 0 auto; padding: 44px 32px 72px; }
     @media (max-width: 760px) { .services-shell { padding: 28px 20px 48px; } }
-    .services-root .cjk-title { word-break: normal; overflow-wrap: anywhere; text-wrap: auto; }
+    .services-root .cjk-title { word-break: normal; overflow-wrap: anywhere; text-wrap: pretty; }
 
     /* loading skeleton */
     .svc-skel { display: flex; flex-direction: column; gap: 16px; }
@@ -238,7 +238,7 @@ const pageDesc =
           '<nav class="chip-row" aria-label="項目分類">' + chips + '</nav>' +
           featuredHtml +
           '<ul class="card-wall">' + cells + '</ul>' +
-          '<p class="empty-note" data-empty hidden>這個分類目前沒有項目。</p>' +
+          '<p class="empty-note" data-empty hidden>按「全部」，看看所有項目。</p>' +
           '<section class="reading-cta"><p class="rc-line cjk-title">還沒想好選哪個？可以先到首頁免費起卦。</p>' +
             '<a class="zf-btn primary lg rc-btn" href="/">到首頁免費起卦</a></section>';
 
