@@ -18,8 +18,7 @@
   var API = 'https://api.winds.tw';
   var TXN = 'winds_line_txn', TOKEN = 'winds_line_token', AT = 'winds_line_at', FRIEND = 'winds_line_friend';
   var RETURNS = ['/history', '/bookings', '/account', '/account/link', '/partner', '/sso/wp', '/sso/sub'];   // 2026-12-19 子站（好愛好酒好食好美）登入入口：登入完回 /sso/sub 續接   // 2026-10-23 合作分潤頁；2026-10-29 SSO：商城／預約／課程登入回 /sso/wp 續接（規格 §3.2）
-  var WP_SSO = 'winds_wp_sso', SSO_TXN = 'winds_sso_s';   // SSO：這台瀏覽器有登入過 WP 的旗標／進行中的 SSO 交易（/sso/wp 管）
-  var WP_LOGOUT = 'https://wp.winds.tw/winds-sso/logout';
+  var SSO_TXN = 'winds_sso_s';   // SSO：進行中的 SSO 交易（/sso/wp 管）
   var BIND = 'winds_bind';   // 2026-10-17 帳號合併：綁定交易（account-link.js 管），LINE 綁定模式回來把憑證放這裡
 
   function rand(n) {
@@ -140,46 +139,19 @@
 
   function saveFriend(v) { if (v === true) set(FRIEND, '1'); else if (v === false) set(FRIEND, '0'); else del(FRIEND); }
 
-  /* 登入成功後共用收尾（LINE：finish；Google：/login onCredential）。回傳要去的頁（ret 或 WP_LOGOUT）；憑證存不進去就丟 Error('storage_unavailable')。
-     2026-10-29 SSO（規格 §11、§17.65／72）＋審查必改 A：
-       ・第一行先讀 winds_wp_sso（下面的清除會把它清掉）
+  /* 登入成功後共用收尾（LINE：finish；Google：/login onCredential）。回傳要去的頁（ret）；憑證存不進去就丟 Error('storage_unavailable')。
        ・網站換人（清前一位 winds_ 鍵）＝另一種登入的憑證還在，或同一種憑證的 sub 不同；LINE 與 Google 對稱（LINE 登入清 Google、Google 登入清 LINE）
-         保留清單照舊：winds_teacher_provider、winds_first_touch、交易前綴、winds_sso_s（進行中的 SSO 交易要撐過換人，回 /sso/wp 續接）
-       ・要不要繞 WP 登出頁只看旗標：/sso/wp 領碼成功時寫進「這次登進 WP 的身分」line:<sub>／google:<sub>。
-         原本比對舊憑證的 sub，可是 session() 跟別頁會把過期憑證刪掉（憑證約 1 小時就過期），常常比不到 → 換人沒繞、WP 停在前一位最長 14 天。
-         旗標空＝不繞；'1'（舊格式）或≠新身分＝換人要繞；＝新身分＝不繞。
-         已接受的代價：已合併帳號的同一人換用另一種登入，會多繞一次 WP 登出。
-       ・新憑證存好之後才繞；進行中 SSO 交易（回 /sso/wp）不繞，WP finish 自己會換人；旗標留著（WP 還是前一位，領碼成功才改寫）
-       ・旗標一律原樣放回（網站換人的清除會清到它）：決定繞時也不刪——10/29 第三批（Opus 第 8 輪建議）改成回到 /?signed_out=1
-         （WP 登出 POST 成功才會 303 到這裡）才由首頁清；WP 只出按鈕、客人沒按就離開，下次登入或點 WP 連結會再比、再繞
-       ・第 4 個參數 mode：true＝SSO 交易中；'stay'＝呼叫的頁登入完要接著做事（領取禮物、起卦／看報告），離頁會打斷 → 不繞、旗標原樣留，
-         WP 等下一次從 /login、LINE 登入或 WP 自己 finish 時再換人；網站換人也只清前一位的另一種憑證，不全清 winds_（10/29 gift／FunnelDocument 用） */
+         保留清單：winds_teacher_provider、winds_first_touch、交易前綴、winds_sso_s（進行中的 SSO 交易要撐過換人，回 /sso/wp 續接）
+       ・第 4 個參數 mode：'stay'＝呼叫的頁登入完要接著做事（領取禮物、起卦／看報告）→ 網站換人只清前一位的另一種憑證，不全清 winds_
+       ・2026-12-31：換人登入不再繞 WP 登出頁（跟 nav-auth.js 的登出一起改） */
   var GTOKEN = 'winds_google_token';
   function claims(t) {
     try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; }
   }
   function aliasOf(kind, token) { var p = token ? claims(token) : null; return p && p.sub ? kind + ':' + p.sub : null; }
-  function isSsoReturn(ret) {
-    /* 2026-12-20：子站登入入口 /sso/sub 也算 SSO 交易中——原本只認 /sso/wp，在好宅、好美按登入、到主站用 LINE／Google 登入後，
-       若這台瀏覽器的 WP 旗標是另一個身分（例如之前用 Google 登進商城、這次用 LINE），就會先繞 WP 登出頁、落到主站首頁，回不了子站。
-       不繞：WP 換人留到下次點商城連結時再攔（跟 /sso/wp 同一個做法）。 */
-    try { var u = new URL(String(ret || ''), location.origin), path = u.pathname.replace(/\/+$/, ''); return path === '/sso/wp' || path === '/sso/sub' || u.searchParams.get('sso') === '1'; } catch (e) { return false; }
-  }
-  /* 雲端全站審查 10/31：'stay' 不能跳走（起卦頁流程要留著），前一位的 WP 登入原本一直留到過期，新的人直接打商城網址就看得到前一位的訂單 →
-     用隱藏框走同一條 WP 登出（登出頁只放行 winds.tw 內嵌、看 referrer 自動送出）；真的登出到人才跳 /assets/wp-out.html 清旗標。
-     失敗（瀏覽器擋、沒帶 cookie、斷線）就維持原狀：旗標還在，之後站內連結照樣被攔去登出 */
-  function silentWpLogout() {
-    try {
-      var f = document.createElement('iframe');
-      f.src = WP_LOGOUT + '?r=frame'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.style.display = 'none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-      document.body.appendChild(f);
-      setTimeout(function () { f.remove(); }, 15000);
-    } catch (e) {}
-  }
   /* 2026-11-04（Opus 審查建議 1）：上一位是誰另外記一份（kind:sub，憑證過期也不刪）。原本只比對還在的憑證，
      可是前一位的 Google 憑證約 1 小時就過期、很多頁一開就刪掉 → 共用電腦隔一陣子換人時認不出換人、前一位的資料全留著。
-     已合併帳號的同一人換用另一種登入會被當成換人（跟 WP 旗標同一個已接受的代價）。登出會清掉所有 winds_，下一位就沒有比對對象、也不用清 */
+     已合併帳號的同一人換用另一種登入會被當成換人（已接受的代價）。登出會清掉所有 winds_，下一位就沒有比對對象、也不用清 */
   var WHO = 'winds_last_who';
   var pendingStart = null;
   /* 等 30 天登入開好（成功失敗都算）；最多等 2.5 秒，開不成就照舊一小時登入，不擋客人 */
@@ -190,7 +162,6 @@
   }
   /* 第 5 個參數 opts.adopt：Facebook 登入時後端已經開好 30 天登入（回應整包），記下就好，不再呼叫 start（2026-12-22） */
   function afterLogin(kind, idToken, ret, mode, opts) {
-    var hadWp = get(WP_SSO);
     var alias = aliasOf(kind, idToken);
     var mine = kind === 'line' ? TOKEN : GTOKEN, other = kind === 'line' ? GTOKEN : TOKEN;
     var switched = false;
@@ -224,7 +195,7 @@
         sk.forEach(function (s) { sessionStorage.removeItem(s); });
       }
     } catch (e) {}
-    try { setRequired(mine, idToken); } catch (e) { if (hadWp) set(WP_SSO, hadWp); throw e; }
+    setRequired(mine, idToken);
     if (alias) set(WHO, alias);
     /* 2026-12-22 主站 30 天登入（session-keep.js）：用剛拿到的真憑證開 30 天登入；要跳頁的呼叫端先等 settle()（最多 2.5 秒）再跳 */
     pendingStart = null;
@@ -232,11 +203,7 @@
       if (opts && opts.adopt && window.WindsSession && WindsSession.adopt) pendingStart = WindsSession.adopt(opts.adopt);
       else if (window.WindsSession && WindsSession.start) pendingStart = WindsSession.start(kind, idToken);
     } catch (e) { pendingStart = null; }
-    var noBounce = mode === true || mode === 'stay' || isSsoReturn(ret);
-    var wpOther = !!hadWp && hadWp !== alias;
-    if (hadWp) set(WP_SSO, hadWp);
-    if (wpOther && mode === 'stay') silentWpLogout();
-    return wpOther && !noBounce ? WP_LOGOUT : ret;
+    return ret;
   }
 
   /* 給 /auth/line-callback 用：比對 state、換憑證、存起來，回傳要跳去的頁。
@@ -309,15 +276,5 @@
     });
   }
 
-  /* 前往 WP 登出頁（規格 §11）：WP 只在「同站且 Referer 是 winds.tw」時自動送出。noTracking 頁（no-referrer）用 location 跳會沒有 Referer、
-     WP 只好出按鈕 → 一律用帶 referrerpolicy 的連結點過去。
-     這支只在「換人」時呼叫（afterLogin 回 WP_LOGOUT）→ 帶 ?r=switch，WP 登出完 303 到 /?signed_out=switch，首頁出提醒（DS 1029 第 6 點、J35）；
-     真正登出（nav-auth signOut、會員中心）不走這支、不帶 r */
-  function goWpLogout() {
-    var a = document.createElement('a');
-    a.href = WP_LOGOUT + '?r=switch'; a.referrerPolicy = 'strict-origin-when-cross-origin'; a.style.display = 'none';
-    (document.body || document.documentElement).appendChild(a); a.click();
-  }
-
-  window.WindsLine = { start: start, startBind: startBind, session: session, friend: friend, finish: finish, safeReturn: safeReturn, mountFriend: mountFriend, afterLogin: afterLogin, settle: settle, aliasOf: aliasOf, goWpLogout: goWpLogout, WP_LOGOUT: WP_LOGOUT };
+  window.WindsLine = { start: start, startBind: startBind, session: session, friend: friend, finish: finish, safeReturn: safeReturn, mountFriend: mountFriend, afterLogin: afterLogin, settle: settle, aliasOf: aliasOf };
 })();

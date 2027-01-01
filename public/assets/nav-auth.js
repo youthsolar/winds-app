@@ -71,28 +71,22 @@
     return '<span style="width:' + size + 'px;height:' + size + 'px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--rose-100);color:var(--rose-600);font-family:var(--font-serif);font-size:' + Math.round(size * 0.44) + 'px;font-weight:500;' + ring + '">' + esc(initial) + '</span>';
   }
 
-  /* 真正登出（2026-10-29 SSO 規格 §11）：先把 winds_wp_sso 讀進變數 → 清本機（winds_sso_s 也一起清，不保留）
-     → 這台瀏覽器登入過商城／預約／課程才去 WP 登出頁（那頁送出後回 winds.tw/?signed_out=1）；沒有就回首頁。
-     10/29 第三批（Opus 第 8 輪建議）：要去 WP 登出頁時 winds_wp_sso 先留著，回到 /?signed_out=1（WP 登出 POST 成功才會 303 到這裡）由首頁清；
-     WP 只出按鈕、客人沒按就離開 → 旗標還在，下次登入或點 WP 連結會再比、再繞。網站本機憑證照清。
-     opts.skipWp：WP 已經登出了（?signed_out=wp 的〔也登出網站〕）就不再繞。會員中心登出也呼叫這支。 */
-  var WP_LOGOUT = 'https://wp.winds.tw/winds-sso/logout';
-  function signOut(opts) {
-    var hadWp = null;
-    try { hadWp = localStorage.getItem('winds_wp_sso'); } catch (er) {}
+  /* 真正登出：清本機 → 主站 30 天登入作廢、五個子站一起登出 → 回首頁。右上選單、會員中心、/logout（子站登出會來這裡）都用這支。
+     2026-12-31（老師：關 WP 前先寫好）：不再繞 WP 登出頁。上線條件＝WP 上已經沒有人登入著（WP 登入最長 14 天），不然那邊的登入會留著。 */
+  try { localStorage.removeItem('winds_wp_sso'); } catch (er) {}   // 舊的「登入過 WP」記號，已經沒有人看，順手清掉
+  function signOut() {
     try { document.cookie = 'winds_in=; Domain=.winds.tw; Path=/; Max-Age=0; Secure; SameSite=Lax'; } catch (er) {}   // 2026-12-31 登入一站全部通用：共用記號先刪，五個子站的登入馬上跟著失效（斷線也有效）
     /* 2026-09-28（gpt-6-astra 體檢）：原本只清 Google token，同一台裝置下一個人打開占卜頁
        還會用 winds_ff_log／k 撈到前一個人的姓名、生日、信箱。跟會員中心登出同一套：清掉所有 winds_ 開頭的鍵。 */
     try {
       var kill = [];
-      var goWp = !(opts && opts.skipWp);   // 2026-11-25：一律繞 WP 登出頁（登出＝全部登出）
-      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('winds_') === 0 && k !== 'winds_teacher_provider' && !(goWp && k === 'winds_wp_sso')) kill.push(k); }   // 老師後台的篩選偏好不是個資，留著；老師密碼照清
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('winds_') === 0 && k !== 'winds_teacher_provider') kill.push(k); }   // 老師後台的篩選偏好不是個資，留著；老師密碼照清
       kill.forEach(function (k) { localStorage.removeItem(k); });
     } catch (er) {}
     try { document.cookie = 'winds_today_noon=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; document.cookie = 'winds_today_rel=; Domain=.winds.tw; Path=/; Max-Age=0; Secure'; } catch (e) {}   // 「今天」的午時答案、單身或有伴是本人的，下一位不能沿用
     try { var sk = []; for (var j = 0; j < sessionStorage.length; j++) { var s = sessionStorage.key(j); if (s && /^(shop-order-draft-|shop-order-owner-|winds-req-|winds_pending_|winds_bc_draft|winds_spirit_draft_)/.test(s)) sk.push(s); } sk.forEach(function (s) { sessionStorage.removeItem(s); }); } catch (er) {}   // 2026-11-04 雲端審查：商品頁、預約確認頁的草稿（姓名、手機、生日、門市）在這個分頁的 sessionStorage，登出也要清，不然下一位同一分頁打開會被填回
     /* 2026-12-22 老師：一次登出全部登出。主站的 30 天登入作廢（session-keep.js），五個子站各自的登入也清掉
-       （背景送，最多等 1.5 秒；子站沒登入、送不到都不擋），再照舊去 WP 登出頁（商城、預約、課程）。 */
+       （背景送，最多等 1.5 秒；子站沒登入、送不到都不擋），再回首頁。 */
     var waits = [], done = function () { return true; };
     try {
       if (window.WindsSession && window.WindsSession.end) waits.push(window.WindsSession.end());
@@ -104,15 +98,7 @@
     SUB_SITES.forEach(function (h) {
       try { waits.push(fetch('https://' + h + '.winds.tw/api/logout', { method: 'POST', mode: 'no-cors', credentials: 'include', keepalive: true }).then(done, done)); } catch (er) {}
     });
-    var leave = function () {
-      if (goWp) {
-        /* WP 只在 Referer 是 winds.tw 時自動送出；noTracking 頁（no-referrer）用連結帶 referrerpolicy 過去 */
-        var a = document.createElement('a'); a.href = WP_LOGOUT; a.referrerPolicy = 'strict-origin-when-cross-origin'; a.style.display = 'none';
-        document.body.appendChild(a); a.click();
-        return;
-      }
-      location.href = LOGOUT_URL;
-    };
+    var leave = function () { location.href = LOGOUT_URL; };
     Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, 1500); })]).then(leave, leave);
   }
   var SUB_SITES = 'love wine food beauty home'.split(' ');   // 五個子站（好愛、好酒、好食、好美、好宅）；寫成一整串，單獨加引號的站名會被圖示檢查（scripts/icons）當成圖示名
@@ -195,114 +181,6 @@
       wireLogout(m);
     }
   }
-
-  /* 進 WP 前先換人（2026-10-29 第三批，Opus 第 8 輪必改）：禮物頁、起卦頁 Google 登入不繞 WP（'stay'），WP 可能還是前一位。
-     點任何指向 https://wp.winds.tw 的連結（含之後動態插入的，用 document 事件委派、capture 階段）時比：
-       旗標 winds_wp_sso 有值、網站目前有登入身分（Google、LINE 各算一個，憑證要沒過期）、旗標不等於其中任何一個（舊格式 '1' 也算不同）
-       → 不進 WP，改去 WP 登出頁（帶 Referer；帶 ?r=switch，繞完落 /?signed_out=switch 出換人提醒；§11 拍板代價）。網站沒登入身分（憑證過期）→ 不攔。
-     /winds-sso/ 底下不攔：logout 本身就是登出頁；start 會回 /sso/wp 用網站現在的身分領碼，WP finish 自己換人。
-     開新分頁：Ctrl／⌘／Shift＋點、中鍵（auxclick）一樣攔下、改在這一頁繞（不開新分頁）；
-     右鍵或長按選「在新分頁開啟」攔不到點擊 → contextmenu 時把該連結的 href 換成 WP 登出頁（下一次 pointerdown／keydown 或點它時還原）。
-     表單送出到 WP 也攔（submit）。 */
-  function wpAliases() {
-    var out = [], t, p;
-    [['google', 'winds_google_token'], ['line', 'winds_line_token']].forEach(function (k) {
-      t = ''; try { t = localStorage.getItem(k[1]) || ''; } catch (e) {}
-      p = t ? decode(t) : null;
-      if (p && p.sub) out.push(k[0] + ':' + p.sub);
-    });
-    return out;
-  }
-  /* 旗標等於網站上任何一個有效身分就放行（兩種憑證並存時，WP 用哪一種登都不算換人） */
-  function wpMismatch() {
-    var f = null; try { f = localStorage.getItem('winds_wp_sso'); } catch (e) {}
-    if (!f) return false;
-    var me = wpAliases();
-    return me.length > 0 && me.indexOf(f) < 0;
-  }
-  /* 這個網址會不會進 WP（/winds-sso/ 底下不算） */
-  function isWpUrl(href) {
-    var u; try { u = new URL(String(href || ''), location.href); } catch (e) { return false; }
-    return u.protocol === 'https:' && u.hostname === 'wp.winds.tw' && u.pathname.indexOf('/winds-sso/') !== 0;
-  }
-  function wpLink(el) {
-    var a = el && el.closest ? el.closest('a[href]') : null;
-    if (!a) return null;
-    return isWpUrl(a.getAttribute('data-wp-href') || a.href) ? a : null;
-  }
-  /* 換人繞 WP 登出（連結點擊、右鍵、表單送出、WindsWpLogout）一律帶 ?r=switch → WP 登出完 303 到 /?signed_out=switch，首頁出提醒（DS 1029 第 6 點、J35）。
-     真正登出 signOut() 不走這支、維持回 /?signed_out=1 */
-  var WP_SWITCH = WP_LOGOUT + '?r=switch';
-  function goWpLogout() {
-    var a = document.createElement('a'); a.href = WP_SWITCH; a.referrerPolicy = 'strict-origin-when-cross-origin'; a.style.display = 'none';
-    document.body.appendChild(a); a.click();
-  }
-  /* 共用檢查（10/29 第四批）：要用 JS 導去某個網址前呼叫 WindsWpGuard(url)，回 true＝會進 WP 而且 WP 是別人 → 改呼叫 WindsWpLogout()。
-     連結點擊、表單送出已由下面的 document 監聽統一處理。 */
-  function wpGuard(url) { return isWpUrl(url) && wpMismatch(); }
-  window.WindsWpGuard = wpGuard;
-  window.WindsWpLogout = goWpLogout;
-  /* 右鍵換過 href 的連結（10/29 第四批建議）：下一次 pointerdown／keydown 一律還原（含 referrerPolicy），縮短狀態列／複製連結拿到登出頁的時間 */
-  var swapped = [];
-  function restore(a) {
-    var orig = a.getAttribute('data-wp-href');
-    if (orig == null) return;
-    a.setAttribute('href', orig); a.removeAttribute('data-wp-href');
-    var rp = a.getAttribute('data-wp-rp');
-    if (rp) a.setAttribute('referrerpolicy', rp); else a.removeAttribute('referrerpolicy');
-    a.removeAttribute('data-wp-rp');
-  }
-  function restoreAll() { var l = swapped; swapped = []; l.forEach(restore); }
-  function onWpClick(e) {
-    if (e.type === 'auxclick' && e.button !== 1) return;
-    var a = wpLink(e.target);
-    if (!a) return;
-    restore(a);   /* 先前右鍵換成登出頁的：恢復原網址，再照現在的狀態判 */
-    if (!wpMismatch()) return;
-    e.preventDefault(); e.stopPropagation();
-    goWpLogout();
-  }
-  function onWpMenu(e) {
-    var a = wpLink(e.target);
-    if (!a) return;
-    restore(a);
-    if (!wpMismatch()) return;
-    a.setAttribute('data-wp-href', a.getAttribute('href'));
-    a.setAttribute('data-wp-rp', a.getAttribute('referrerpolicy') || '');
-    a.setAttribute('href', WP_SWITCH); a.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    swapped.push(a);
-  }
-  /* 表單送出（例：商品頁 #wooForm POST 到 wp.winds.tw/checkout/）：不經過連結點擊，另外攔 submit（capture，先於表單自己的檢查） */
-  function onWpSubmit(e) {
-    var f = e.target;
-    if (!f || f.tagName !== 'FORM') return;
-    var action = (e.submitter && e.submitter.getAttribute('formaction')) || f.getAttribute('action') || location.href;
-    if (!wpGuard(action)) { markConnect(f, action); return; }
-    e.preventDefault(); e.stopPropagation();
-    goWpLogout();
-  }
-  /* J56（2026-10-31）：網站已登入（憑證至少還有 60 秒）又沒有換人衝突時，商品頁送到 WP 的表單多帶 winds_connect=1：
-     WP 放完車、要轉回結帳頁那一下，訪客就接著走登入，客人不用再按一次〔登入〕。只有「這一次按購買」有效，不留任何 cookie。 */
-  function markConnect(f, action) {
-    var old = f.querySelector('input[name="winds_connect"]');
-    if (old) old.remove();
-    if (!isWpUrl(action)) return;
-    try { if (localStorage.getItem('winds_teacher_secret') || localStorage.getItem('winds_teacher_acct')) return; } catch (e) { return; }   /* 看登出會清掉的 secret，不看永遠留著的 provider（雲端審查 10/31：不然這台之後的客人都接不上）。老師自動接上會變老師帳號、結帳被擋；訪客才買得成，維持要按登入 */
-    var ok = ['winds_google_token', 'winds_line_token'].some(function (k) {
-      var t = ''; try { t = localStorage.getItem(k) || ''; } catch (e) {}
-      var p = t ? decode(t) : null;
-      return !!(p && p.sub && p.exp && p.exp * 1000 - Date.now() > 60000);
-    });
-    if (!ok) return;
-    var i = document.createElement('input'); i.type = 'hidden'; i.name = 'winds_connect'; i.value = '1';
-    f.appendChild(i);
-  }
-  document.addEventListener('click', onWpClick, true);
-  document.addEventListener('auxclick', onWpClick, true);
-  document.addEventListener('contextmenu', onWpMenu, true);
-  document.addEventListener('submit', onWpSubmit, true);
-  document.addEventListener('pointerdown', restoreAll, true);
-  document.addEventListener('keydown', restoreAll, true);
 
   window.__refreshNavAuth = render;
   if (document.readyState === 'loading') {

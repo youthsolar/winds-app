@@ -652,13 +652,11 @@ const pageDesc = '線上排紫微斗數命盤，列出 12 宮主星和副星。�
         g.initialize({
           client_id: clientId,
           callback: (resp: { credential: string }) => {
-            /* 2026-10-29 SSO：比照 /login 走 WindsLine.afterLogin。這頁登入閘在填表之前、登入完只是重新整理，沒有進行中的資料 →
-               WP 還是別人就照 /login 繞 WP 登出頁（繞完落首頁＝§11 拍板代價，再點紫微回來就是登入狀態） */
+            /* 比照 /login 走 WindsLine.afterLogin（換人時清掉前一位的資料） */
             const WL = (window as any).WindsLine;
             let dest = '';
             try { if (WL && WL.afterLogin) dest = WL.afterLogin('google', resp.credential, location.pathname + location.search, false); } catch {}
             if (!dest) { try { localStorage.setItem('winds_google_token', resp.credential); } catch {} }
-            if (WL && dest === WL.WP_LOGOUT) { WL.goWpLogout(); return; }
             location.reload();
           },
         });

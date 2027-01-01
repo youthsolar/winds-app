@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 /* 一次登出全部登出（2026-12-22，老師拍板）：子站（好愛、好酒、好食、好美、好宅）的〔登出〕清完自己的登入後跳來這裡，
-   這頁呼叫 nav-auth.js 的 WindsSignOut()：主站 30 天登入作廢、清本機、五個子站一起清、再到 WP 登出頁（商城、預約、課程），最後落主站首頁。
+   這頁呼叫 nav-auth.js 的 WindsSignOut()：主站 30 天登入作廢、清本機、五個子站一起清，最後落主站首頁（2026-12-31 起不繞 WP）。
    防別的網站用連結把人登出：上一頁是 winds.tw 或它的子網域才自動登出，不然出〔登出〕鈕讓本人按。版面同 LINE 登入過場卡（DS line-login v1 ③）。 */
 ---
 <BaseLayout title="登出 · 找風問幸福" description="登出找風問幸福。" noindex={true} noTracking={true}>
@@ -58,7 +58,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           if (window.WindsSignOut) { window.WindsSignOut(); return; }
           if (++tries > 40) {
             try { var k = [], i; for (i = 0; i < localStorage.length; i++) { var x = localStorage.key(i); if (x && x.indexOf('winds_') === 0 && x !== 'winds_teacher_provider') k.push(x); } k.forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
-            var back = function () { location.replace('/?signed_out=1'); };
+            var back = function () { location.replace('/'); };
             if (window.WindsSession && window.WindsSession.end) window.WindsSession.end().then(back, back); else back();
             return;
           }
