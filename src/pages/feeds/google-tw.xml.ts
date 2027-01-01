@@ -1,6 +1,6 @@
 // 2026-12-15 Google Merchant Center 主要產品來源（帳戶 767464456「找風問幸福」，台灣／中文／feed 標籤 TW）
 // 來源＝WooCommerce 後台：法器讀 api.winds.tw /shop-products（跟 /shop/<id>/ 商品頁同一份，價格一定對得上），
-// 靈修入門班讀 Woo Store API 商品 2054。測試品、0 元「預約」不收。
+// 靈修入門班讀自己的課程目錄 api.winds.tw /course/catalog（2027-01-19 起，原本讀 Woo 商品 2054；商品編號 WOO-2054 不能改，改了 Google 會當成新商品重審）。測試品、0 元「預約」不收。
 // 每個款式一筆：g:id＝「ES-<商品編號>-<款式編號>」（單款＝ES-<商品編號>），不隨重建改變；連結帶 ?v=<款式編號> 讓商品頁預選那一款。
 // 讀不到資料回 503（不要發一份空 feed，Merchant Center 會把商品全部下架）。
 import type { APIRoute } from 'astro';
@@ -10,7 +10,7 @@ export const prerender = false;
 
 const SITE = 'https://winds.tw';
 const BRAND = '找風問幸福';
-const COURSE_WOO_ID = 2054;
+const COURSE = 'rumen', COURSE_GID = 'WOO-2054';
 const COURSE_URL = `${SITE}/course/`;
 const COURSE_DESC = '風易揚老師的靈修入門班，全修班第一段。6 堂線上課，買一次永久觀看，現在可以看第 1 堂〈太極炁與大宇宙〉和第 2 堂〈混沌與陰陽〉。';
 
@@ -54,15 +54,13 @@ function itemXml(it: Item): string {
 }
 
 async function getCourse(): Promise<Item | null> {
-  const r = await fetch(`https://wp.winds.tw/wp-json/wc/store/v1/products/${COURSE_WOO_ID}`, { signal: AbortSignal.timeout(8000) });
+  const r = await fetch('https://api.winds.tw/course/catalog', { signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null;
-  const p: any = await r.json();
-  const price = Number(p?.prices?.price) / 10 ** Number(p?.prices?.currency_minor_unit || 0);
-  if (!price || p?.prices?.currency_code !== 'TWD') return null;
-  const desc = text(p.short_description || p.description || '') || COURSE_DESC;
+  const d: any = await r.json(), c = d?.courses?.find((x: any) => x.id === COURSE), price = Number(c?.price);
+  if (!(price > 0)) return null;
   return {
-    id: `WOO-${COURSE_WOO_ID}`, title: `${p.name}｜風易揚老師線上靈修課`, description: desc, link: COURSE_URL,
-    image: p.images?.[0]?.src || '', extra: [], price, inStock: !!p.is_in_stock, productType: '線上課程 > 靈修', label: 'course',
+    id: COURSE_GID, title: `${c.title}｜風易揚老師線上靈修課`, description: COURSE_DESC, link: COURSE_URL,
+    image: `${SITE}/assets/course/${COURSE}.webp`, extra: [], price, inStock: true, productType: '線上課程 > 靈修', label: 'course',
   };
 }
 

@@ -2,9 +2,9 @@
 import FacebookLoginButton from '../../components/FacebookLoginButton.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-// 線上課程上課頁（2026-12-31，準備取代 wp.winds.tw 的 Tutor LMS）。
+// 線上課程上課頁（2026-12-31，取代 wp.winds.tw 的 Tutor LMS）。
 // 後端：ai-divination cloudflare-worker/src/course.ts（COURSE_NATIVE 沒開＝整組 404，這頁顯示「還在準備」）。
-// 入口還沒改：/course 的兩張卡、會員中心、頁首選單都還連到 wp.winds.tw，切換那天才改。
+// 入口：/course 的兩張卡、會員中心、頁首選單。
 //   /course/learn                 我的課程
 //   /course/learn?course=rumen    一門課（沒報名＝介紹＋報名；報名了＝接著上次看）
 //   /course/learn?course=&unit=   某個單元（影片或小測驗）
@@ -58,6 +58,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     .cl-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;margin-top:28px;}
     .cl-stage{position:relative;aspect-ratio:16/9;border-radius:var(--radius-lg);overflow:hidden;background:var(--surface-sunken);box-shadow:var(--shadow-md);}
     .cl-stage iframe,.cl-stage img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;}
+    .cl-stage iframe{color-scheme:light;}   /* 播放器還沒載好時保持透明，深色才不會先閃一塊白，看得到後面的封面 */
     .cl-unit-h{margin-top:24px;}
     .cl-act{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;}
     .cl-side{padding:8px 0;overflow:hidden;}
@@ -137,6 +138,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   <script is:inline src="/assets/line-login.js"></script>
   <script is:inline src="/assets/fb-login.js?v=1"></script>
+  <script is:inline src="/assets/member-name.js?v=1"></script>   <!-- 姓、名兩格：全站共用 -->
   <script is:inline src="/assets/member-profile.js?v=1"></script>   <!-- 登入會員的資料帶進報名表 -->
   <script is:inline>
     (function () {
@@ -336,8 +338,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           return;
         }
         box.innerHTML = lost(true) + '<form class="zf-card" id="clForm" novalidate><span class="cl-price">NT$ ' + nf(c.price) + '</span><div class="cl-form"><p class="zf-field-hint wide" id="clFilled" hidden>已帶入你的會員資料，換了就直接改。</p>' +
-          '<label class="zf-field"><span class="zf-field-label">姓</span><input class="zf-input" name="last_name" autocomplete="family-name" maxlength="10" required></label>' +
-          '<label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="first_name" autocomplete="given-name" maxlength="30" required></label>' +
+          '<div class="zf-field wide" data-zf-name><span class="zf-field-label">姓名</span>' + ZFName.html({ name: ['last_name', 'first_name'], cls: 'zf-input', must: true }) + '<span class="zf-field-hint" data-zn-err role="alert" style="color:var(--critical)" hidden></span></div>' +
           '<label class="zf-field wide"><span class="zf-field-label">手機</span><input class="zf-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>' +
           '<label class="zf-field wide"><span class="zf-field-label">Email</span><input class="zf-input" name="email" type="email" autocomplete="email" maxlength="120" required><span class="zf-field-hint">付款有問題時，我們用這個信箱找你。</span></label>' +
           '<p class="zf-field-hint wide">課程只限本人，會開在你現在登入的帳號。手機和 Email 會存進你的會員資料，下次不用再填。</p></div>' +
@@ -364,7 +365,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         f.oninput = function () { rid = ''; };
         f.onsubmit = function (ev) {
           ev.preventDefault();
-          var v = { last_name: f.elements.last_name.value.trim(), first_name: f.elements.first_name.value.trim(), phone: f.elements.phone.value.trim(), email: f.elements.email.value.trim() }, bad = !v.last_name || !v.first_name ? '姓名還沒填完。' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? 'Email 看起來不完整。' : '';
+          var who = ZFName.read(f.querySelector('[data-zf-name]'), true); if (!who) { $('#clErr').innerHTML = ''; return; }
+          var v = { last_name: who.last, first_name: who.first, phone: f.elements.phone.value.trim(), email: f.elements.email.value.trim() }, bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? 'Email 看起來不完整。' : '';
           if (bad) { $('#clErr').innerHTML = notice('warning', 'info', bad); return; }
           var b = f.querySelector('button[type=submit]'); b.disabled = true; $('#clErr').innerHTML = '';
           rid = rid || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random().toString(36).slice(2, 12));
@@ -374,7 +376,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             b.disabled = false;
             if (d.error === 'already_enrolled') { location.href = url(c.id); return; }
             if (d.error === 'price_changed') { c.price = d.price; vEnroll(c, v); $('#clErr').innerHTML = notice('warning', 'info', '價格剛剛更新了，請看過新的金額再按一次。'); return; }
-            $('#clErr').innerHTML = notice('error', 'info', d.error === 'bad_phone' ? '手機號碼看起來不對，可以先留空。' : d.status === 401 ? '登入過期了，重新整理後再登入一次。' : '剛才沒有成功，再按一次。');
+            $('#clErr').innerHTML = notice('error', 'info', d.error === 'bad_name' ? '姓和名都要填，再看一下。' : d.error === 'bad_phone' ? '手機號碼看起來不對，可以先留空。' : d.status === 401 ? '登入過期了，重新整理後再登入一次。' : '剛才沒有成功，再按一次。');
           }).catch(function () { b.disabled = false; $('#clErr').innerHTML = notice('error', 'info', '網路斷了一下，再按一次。'); });
         };
       }

@@ -231,9 +231,9 @@ const STREAM = JSON.stringify(streams);
       function fail() { skel && (skel.hidden = true); shell.innerHTML = ''; fallback.hidden = false; }
 
       /* ── 列表 view ── */
-      // 2026-11-21 Jeffery 拍板：課程頁最上面放免費線上課「靈修導論」入口（課程站 Tutor 課 1538），不受分類篩選影響。
+      // 2026-11-21 Jeffery 拍板：課程頁最上面放免費線上課「靈修導論」入口（上課頁 /course/learn 的 intro），不受分類篩選影響。
       var INTRO_HTML =
-        '<a class="featured zf-card interactive" href="https://wp.winds.tw/courses/%e9%9d%88%e4%bf%ae%e5%b0%8e%e8%ab%96/" data-intro>' +
+        '<a class="featured zf-card interactive" href="/course/learn?course=intro" data-intro>' +
           '<span class="ft-glyph zf-glyph-disc">導</span>' +
           '<div class="ft-body"><div class="ft-tags">' +
             '<span class="zf-badge rose"><span class="zf-badge-dot"></span>免費先看</span>' +
@@ -245,9 +245,9 @@ const STREAM = JSON.stringify(streams);
           '<span class="ft-sessions">3 集 · 約 30 分鐘</span>' +
           '<span class="zf-btn primary md">免費觀看<i class="ph ph-arrow-right"></i></span></div>' +
         '</a>';
-      // 2026-11-24 Jeffery：導論下面接付費線上課「靈修入門班」（課程站 Tutor 課 2053，NT$3,600），版型照導論入口卡。
+      // 2026-11-24 Jeffery：導論下面接付費線上課「靈修入門班」（上課頁的 rumen，NT$3,600），版型照導論入口卡。
       var RUMEN_HTML =
-        '<a class="featured zf-card interactive" href="https://wp.winds.tw/courses/%e9%9d%88%e4%bf%ae%e5%85%a5%e9%96%80%e7%8f%ad/" data-rumen>' +
+        '<a class="featured zf-card interactive" href="/course/learn?course=rumen" data-rumen>' +
           '<span class="ft-glyph zf-glyph-disc">入</span>' +
           '<div class="ft-body"><div class="ft-tags">' +
             '<span class="zf-badge rose"><span class="zf-badge-dot"></span>全修班第一段</span>' +
