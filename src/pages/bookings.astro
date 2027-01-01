@@ -230,7 +230,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         // 老師取消了就標「已取消」（付款單仍是已付款，預約本身取消）（gpt-6-astra 金流收尾總檢）
         var badge = (b.booking_status === 'canceled' || b.booking_status === 'cancelled') ? { label: '已取消', cls: 'is-neutral' } : (BADGE[b.status] || BADGE['Paid']);
         // 2026-09-28（gpt-6-astra 體檢）：用優惠碼折後付清也是 deposit < total，原本被標成「訂金…全額原價」
-        var paidLabel = b.promo
+        var paidLabel = b.pay_onsite   // 2026-12-31 現場付款的項目（染髮）：線上沒收錢，不能寫成已付
+          ? '當天現場付 NT$ ' + nf(b.total)
+          : b.promo
           ? '已付 NT$ ' + nf(b.deposit || b.total) + '（已套用優惠）'
           : b.deposit && b.deposit < b.total
           ? '訂金 NT$ ' + nf(b.deposit) + ' 已付 · 全額 NT$ ' + nf(b.total)

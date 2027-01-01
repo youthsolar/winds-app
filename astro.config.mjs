@@ -192,6 +192,8 @@ export default defineConfig({
         '/report/', '/share/', '/bookings/', '/booking-chat/', '/course/learn/',
         // 這兩頁掛 noindex（JS 殼、可爬內容不足），留在 sitemap 等於自己跟自己打架
         '/divination/', '/spirit/', '/teacher-ziwei/',
+        // 老師面板（2026-12-31）：登入後才有內容，noindex
+        '/teacher/',
         // 內部 CRM（2026-09-03），密碼閘＋noindex，絕不進 sitemap
         '/crm/',
         // 元辰宮招財商品落地頁（noindex）；六位老師預約頁 2026-10-15 起開放收錄
