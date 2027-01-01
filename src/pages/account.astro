@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LinkRows from '../components/LinkRows.astro';
+import { ACCOUNT_ROWS } from '../lib/cross-links';
 
 // 入口卡 → winds-app 真路由。我的訂單：shop.winds.tw 9/3 起已 301，2026-12-31 起＝站內訂單頁（法器搬離 WP）。
 const entries: { icon: string; title: string; line: string; href: string; ext?: boolean; wide?: boolean; id?: string; hidden?: boolean }[] = [
@@ -70,6 +72,9 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
         </a>
       ))}
     </div>
+
+    <!-- 子站的紀錄（2027-01-02 老師：「先做1到9條」第 3 條）：內容在 src/lib/cross-links.ts -->
+    <div class="ac-sites"><h2 class="am-h2">我在子站的紀錄</h2><LinkRows rows={ACCOUNT_ROWS} label="我在子站的紀錄" /></div>
 
     <!-- DS teacher-entry-1031：只有綁定老師看得到；名稱不綁版本，換 Amelia 後改連結就好 -->
     <div class="ac-card ac-teacher" id="acTeacher" hidden>
@@ -150,6 +155,8 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
 
     .ac-today{margin-top:28px;}
     .ac-entries{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .ac-sites{margin-top:28px;}
+    .ac-sites .am-h2{margin-bottom:12px;}
     .ac-entry-link{text-decoration:none;}
     .ac-wide{grid-column:1 / -1;}
     .ac-entry{display:flex;align-items:center;gap:16px;height:100%;box-sizing:border-box;padding:24px 26px;box-shadow:var(--shadow-sm);transition:box-shadow var(--dur-base) var(--ease-soft),transform var(--dur-base) var(--ease-soft);}
@@ -176,6 +183,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
       .ac-out{display:contents;}
       .ac-today{margin-top:22px;}
       .ac-entries{grid-template-columns:1fr;gap:14px;margin-top:22px;}
+      .ac-sites{margin-top:22px;}
       .ac-friend{margin-top:16px;}
 
       .ac-entry{padding:20px 20px;}

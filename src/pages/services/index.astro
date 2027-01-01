@@ -18,8 +18,8 @@ const pageDesc =
         <div class="ss-line ss-lede"></div>
         <p class="ss-loading">載入項目中…</p>
         <!-- 靜態版（2026-09-24）：不跑 JavaScript 的讀取端只看得到這段；JS 一載入清單就整塊換掉 -->
-        <p class="ss-static">想預約問事，或挑一件法器？先看看各項介紹。還沒想好，也可以到首頁免費起卦。</p>
-        <p class="ss-static">還沒想好選哪個？可以先到首頁免費起卦。<a href="/">到首頁免費起卦</a></p>
+        <p class="ss-static">想預約問事，或挑一件法器？先看看各項介紹。還沒想好，也可以先免費起一卦。</p>
+        <p class="ss-static">還沒想好選哪個？<a href="/divination/">先免費起一卦</a></p>
         <p class="ss-static">清單要用瀏覽器才看得到，請用手機或電腦的瀏覽器打開這一頁。</p>
       </div>
     </main>
@@ -234,13 +234,13 @@ const pageDesc =
           '<nav class="breadcrumb" aria-label="麵包屑"><a href="/">首頁</a><i class="ph ph-caret-right"></i><span class="current">預約項目</span></nav>' +
           '<header class="zf-page-header"><span class="zf-ph-eyebrow">預約項目</span>' +
             '<h1 class="zf-ph-title cjk-title">想預約問事，或挑一件法器？</h1>' +
-            '<p class="zf-ph-lede">先看看各項介紹。還沒想好，也可以到首頁免費起卦。</p></header>' +
+            '<p class="zf-ph-lede">先看看各項介紹。還沒想好，也可以先免費起一卦。</p></header>' +
           '<nav class="chip-row" aria-label="項目分類">' + chips + '</nav>' +
           featuredHtml +
           '<ul class="card-wall">' + cells + '</ul>' +
           '<p class="empty-note" data-empty hidden>按「全部」，看看所有項目。</p>' +
-          '<section class="reading-cta"><p class="rc-line cjk-title">還沒想好選哪個？可以先到首頁免費起卦。</p>' +
-            '<a class="zf-btn primary lg rc-btn" href="/">到首頁免費起卦</a></section>';
+          '<section class="reading-cta"><p class="rc-line cjk-title">還沒想好選哪個？先問一件事</p>' +
+            '<a class="zf-btn primary lg rc-btn" href="/divination/">免費起一卦</a></section>';
 
         wireFilter();
       }
