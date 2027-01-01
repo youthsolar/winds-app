@@ -202,6 +202,7 @@ export const PRIVACY: LegalContent = {
     ] },
     { id: 'cookie', title: 'Cookie 與本機儲存', blocks: [
       { p: '我們用 Cookie 和瀏覽器的本機儲存，記住你的登入狀態和必要的功能設定。資料存在你的裝置上，隨時可以在瀏覽器清除。' },
+      { p: '「附近走走」裡選的縣市、行政區，還有想看古廟或教堂，只記在你的裝置。按「用現在的位置找」時，你的位置只在裝置上用來算距離，不會傳給我們，也不會留下來。按地圖連結會離開本站，打開 Google 地圖或 Apple 地圖，之後由 Google 或 Apple 依他們的隱私權政策處理。' },
     ] },
     { id: 'retention', title: '資料放多久', blocks: [
       { list: [
