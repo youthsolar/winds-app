@@ -20,6 +20,25 @@ export function serviceLink(name: string): CrossLink | null {
   return m ? { ...m[2], href: utm(m[2].href, 'services', m[1]) } : null;
 }
 
+/** 法器商品頁（放在「使用方法」下面）。金龍板寫的是店面和辦公室的財位，想掛家裡的人才需要這張 */
+const PRODUCT: Record<string, CrossLink> = {
+  '6910309': { to: '找風問好宅', title: '想掛在家裡？先看哪個方位好', hint: '畫出家裡的格局就看得到', href: 'https://home.winds.tw/my' },
+};
+export function productLink(id: string): CrossLink | null {
+  const l = PRODUCT[id];
+  return l ? { ...l, href: utm(l.href, 'shop', 'to_home') } : null;
+}
+
+/** 案例文章（放在文末預約區前面）。要多帶一篇，就把網址代號加進那一組；談分手、挽回、第三者的不要放 */
+const ARTICLE: [string, CrossLink, string[]][] = [
+  ['to_course', { to: '通靈課程', title: '想多懂一點五行？', hint: '先看靈修導論，免費', href: 'https://winds.tw/course/' }, ['fiveelements']],
+  ['to_love', { to: '找風問好愛', title: '你跟他，接下來怎麼走？', hint: '說說你們的狀況，不知道他生日也能問', href: 'https://love.winds.tw/ask' }, ['blog-096', 'blog-033', 'blog-045', 'blog-046']],
+];
+export function articleLink(slug: string): CrossLink | null {
+  const m = ARTICLE.find(([, , slugs]) => slugs.includes(slug));
+  return m ? { ...m[1], href: utm(m[1].href, 'blog', m[0]) } : null;
+}
+
 const rows = (from: string, list: [string, string, string, string][]): LinkRow[] => list.map(([site, title, href, spot]) => ({ site, title, href: utm(href, from, spot) }));
 
 /** 首頁「生活小事，也來問問」。好酒放首頁：那一頁自己有飲酒警語，直接抽卡的頁不從這裡進 */

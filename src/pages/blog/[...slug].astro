@@ -4,6 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pickRecs } from '../../data/recommend';
 import { getShopProducts } from '../../data/shop-products';
 import { TEACHER_LP } from '../../data/blog-redirects';
+import CrossLink from '../../components/CrossLink.astro';
+import { articleLink } from '../../lib/cross-links';
 import CaseVideo from '../../components/CaseVideo.astro';
 import CASE_VIDEOS from '../../data/case-videos.json';
 
@@ -196,6 +198,8 @@ if (videoLd) jsonLd.push(videoLd);
         </div>
       </section>
     )}
+
+    <CrossLink link={articleLink(post.id)} />
 
     <div class="end-cta">
       <section class="reading-cta">
