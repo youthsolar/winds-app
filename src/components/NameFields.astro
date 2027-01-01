@@ -1,0 +1,21 @@
+---
+// 姓名：姓、名兩格，全站共用（六站、LINE 都是這一套，說明在 public/assets/member-name.js）。
+// 頁面要載入 /assets/member-name.js，送出時用 ZFName.read(帶 data-zf-name 的外框, 必填) 讀。不要自己畫一格「姓名」。
+import { nameFieldsHtml } from '../lib/name-fields.js';
+interface Props {
+  label: string;
+  /** 兩格的 name，也當 id */
+  names?: [string, string];
+  must?: boolean;
+  /** 頁面自己有一套輸入框樣式時給（例：合作頁 pt-field） */
+  field?: string;
+  labelClass?: string;
+  input?: string;
+}
+const { label, names = ['last_name', 'first_name'], must = false, field = 'zf-field', labelClass = 'zf-field-label', input = 'zf-input' } = Astro.props;
+---
+<div class={field} data-zf-name>
+  <span class={labelClass}>{label}</span>
+  <Fragment set:html={nameFieldsHtml({ id: names, name: names, cls: input, must })} />
+  <span class="zf-field-hint" data-zn-err role="alert" style="color:var(--critical)" hidden></span>
+</div>
