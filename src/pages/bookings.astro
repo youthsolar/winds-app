@@ -59,6 +59,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="hr-friend" id="hrFriend" hidden></div>
       <div class="hr-cards" id="hrCards"></div>
       <div class="hr-more" id="hrMore"></div>
+      <div class="hr-again"><a class="zf-btn primary lg" href="/booking">預約老師</a></div>
     </main>
 
     <!-- 4 · 空狀態 -->
@@ -196,7 +197,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
     .hr-more{display:flex;justify-content:center;margin-top:8px;}
   .hr-more:empty{display:none;}
-  @media (max-width:760px){.hr-more .zf-btn{width:100%;}}
+  .hr-again{display:flex;justify-content:center;margin-top:28px;}
+  @media (max-width:760px){.hr-more .zf-btn,.hr-again .zf-btn{width:100%;}}
 </style>
 
   <script is:inline src="/assets/line-login.js"></script>
