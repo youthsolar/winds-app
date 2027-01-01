@@ -256,7 +256,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         call('').then(function (r) { if (!r) { cur = null; return null; } if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
           .then(function (d) {
             if (!d) return;
-            if (!d.allowed) { cur = null; message('還沒開放', '靈魂畫像還在準備，好了會在會員中心出現。', '回會員中心', '/account'); return; }
+            if (!d.allowed) { cur = null; location.replace('/account'); return; }
             render(d); next(wait());
           })
           .catch(function () { if (cur) next(10000); else failed(); })
