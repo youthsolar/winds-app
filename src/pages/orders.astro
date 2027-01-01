@@ -56,7 +56,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
       <div class="hr-friend" id="hrFriend" hidden></div>
       <div class="hr-cards" id="hrCards"></div>
-      <p class="or-help">找不到訂單？可能是用另一個帳號或信箱買的，<a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用 LINE 問我們</a>。</p>
+      <p class="or-help">找不到訂單？可能是用另一個帳號或信箱買的，<span style="display:inline-block"><a href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用 LINE 問我們</a>。</span></p>
     </main>
 
     <!-- 4 · 空狀態 -->
@@ -70,7 +70,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <span class="hr-art-core"><i class="ph-thin ph-receipt"></i></span>
         </div>
         <h1 class="hr-cta-h1" id="hrEmptyH1">還沒有訂單</h1>
-        <p class="hr-cta-p" id="hrEmptyP">用另一個帳號或信箱買的，請換那個帳號登入。還是找不到，<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">用 LINE 問我們</a>。</p>
+        <p class="hr-cta-p" id="hrEmptyP">用另一個帳號或信箱買的，請換那個帳號登入。還是找不到，<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener" style="display:inline-block">用 LINE 問我們</a>。</p>
         <a class="hr-btn hr-btn-lg primary" id="hrEmptyBtn" href="/shop/"><i class="ph ph-storefront"></i>看看法器</a>
       </div>
     </main>
@@ -178,6 +178,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       .hr-rec{padding:20px 18px;gap:14px;}
       .hr-glyph{width:44px;height:44px;font-size:21px;}
       .hr-type{font-size:18px;}
+      /* 手機：狀態放到日期那行右邊，商品名才有整行可以用，不會被擠成兩行 */
+      .hr-rec-top{position:relative;}
+      .hr-rec-top .hr-badge{position:absolute;right:0;bottom:0;}
       .hr-q{font-size:15.5px;}
       .hr-rec-foot{padding-top:13px;}
     }
@@ -198,7 +201,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       var WORKER_API = 'https://api.winds.tw';
       var records = [], clientName = '', picture = '';
       function $(id) { return document.getElementById(id); }
-      function brk(s){ return esc(s).replace(/[^：，、]+[：，、]?/g, function(p){ return p.length > 8 ? p : '<span style="white-space:nowrap">' + p + '</span><wbr>'; }); }   // 名稱只在標點後換行，不會剩一個字
+      function brk(s) { return esc(s).replace(/[^：，、]+[：，、]?/g, '<span style="display:inline-block">$&</span>'); }   // 名稱只在標點後換行，不會剩一個字
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function show(id) { ['hrUnauth', 'hrLoading', 'hrList', 'hrEmpty'].forEach(function (k) { var el = $(k); if (el) el.hidden = (k !== id); }); }
       function showUnauth(expired) { var n = $('hrExpired'); if (n) n.hidden = !expired; show('hrUnauth'); }
@@ -218,7 +221,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
       function shipLine(o) {
         if (o.kind === 'course' || badgeOf(o).label === '已退款') return '';
-        if (o.digital) return '<div class="or-ship">' + (o.ship_status === 'pending' ? '付款後 3 天內寫好，照片會寄到你的 Email。' : '照片已經寄到你的 Email。沒看到的話，先找找垃圾信件匣。') + '</div>';
+        if (o.digital) return '<div class="or-ship">' + (o.ship_status === 'pending' ? '付款後 3 天內寫好，<span style="display:inline-block">照片會寄到你的 Email。</span>' : '照片已經寄到你的 Email。<span style="display:inline-block">沒看到的話，先找找垃圾信件匣。</span>') + '</div>';
         if (o.ship_status === 'pending') return '<div class="or-ship">老師正在依你的生辰製作，寄出時會通知你。' + (o.store ? '<span>取貨門市：' + esc(o.store) + '</span>' : '') + '</div>';
         if (o.ship_status === 'shipped') return '<div class="or-ship"><span>' + esc(dayOf(o.shipped_at)) + ' 已寄出，到 <b>' + esc(o.store || '你選的門市') + '</b> 時會有簡訊通知。</span>' + (o.ship_no ? '<span>寄件編號：' + esc(o.ship_no) + '</span>' : '') + '</div>';
         return '';

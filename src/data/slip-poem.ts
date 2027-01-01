@@ -5,3 +5,5 @@ export const SLIP_WANTS = ['該不該做', '什麼時候做', '對方怎麼想',
 export const SLIP_AGREE = '我知道這份只有籤詩照片，不含解說。老師照我的問題寫，開始寫之後就不能取消或退款，也不適用七天無理由退貨。';
 /** 看完想聽老師講：補多少、幾天內、講多久 */
 export const SLIP_TALK = { price: 1000, days: 14, minutes: 30 };
+/** 幾位老師在接（跟著後台的名單走）：2 → 兩 */
+export const slipCount = (n: number) => ['', '一', '兩', '三', '四', '五', '六'][n] || String(n);

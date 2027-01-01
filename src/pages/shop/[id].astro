@@ -77,8 +77,9 @@ const NOTE: Record<string, { label: string; ph: string; req: boolean }> = {
 const note = NOTE[PRODUCT_ID] || { label: '想讓老師知道的狀況（選填）', ph: '例如：最近半年換了兩次工作、存款一直存不到十萬…', req: false };
 import BirthFields from '../../components/BirthFields.astro';
 import SlipIntro from '../../components/SlipIntro.astro';
+import Phrases from '../../components/Phrases.astro';
 import SlipFields from '../../components/SlipFields.astro';
-import { SLIP_AGREE } from '../../data/slip-poem';
+import { SLIP_AGREE, slipCount } from '../../data/slip-poem';
 import { cfImg, cfImgFallback } from '../../lib/cf-image';   // 2026-11-25 商品圖經 Cloudflare 縮圖
 import { PRODUCT_MEDIA } from '../../data/product-media';   // 2026-12-16 轉一圈短片＋3D 模型（金龍板起）
 const media = PRODUCT_MEDIA[PRODUCT_ID];
@@ -108,7 +109,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <div class="lp-hero-text">
           <span class="zf-ph-eyebrow">{isTalisman ? '開光符令 · 風易揚老師親撰開光' : `找風問幸福 · ${sub || '風易揚老師'}`}</span>
           <h1 class="lp-h1">{name}</h1>
-          {lede && <p class="lp-lede">{lede}</p>}
+          {lede && <p class="lp-lede">{dig ? <Phrases text={lede} /> : lede}</p>}
           <div class="lp-chips">
             {(dig ? ['老師親手寫', '一次問一件事'] : chips).map((c) => <span class="zf-tag clay">{c}</span>)}
             {sub && !dig && <span class="zf-tag neutral outline">{sub}</span>}
@@ -125,7 +126,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       </div>
     </section>
 
-    {dig && <div class="lp-wrap lp-block"><SlipIntro price={dig.price} paperPrice={Math.min(...paper.map((v) => v.price))} sample={dig.sample} /></div>}
+    {dig && <div class="lp-wrap lp-block"><SlipIntro price={dig.price} paperPrice={Math.min(...paper.map((v) => v.price))} teachers={(dig.teachers || []).length} sample={dig.sample} /></div>}
 
     <!-- ② 說明（ES 搬來的內文）-->
     <section id="about" class="lp-wrap lp-block">
@@ -242,7 +243,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                     <div><b id="storeName"></b><span id="storeAddr"></span></div>
                     <button class="zf-btn ghost sm" type="button" id="storeChange">更換</button>
                   </div>
-                  <span class="zf-field-hint">點品牌會開啟綠界門市地圖，選好會自動回到這裡。</span>
+                  <span class="zf-field-hint">點品牌會開啟綠界門市地圖，<Phrases text="選好會自動回到這裡。" /></span>
                 </div>
 
                 <h3 class="lp-sec wide" id="lpBornT">你的生辰</h3>
@@ -262,14 +263,14 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
               <div class="lp-total"><span>總計<span data-ver="paper">（{blessed ? '含開光，' : ''}運費 0）</span></span><b id="totalTxt">{ntd(variants[selIdx]?.price ?? prod.price)}</b></div>
               {dig && (
                 <div class="lp-agree" data-ver="slip">
-                  <label><input type="checkbox" name="sa" value={SLIP_AGREE} /><span>{SLIP_AGREE}</span></label>
+                  <label><input type="checkbox" name="sa" value={SLIP_AGREE} /><span><Phrases text={SLIP_AGREE} /></span></label>
                   <p class="zf-field-hint" id="slipAgreeErr" role="alert" hidden>付款前要先勾選這一格。</p>
                   <p class="lp-agree-n">超過 3 天沒收到，可以全額退款。<a class="zf-text-link" href="https://winds.tw/terms/#slip">退款說明</a></p>
                 </div>
               )}
               <p class="lp-custom" data-ver="paper"><i class="ph ph-info" aria-hidden="true"></i><span>依個案親製，不適用七天無理由退貨 <a class="zf-text-link" href="https://winds.tw/terms/#refund">退換貨說明</a></span></p>
               <button class="zf-btn primary lg full" type="submit" id="payBtn">確認並付款<i class="ph ph-lock-key"></i></button>
-              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。我們不保存卡號。</p>
+              <p class="lp-paynote">付款由綠界處理，可用信用卡、網路 ATM、台灣 Pay。<Phrases text="我們不保存卡號。" /></p>
         </form>
         )}
       </div>
@@ -284,15 +285,15 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       {dig && (
         <Fragment>
           <details><summary>數位版會收到什麼？</summary><p>一張老師手寫籤詩的照片，寄到你填的 Email。沒有解說，也不會寄紙本。</p></details>
-          <details><summary>數位版是誰寫的？</summary><p>{(dig.teachers || []).join('、')}，{['', '一', '兩', '三', '四', '五', '六'][(dig.teachers || []).length] || (dig.teachers || []).length}位老師輪流寫。想指定哪一位，填資料的時候選就好，不加價。</p></details>
-          <details><summary>問題寫得不清楚怎麼辦？</summary><p>老師看不懂會請我們寫信問你一次，等你回信的時間不算在 3 天裡。3 天沒有收到你的回信，就全額退款。</p></details>
+          <details><summary>數位版是誰寫的？</summary><p>{(dig.teachers || []).join('、')}，{slipCount((dig.teachers || []).length)}位老師輪流寫。想指定哪一位，<Phrases text="填資料的時候選就好，不加價。" /></p></details>
+          <details><summary>問題寫得不清楚怎麼辦？</summary><p>老師看不懂會請我們寫信問你一次，等你回信的時間不算在 3 天裡。3 天沒有收到你的回信，<Phrases text="就全額退款。" /></p></details>
           <details><summary>數位版可以取消嗎？</summary><p>老師開始寫之前都可以，直接回確認信，全額退款。開始寫之後就不能取消了。</p></details>
         </Fragment>
       )}
       <details><summary>{dig ? '實體版多久會收到？' : '多久會收到？'}</summary><p>老師依你的資料親手做好，7 天內寄出，全台超商店到店，到店會通知你。</p></details>
       <details><summary>可以寄海外嗎？</summary><p>{dig && '數位版寄 Email，人在哪裡都能收。實體版'}目前只寄台灣，用超商店到店。</p></details>
       <details><summary>生辰不確定時辰怎麼辦？</summary><p>{dig && '數位版不用填生辰。實體版的'}時辰選「不確定」就好，老師會另外處理。</p></details>
-      <details><summary>{dig ? '實體版可以退換嗎？' : '可以退換嗎？'}</summary><p>依你的資料親手做，不適用七天無理由退貨。有瑕疵、破損或寄錯，請聯絡我們，退換貨的運費我們付。</p></details>
+      <details><summary>{dig ? '實體版可以退換嗎？' : '可以退換嗎？'}</summary><p>依你的資料親手做，不適用七天無理由退貨。有瑕疵、破損或寄錯，請聯絡我們，<Phrases text="退換貨的運費我們付。" /></p></details>
     </section>
   </div>
 

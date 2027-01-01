@@ -1,11 +1,12 @@
 ---
 // 手寫籤詩數位版要填的：一件事、現在的狀況、最想知道什麼、指定老師。放在法器結帳表單裡（shop/[id].astro），檢查和送出也在那一頁
+import Phrases from './Phrases.astro';
 import { SLIP_WANTS } from '../data/slip-poem';
 interface Props { teachers: string[] }
 const { teachers } = Astro.props;
 ---
 <h3 class="sf-h">你想問的事</h3>
-<label class="zf-field sf"><span class="zf-field-label">想問的一件事</span><textarea class="zf-textarea" name="sq" rows="2" maxlength="100" placeholder="例如：明年三月調去台中，工作會順嗎？"></textarea><span class="zf-field-hint" data-serr role="alert" hidden></span><span class="zf-field-hint">一次只問一件。看病、買哪支股票、官司輸贏，老師不接。</span></label>
+<label class="zf-field sf"><span class="zf-field-label">想問的一件事</span><textarea class="zf-textarea" name="sq" rows="2" maxlength="100" placeholder="例如：明年三月調去台中，工作會順嗎？"></textarea><span class="zf-field-hint" data-serr role="alert" hidden></span><span class="zf-field-hint"><Phrases text="一次只問一件。看病、買哪支股票、官司輸贏，老師不接。" /></span></label>
 <label class="zf-field sf"><span class="zf-field-label">現在的狀況</span><textarea class="zf-textarea" name="ss" rows="4" maxlength="200" placeholder="例如：在這間公司三年了，主管問我要不要調過去，月底要回覆。"></textarea><span class="zf-field-hint" data-serr role="alert" hidden></span><span class="zf-field-hint">最多 200 字，只有寫籤的老師和我們看得到。</span></label>
 <div class="zf-field sf" role="radiogroup" aria-label="最想知道什麼">
   <span class="zf-field-label">最想知道什麼</span>

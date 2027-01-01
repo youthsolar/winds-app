@@ -8,6 +8,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 const isList = (b: Block): b is { list: any[] } => 'list' in b;
 const isParties = (b: Block): b is { parties: any[] } => 'parties' in b;
 const isP = (b: Block): b is { p: string } => 'p' in b;
+const TAIL = /[^，。；：、]+。$/;   // 籤詩那一節：最後一小句不拆，手機上不會掉一兩個字到下一行
 ---
 <main class="lg2">
   <!-- PageHeader -->
@@ -47,7 +48,7 @@ const isP = (b: Block): b is { p: string } => 'p' in b;
                   <li class="lg2-list-li">
                     <span class="lg2-list-dot"></span>
                     <span class="lg2-list-tx">
-                      {typeof it === 'string' ? it : <><strong>{it.t}</strong>{it.d ? '：' + it.d : ''}</>}
+                      {typeof it === 'string' ? it : <><strong>{it.t}</strong>{it.d && '：'}{it.d && s.id === 'slip' ? <>{it.d.replace(TAIL, '')}<span class="lg2-nb">{it.d.match(TAIL)?.[0]}</span></> : it.d}</>}
                     </span>
                   </li>
                 ))}
@@ -75,6 +76,7 @@ const isP = (b: Block): b is { p: string } => 'p' in b;
 </main>
 
 <style>
+  .lg2-nb{display:inline-block;}
   /* DS legal-pages.jsx 逐值對齊；breakpoint 820 */
   .lg2{max-width:760px;margin:0 auto;padding:84px 32px 0;}
   /* PageHeader → DS .zf-page-header（eyebrow/h1/lede/meta 全收斂，含手機 30/16）*/
