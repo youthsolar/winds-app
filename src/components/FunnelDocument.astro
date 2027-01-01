@@ -1390,7 +1390,7 @@ function viewAsk(){
   if(k==="phone"){var pb=ffPhoneBad(d.phone);ctl='<input class="ff-inp'+(pb?' bad':'')+'" id="ffPhone" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(d.phone)+'" placeholder="0912345678" aria-label="手機" oninput="STATE.data.phone=this.value.trim();ffTouch(\'phone\');ffNextState()">'+
     '<div class="ff-hint" id="ffPhoneHint">'+(pb?'台灣手機請填 09 開頭 10 碼，國外號碼請加 + 國碼':'')+'</div><p class="ff-login-note">你的資料怎麼用，寫在<a href="/privacy" target="_blank" rel="noopener">隱私權政策</a>和<a href="/terms" target="_blank" rel="noopener">使用條款</a>。</p>';}
   if(k==="email"){var bad=!!d.email&&!validGmail(d.email);ctl='<input class="ff-inp'+(bad?' bad':'')+'" id="ffEmail" type="email" inputmode="email" autocomplete="email" value="'+esc(d.email)+'" placeholder="信箱" oninput="STATE.data.email=this.value.trim();ffTouch(\'email\');ffNextState()">'+
-    '<div class="ff-hint" id="ffEmailHint">'+ffEmailBadText(d.email)+'</div>'+'<p class="ff-login-note">目前只收 Gmail 信箱</p>'+(STATE.retPhone?'':ffLoginBlock());}
+    '<div class="ff-hint" id="ffEmailHint">'+ffEmailBadText(d.email)+'</div>'+'<p class="ff-login-note">請填 Gmail 信箱</p>'+(STATE.retPhone?'':ffLoginBlock());}
   var canNext=!((k==="month"&&!d.month)||(k==="day"&&!d.day)||(k==="shi"&&d.shi===null)||(k==="gender"&&!d.gender)||(k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));
   return '<main class="shell narrow ff">'+
     '<p class="ff-qn">'+(one?'第 1 題，共 1 題':'第 '+(STATE.ask+1)+' 題，共 '+ASK.length+' 題')+'</p>'+   /* DS 第 6 輪：8 段細進度換一行字；回訪只補問手機時只有這一題 */
@@ -1494,7 +1494,7 @@ function ffSet(key,val){STATE.data[key]=val;ffTouch(key);STATE.ffStill=true;var 
 function ffPickSex(g){STATE.data.gender=g;ffTouch("gender");var b=document.getElementById("ffNext");if(b)b.disabled=false;}   /* 不重畫：重畫會讓鍵盤焦點跑掉 */
 function ffNextState(){var b=document.getElementById("ffNext");if(!b)return;var d=STATE.data,k=ASK[STATE.ask];var ok=!((k==="email"&&!validGmail(d.email))||(k==="phone"&&!phoneE164(d.phone)));b.disabled=!ok;ffPhoneHint();var h=document.getElementById("ffEmailHint"),inp=document.getElementById("ffEmail");if(h){var bad=!!d.email&&!validGmail(d.email);h.textContent=ffEmailBadText(d.email);if(inp)inp.classList.toggle("bad",bad);}}
 /* 10/22 第 3 批（三 11）：好愛／家裡的符把「格式不對」跟「不是 Gmail」分開說；一般模式照舊一句 */
-function ffEmailBadText(e){if(!e||validGmail(e))return '';return (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))?'信箱格式好像不對，再看一下。':'目前只收 Gmail 信箱，再看一下拼法';}
+function ffEmailBadText(e){if(!e||validGmail(e))return '';return (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))?'信箱格式好像不對，再看一下。':'請填 Gmail 信箱，再看一下拼法';}
 function ffPrev(){if(STATE.retPhone||STATE.retHour){STATE.retPhone=STATE.retHour=false;go("ret");return;}if(STATE.ask>0){STATE.ask--;render();}}
 function ffNext(){
   STATE.afClearedAt=-1;   /* 「已清空」只留在按清除的那一題 */
