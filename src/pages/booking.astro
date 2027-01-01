@@ -153,7 +153,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
            「這位老師做這一項時可選的地點」，沒有這欄（舊快取）就不篩，送單時後端照樣會擋 */
         var svcs = (W.prov.services||[]).filter(function(s){return !W.loc||!s.locations||s.locations.indexOf(W.loc.id)>=0;});
         if(W.fixSvc&&svcs.indexOf(W.fixSvc)>=0){W.svc=W.fixSvc;stepTime();return;}
-        var inner = !svcs.length ? '<p class="bw-note">這位老師的項目要換別的方式見面，請回上一步換一個。</p>' : '<div class="bw-list">'+svcs.map(function(s,i){
+        var inner = !svcs.length ? '<p class="bw-note">這個見面方式目前沒有可預約的項目，請回上一步換一個。</p>' : '<div class="bw-list">'+svcs.map(function(s,i){
           return '<button class="bw-opt" data-svc="'+i+'" type="button"><span class="bw-opt-main"><span class="bw-opt-nm">'+esc(s.name)+'</span>'+
             (s.desc?'<span class="bw-opt-ds">'+esc(s.desc)+'</span>':'')+
             (s.duration?'<span class="bw-opt-meta">'+s.duration+' 分鐘</span>':'')+'</span>'+
