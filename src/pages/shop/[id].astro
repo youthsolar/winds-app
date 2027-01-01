@@ -462,7 +462,8 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function fields() {
         var f = form.elements;
         var o = who === 'other', ln = f[o ? 'rlast' : 'last'].value.trim(), fn = f[o ? 'rfirst' : 'first'].value.trim();   // 收件人
-        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: joinName(ln, fn), phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
+        fn = joinName(ln, fn).slice(ln.length);   // 外文姓名中間的空格
+        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: ln + fn, phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
       }
       /* ── 生辰：本人一份、對方一份，切換時各放各的。登入的人填過的（lock）只顯示、不能改；缺時辰或性別才露出那一格 ── */
       var who = 'self', kept = { self: null, other: null }, lock = null, signedIn = false;
