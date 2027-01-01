@@ -116,6 +116,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     #root{min-height:100vh}
     .shell{max-width:var(--container);margin:0 auto;padding:48px 32px 88px}
     .shell.narrow{max-width:720px}   /* 選題、逐題問：內容 656，同五個子站的填表頁 */
+    .shell p,.shell li,.res-note-tag .zf-tag{text-wrap:pretty}   /* 2027-01-01：最後一行不要只剩一個字（同 LINE） */
     @media(max-width:760px){.shell{padding:28px 20px 56px}}
 
     /* eyebrow（中文 → 不大寫、窄字距 0.02em，依新設計）*/
@@ -364,6 +365,10 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .qpoem{display:grid;grid-template-columns:max-content max-content;justify-content:start;gap:6px 1em}
     .qpoem span{font-family:var(--font-serif);font-size:18px;line-height:1.8;color:var(--ink-900)}
     .kpoem{font-family:var(--font-serif);font-size:18px;line-height:1.8;color:var(--ink-900);margin:0}
+    /* 2027-01-01 老師：籤詩原文不動，旁邊加一句白話說明（字在後端 oracle-notes.ts；樣式同 DS 的 zf-notice，網站、LINE 三頁同一份） */
+    .qnote{margin:12px 0 0;padding:12px 14px;border:1px solid var(--border-accent);border-radius:var(--radius-md);background:var(--surface-tint);text-align:left}
+    .qnote b{display:block;margin:0 0 4px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.06em;line-height:1.5;color:var(--accent-press)}
+    .qnote p{margin:0;font-family:var(--font-serif);font-size:15px;font-weight:400;line-height:1.75;color:var(--text-primary);text-wrap:pretty}
     @media(max-width:760px){.qpoem{gap:6px 0.8em}.qpoem span{font-size:16px}.kpoem{font-size:16px}}
 
     /* talisman */
@@ -1058,6 +1063,7 @@ function buildResult(d){
     profile:d.personality_profile||"",profileGenerating:!!d.personality_generating,accountHidden:!!d.account_hidden,
     oracle:parseOracle(d.oracle_type,d.oracle_sign_text),oracleRaw:d.oracle_sign_text||"",
     kongming:parseKongmingText(d.secondary_oracle_sign_text),
+    oracleNote:d.oracle_note||"",kongmingNote:d.secondary_oracle_note||"",
     recs:null
   };
 }
@@ -1621,6 +1627,8 @@ function tarotBlockFull(R){
   }
   return h?block("塔羅牌陣","",h):'';
 }
+/* 籤詩旁邊的白話說明：後端給才有（oracle_note／secondary_oracle_note） */
+function qnote(t){return t?'<div class="qnote" role="note"><b>白話說明</b><p>'+esc(t)+'</p></div>':'';}
 function qianBlockFull(R){
   var oc=R.oracle,km=R.kongming;
   if(!oc&&!(km&&km.curHex))return '';
@@ -1629,13 +1637,13 @@ function qianBlockFull(R){
     var fullLines=(R.oracleRaw||'').split('\n').slice(1).filter(function(l){return l.indexOf('詩：')!==0;}).join('\n');
     qk+='<div class="zf-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><span style="font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900)">'+esc(oc.type)+' · 完整解讀</span>'+(oc.level?'<span class="zf-tag rose outline" style="font-size:12px">'+esc(oc.level)+'</span>':'')+'</div>'+
       (oc.no?'<div class="qno">'+esc(oc.no)+'</div>':'')+
-      (oc.poem?'<div class="qpoem">'+oc.poem.split(/[，。、；;\s]+/).filter(Boolean).map(function(l){return '<span>'+esc(l)+'</span>'}).join("")+'</div>':'')+
+      (oc.poem?'<div class="qpoem">'+oc.poem.split(/[，。、；;\s]+/).filter(Boolean).map(function(l){return '<span>'+esc(l)+'</span>'}).join("")+'</div>':'')+qnote(R.oracleNote)+
       (fullLines?'<p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.7;color:var(--text-secondary);margin:10px 0 0">'+md(fullLines)+'</p>':'')+'</div>';
   }
   if(km&&km.curHex){
     qk+='<div class="zf-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900)">孔明大易神數 · 完整解讀</span>'+(km.fortuneLevel?'<span class="zf-tag rose outline" style="font-size:12px">'+esc(km.fortuneLevel)+'</span>':'')+'</div>'+
       '<div class="qno" style="font-family:var(--font-sans);color:var(--rose-500);letter-spacing:.06em;margin-bottom:10px">'+esc(km.curHex)+(km.chgHex?' → '+esc(km.chgHex):'')+(km.trigger?' · 變爻 '+esc(km.trigger):'')+'</div>'+
-      (km.poem?'<p class="kpoem" style="font-weight:500">'+esc(km.poem)+'</p>':'')+
+      (km.poem?'<p class="kpoem" style="font-weight:500">'+esc(km.poem)+'</p>':'')+qnote(R.kongmingNote)+
       (km.interp?'<p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.7;color:var(--text-secondary);margin:10px 0 0">'+esc(km.interp)+'</p>':'')+'</div>';
   }
   return block("解籤","",qk+'</div>');
@@ -3121,7 +3129,7 @@ if(document.body.getAttribute("data-tarot")!=="1"&&!document.body.hasAttribute("
 </script>
 {tarot && <script is:inline src="/assets/tarot/engine.js?v=1"></script>}
 {tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=13"></script>}
-{demo && <script is:inline src="/assets/demo/paid-demo.js?v=4"></script>}
+{demo && <script is:inline src="/assets/demo/paid-demo.js?v=5"></script>}
 <!-- 帶 utm 進站記點（2026-09-06 補）：占卜頁沒用 BaseLayout，之前從活動頁／社群帶 utm 進來的人 D1 一列都沒有，
      漏斗第四站是瞎的。與 BaseLayout 那段逐字相同：sendBeacon → api.winds.tw/hit → D1 link_hits。 -->
 <script is:inline>
