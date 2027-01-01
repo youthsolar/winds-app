@@ -25,6 +25,8 @@ import LineAuthCard from '../../components/LineAuthCard.astro';
       }
       WindsLine.finish(params).then(function (ret) { if (ret === WindsLine.WP_LOGOUT) WindsLine.goWpLogout(); else location.replace(ret); }, function (e) {   /* 2026-10-29 SSO：換人時先繞 WP 登出頁（規格 §11） */
         var kind = e && e.kind;
+        /* 2027-01-02 從好宅刊登頁來、LINE 卻開了另一個瀏覽器：請他在這個瀏覽器重登一次，登完回刊登頁 */
+        if (kind === 'state' && e.sub) { document.querySelector('.lc-sub-go').setAttribute('href', e.sub.url); lcShow('sub'); return; }
         lcShow(kind === 'cancel' ? 'cancel' : kind === 'storage' ? 'storage' : 'fail', e && e.ret);
       });
     })();
