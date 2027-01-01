@@ -189,7 +189,7 @@ export default defineConfig({
       // 2026-09-02：私人／功能頁不進 sitemap（登入牆後或無獨立內容，屬稀薄頁）
       filter: (page) => ![
         '/auth/', '/history', '/today/', '/portrait/', '/account/', '/login/',
-        '/report/', '/share/', '/bookings/', '/booking-chat/', '/course/learn/',
+        '/report/', '/share/', '/bookings/', '/orders/', '/booking-chat/', '/course/learn/',
         // 這兩頁掛 noindex（JS 殼、可爬內容不足），留在 sitemap 等於自己跟自己打架
         '/divination/', '/spirit/', '/teacher-ziwei/',
         // 內部 CRM（2026-09-03），密碼閘＋noindex，絕不進 sitemap

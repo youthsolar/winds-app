@@ -11,22 +11,28 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     </div>
     <p class="od-back"><a href="/shop/">回法器選物</a></p>
   </main>
-  <style>
-    .od-wrap { max-width: 640px; margin: 0 auto; padding: 64px 16px 80px; }
+  <style is:global>   /* 卡片內容是 JS 塞的，scoped 樣式套不到 */
+    .od-wrap { max-width: 834px; box-sizing: border-box; margin: 0 auto; padding: 64px 32px 80px; }   /* 左右照站內：電腦、iPad 32，手機 20 */
+    @media (max-width:760px){ .od-wrap { padding: 40px 20px 64px; } }
     .od-card { background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); padding: 28px 20px; }
     .od-back { text-align: center; margin: 20px 0 0; font-family: var(--font-sans); font-size: 14px; }
     .od-back a { color: var(--text-muted); }
-    .lp-paid { text-align: center; padding: 20px 0; font-family: var(--font-serif); color: var(--ink-900); }
-    .lp-paid i { font-size: 40px; color: var(--positive); }
-    .lp-paid h3 { font-size: 24px; font-weight: var(--w-medium); margin: 10px 0 8px; }
-    .lp-paid p { font-weight: var(--w-light); color: var(--text-secondary); line-height: 1.8; margin: 0; }
-    .lp-paid code { font-family: ui-monospace, monospace; font-size: 13px; color: var(--ink-700); }
+    .od-card .lp-paid { text-align: center; padding: 20px 0; font-family: var(--font-serif); color: var(--ink-900); }
+    .od-card .lp-paid i { font-size: 40px; color: var(--positive); }
+    .od-card .lp-paid h3 { font-size: 24px; font-weight: var(--w-medium); margin: 10px 0 8px; }
+    .od-card .lp-paid p { font-weight: var(--w-light); color: var(--text-secondary); line-height: 1.8; margin: 0; }
+    .od-card .lp-paid code { font-family: ui-monospace, monospace; font-size: 13px; color: var(--ink-700); }
+    .od-card .lp-paid .nb { white-space: nowrap; }
+    /* 手機、平板：右下角的預約圓鈕會壓到內容，這頁收起來；預約老師在右上選單裡還在（跟上課頁同一個做法） */
+    @media (max-width:980px){
+      body .wc-root .wc-fab{display:none;}
+    }
   </style>
   <script is:inline>
     (function () {
       var API = 'https://api.winds.tw';
       var box = document.getElementById('odBox');
-      function ntd(n) { return 'NT$ ' + (Number(n) || 0).toLocaleString('en-US'); }
+      function ntd(n) { return 'NT$\u00a0' + (Number(n) || 0).toLocaleString('en-US'); }
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       var no = new URLSearchParams(location.search).get('no') || '';
       if (!no) { box.innerHTML = '<div class="lp-paid"><h3>沒有訂單編號</h3><p>請從付款後的頁面或信裡的連結進來。</p></div>'; return; }
@@ -45,7 +51,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           // 付款成功：只清「這張單」對應的那份草稿，而且要是送單當下那一版（客人之後又改過、或在填別的商品，都不動）（gpt-6-astra 複核）
           try {
             var ownKey = 'shop-order-owner-' + no, own = JSON.parse(sessionStorage.getItem(ownKey) || 'null');
-            if (own && own.key) { var dr = JSON.parse(sessionStorage.getItem(own.key) || 'null'); if (dr && dr._v === own.v) sessionStorage.removeItem(own.key); }
+            if (own && own.key) { var dr = JSON.parse(sessionStorage.getItem(own.key) || 'null'); if (dr && dr._v === own.v) sessionStorage.removeItem(own.key); var ld = own.lkey ? JSON.parse(localStorage.getItem(own.lkey) || 'null') : null; if (ld && ld._v === own.v) localStorage.removeItem(own.lkey); }
             // 這張已付款：之後再買一份一樣的會是新的一張。只清「這張單自己的」識別碼——客人可能已經在填另一張（gpt-6-astra 金流第七輪複核）
             if (own && own.reqKey) { var cur = JSON.parse(sessionStorage.getItem(own.reqKey) || 'null'); if (cur && own.reqId && cur.id === own.reqId) sessionStorage.removeItem(own.reqKey); }
             sessionStorage.removeItem(ownKey);
@@ -66,7 +72,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
               try { localStorage.setItem(convKey, String(Date.now())); } catch (e) {}
             }
           }
-          box.innerHTML = '<div class="lp-paid"><i class="ph ph-check-circle"></i><h3>已收到你的訂單</h3><p>' + esc(pname) + (d.variant ? '（' + esc(d.variant) + '）· ' : ' · ') + ntd(d.amount) + '<br>老師會依你填的資料親製，完成後寄到 ' + esc(d.cvs_store_name || '你選的門市') + '。<br>到店會另行通知。訂單編號 <code>' + esc(no) + '</code>' + (d.sandbox ? '<br><span style="color:var(--text-muted)">（測試訂單，未實際扣款）</span>' : '') + '</p></div>';
+          // 出貨進度（2026-12-31 法器搬離 WP）：客人從信或 LINE 再點進來時看現在到哪一步
+          var store = '<span class="nb">' + esc(d.cvs_store_name || '你選的門市') + '</span>';
+          var step = d.ship_status === 'shipped' ? { h: '法器已經寄出', t: '寄到 ' + store + '。<br><span class="nb">到店時超商會傳簡訊，</span><span class="nb">通知你取貨。</span>' + (d.ship_no ? '<br>寄件編號 <code>' + esc(d.ship_no) + '</code>' : '') }
+            : d.ship_status === 'completed' ? { h: '這筆訂單已完成', t: '謝謝你的支持。使用上有問題，<span class="nb">隨時跟我們說。</span>' }
+            : { h: '已收到你的訂單', t: '<span class="nb">老師會依你填的資料親製，</span><span class="nb">完成後寄到 ' + esc(d.cvs_store_name || '你選的門市') + '。</span><br>到店會另行通知。' };
+          box.innerHTML = '<div class="lp-paid"><i class="ph ph-check-circle"></i><h3>' + step.h + '</h3><p>' + esc(pname) + (d.variant ? '（' + esc(d.variant) + '）' : '') + '<br>' + ntd(d.amount) + '<br>' + step.t + '<br>訂單編號 <code>' + esc(no) + '</code>' + (d.sandbox ? '<br><span style="color:var(--text-muted)">（測試訂單，未實際扣款）</span>' : '') + '</p></div>';
+        } else if (d.status === 'Refunded') {
+          box.innerHTML = '<div class="lp-paid"><i class="ph ph-info" style="color:var(--text-muted)"></i><h3>這筆訂單已退款</h3><p>訂單 <code>' + esc(no) + '</code> 已辦理退款 ' + ntd(d.refunded_amount || d.amount) + '，款項會依原付款方式退回，入帳時間依銀行作業為準。</p></div>';
         } else {
           box.innerHTML = '<div class="lp-paid"><i class="ph ph-clock" style="color:var(--text-muted)"></i><h3>付款尚未完成</h3><p>訂單 <code>' + esc(no) + '</code> 狀態：' + esc((d && d.status) || '未知') + '。已經付款的話，等一下再重新整理。還是有問題請<a class="zf-text-link" href="https://lin.ee/tQHsgWB" target="_blank" rel="noopener">聯絡我們</a>。</p></div>';
         }

@@ -3,13 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LinkRows from '../components/LinkRows.astro';
 import { ACCOUNT_ROWS } from '../lib/cross-links';
 
-// 入口卡 → winds-app 真路由。我的訂單：shop.winds.tw 9/3 起已 301，9/30 先連站內商店；WP 商城上線後換成訂單查詢頁。
+// 入口卡 → winds-app 真路由。我的訂單：shop.winds.tw 9/3 起已 301，2026-12-31 起＝站內訂單頁（法器搬離 WP）。
 const entries: { icon: string; title: string; line: string; href: string; ext?: boolean; wide?: boolean; id?: string; hidden?: boolean }[] = [
   { icon: 'cards',          title: '占卜紀錄', line: '回看你問過的事情。', href: '/history' },
   { icon: 'calendar-heart', title: '預約', line: '和老師約好的時間都在這。',   href: '/bookings' },
   // 2026-11-25 選單重整：拿掉「我的」、購買紀錄改「訂單」（頁面標題已是會員中心）
   // 2026-11-25 Jeffery 拍板「會員中心整合」：加我的課程；我的訂單改名我的購買紀錄，連商城訂單（課程也在商城結帳）
-  { icon: 'receipt',        title: '訂單', line: '法器和課程的付款、出貨狀態。', href: 'https://wp.winds.tw/my-account/orders/' },
+  { icon: 'receipt',        title: '訂單', line: '法器和課程的付款、出貨狀態。', href: '/orders' },
   { icon: 'book-open-text', title: '課程', line: '上課進度和測驗紀錄都在這。', href: 'https://wp.winds.tw/%e6%8e%a7%e5%88%b6%e5%8f%b0/' },
   { icon: 'sparkle',        title: '紫微命盤', line: '排好的命盤，隨時回來看。', href: '/ziwei' },
   // 2026-12-30 靈魂畫像：先只有老師看得到，後端說可以才顯示（下方腳本）
