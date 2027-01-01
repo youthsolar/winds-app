@@ -17,6 +17,8 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
   // 2026-11-26 Jeffery：加合作分潤入口（Annie 以為 LINE 登入會員中心就算申請）；已是夥伴時下方腳本改字
   { icon: 'share-network',  title: '合作分潤', line: '分享專屬連結，一起分潤。', href: '/partner', id: 'acPartner' },
 ];
+// 卡片說明放不下一行時，最後一小句整段換下去，不會只剩一個字（2027-01-02）；規則同 /today 的 tail：逗號、頓號後那一小句，沒有逗號就留最後四個字，字不動
+const tail = (s: string) => { const m = /^(.*[，、。！？])([^，、。！？]{1,9}[。！？]?)$/.exec(s), n = m ? m[1].length : Math.max(0, s.length - 4); return [s.slice(0, n), s.slice(n)]; };
 ---
 <BaseLayout
   title="會員中心 · 找風問幸福"
@@ -65,7 +67,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
             <span class="ac-entry-icon"><i class={`ph-thin ph-${e.icon}`}></i></span>
             <div class="ac-entry-body">
               <div class="ac-entry-title">{e.title}</div>
-              <div class="ac-entry-line">{e.line}</div>
+              <div class="ac-entry-line">{tail(e.line)[0]}<span class="ac-keep">{tail(e.line)[1]}</span></div>
             </div>
             <i class="ph ph-arrow-right ac-entry-arrow"></i>
           </div>
@@ -169,7 +171,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
     .ac-entry-arrow{font-size:18px;color:var(--rose-300);flex:none;}
 
     @media (max-width:760px){
-      .ac-main{padding:32px 20px 48px;}
+      .ac-main{max-width:none;padding:32px 20px 48px;}
       .ac-person{padding:22px 20px;}
       .ac-top{grid-template-columns:56px minmax(0,1fr);column-gap:14px;align-items:center;}
       .ac-top .ac-avatar{grid-row:auto;}
@@ -194,6 +196,7 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
   <!-- 帳號合併的元素是腳本畫出來的，scoped 樣式套不到 → 這段用 global（類名都以 am- 開頭） -->
   <style is:global>
     /* DS account-merge v1（2026-10-17）：已連結的帳號、拆開確認、提示框——只組現有元件，數值照 DS 稿 */
+    .ac-keep{display:inline-block;}
     .ac-linked{margin-top:20px;padding:28px 32px;box-shadow:var(--shadow-sm);}
     .ac-linked[hidden],.am-note[hidden],.ac-needlink[hidden]{display:none;}
     .ac-needlink{margin-top:20px;}
@@ -271,8 +274,8 @@ const entries: { icon: string; title: string; line: string; href: string; ext?: 
         var a = document.getElementById('acPartner');
         if (!a) return;
         var t = a.querySelector('.ac-entry-title'), ln = a.querySelector('.ac-entry-line');
-        if (st === 'approved') { t.textContent = '我的分潤'; ln.textContent = '專屬連結和分潤都在這。'; }
-        else if (st === 'pending') { ln.textContent = '申請送出了，有結果會通知你。'; }
+        if (st === 'approved') { t.textContent = '我的分潤'; ln.innerHTML = '專屬連結和分潤<span class="ac-keep">都在這。</span>'; }
+        else if (st === 'pending') { ln.innerHTML = '申請送出了，<span class="ac-keep">有結果會通知你。</span>'; }
         if (st && st !== 'none') return;
       }
     })();
