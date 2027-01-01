@@ -102,13 +102,13 @@
   }
   function note(s) { return '<span class="td-card-n">' + wrap(s) + '</span>'; }
   /* 財運、感情：適合和先緩一緩都列；當天沒有那種時段就只有一句說明 */
-  function slots(label, x) {
+  function slots(label, x, tail) {
     if (!x || !x.good || !x.bad) return '';
     var r = rel();
     return row(label, [['good', '適合'], ['bad', '先緩一緩']].map(function (k) {
       var s = x[k[0]], t = s.text && typeof s.text === 'object' ? s.text[r] : s.text;
       return '<span class="td-card-k">' + (s.from == null ? '' : '<b class="' + k[0] + '">' + k[1] + ' ' + esc(s.from) + '–' + esc(s.to) + ' 點</b>') + note(t) + '</span>';
-    }).join(''), true);
+    }).join('') + (tail || ''), true);
   }
   function more(x) { return /^https:\/\/[a-z]+\.winds\.tw\//.test(x.url || '') ? '<a class="td-card-u" href="' + esc(x.url) + '">' + esc(x.text) + '</a>' : esc(x.text); }
   /* 帶路：go('food', '/cook?wx=土', '想自己煮，看屬土的菜')。?utm 放在 # 前面，好美色卡靠 # 停在那一行 */
@@ -121,13 +121,18 @@
     if (!c || !c.show || !/^https:\/\/api\.winds\.tw\/t\/q\//.test(c.img || '')) return '';
     return '<a class="td-card-r td-card-c" href="' + esc(todayHref) + '?calm=1"><img src="' + esc(c.img + (document.documentElement.getAttribute('data-theme') === 'dark' ? (c.img.indexOf('?') < 0 ? '?' : '&') + 'theme=dark' : '')) + '" alt="卦符" width="45" height="80"><span class="td-card-v"><b>' + esc(c.title) + '</b>' + note(c.text) + '</span>' + ARROW + '</a>';
   }
+  /* 好愛的「今天有 3 位推薦」（2026-12-28 老師選：只有人數，沒有名字和照片）。沒加入好愛、0 位，後端就不給，這裡也不放邀請 */
+  function recs(d) {
+    var x = (Array.isArray(d.rows) ? d.rows : []).filter(function (r) { return r && r.key === 'love' && r.extra; })[0];
+    return x ? go('love', '/recs', x.extra) : '';
+  }
   function full(el, d, todayHref) {
     var n = Math.floor(Date.parse(d.date + 'T00:00:00Z') / 86400000), k = EL[d.need], wx = encodeURIComponent(d.need);
     var hex = /^#[0-9a-f]{3,8}$/i.test(d.wear.hex || '') ? d.wear.hex : '';
     el.innerHTML = '<div class="td-card-h"><div><div class="td-card-d">' + NAME + dayText(n) + ' · ' + esc(d.day_pillar) + '日</div><div class="td-card-t">今天補' + esc(d.need) + '</div></div>' +
       '<span class="td-card-b" aria-hidden="true" style="background:var(--el-' + k + '-bg);color:var(--el-' + k + '-tx)">' + esc(d.need) + '</span></div>' +
       calm(d.calm, todayHref) +
-      slots('財運', d.money) + slots('感情', d.love) +
+      slots('財運', d.money) + slots('感情', d.love, recs(d)) +
       (d.health ? row('健康', esc(d.health.focus) + note(d.health.text), true) : '') +
       row('穿', (hex ? '<i class="td-card-s" style="background:' + hex + '"></i>' : '') + esc(d.wear.name) + (d.wear.text ? note(d.wear.text) : '') + go('beauty', '/colors#wx-' + wx, '看更多屬' + d.need + '的顏色'), true) +
       row('吃', esc(d.eat.name) + go('food', '/cook?wx=' + wx, '想自己煮，看屬' + d.need + '的菜'), true) +
