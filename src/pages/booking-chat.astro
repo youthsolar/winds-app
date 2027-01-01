@@ -280,7 +280,7 @@ import SiteNav from '../components/SiteNav.astro';
         var abtn=document.createElement('a'); abtn.className='wc-action-btn'; abtn.href=ui.url;
         // 2026-10-01（廣告前全站掃描）：桌機 SB 頁的 iframe 小面板（embed=1）原本同框跳轉，占卜整頁被塞進 380 寬的面板、回不去對話；iframe 模式改開新分頁（獨立頁、手機全螢幕照舊同頁）
         var de=document.documentElement; if(de.classList.contains('embed')&&!de.classList.contains('embed-page')){ abtn.target='_blank'; abtn.rel='noopener'; }
-        abtn.textContent=(ui.label||'到首頁免費起卦')+' →';
+        abtn.textContent=(ui.label||'免費起一卦')+' →';
         a.appendChild(abtn); msgsEl.appendChild(a); msgsEl.scrollTop=msgsEl.scrollHeight;
       } else if(ui.kind==='handoff' && ui.url){
         // 真人 handoff（網頁版）：加入官方 LINE @uneedwind 好友 → 老師在 OA 後台接

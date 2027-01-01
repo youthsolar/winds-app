@@ -82,6 +82,9 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     <!-- ① 是什麼 -->
     <section class="lp-hero">
       <div class="lp-hero-glow"></div>
+      <nav class="lp-wrap lp-crumb" aria-label="麵包屑">
+        <a href="/">首頁</a><i class="ph ph-caret-right" aria-hidden="true"></i><a href="/shop/">法器選物</a><i class="ph ph-caret-right" aria-hidden="true"></i><span>{name}</span>
+      </nav>
       <div class="lp-wrap lp-hero-grid">
         <figure class={media?.heroFit === 'contain' ? 'lp-hero-img fit-contain' : 'lp-hero-img'}>
           <img id="heroImg" src={cfImg(images[0], 1080)} onerror={cfImgFallback(images[0])} alt={name} width="640" height="640" loading="eager" />
@@ -291,6 +294,12 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
 
     .lp-hero { position: relative; overflow: hidden; padding: 48px 0 64px; }
     .lp-hero-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(640px 460px at 12% 20%, var(--tint-clay-hi), transparent 62%), radial-gradient(520px 420px at 92% 80%, var(--tint-glow), transparent 58%); }
+    /* 麵包屑：值同預約項目介紹頁的 .sd-crumb */
+    .lp-crumb { position: relative; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--font-sans); font-size: 13px; color: var(--text-muted); }
+    .lp-crumb a { color: var(--text-muted); text-decoration: none; }
+    .lp-crumb a:hover { color: var(--accent-press); }
+    .lp-crumb i { font-size: 11px; color: var(--rose-200); }
+    .lp-crumb span { color: var(--accent-press); }
     .lp-hero-grid { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
     .lp-hero-img { margin: 0; }
     .lp-hero-img > img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-2xl); box-shadow: var(--shadow-lg); border: 1px solid var(--border-soft); background: var(--surface-card); }

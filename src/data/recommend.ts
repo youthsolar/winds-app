@@ -46,7 +46,7 @@ const T: Record<string, Rec[]> = {
 // 部落格分類 → 主題
 const CAT_THEME: Record<string, string[]> = {
   '感情挽回': ['love'], '感情和合': ['love'], '兩性關係': ['love'],
-  '桃花運': ['peach'], '斬桃花': ['cutpeach'],
+  '桃花運': ['peach'],
   '元辰宮': ['yuanchen'],
   '財運': ['wealth'], '開運招財': ['wealth'],
   '塔羅': ['tarot'], '塔羅牌': ['tarot'],
@@ -59,8 +59,12 @@ const CAT_THEME: Record<string, string[]> = {
   '風水法術': ['fate'], '外煞法術': ['fate'], '健康法術': ['fate'], '問事與法事': ['fate'],
 };
 
+// 這些分類的文章，文末不推商品和預約項目（2027-01-02 老師：「斬桃花文章不推商品」）。照分類判斷，以後發的新文章一樣算
+const NO_RECS = new Set(['斬桃花']);
+
 // 取文章對應推薦（最多 3 筆，去重）；catalog＝Woo 法器目錄（getShopProducts），傳了就換現價、略過已下架
 export function pickRecs(category?: string, max = 3, catalog: { id: string; price: number }[] | null = null): Rec[] {
+  if (category && NO_RECS.has(category)) return [];
   const L = (th: string) => withLivePrices(T[th] || [], catalog);
   const themes = (category && CAT_THEME[category]) || ['fate', 'love'];
   // 2026-09-28（Codex 體檢）：用 name 去重——不同預約項目共用同一個預約入口網址，用 url 去重會把該推的項目刪掉、補進不相干的商品

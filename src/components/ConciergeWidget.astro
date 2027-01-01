@@ -327,7 +327,7 @@
         // 繞圈→占卜出口卡（DS：surface-tint 卡 + DS primary 按鈕）
         var a=document.createElement('div'); a.className='wc-action';
         var btn=document.createElement('a'); btn.className='wc-action-btn'; btn.href=ui.url;
-        btn.textContent=(ui.label||'到首頁免費起卦')+' →';
+        btn.textContent=(ui.label||'免費起一卦')+' →';
         a.appendChild(btn); msgs.appendChild(a); msgs.scrollTop=msgs.scrollHeight;
       } else if(ui.kind==='schedule'){
         msgs.appendChild(scheduleCard(ui.card||ui)); msgs.scrollTop=msgs.scrollHeight;
