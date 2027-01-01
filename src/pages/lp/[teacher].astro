@@ -492,6 +492,7 @@ const jsonLd = prov ? [
     /* 聯絡方式 */
     .lp-book .bw-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }   /* 10/06 iPhone 實測：姓名兩格並排把整頁撐寬 */
     .lp-book .bw-form .wide { grid-column: 1 / -1; }
+    .lp-book .bw-namerow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }   /* 姓 1：名 2，跟會員欄位規格一樣 */
     .lp-book .bw-fld { display: flex; flex-direction: column; gap: 8px; }
     .lp-book .bw-lbl { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-family: var(--font-sans); font-size: 14px; font-weight: 500; color: var(--ink-700); }
     .lp-book .bw-req { font-size: 11.5px; font-weight: 400; color: var(--accent-press); border: 1px solid var(--border-accent); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
@@ -654,7 +655,7 @@ const jsonLd = prov ? [
         // 通路來源（2026-10-06 拍板：必選、有「忘了」；朋友介紹／其他多一格選填；同 booking.astro）
         var HEARD = [['youtube', 'YouTube'], ['threads', 'Threads'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['google', 'Google 搜尋'], ['friend', '朋友介紹'], ['line', 'LINE'], ['edm', '電子報'], ['returning', '之前就約過'], ['other', '其他'], ['forgot', '忘了']];
         /* 2026-10-06 DS：（姓名改分兩格：姓｜名 一列、手機｜Email 一列；手機版姓名仍並排、手機與 Email 各一列） → 「從哪裡知道」（必選）獨立一塊 → 想聊的主題（選填，安靜外框標籤）→ 想先讓老師知道的事；錯誤提示在各格底下 */
-        var inner = '<div class="bw-form">' + fld('姓', 'wzLast', f.last || '') + fld('名', 'wzFirst', f.first || '') + fld('手機', 'wzPhone', f.phone || '', 'tel', 'mwide') + fld('Email（限 Gmail）', 'wzEmail', f.email || '', 'email', 'mwide') + '</div>' +
+        var inner = '<div class="bw-form">' + '<div class="bw-namerow wide">' + fld('姓', 'wzLast', f.last || '') + fld('名', 'wzFirst', f.first || '') + '</div>' + fld('手機', 'wzPhone', f.phone || '', 'tel', 'mwide') + fld('Email（限 Gmail）', 'wzEmail', f.email || '', 'email', 'mwide') + '</div>' +
           '<p class="bw-note">確認信和前一天的提醒，會寄到這個 Gmail 信箱。</p>' +
           '<div id="wzBirth" style="grid-column:1/-1"></div>' +
           '<div class="bw-src" id="wzSrc"><div class="bw-lbl">你是從哪裡知道' + esc(prov.name) + '的？<span class="bw-req">必選</span></div><div class="bw-topics">' + HEARD.map(function (h) { return '<button class="zf-chip sm' + (f.heard === h[0] ? ' selected' : '') + '" data-heard="' + h[0] + '" type="button">' + h[1] + '</button>'; }).join('') + '</div>' +
