@@ -106,7 +106,7 @@
   function build(box, lg, tail, onEnd) {
     box.innerHTML =
       '<h2 class="zg-h" id="zgH">補一個資料：性別</h2>' +
-      '<p class="zg-p">排命盤和解卦都會用到性別。你之前留資料時還沒有這一題，補一次就好，之後不會再問。' + tail + '</p>' +
+      '<p class="zg-p">排命盤和解卦都會用到性別，選一次就好，之後不會再問。' + tail + '</p>' +
       '<div class="zg-seals">' +
         window.ZFBirth.sex('zgSex') +
       '</div>' +
