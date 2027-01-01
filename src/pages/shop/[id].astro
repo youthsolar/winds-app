@@ -230,7 +230,13 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
                   <i class="ph ph-lock-simple" aria-hidden="true"></i>
                   <div><b id="lpMineTx"></b><span>你填過的生辰和性別，不能在這裡更改。填錯了請<a class="zf-text-link" href="https://lin.ee/tQHsgWB">用 LINE 告訴我們</a>。</span></div>
                 </div>
-                <label class="zf-field wide" id="lpOther" data-bf hidden><span class="zf-field-label">使用人的姓名</span><input class="zf-input" name="oname" type="text" autocomplete="off" maxlength="20" /><span class="zf-field-hint" data-bf-err role="alert" hidden></span><span class="zf-field-hint">下面填使用人的生辰和性別。只用在這張訂單，不會改到你的會員資料。</span></label>
+                <div class="lp-person wide" id="lpOther" hidden>   {/* 使用人：姓、名分兩格（2027-01-02 老師） */}
+                  <div class="zf-namerow">
+                    <label class="zf-field"><span class="zf-field-label">姓</span><input class="zf-input" name="olast" type="text" autocomplete="off" maxlength="20" required /><span class="zf-field-hint" data-err="olast" hidden></span></label>
+                    <label class="zf-field"><span class="zf-field-label">名</span><input class="zf-input" name="ofirst" type="text" autocomplete="off" maxlength="30" required /><span class="zf-field-hint" data-err="ofirst" hidden></span></label>
+                  </div>
+                  <p class="zf-field-hint lp-idname">下面填使用人的生辰和性別。只用在這張訂單，不會改到你的會員資料。</p>
+                </div>
                 <p class="zf-field-hint wide lp-once" id="lpOnce" hidden>生辰和性別送出後會記住，之後不能自己更改，送出前再看一次。</p>
                 <BirthFields names={['byear', 'bmonth', 'bday', 'bhour']} unsure="不確定" sex="bsex" />
 
@@ -459,7 +465,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function fields() {
         var f = form.elements;
         var o = who === 'other', ln = f[o ? 'rlast' : 'last'].value.trim(), fn = f[o ? 'rfirst' : 'first'].value.trim();   // 收件人
-        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: ln + fn, phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', oname: f.oname.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
+        return { variant: (form.querySelector('[name=variant]:checked') || form.querySelector('input[type=hidden][name=variant]') || {}).value || '', last: f.last.value.trim(), first: f.first.value.trim(), rlast: f.rlast.value.trim(), rfirst: f.rfirst.value.trim(), name: ln + fn, phone: f.phone.value.replace(/[\s-]/g, ''), bdate: ymd(f.byear.value, f.bmonth.value, f.bday.value), bhour: f.bhour.value, bsex: (form.querySelector('[name=bsex]:checked') || {}).value || '', olast: f.olast.value.trim(), ofirst: f.ofirst.value.trim(), email: f.email.value.trim(), note: f.note.value.trim() };
       }
       /* ── 生辰：本人一份、對方一份，切換時各放各的。登入的人填過的（lock）只顯示、不能改；缺時辰或性別才露出那一格 ── */
       var who = 'self', kept = { self: null, other: null }, lock = null, signedIn = false;
@@ -517,7 +523,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
       function restore() {
         try {
           var s = readDraft(); if (!s) return;
-          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.rlast.value = s.rlast || ''; f.rfirst.value = s.rfirst || ''; f.phone.value = s.phone || ''; keptPhone = s.keptPhone || ''; keptStore = s.keptStore || null; f.email.value = s.email || ''; f.note.value = s.note || ''; f.oname.value = s.oname || '';
+          var f = form.elements; f.last.value = s.last || ''; f.first.value = s.first || ''; f.rlast.value = s.rlast || ''; f.rfirst.value = s.rfirst || ''; f.phone.value = s.phone || ''; keptPhone = s.keptPhone || ''; keptStore = s.keptStore || null; f.email.value = s.email || ''; f.note.value = s.note || ''; f.olast.value = s.olast || ''; f.ofirst.value = s.ofirst || '';
           noFill = !!s.noFill; kept = s.kept || kept; who = s.who === 'other' ? 'other' : 'self'; bset(kept[who]); setWho(who);
           var r = !qv || qv === s.qv ? form.querySelector('[name=variant][value="' + (s.variant || '').replace(/"/g, '') + '"]') : null; if (r) r.checked = true;   // 從別的連結指定了款式，就用連結的
           if (s.store) showStore(s.store);
@@ -529,7 +535,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         } catch (e) {}
       }
       function save(v) {   // v：送單當下的草稿版本（付款成功只清這一版）
-        var f = fields(), o = { variant: f.variant, qv: qv, last: f.last, first: f.first, rlast: f.rlast, rfirst: f.rfirst, phone: f.phone, keptPhone: keptPhone, keptStore: keptStore, email: f.email, note: f.note, oname: f.oname, who: who, kept: { self: kept.self, other: kept.other }, store: store, noFill: noFill, _t: Date.now() };
+        var f = fields(), o = { variant: f.variant, qv: qv, last: f.last, first: f.first, rlast: f.rlast, rfirst: f.rfirst, phone: f.phone, keptPhone: keptPhone, keptStore: keptStore, email: f.email, note: f.note, olast: f.olast, ofirst: f.ofirst, who: who, kept: { self: kept.self, other: kept.other }, store: store, noFill: noFill, _t: Date.now() };
         o.kept[who] = bget(); if (v) o._v = v;
         try { sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
         try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) {}
@@ -643,14 +649,13 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         if (!f.variant && D.variants.length > 1) return fail('請選擇款式。');
         // 姓、名各自標錯（DS v1 ②：字同預約表單，紅框＋格子下方小字）
         var nameBad = false;
-        (who === 'self' ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : (signedIn ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : []).concat([['rlast', '請輸入姓。'], ['rfirst', '請輸入名。']])).forEach(function (x) {
+        (who === 'self' ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : (signedIn ? [['last', '請輸入姓。'], ['first', '請輸入名。']] : []).concat([['rlast', '請輸入姓。'], ['rfirst', '請輸入名。'], ['olast', '請輸入姓。'], ['ofirst', '請輸入名。']])).forEach(function (x) {
           var bad = !f[x[0]], h = form.querySelector('[data-err="' + x[0] + '"]');
           h.textContent = bad ? x[1] : ''; h.hidden = !bad; h.parentNode.classList.toggle('invalid', bad);
           if (bad) nameBad = true;
         });
         if (nameBad) { form.querySelector('.lp-person .invalid').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
         if (!/^09\d{8}$/.test(f.phone)) return fail('請輸入正確手機（09xxxxxxxx）。');
-        var on = form.elements.oname; if (who === 'other' && !f.oname) { ZFBirth.err(on, '請填使用人的姓名'); return; }
         if (!ZFBirth.date(form.elements.byear, form.elements.bmonth, form.elements.bday)) return;   // 沒選完或沒有這一天：在生日那一格下面標出來
         if (!ZFBirth.hour(form.elements.bhour)) return;   // 時辰必選（可以選「不確定」）
         if (!ZFBirth.pick(form, 'bsex')) return;
@@ -663,7 +668,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         var shown = shownAmount();
         lockForm(true); btn.textContent = '建立訂單中…';
         function unlock() { lockForm(false); btn.innerHTML = '確認並付款<i class="ph ph-lock-key"></i>'; }
-        var payload = { product_id: D.id, variant: f.variant, name: f.name, last_name: who === 'self' ? f.last : undefined, first_name: who === 'self' ? f.first : undefined, payer_last_name: who === 'other' && signedIn ? f.last : undefined, payer_first_name: who === 'other' && signedIn ? f.first : undefined, self: who === 'self', birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: f.oname, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
+        var payload = { product_id: D.id, variant: f.variant, name: f.name, last_name: who === 'self' ? f.last : undefined, first_name: who === 'self' ? f.first : undefined, payer_last_name: who === 'other' && signedIn ? f.last : undefined, payer_first_name: who === 'other' && signedIn ? f.first : undefined, self: who === 'self', birth: who === 'self' ? f.bdate + ' ' + f.bhour : '', gender: who === 'self' ? f.bsex : '', for_other: who === 'other' ? { name: /^[\u4e00-\u9fff]+$/.test(f.olast + f.ofirst) ? f.olast + f.ofirst : f.olast + ' ' + f.ofirst, last_name: f.olast, first_name: f.ofirst, birth: f.bdate + ' ' + f.bhour, gender: f.bsex } : undefined, phone: f.phone, email: f.email, cvs_type: store.type, cvs_store_id: store.id, cvs_store_name: store.name, cvs_address: store.addr, note: f.note, back_url: pageUrl };
         try { payload.first_touch = JSON.parse(localStorage.getItem('winds_first_touch') || 'null'); } catch (e) {}   // 第一次進站的來源，跟預約同一套
         // 2026-10-21 Jeffery：商城付款前也要收 6 位數碼確認信箱（同預約；這個瀏覽器 30 天內驗過就跳過）
         var evRetried = false;
