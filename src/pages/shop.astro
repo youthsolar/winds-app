@@ -20,8 +20,8 @@ const cleanName = (s: string) => String(s).split('/')[0].replace(/[【】]/g, ''
 const variantsOf = (p: any) => (p.variants || []).filter((v: any) => v && (v.id || v.vid));   // D1 款式用 id、Woo 款式用 vid（2026-10-23 商城切 Woo）
 const priceLabel = (p: any) => {
   const vs = variantsOf(p); if (!vs.length) return nf(p.price);
-  const min = Math.min(...vs.map((v: any) => Number(v.price) || 0));
-  return vs.length > 1 ? nf(min) + ' 起' : nf(min);
+  const ps = vs.map((v: any) => Number(v.price) || 0), min = Math.min(...ps);
+  return Math.max(...ps) > min ? nf(min) + ' 起' : nf(min);   // 款式價格不同才寫「起」，跟商品頁、預約項目、首頁同一個規則
 };
 const blurb = (p: any) => {
   const m = /<p>(.*?)<\/p>/.exec(p.page_html || '');   // page_html 第一段＝一句話副標

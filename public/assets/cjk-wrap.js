@@ -155,6 +155,46 @@
     });
   }
 
+  /* 2027-01-02：瀏覽器原本的換行常讓最後一行只剩一個字（「符／令」「安／心。」，正式站 1020 個畫面裡有四百多處）。
+     不改老師 10/07 選的換行方式，只把每一段的最後兩個字（連同後面的標點）用看不見的「不斷行」字元接住，
+     要掉就兩個字一起掉。一段＝同一個區塊裡、<br> 之間的字；按鈕和輸入欄不碰，也不看寬度，所以轉向、縮放都不用重算。 */
+  var TAIL_SKIP = 'button,label,select,textarea,input,.zf-btn,[contenteditable],[data-nocjk],.cjk-nb,svg,code,pre';
+  var HAN = /[\u3400-\u9fff]/, PUNCT = /[，。、；：？！…」』）》〉,.;:?!)\s]/;
+  var tailBlocks = null;
+  function tailRun(nodes) {
+    var total = 0, i, need = 2, seen = 0, done = false;
+    for (i = 0; i < nodes.length; i++) total += (nodes[i].nodeValue.match(/[\u3400-\u9fff]/g) || []).length;
+    if (total < 5) return;
+    for (i = nodes.length - 1; i >= 0 && !done; i--) {
+      var a = Array.from(nodes[i].nodeValue), out = [], k;
+      for (k = a.length - 1; k >= 0; k--) {
+        var c = a[k];
+        if (c === WJ) { if (out[0] !== WJ) out.unshift(c); continue; }
+        if (!HAN.test(c) && !PUNCT.test(c)) { done = true; break; }       /* 英文、數字結尾的不管 */
+        out.unshift(c);
+        if (HAN.test(c) && ++seen >= need) { done = true; k--; break; }
+        if (!/\s/.test(c) || seen) { if (out[0] !== WJ) out.unshift(WJ); }
+      }
+      if (seen === 0 && done) return;
+      if (out.length) { var nv = a.slice(0, Math.max(0, k + 1)).join('') + out.join(''); if (nv !== nodes[i].nodeValue) nodes[i].nodeValue = nv; }
+    }
+  }
+  function tails() {
+    if (!tailBlocks) return;
+    var list = tailBlocks; tailBlocks = null;
+    list.forEach(function (block) {
+      if (!block.isConnected || block === document.body || block.closest(TAIL_SKIP)) return;
+      var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n, run = [];
+      while ((n = w.nextNode())) {
+        if (n.nodeType === 1) { if (n.nodeName === 'BR') { tailRun(run); run = []; } continue; }
+        if (!n.nodeValue.trim() || skipped(n.parentElement) || n.parentElement.closest(TAIL_SKIP)) continue;
+        if (blockOf(n.parentElement) !== block) { tailRun(run); run = []; continue; }
+        run.push(n);
+      }
+      tailRun(run);
+    });
+  }
+
   function inlineSib(n, dir) {
     var x = dir < 0 ? n.previousSibling : n.nextSibling;
     while (x && (x.nodeName === 'WBR' || (x.nodeType === 3 && !x.nodeValue.trim()))) x = dir < 0 ? x.previousSibling : x.nextSibling;
@@ -197,7 +237,7 @@
     parent.classList.add('cjk');
     /* 數字＋中文單位（30 分鐘、7 天）黏住：空白換成不斷行空白 */
     if (/\d\s+[\u3400-\u9fff]/.test(v)) { v = v.replace(/(\d)\s+(?=[\u3400-\u9fff])/g, '$1\u00a0'); node.nodeValue = v; }
-    if (NATIVE) return;
+    if (NATIVE) { (tailBlocks || (tailBlocks = new Set())).add(blockOf(parent)); return; }
     var joinPrev = inlineSib(node, -1) && !/^[，。、；：？！…」』）》〉,.;:?!\s]/.test(v);
     var joinNext = inlineSib(node, 1);
     if (!joinPrev && !joinNext && parent !== blockOf(parent)) { joinPrev = inlineSib(parent, -1); joinNext = inlineSib(parent, 1); }
@@ -252,6 +292,7 @@
     var list = pending; pending = [];
     if (observer) observer.disconnect();
     for (var i = 0; i < list.length; i++) if (list[i].isConnected) process(list[i]);
+    tails();
     refine();
     observe();
   }
@@ -269,6 +310,7 @@
     for (var q = 0; q < nb.length; q++) { var pp = nb[q].parentNode; if (parents.indexOf(pp) < 0) parents.push(pp); pp.replaceChild(document.createTextNode(nb[q].textContent), nb[q]); }
     for (var k = 0; k < parents.length; k++) parents[k].normalize();
     process(document.body);
+    tails();
     refine();
     observe();
   }
@@ -285,6 +327,7 @@
     if (started) { redo(); return; }
     started = true;
     process(document.body);
+    tails();
     refine();
     observer = new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {

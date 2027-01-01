@@ -379,6 +379,8 @@ const homeJsonLd = {
   /* 法器選物：接真實 ES 商品（/shop-products），覆蓋 SSR 佔位 */
   (function(){
     var box = document.getElementById('homeShopList'); if(!box) return;
+    /* 款式價格不同才寫「起」（跟商城、商品頁同一個規則） */
+    function shopPrice(p){ var ps=(p.variants||[]).map(function(v){return Number(v&&v.price)||0;}).filter(Boolean), min=ps.length?Math.min.apply(null,ps):(Number(p.price)||0); return min.toLocaleString('en-US')+(ps.length&&Math.max.apply(null,ps)>min?' 起':''); }
     function none(msg){ var p = box.querySelector('p'); if (p) { p.textContent = msg; return; } box.innerHTML = '<p style="padding:12px 0;margin:0;font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.6;color:var(--text-secondary)">'+msg+'</p>'; }   // 更新頁面原本那一行（有 Astro scope 樣式），不另外塞新節點（gpt-6-astra 複核）
     fetch('https://api.winds.tw/shop-products').then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(d){
       var ps = (d && d.products) || []; if(!ps.length){ none('點下面看全部選物。'); return; }
@@ -392,7 +394,7 @@ const homeJsonLd = {
         return '<div style="display:flex;align-items:center;gap:14px;padding:12px 0;'+(idx?'border-top:1px solid var(--rose-100);':'')+'">'+thumb+
           '<div style="flex:1;min-width:0"><div style="font-family:var(--font-serif);font-size:16px;font-weight:500;color:var(--ink-900)">'+escH(nm)+'</div>'+
           (line?'<div style="font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.6;color:var(--text-secondary)">'+escH(line)+'</div>':'')+'</div>'+
-          '<span style="font-family:var(--font-sans);font-size:13.5px;color:var(--ink-700);white-space:nowrap">NT$ '+(Number(p.price)||0).toLocaleString('en-US')+'</span></div>';   // 2026-10-01（廣告前全站掃描）：原本印原始數字「NT$ 1200」，同頁其他價格都有千分位 → 補千分位
+          '<span style="font-family:var(--font-sans);font-size:13.5px;color:var(--ink-700);white-space:nowrap">NT$ '+shopPrice(p)+'</span></div>';   // 2026-10-01（廣告前全站掃描）：原本印原始數字「NT$ 1200」，同頁其他價格都有千分位 → 補千分位
       }).join('');
     }).catch(function(){ none('選物清單暫時讀不到，點下面看全部選物。'); });
   })();

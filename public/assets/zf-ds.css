@@ -154,7 +154,7 @@
 .zf-section-heading.center .zf-sh-lede{max-width:none;text-wrap:pretty}
 
 /* ===== Chip（DS components/chip；單一來源，取代 home/divination 各自手刻）===== */
-.zf-chip{cursor:pointer;white-space:nowrap;flex:none;font-family:var(--font-serif);font-size:16px;font-weight:var(--w-medium);letter-spacing:.01em;line-height:1;color:var(--accent-press);background:var(--surface-card);border:1px solid var(--rose-200);border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:40px;padding:0 20px;box-shadow:none;transition:all var(--dur-fast) var(--ease-soft)}
+.zf-chip{cursor:pointer;white-space:nowrap;flex:none;font-family:var(--font-serif);font-size:16px;font-weight:var(--w-medium);letter-spacing:.01em;line-height:1;color:var(--accent-press);background:var(--surface-card);border:1px solid var(--rose-200);border-radius:var(--radius-pill);display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:44px;padding:0 20px;box-shadow:none;transition:all var(--dur-fast) var(--ease-soft)}
 .zf-chip.sm{font-size:14.5px;height:34px;padding:0 16px}
 .zf-chip.ghost{background:transparent}
 .zf-chip.selected,.zf-chip[aria-pressed=true]{color:var(--text-on-accent);background:var(--accent);border-color:transparent;box-shadow:var(--shadow-sm)}
