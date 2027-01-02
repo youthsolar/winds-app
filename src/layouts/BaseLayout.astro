@@ -48,6 +48,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
   <script is:inline src="/assets/session-keep.js?v=3"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
+  <slot name="head" />   <!-- 登入這幾頁用：畫面出來之前就要跑的小程式（login-site.js） -->
   <script is:inline src="/assets/cjk-wrap.js" defer></script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />

@@ -510,7 +510,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     .banner{position:relative;border-radius:var(--radius-xl);overflow:hidden;margin:30px 0;box-shadow:var(--shadow-sm);border:1px solid var(--rose-100)}
     .banner .bimg{height:188px;background-position:center;background-size:cover;background-repeat:no-repeat}
     .banner.tall .bimg{height:250px}
-    .banner .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 26px 20px;background:linear-gradient(transparent,var(--photo-scrim));pointer-events:none}
+    .banner .cap{position:absolute;left:0;right:0;bottom:0;padding:48px 26px 20px;background:linear-gradient(transparent,rgba(46,40,35,.7) 45%,rgba(46,40,35,.84));pointer-events:none}
     .banner .cap span{font-family:var(--font-serif);font-size:20px;color:var(--ink-on-photo);text-shadow:0 1px 8px var(--photo-scrim-shadow,rgba(46,40,35,.3))}
     @media(max-width:760px){.banner .bimg{height:132px}.banner.tall .bimg{height:170px}.banner .cap span{font-size:16px}}
 
@@ -757,7 +757,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
       .paid-card .body .fi-body p{font-size:15.5px}
       .res-block > .zf-card.sunken:not(.tal-hero-card){padding:20px 18px}
       .banner{margin:22px 0}
-      .banner .cap{padding:26px 18px 16px}
+      .banner .cap{padding:40px 18px 16px}
       .banner .cap span{font-size:16px}
       .res-end{margin-top:40px}
       .cool-p{font-size:16px}
@@ -1720,12 +1720,13 @@ function viewReportPaid(R,q){
 /* 系統先關心過、還沒付過錢的（2027-01-02 老師：「修好上線」）：不賣東西。只留關心的話和電話、他問的事、免費的解讀；
    付費區、預約、分靈體、推薦、文章、浮動的靈符按鈕都不放（浮動按鈕看不到 .paywall 就不會出現）。付過錢的人照舊看得到自己買的內容 */
 function viewCare(R,q){
-  var h=careLine(R)+'<div class="summary"><span class="eyebrow"><span class="dot"></span>為你讀好了</span><h1 class="ff-main">先看看這一卦怎麼說</h1>'+
+  var h=careLine(R)+'<div class="summary"><span class="eyebrow"><span class="dot"></span>為你讀好了</span><h1 class="ff-main">先喘口氣，不急。</h1>'+
     (q?'<p class="sum-ask" style="margin:24px 0 10px">你問的是「'+esc(q)+'」</p>':'')+
     (R.hexCard&&R.hexCard.url&&!R.hexCard.expired?'<div style="margin-top:22px">'+hexCardHero(false)+'</div>':'')+
     (R.summary?'<div class="sum-body">'+md(R.summary)+'</div>':'')+'</div>';
   h+='<div class="banner"><div class="bimg" style="background-image:url(/assets/flow-banner-top.jpg),linear-gradient(135deg,var(--rose-100),var(--clay-200))"></div><div class="cap"><span>慢慢看，不用急。</span></div></div>';
   h+=block("你的命理檔案","",profileCard(false));
+  h+='<div class="res-end" style="text-align:center"><a class="zf-btn ghost md" href="/">回首頁</a></div>';
   return '<main class="shell" style="max-width:820px">'+h+'</main>';
 }
 function viewResult(){
