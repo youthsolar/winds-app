@@ -23,7 +23,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </button>
           <p class="gf-hint" id="gfHint" hidden><span class="gf-spinner"></span>正在為你準備…</p>
           <div class="gf-note">老師請客・每個帳號限一次</div>
-          <div class="gf-tagline"><span class="gf-tag">今天名額有限，領完為止</span></div>
           {/* 9/11：社群廣告把人帶進來，但領取一定要 Google 登入，在 App 內建瀏覽器登不進去＝死路。
               起卦那條線 9/10 起已經零登入，這裡給一條人人看得到的出口，utm 由前端原樣帶過去。 */}
           <div class="gf-castnow-row"><a id="gfCastNow" class="gf-castnow" href="/divination/">先直接占一卦，不用登入 →</a></div>
@@ -138,8 +137,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .gf-castnow-row{text-align:center;margin-top:14px}
     .gf-castnow{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-sans);font-size:14px;color:var(--rose-600);background:transparent;border:none;padding:0;border-bottom:1px solid var(--rose-200);line-height:1.5;text-decoration:none;transition:color var(--dur-fast) var(--ease-soft)}
   .gf-note{font-family:var(--font-sans);font-size:12px;line-height:1.8;color:var(--text-muted);margin-top:12px;}
-    .gf-tagline{margin-top:12px;}
-    .gf-tag{display:inline-flex;align-items:center;font-family:var(--font-sans);font-size:12px;font-weight:var(--w-medium);letter-spacing:.02em;line-height:1.4;white-space:nowrap;color:var(--rose-600);border:1px solid var(--rose-200);border-radius:var(--radius-pill);padding:5px 13px;}
     .gf-fulltitle{font-family:var(--font-serif);font-size:21px;font-weight:500;color:var(--ink-900);letter-spacing:0.02em;margin-bottom:8px;}
     .gf-fulllead{font-family:var(--font-serif);font-weight:300;font-size:14.5px;line-height:1.85;color:var(--text-secondary);margin:0 0 20px;}
     .gf-field{width:100%;box-sizing:border-box;padding:14px 18px;min-height:50px;margin-bottom:10px;font-family:var(--font-sans);font-size:16px;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-md);outline:none;}

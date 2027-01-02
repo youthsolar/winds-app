@@ -5,7 +5,7 @@ import { ACCOUNT_ROWS } from '../lib/cross-links';
 
 // 入口卡 → winds-app 真路由。我的訂單：shop.winds.tw 9/3 起已 301，9/30 先連站內商店；WP 商城上線後換成訂單查詢頁。
 const entries: { icon: string; title: string; line: string; href: string; ext?: boolean; wide?: boolean; id?: string; hidden?: boolean }[] = [
-  { icon: 'cards',          title: '占卜紀錄', line: '回看你問過的事情。', href: '/history' },
+  { icon: 'cards',          title: '我問過的事', line: '當時的卦和牌，隨時回來看。', href: '/history' },
   { icon: 'calendar-heart', title: '預約', line: '和老師約好的時間都在這。',   href: '/bookings' },
   // 2026-11-25 選單重整：拿掉「我的」、購買紀錄改「訂單」（頁面標題已是會員中心）
   // 2026-11-25 Jeffery 拍板「會員中心整合」：加我的課程；我的訂單改名我的購買紀錄，連商城訂單（課程也在商城結帳）
@@ -22,7 +22,7 @@ const tail = (s: string) => { const m = /^(.*[，、。！？])([^，、。！�
 ---
 <BaseLayout
   title="會員中心 · 找風問幸福"
-  description="你的占卜紀錄、預約、訂單、課程與紫微命盤，都在這裡。"
+  description="我問過的事、預約、訂單、課程與紫微命盤，都在這裡。"
   noindex={true}
 >
   <main class="ac-main tab32" id="acMain" hidden>

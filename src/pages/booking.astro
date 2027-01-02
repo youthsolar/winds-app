@@ -370,6 +370,7 @@ import '../styles/booking-wizard.css';   // 預約精靈樣式：主站與子站
 
       fetch(WORKER_API + '/sb-providers').then(function(r){return r.json();}).then(function(d){
         teachers = (d && d.providers) || [];
+        teachers.forEach(function(t){ (t.services||[]).forEach(function(s){ s.name = String(s.name||'').replace(/[【】]/g,'').trim(); }); });   // 名稱外面的【】只在顯示時拿掉；送出用的是 id
         /* 2026-10-01（廣告前全站掃描）：零價項目（價格與訂金都是 0）原本照列「NT$ 0」，填完資料送單才被後端 400 擋下；線上收不了款的項目不列出來 */
         teachers = teachers.filter(function(t){ t.services=(t.services||[]).filter(function(s){return Number(s.price)>0||Number(s.deposit)>0;}); return t.services.length>0; });   // 2026-10-01（廣告前全站掃描・總複驗）：項目全被濾掉的老師不列，免得按「預約」後清單是空的
         LOCATIONS = (d && d.locations) || []; REMOTE_FULL = !!(d && d.remote_pay_full === true);

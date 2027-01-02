@@ -17,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="hr-unauth-wrap">
         <span class="hr-glow" aria-hidden="true"></span>
         <div class="hr-card hr-unauth-card">
-          <span class="hr-icondisc"><i class="ph-thin ph-calendar-check"></i></span>
+          <span class="hr-icondisc"><i class="ph-thin ph-calendar-heart"></i></span>
           <h1 class="hr-cta-h1">先登入，看你的預約</h1>
           <p class="hr-cta-p">你和老師約好的時間都在這裡，隨時可以回來看。</p>
           <p class="hr-expired" id="hrExpired" hidden><i class="ph ph-info"></i><span>登入已經過期了，再登入一次就好。</span></p>
@@ -74,7 +74,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
         <h1 class="hr-cta-h1" id="hrEmptyH1">還沒有預約</h1>
         <p class="hr-cta-p" id="hrEmptyP">想找人好好說說話？挑一位老師，約個適合的時間。</p>
-        <a class="hr-btn hr-btn-lg primary" id="hrEmptyBtn" href="/booking"><i class="ph ph-chat-circle-dots"></i>預約老師</a>
+        <a class="hr-btn hr-btn-lg primary" id="hrEmptyBtn" href="/booking"><i class="ph ph-calendar-heart"></i>預約老師</a>
       </div>
     </main>
   </div>
@@ -243,7 +243,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               '<span class="hr-glyph">約</span>' +
               '<div class="hr-rec-mid">' +
                 '<div class="hr-rec-tyrow"><span class="hr-type">' + esc(b.provider || '老師') + '</span>' +
-                  (b.service ? '<span class="hr-svc">' + esc(b.service) + '</span>' : '') + '</div>' +
+                  (b.service ? '<span class="hr-svc">' + esc(String(b.service).replace(/[【】]/g, '')) + '</span>' : '') + '</div>' +
                 '<div class="hr-when"><i class="ph ph-calendar-check"></i>' + esc(formatWhen(b.start)) +
                   (b.location ? ' <span style="color:var(--text-muted)">·</span> ' + esc(b.location) : '') + '</div>' +
               '</div>' +

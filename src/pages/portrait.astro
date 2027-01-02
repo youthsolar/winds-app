@@ -28,7 +28,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <header class="zf-page-header md">
         <span class="zf-ph-eyebrow">會員中心</span>
         <h1 class="zf-ph-title">靈魂畫像</h1>
-        <p class="zf-ph-lede">AI 依你的側寫，畫出你靈魂的樣子。</p>
+        <p class="zf-ph-lede">AI 依你的側寫，畫出你靈魂的樣子。側寫是照你的生辰，寫你是怎樣的人。</p>
       </header>
 
       <div class="pt-body">
@@ -130,7 +130,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function mem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function show(id) { ['ptLoading', 'ptMsg', 'ptGender', 'ptPage'].forEach(function (k) { $(k).hidden = k !== id; }); }
       function message(h, p, label, href) { $('ptMsgH').textContent = h; $('ptMsgP').textContent = p; $('ptMsgA').textContent = label; $('ptMsgA').href = href; show('ptMsg'); }
-      function askLogin(expired) { message(expired ? '登入過期了' : '看看你的靈魂畫像', expired ? '再登入一次就好，你的畫像還在。' : '畫像是 AI 依你的側寫畫的，要先登入。', '登入', '/login?return=/portrait'); }
+      function askLogin(expired) { message(expired ? '登入過期了' : '看看你的靈魂畫像', expired ? '再登入一次就好，你的畫像還在。' : '畫像是 AI 依你的側寫畫的，側寫是照你的生辰，寫你是怎樣的人。先登入就能看。', '登入', '/login?return=/portrait'); }
       function failed() { message('暫時讀不到', '現在讀不到，等一下重新整理就好。', '重新整理', '/portrait'); }
 
       /* Google 先、再 LINE，跟會員中心其他頁同順序 */
@@ -208,7 +208,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         cur = d;
         if (same) return;
         if (d.state === 'need_gender') { gender(); return; }
-        if (d.state === 'need_profile') { message('先認識你的分靈體', '畫像是 AI 依你的側寫畫的。先去和你的分靈體打聲招呼，側寫寫好就能畫。', '去找我的分靈體', '/spirit'); return; }
+        if (d.state === 'need_profile') { message('先認識你的分靈體', '分靈體是照你的生辰算出來的另一個你。先去打聲招呼，等它的側寫（寫你是怎樣的人）寫好，就能畫。', '去找我的分靈體', '/spirit'); return; }
         if (d.state === 'underage') { message('滿 18 歲才能畫', '靈魂畫像只開放給滿 18 歲的會員，到時候再來找我們。', '回會員中心', '/account'); return; }
         seq++;
         show('ptPage');
