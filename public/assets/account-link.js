@@ -114,7 +114,7 @@
       btn.disabled = false;
       if (!d || !d.success) { note('warning-circle', (d && d.message) || '現在連不上，請再試一次'); return; }
       try { localStorage.setItem(BIND, JSON.stringify({ intent_id: d.intent_id, nonce_a: d.nonce_a, nonce_b: d.nonce_b, initiator: a.via, target: target, t: Date.now() })); }
-      catch (e) { note('warning-circle', '這個瀏覽器存不了登入資料，請換一般的瀏覽器（不是無痕視窗）再試一次'); return; }
+      catch (e) { note('warning-circle', '這個瀏覽器記不住登入，請換一般的瀏覽器（不是無痕視窗）再試一次'); return; }
       location.href = '/account/link';
     }, function () { btn.disabled = false; note('warning-circle', '現在連不上，請再試一次'); });
   }
@@ -126,7 +126,7 @@
     var bg = document.createElement('div'); bg.className = 'am-sheet-bg';
     bg.innerHTML = '<div class="am-sheet" role="dialog" aria-modal="true" aria-labelledby="amSheetH"><div class="am-handle"></div>' +
       '<h2 class="am-h2" id="amSheetH">取消連結這個帳號？</h2><div style="margin-top:12px">' + row(it) + '</div>' +
-      '<p class="am-body" style="margin-top:8px">取消連結後，用它登入就看不到這裡的紀錄和預約，這個登入在商城／預約／課程也會先鎖住，等老師處理</p>' +   /* 2026-10-29 SSO 規格 §14；DS SSO-介面字-1028 A12：定稿句接在原說明句之後 */
+      '<p class="am-body" style="margin-top:8px">取消後，用它登入就看不到這裡的紀錄和預約。商城、預約、課程也會先鎖住，等老師處理</p>' +   /* 2026-10-29 SSO 規格 §14；DS SSO-介面字-1028 A12：定稿句接在原說明句之後 */
       (it.pair ? '<div class="am-check" role="checkbox" tabindex="0" aria-checked="true" id="amPair"><i class="ph-fill ph-check-square on"></i><span>同時取消連結 ' + esc((it.email_masked || '這個 Gmail')) + '</span></div>' : '') +
       '<div id="amRemain"></div><p class="am-err" id="amErr" hidden></p>' +
       '<p class="am-pending" id="amPending" hidden>上一次取消連結還在等老師處理，處理完才能再取消</p>' +   /* DS A7：split_pending＝按鈕不能按＋上方一句（不放錯誤列） */
@@ -140,7 +140,7 @@
       api('/link/unlink', { items: ids(), dry_run: true }, a.headers).then(function (d) {
         var box = document.getElementById('amRemain'); if (!box) return;
         var r = (d && d.remaining) || [];
-        box.innerHTML = r.length ? '<div class="am-remain"><div class="am-remain-h">取消之後，你目前的登入還會因為下面這些連著：</div>' + r.map(function (x) { return row(x); }).join('') + '</div>' : '';
+        box.innerHTML = r.length ? '<div class="am-remain"><div class="am-remain-h">取消後，這幾個還會連著：</div>' + r.map(function (x) { return row(x); }).join('') + '</div>' : '';
       });
     }
     var pc = document.getElementById('amPair');
