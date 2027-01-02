@@ -2,5 +2,5 @@
 import { writeFileSync } from 'node:fs';
 const B = { 主站: 'https://winds.tw', 好愛: 'https://love.winds.tw', 好宅: 'https://home.winds.tw', 好食: 'https://food.winds.tw', 好酒: 'https://wine.winds.tw', 好美: 'https://beauty.winds.tw', LINE: 'https://liff.winds.tw' };
 const P = []; const add = (site, name, path, o = {}) => P.push({ site, name, path, wait: 2500, text: true, desk: true, plain: true, ...o });
-add('主站','領卦','/gift/',{wait:9000,google:true});add('主站','登入','/login/',{wait:9000,google:true});
+add('主站','領卦','/gift/',{wait:12000,google:true,view:true});add('主站','登入','/login/',{wait:12000,google:true,view:true});
 writeFileSync('sitemap.json', '{}'); writeFileSync('pages-live.json', JSON.stringify({ check: '正式站', nobig: true, vps: '390,820,1440', bases: { 正式站: B }, pages: P }));
