@@ -393,7 +393,7 @@ const homeJsonLd = {
           : '<span style="flex:none;width:46px;height:46px;border-radius:var(--radius-md);background:var(--paper);border:1px solid var(--rose-100);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:22px;color:var(--accent-press)">符</span>';
         return '<div style="display:flex;align-items:center;gap:14px;padding:12px 0;'+(idx?'border-top:1px solid var(--rose-100);':'')+'">'+thumb+
           '<div style="flex:1;min-width:0"><div style="font-family:var(--font-serif);font-size:16px;font-weight:500;color:var(--ink-900)">'+escH(nm)+'</div>'+
-          (line?'<div style="font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.6;color:var(--text-secondary)">'+escH(line)+'</div>':'')+'</div>'+
+          (line?'<div style="font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.6;color:var(--text-secondary)">'+escH(line).replace(/[^，]+，?/g,'<span style="display:inline-block">$&</span>')+'</div>':'')+'</div>'+
           '<span style="font-family:var(--font-sans);font-size:13.5px;color:var(--ink-700);white-space:nowrap">NT$ '+shopPrice(p)+'</span></div>';   // 2026-10-01（廣告前全站掃描）：原本印原始數字「NT$ 1200」，同頁其他價格都有千分位 → 補千分位
       }).join('');
     }).catch(function(){ none('選物清單暫時讀不到，點下面看全部選物。'); });

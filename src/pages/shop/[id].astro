@@ -143,7 +143,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     <section id="order" class="lp-wrap lp-block">
       <div class="zf-section-heading">
         <span class="zf-sh-eyebrow">訂購</span>
-        <h2 class="zf-sh-title">{fromWp ? '選好款式，下一頁填資料、付款' : '就在這裡，選門市、付款，完成'}</h2>
+        <h2 class="zf-sh-title">{(fromWp ? ['選好款式，', '下一頁填資料、付款'] : ['就在這裡，', '選門市、付款，完成']).map((t) => <span style="display:inline-block">{t}</span>)}</h2>
       </div>
       <div class="zf-card lp-order" id="orderCard">
         {fromWp && (
