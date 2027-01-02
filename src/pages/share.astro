@@ -30,7 +30,7 @@ import '../styles/global.css';
 
   <style is:global>
     body{margin:0;background:var(--surface-page)}
-    .sh-wrap{max-width:440px;margin:0 auto;padding:28px 18px 56px}
+    .sh-wrap{max-width:500px;margin:0 auto;padding:28px 20px 56px;box-sizing:border-box}   /* 左右 20；平板、電腦的卡片寬 460，同登入、登出那幾張單卡頁 */
     .sh-sharer{display:flex;align-items:center;gap:12px;margin-bottom:24px}
     .sh-av{flex:none;width:44px;height:44px;border-radius:999px;background:var(--rose-100);color:var(--rose-600);display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:18px;font-weight:500;box-shadow:0 0 0 3px var(--surface-page),0 0 0 4.5px var(--rose-300)}
     .sh-sharer-t{font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900)}
@@ -60,7 +60,7 @@ import '../styles/global.css';
     .sh-cta-h{font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900);margin-bottom:8px;line-height:1.5}
     .sh-cta-p{font-family:var(--font-serif);font-weight:300;font-size:15.5px;line-height:1.85;color:var(--text-secondary);margin-bottom:20px}
     .sh-foot{text-align:center;border-top:1px solid var(--border-soft);padding-top:20px}
-    .sh-foot img{height:50px;width:auto;opacity:.8}
+    .sh-foot img{display:block;height:50px;width:auto;margin:0 auto;opacity:.8}
     .sh-foot p{font-family:var(--font-serif);font-weight:300;font-size:13px;color:var(--text-muted);margin:8px 0 0}
     .sh-skel{height:200px;border-radius:var(--radius-lg);background:linear-gradient(90deg,var(--rice-100),var(--rice-50),var(--rice-100));background-size:200% 100%;animation:shShimmer 1.4s linear infinite}
     @keyframes shShimmer{to{background-position:-200% 0}}
