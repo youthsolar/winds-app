@@ -64,6 +64,7 @@ async function one(c, job) {
     const fx = await ev(`(()=>{const f=document.querySelector('footer,.zf-foot,.zf-footer');const v=document.body.innerText;return {foot1925:/1925|1995|1980|打 119/.test(f?f.innerText:''),foot:!!f,page1925:(v.match(/1925/g)||[]).length,video:(v.match(/.{0,8}視訊.{0,8}/g)||[]).slice(0,5),zoom:/ZOOM|zoom\\.us/.test(v)}})()`);
     const m = await ev(`(${probe})(${JSON.stringify({ scope: job.scope || null, column: job.column || null, outer: job.outer || null, big: !!job.big, text: !!job.text, tablet: ['主站', 'LINE'].includes(job.site) ? 761 : 700 })})`);
     if (!job.big && ['390','820','1440'].includes(job.vp)) m.audit = await ev(`(${audit})()`);
+    m.gg = await ev(`[...document.querySelectorAll('iframe')].map(f=>{const r=f.getBoundingClientRect();return [f.src.slice(0,60),Math.round(r.left),Math.round(r.top+scrollY),Math.round(r.width),Math.round(r.height),getComputedStyle(f).visibility]})`); m.allerr=errs.slice(0,8);
     m.noimg = imgs; m.fx = fx;
     m.errors = [...new Set(errs)].filter(x => !/Failed to fetch|NetworkError|liff/i.test(x)).slice(0, 3);
     for (const [i, sel] of (job.crops || []).entries()) if (SHOTS && job.vp === '390' && !job.big) {   // 只拍某一小塊（圖示、按鈕的改前改後）
