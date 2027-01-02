@@ -1240,7 +1240,7 @@ function viewLanding(){
 /* 落地頁 D 案共用小件（/home-gua、/love） */
 function lpHero(eyebrow,h1,lede){
   return '<section class="lpd-hero"><img class="lpd-bagua" src="/assets/bagua-nav.png" alt="" aria-hidden="true">'+
-    '<span class="eyebrow"><span class="dot"></span>'+eyebrow+'</span><h1 class="hg-h1">'+h1+'</h1><p class="lede">'+lede+'</p>'+
+    '<span class="eyebrow"><span class="dot"></span>'+eyebrow+'</span><h1 class="hg-h1">'+h1.replace(/[^，]+，?/g,'<span style="display:inline-block">$&</span>')+'</h1><p class="lede">'+lede+'</p>'+
     '<p class="lpd-by"><span class="zf-avatar ring lpd-av"><img src="https://cdn.winds.tw/sb-images/teacher-sketch-fengyiyang-1204.jpg" alt="" width="32" height="32"></span><b>風易揚老師</b><span>通靈水鏡法 · 元辰宮代觀 · 靈符親繪</span></p></section>';
 }
 function lpMirror(){
@@ -3195,7 +3195,7 @@ window.STATE=STATE;
 if(document.body.getAttribute("data-tarot")!=="1"&&!document.body.hasAttribute("data-demo"))boot();
 </script>
 {tarot && <script is:inline src="/assets/tarot/engine.js?v=1"></script>}
-{tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=13"></script>}
+{tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=14"></script>}
 {demo && <script is:inline src="/assets/demo/paid-demo.js?v=5"></script>}
 <!-- 帶 utm 進站記點（2026-09-06 補）：占卜頁沒用 BaseLayout，之前從活動頁／社群帶 utm 進來的人 D1 一列都沒有，
      漏斗第四站是瞎的。與 BaseLayout 那段逐字相同：sendBeacon → api.winds.tw/hit → D1 link_hits。 -->
