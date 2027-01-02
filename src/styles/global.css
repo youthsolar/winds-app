@@ -14,8 +14,8 @@ i[class^="ph"],i[class*=" ph-"]{display:inline-flex;align-items:center;justify-c
     /* rose / rice / ink 完整色階（對齊 winds-design-tokens v2 + LIFF）*/
     --rice-50:#FBF8F3; --rice-100:#F6EFE6; --rice-200:#EEE4D6; --rice-300:#E2D4C1; --rice-400:#CBB9A2;
     --rose-50:#F8EAE5; --rose-100:#F0DAD3; --rose-200:#E3BDB5; --rose-300:#D2A099; --rose-400:#C18C84; --rose-500:#AC7167; --rose-600:#8F574E;
-    --clay-300:#DDB48E; --clay-400:#C99A78; --clay-500:#AC7E5C;
-    --sage-300:#B7BFA3; --sage-400:#98A484; --sage-500:#7A8866;
+    --clay-300:#DDB48E; --clay-400:#C99A78; --clay-500:#7F5F3D;
+    --sage-300:#B7BFA3; --sage-400:#98A484; --sage-500:#5F6C4C;
     --ink-900:#2E2823; --ink-700:#4A4038; --ink-500:#6E6359; --ink-400:#746B60;
 
     --paper: #FFFDF8;   /* DS colors.css：lifted card white（2026-09-26 由 #FBF8F3＝頁底色 改正）*/
@@ -54,7 +54,7 @@ i[class^="ph"],i[class*=" ph-"]{display:inline-flex;align-items:center;justify-c
     --border-thick:  1.5px;
     /* antique gold (sparing) + functional */
     --gold-300:#D8C49A; --gold-400:#C2A878; --gold-500:#A88C5C;
-    --caution:#A88C5C; --positive:#7A8866; --critical:#B5675C; --positive-quiet:#EEF1E7; /* 1125 Jeffery：綠＝五行木（--el-wood-tx／--el-wood-bg） */
+    --caution:#A88C5C; --positive:#5F6C4C; --critical:#A34D43; --positive-quiet:#EEF1E7; /* 1125 Jeffery：綠＝五行木（--el-wood-tx／--el-wood-bg） */
     --tint-gold-hi:#F4ECD9; --tint-critical-soft:#F3E2DE;
     /* 補齊 DS colors.css 回灌層（tints / clay / sage / scrim / frost / 五行；mockup 元件會用，缺了 gradient 會破）*/
     --clay-100:#F4E7D8; --clay-200:#EAD3BC; --sage-200:#D3D8C5; --ink-300:#B8AEA2; --ink-800:#3A322B;

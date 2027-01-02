@@ -75,7 +75,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     };
   </script>
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：結果頁也認網站 LINE 登入（boot 要用，不能 defer） -->
-  <script src="/assets/nav-auth.js?v=18" defer></script>
+  <script src="/assets/nav-auth.js?v=19" defer></script>
   <script is:inline src="/assets/email-verify.js?v=6" defer></script>
   <script is:inline set:html={BIRTH_FIELDS_JS}></script>
   <script is:inline set:html={`window.ZF_ASK_DIR=${JSON.stringify(SCENARIO_DIR)}`}></script>
@@ -584,11 +584,14 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
 .six-fields>span{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 6px;font-family:var(--font-sans);font-size:12px;color:var(--text-secondary);background:var(--surface-card);border:1px solid var(--border-soft);border-radius:999px;white-space:nowrap;min-width:0}
 .six-fields b{font-size:10px;font-weight:700;color:var(--rose-300);font-variant-numeric:tabular-nums}
 @media (min-width:761px){.six{padding:16px 18px}.six-claim{font-size:15px}}
-    /* 轉輪鏡（年份） */
+    /* 轉輪鏡（年份）；2027-01-02 兩邊加 ‹ ›，跟好酒 birthq.ts 同一組數值 */
+    .ff-dialrow{display:flex;align-items:center;justify-content:center;gap:var(--space-2)}
+    .ff-dialrow .ff-mirror{flex:none}
+    .ff .ff-arr{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;margin:0;padding:0 0 3px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-card);box-shadow:none;color:var(--text-secondary);font-family:var(--font-serif);font-size:24px;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
     .ff-ticks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     .ff-ticks line{stroke:var(--mirror-ink)}
     .ff-dialtxt{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:var(--font-serif);color:var(--mirror-ink);text-shadow:0 1px 0 var(--water-glint);font-variant-numeric:tabular-nums;pointer-events:none}
-    .ff-dial-k{font-size:11px;letter-spacing:.2em;opacity:.8;font-family:var(--font-sans)}
+    .ff-dial-k{font-size:11px;letter-spacing:.02em;white-space:nowrap;opacity:.8;font-family:var(--font-sans)}
     .ff-dial-y{font-size:42px;font-weight:600;line-height:1.1}
     .ff-dial-m{font-size:11px;letter-spacing:.12em;opacity:.75;font-family:var(--font-sans);margin-top:2px}
     /* 老師逐題問 */
@@ -1192,14 +1195,15 @@ function ffDialTicks(size,year){var c=size/2,off=year%10,t='';for(var i=0;i<60;i
 function ffMirror(mode,o){
   o=o||{};var size=o.size||236,inner=size-20;
   var body=mode==="dial"
-    ? ffDialTicks(inner,o.year)+'<div class="ff-dialtxt"><div class="ff-dial-k">轉輪鏡</div><div class="ff-dial-y" id="ffDialY">'+o.year+'</div><div class="ff-dial-m" id="ffDialM">民國 '+(o.year-1911)+'</div></div>'
+    ? ffDialTicks(inner,o.year)+'<div class="ff-dialtxt"><div class="ff-dial-k">左右滑，或點兩邊</div><div class="ff-dial-y" id="ffDialY">'+o.year+'</div><div class="ff-dial-m" id="ffDialM">民國 '+(o.year-1911)+'</div></div>'
     : '<div class="ff-hexc" id="ffYaos">'+ffYaos(o.code,o.rising||0)+'</div>';
   /* 2026-10-01（廣告前全站掃描）：水鏡原本沒有 tabindex、只聽指標事件，只用鍵盤的人到起卦這步就卡住；
      起卦／轉輪鏡兩種可操作的鏡子補 tabindex，轉輪鏡補 aria-valuenow／min／max（上下限同 setY）。鍵盤事件在 ffCastWire／ffDialWire。 */
   var kb=mode==="cast"||mode==="dial";
-  return '<div class="ff-mirrorwrap">'+
-    '<div class="ff-mirror'+(mode==="dial"?' dial':mode==="cast"?' cast':'')+'" id="ffMirror" style="width:'+size+'px;height:'+size+'px" role="'+(mode==="dial"?'slider':'button')+'"'+(kb?' tabindex="0"':'')+(mode==="dial"?' aria-valuenow="'+o.year+'" aria-valuemin="'+ZFBirth.MIN+'" aria-valuemax="'+ZFBirth.maxYear()+'"':'')+' aria-label="'+(mode==="dial"?'轉輪鏡選年份':esc(o.hint||'按住鏡面'))+'">'+
+  return '<div class="ff-mirrorwrap">'+(mode==="dial"?'<div class="ff-dialrow"><button type="button" class="ff-arr" data-d="-1" aria-label="前一年">‹</button>':'')+
+    '<div class="ff-mirror'+(mode==="dial"?' dial':mode==="cast"?' cast':'')+'" id="ffMirror" style="width:'+size+'px;height:'+size+'px" role="'+(mode==="dial"?'slider':'button')+'"'+(kb?' tabindex="0"':'')+(mode==="dial"?' aria-valuenow="'+o.year+'" aria-valuemin="'+ZFBirth.MIN+'" aria-valuemax="'+ZFBirth.maxYear()+'"':'')+' aria-label="'+(mode==="dial"?'選出生年份':esc(o.hint||'按住鏡面'))+'">'+
     ffStars(inner)+'<span class="ff-sheen"></span><div class="ff-rips" id="ffRips"></div>'+body+'</div>'+
+    (mode==="dial"?'<button type="button" class="ff-arr" data-d="1" aria-label="後一年">›</button></div>':'')+
     (mode!=="dial"?'<div class="ff-hexname'+((o.rising||0)>=6&&o.name?' on':'')+'" id="ffHexName">'+esc(o.name||'')+'</div>':'')+
     '</div>';
 }
@@ -1236,7 +1240,7 @@ function viewLanding(){
 /* 落地頁 D 案共用小件（/home-gua、/love） */
 function lpHero(eyebrow,h1,lede){
   return '<section class="lpd-hero"><img class="lpd-bagua" src="/assets/bagua-nav.png" alt="" aria-hidden="true">'+
-    '<span class="eyebrow"><span class="dot"></span>'+eyebrow+'</span><h1 class="hg-h1">'+h1+'</h1><p class="lede">'+lede+'</p>'+
+    '<span class="eyebrow"><span class="dot"></span>'+eyebrow+'</span><h1 class="hg-h1">'+h1.replace(/[^，]+，?/g,'<span style="display:inline-block">$&</span>')+'</h1><p class="lede">'+lede+'</p>'+
     '<p class="lpd-by"><span class="zf-avatar ring lpd-av"><img src="https://cdn.winds.tw/sb-images/teacher-sketch-fengyiyang-1204.jpg" alt="" width="32" height="32"></span><b>風易揚老師</b><span>通靈水鏡法 · 元辰宮代觀 · 靈符親繪</span></p></section>';
 }
 function lpMirror(){
@@ -1374,7 +1378,7 @@ function viewAsk(){
     if(STATE.userId&&STATE.gEmail&&validGmail(STATE.gEmail)){if(!d.email)d.email=STATE.gEmail;STATE.ffEmailQ="提醒信就寄到你登入的這個 Gmail，要換也可以改。";}
     else if(window.WindsLine&&WindsLine.session())STATE.ffEmailQ="提醒信要寄到哪個信箱呢？";}
   /* 問句照 ASK 順序長出來；home 模式多了第一題「家的情形」，年份那題的開場跟著改口 */
-  var QS={year:"看到你的卦了。你自己是哪一年生的？左右滑就能換年份。",
+  var QS={year:"看到你的卦了。你自己是哪一年生的？",
     month:"幾月？",day:"幾號？",shi:"大概幾點出生？忘了就按「不確定」。",gender:"你是女生，還是男生？",name:"怎麼稱呼你？寫本名，連名字也幫你看。",phone:"留個手機，換手機時才找得回這次的結果。",
     email:STATE.ffEmailQ||"要留哪個 Gmail？之後用它找回解讀，卦符快到期也會寄信提醒你。"};   /* 2026-10-21 信箱題登入：登入前後換句（ffEmailQ），Jeffery 定稿 */
   if(STATE.retHour)QS.shi=(STATE.retInfo||{}).hour_state==="open"?"查到時辰了嗎？你那天是幾點出生的？":"你的時辰以前記成午時，可能是還沒選過。你那天是幾點出生的？選一次就好。";
@@ -1383,7 +1387,7 @@ function viewAsk(){
   for(var qi=0;qi<=STATE.ask;qi++){if(qi>0)all.push(ffBub(ansOf(ASK[qi-1]),1));all.push(ffBub(QS[ASK[qi]]));}
   var one=STATE.retPhone||STATE.retHour,bubbles=one?ffBub(QS[k]):all.slice(-3).join("");
   var ctl="";
-  if(k==="year")ctl=ffMirror("dial",{year:d.year,size:216});
+  if(k==="year")ctl=ffMirror("dial",{year:d.year,size:Math.max(160,Math.min(216,window.innerWidth-144))});   /* 144＝左右留白 40＋兩顆箭頭 88＋間距 16；最窄的手機鏡子縮小，不擠出去 */
   if(k==="month"){ctl='<div class="ff-petals">';for(var m=1;m<=12;m++){var a=(m-3)*30*Math.PI/180;var x=100+78*Math.cos(a),yv=100+78*Math.sin(a);ctl+='<button type="button" class="'+(d.month===m?'on':'')+'" style="left:'+x.toFixed(1)+'px;top:'+yv.toFixed(1)+'px" onclick="ffSet(\'month\','+m+')">'+m+'</button>';}ctl+='<div class="c">'+(d.month?d.month+' 月':'—')+'<small>國曆</small></div></div>';}
   if(k==="day"){var N=ffDaysIn(d.year,d.month);ctl='<div class="ff-days">';for(var dd=1;dd<=N;dd++)ctl+='<button type="button" class="'+(d.day===dd?'on':'')+'" onclick="ffSet(\'day\','+dd+')">'+dd+'</button>';ctl+='</div><div class="ff-hint" style="color:var(--text-muted)">'+d.year+' 年 '+d.month+' 月有 '+N+' 天</div>';}
   if(k==="shi"){
@@ -1511,7 +1515,7 @@ function ffNext(){
   if(k==="email"){if(!validGmail(d.email)){ffNextState();return;}if(EMAILV.email===d.email&&EMAILV.verdict==="bad"){showFfErr("請再看一下信箱有沒有填對，再送出一次。");return;}submitFree();return;}
   STATE.ask++;render();
 }
-/* 轉輪鏡：左右拖 9px＝1 年；點左半／右半各退進 1 年（只用手指點的人也能調） */
+/* 轉輪鏡：左右拖 9px＝1 年；點左半／右半各退進 1 年；兩邊 ‹ › 按一下 1 年、按住一直走 */
 function ffDialWire(){
   var m=document.getElementById("ffMirror");if(!m||!m.classList.contains("dial"))return;
   var sx=null,acc=0,moved=0;
@@ -1522,6 +1526,12 @@ function ffDialWire(){
   m.addEventListener("pointercancel",function(){sx=null;});
   /* 2026-10-01（廣告前全站掃描）：轉輪鏡原本只能拖或點，鍵盤調不了年份（這題沒有其他輸入框）；方向鍵左下＝退一年、右上＝進一年 */
   m.addEventListener("keydown",function(e){var d=(e.key==="ArrowLeft"||e.key==="ArrowDown")?-1:(e.key==="ArrowRight"||e.key==="ArrowUp")?1:0;if(!d)return;e.preventDefault();setY(STATE.data.year+d);});
+  m.parentNode.querySelectorAll(".ff-arr").forEach(function(b){
+    var t,held=false,d=+b.dataset.d,stop=function(){clearTimeout(t);clearInterval(t);};
+    b.onclick=function(){if(held){held=false;return;}setY(STATE.data.year+d);};   /* 按住放開也會跟著一次 click，不要再多跳一年 */
+    b.onpointerdown=function(){stop();held=false;t=setTimeout(function(){held=true;t=setInterval(function(){if(!b.isConnected)return stop();setY(STATE.data.year+d);},70);},400);};
+    b.onpointerup=stop;b.onpointerleave=b.onpointercancel=function(){stop();held=false;};
+  });
 }
 
 /* ── 4b 回訪一行 ── */
@@ -1963,13 +1973,13 @@ function spiritCardInner(paid){
           ?'遇到新對象，不知道怎麼判斷，可以找它聊。'
           :'想傳訊息又不知道該不該傳，可以先找它聊。'))
       :(HOME?'拿到靈符解方，就能跟分靈體接著聊家裡這件事。':'拿到靈符解方，分靈體就照這一卦陪你聊。')+'<br>接下來 7 天，想不通的都可以問它。';
-    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">'+sTxt+'</p></div>';
+    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">分靈體是照你的生辰算出來的另一個你，可以陪你聊天。側寫寫的就是它的個性。<br>'+sTxt+'</p></div>';
   }
   /* 付款後、還沒有側寫：按鈕生成（2026-09-11） */
   if(!(R.profile&&R.profile.trim())){
     if(R.accountHidden)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">先確認信箱，再建立你的分靈體，就能開始聊天。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="restoreAccount(this)">'+ic("envelope-simple")+'確認信箱</button></div></div>';
     if(R.profileGenerating||STATE.spiritGenerating)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">正在建立你的分靈體，大約 3 分鐘就能開始聊天。</p></div>';
-    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">老師的解方已經在你手上，接下來讓分靈體認識你。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="genSpirit()">'+ic("sparkle")+('建立我的分靈體')+'</button></div></div>';
+    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">老師的解方已經在你手上，接下來讓分靈體認識你。它是照你的生辰算出來的另一個你，可以陪你聊天。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="genSpirit()">'+ic("sparkle")+('建立我的分靈體')+'</button></div></div>';
   }
   var sName=(R.spiritName&&R.spiritName.trim())?R.spiritName.trim():'分靈體';
   var sTraits=(R.spiritTraits&&R.spiritTraits.length)?R.spiritTraits:[];
@@ -2237,7 +2247,7 @@ function recsInner(recs){
         ?'<div class="b" style="padding-top:24px"><div class="rec-kicker">'+C.title+'</div><h4>'+C.name+'</h4><div class="reason"><p>'+C.desc+'</p></div>'+
           '<div class="foot"><span class="price">'+price+'</span>'+(url?'<span class="cta">'+C.cta+' '+ic("arrow-right")+'</span>':'')+'</div></div>'
         :'<div class="top"><span class="rec-ic '+(book?"book":"tal")+'">'+ic(book?"calendar-heart":"seal","thin")+'</span><span class="zf-tag '+(book?"rose":"clay")+' outline">'+(book?'預約問事':'法器選物')+'</span></div>'+
-        '<div class="b"><h4>'+esc(r.name)+'</h4>'+(r.reason?'<div class="reason">'+ic("quotes","fill")+'<p>'+esc(r.reason)+'</p></div>':'')+
+        '<div class="b"><h4>'+esc(String(r.name||'').replace(/[【】]/g,''))+'</h4>'+(r.reason?'<div class="reason">'+ic("quotes","fill")+'<p>'+esc(r.reason)+'</p></div>':'')+
         '<div class="foot"><span class="price">'+price+'</span>'+(url?'<span class="cta">'+(book?'看時間':'看看這個')+' '+ic("arrow-right")+'</span>':'')+'</div></div>';
       return url?'<a class="rec" href="'+esc(url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="rec">'+inner+'</div>';
     }).join("")+'</div>';
@@ -2846,7 +2856,7 @@ function createOrder(shown,gsSnap){
   if(STATE.ordering)return;
   var _shown=Number(shown)>0?Number(shown):TALISMAN_PRICE;   /* 2026-10-21（Astra 第 3、4 輪）：客人按下去時畫面上的價格；驗信後自動重試沿用第一次按的，背景更新價格不改這次的確認依據 */
   var btn=document.getElementById("unlockBtn");
-  if(!STATE.logId){alert("找不到這次的占卜紀錄，請重新起卦。");return;}
+  if(!STATE.logId){alert("找不到這一次的紀錄，請重新起卦。");return;}
   STATE.ordering=true;
   if(btn){btn.disabled=true;btn.innerHTML=ic("circle-notch")+'建立訂單中…';}
   var _gs=gsSnap!==undefined?gsSnap:(STATE.giftShown||null),_pressToken=_gs&&_gs.t==="ls"?_gs.token:"";   /* 照按下去那一刻畫面寫的送（10/23） */
@@ -3185,7 +3195,7 @@ window.STATE=STATE;
 if(document.body.getAttribute("data-tarot")!=="1"&&!document.body.hasAttribute("data-demo"))boot();
 </script>
 {tarot && <script is:inline src="/assets/tarot/engine.js?v=1"></script>}
-{tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=13"></script>}
+{tarot && <script is:inline src="/assets/tarot/tarot-funnel.js?v=14"></script>}
 {demo && <script is:inline src="/assets/demo/paid-demo.js?v=5"></script>}
 <!-- 帶 utm 進站記點（2026-09-06 補）：占卜頁沒用 BaseLayout，之前從活動頁／社群帶 utm 進來的人 D1 一列都沒有，
      漏斗第四站是瞎的。與 BaseLayout 那段逐字相同：sendBeacon → api.winds.tw/hit → D1 link_hits。 -->

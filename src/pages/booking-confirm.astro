@@ -79,7 +79,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function render() {
         var isDep = D.pay_mode === 'deposit';
         card.innerHTML = '<div class="bw-confirm">' +
-          row('老師', D.provider_name) + row('項目', D.service_name) +
+          row('老師', D.provider_name) + row('項目', String(D.service_name || '').replace(/[【】]/g, '')) +
           (D.location_name ? row('方式', D.location_name) : '') +
           row('時間', fmtTime(D.datetime)) +
           row('聯絡', (D.name || '') + ' · ' + (D.phone || '')) +

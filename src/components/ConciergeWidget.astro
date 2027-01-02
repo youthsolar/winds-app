@@ -122,7 +122,7 @@
   .wc-sc-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--border-soft)}
   .wc-sc-row:first-child{border-top:none;padding-top:2px}
   .wc-sc-row>i{flex:none;font-size:18px;line-height:23px;color:var(--accent)}
-  .wc-sc-row.ok>i{color:var(--positive,#7A8866)}.wc-sc-row.fail>i{color:var(--critical,#B5675C)}.wc-sc-row.uncertain>i{color:var(--caution,#A88C5C)}
+  .wc-sc-row.ok>i{color:var(--positive,#5F6C4C)}.wc-sc-row.fail>i{color:var(--critical,#A34D43)}.wc-sc-row.uncertain>i{color:var(--caution,#A88C5C)}
   .wc-sc-d{font-family:var(--font-serif);font-size:17px;font-weight:500;color:var(--ink-900);line-height:1.35}
   .wc-sc-rs{font-family:var(--font-sans);font-size:13px;line-height:1.5;color:var(--text-secondary);margin-top:2px}
   .wc-sc-rs.hit{color:var(--caution,#A88C5C)}
@@ -265,7 +265,7 @@
           var card=document.createElement('div'); card.className='wc-prov-card';
           var meta=[c.provider_name, (c.duration?c.duration+'分':''), (c.price?'NT$ '+c.price:'')].filter(Boolean).join(' · ');
           card.innerHTML='<div class="wc-prov-top"><span class="wc-prov-av">'+esc(c.initial||'風')+'</span>'+
-            '<div><div class="wc-prov-name">'+esc(c.service_name||c.provider_name||'')+'</div>'+
+            '<div><div class="wc-prov-name">'+esc(String(c.service_name||c.provider_name||'').replace(/[【】]/g,''))+'</div>'+
             '<div class="wc-prov-meta">'+esc(meta)+'</div></div></div>'+
             (c.reason?'<p class="wc-prov-reason">'+esc(c.reason)+'</p>':'')+
             (c.desc?'<p class="wc-prov-desc">'+esc(c.desc)+'…</p>':'');
@@ -312,7 +312,7 @@
         ui.bookings.forEach(function(bk){
           var card=document.createElement('div'); card.className='wc-card';
           var meta=[bk.provider_name, bk.location_name].filter(Boolean).join(' · ');
-          card.innerHTML='<div class="wc-prov-name">'+esc(bk.service_name||'')+'</div>'+
+          card.innerHTML='<div class="wc-prov-name">'+esc(String(bk.service_name||'').replace(/[【】]/g,''))+'</div>'+
             '<div class="wc-prov-meta">'+esc(bk.start_datetime||'')+(meta?' · '+esc(meta):'')+'</div>';
           var row=document.createElement('div'); row.className='wc-bk-actions';
           var rb=document.createElement('button'); rb.className='wc-slot'; rb.textContent='改期';

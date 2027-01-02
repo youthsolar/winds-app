@@ -123,8 +123,8 @@
 .lpd-folds details{border-bottom:1px solid var(--border-soft)}
 .lpd-folds summary{min-height:52px;box-sizing:border-box;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--font-serif);font-size:15.5px;color:var(--text-primary);cursor:pointer;list-style:none}
 .lpd-folds summary::-webkit-details-marker{display:none}
-.lpd-folds summary::after{content:"+";flex:none;font-family:var(--font-sans);font-size:18px;line-height:1;color:var(--text-muted)}
-.lpd-folds details[open] summary::after{content:"−"}
+.lpd-folds summary::after{content:"\e3d4";flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--surface-tint);font-family:"Phosphor-Bold";font-size:15px;line-height:1;color:var(--rose-500)}   /* 加號同常見問題頁（Phosphor 粗體 plus／minus） */
+.lpd-folds details[open] summary::after{content:"\e32a";background:var(--rose-100)}
 .lpd-folds p{margin:0;font-family:var(--font-serif);font-size:14.5px;font-weight:300;line-height:1.8;color:var(--text-secondary)}
 .lpd-folds p:last-child{padding-bottom:16px}
 @media (max-width:899px){

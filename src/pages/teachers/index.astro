@@ -64,7 +64,7 @@ const jsonLd = {
         <span class="zf-ph-eyebrow">老師介紹</span>
         <h1 class="zf-ph-title cjk">想問的事，可以找哪位老師？</h1>
         <p class="zf-ph-lede">從你想問的事挑老師就好。每位老師都能在台北當面聊，也能遠端通話。</p>
-        <div class="twhere"><span class="twhere-l">當面</span><span class="zf-tag neutral">大安・忠孝復興站</span><span class="zf-tag neutral">信義・永春站</span><span class="twhere-l">遠端</span><span class="zf-tag neutral">網頁通話</span></div>
+        <div class="twhere"><span class="twhere-l">當面</span><span class="zf-tag neutral">大安・忠孝復興站</span><span class="zf-tag neutral">信義・永春站</span><span class="twhere-g"><span class="twhere-l">在家</span><span class="zf-tag neutral">遠端通話</span></span></div>
       </header>
 
       <div class="tgrid">
@@ -118,7 +118,7 @@ const jsonLd = {
   .tlab, .twhere-l { font-family: var(--font-sans); font-size: var(--t-micro); font-weight: var(--w-semibold); color: var(--text-muted); margin-right: 2px; }
   .twhere { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
   .twhere-l + .zf-tag { margin-left: 0; }
-  .twhere .zf-tag + .twhere-l { margin-left: 8px; }
+  .twhere-g { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }   /* 「在家」跟「遠端通話」一起換行 */
   .tbody { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 15.5px; line-height: 1.8; color: var(--text-secondary); margin: 12px 0 0; }
   .tfoot { margin-top: auto; padding-top: 18px; }
   @media (max-width: 760px) {

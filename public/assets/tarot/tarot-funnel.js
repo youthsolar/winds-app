@@ -308,10 +308,15 @@
   /* ── 覆寫：落地頁（文字同 /love、/home-gua，只換掉講水鏡、卦的句子） ── */
   window.lpMirror = function () { return '<div class="lc-mirror">' + tsBox('tsLand') + '</div>'; };
   window.lpToMirror = function () { lpScrollTo(document.querySelector('.lpd #hgCast .ts')); };
+  /* 還沒選之前洗牌鈕是淡的：先講要做什麼（2027-01-02 老師：兩頁都要讓人知道「先選一個，再洗牌」） */
+  var GIFT_LINE = '<p class="hg-guide">抽完牌，送你一張老師親手畫的靈符。</p>';
+  var PICK_FIRST = '<p class="hg-guide">先選一個，再洗牌。</p>' + GIFT_LINE;
+  function shuffleHint() { return TS.state ? '' : '<p class="hg-guide">' + (lvReady() ? '然後，按下洗牌。' : '再選一件最想問的，就能洗牌。') + '</p>'; }
+  function hmGuideHtml() { return STATE.data.home ? '<p class="hg-guide">想著家裡的事，按下洗牌。</p>' + GIFT_LINE : PICK_FIRST; }
   window.lvGuideHtml = function () {
-    if (!STATE.data.loveWho) return '<p class="hg-guide">想著最在意的感情事，按下洗牌。</p><p class="hg-guide">抽完牌，送你一張老師親手畫的靈符。</p>';
-    if (lvSingle()) return '<p class="hg-guide">把心思放回自己。</p><p class="hg-guide">下一個是誰，先不要執著。</p><p class="hg-guide">先看看，現在的你準備好迎接一段感情了嗎？</p>' + (TS.state ? '' : '<p class="hg-guide">然後，按下洗牌。</p>');
-    return '<p class="hg-guide">就想著他。</p><p class="hg-guide">想起最近那次對話。</p><p class="hg-guide">先看這組牌：你們現在算什麼？</p>' + (TS.state ? '' : '<p class="hg-guide">然後，按下洗牌。</p>');
+    if (!STATE.data.loveWho) return PICK_FIRST;
+    if (lvSingle()) return '<p class="hg-guide">把心思放回自己。</p><p class="hg-guide">下一個是誰，先不要執著。</p><p class="hg-guide">先看看，現在的你準備好迎接一段感情了嗎？</p>' + shuffleHint();
+    return '<p class="hg-guide">就想著他。</p><p class="hg-guide">想起最近那次對話。</p><p class="hg-guide">先看這組牌：你們現在算什麼？</p>' + shuffleHint();
   };
   window.viewLoveLanding = function () {
     return siteHeader() +
@@ -345,7 +350,7 @@
             '<div class="lc-opts lc-opts2" role="group" id="hgChips">' + HOME_SITU.map(function (x) { return lcOpt(STATE.data.home === x.k, "hgPick('" + x.k + "',this)", x.l, ''); }).join('') + '</div></section>' +
         '</div>' +
         '<div class="lc-side">' + lpMirror() +
-          '<div class="lc-guide"><p class="hg-guide">選好居家情境，抽完五張牌並填寫基本資料後，先免費領取一張風易揚老師親手畫的靈符。</p></div>' +
+          '<div class="lc-guide" id="hmGuide">' + hmGuideHtml() + '</div>' +
         '</div></div>' +
         '</section>' +
       lpFolds([
@@ -358,6 +363,7 @@
   var _lcSync = window.lcSync;
   window.lcSync = function () {
     _lcSync();
+    var g = document.getElementById('hmGuide'); if (g) g.innerHTML = hmGuideHtml();
     if (TS.state && TS.mount && TS.mount.kind === 'land') { resetDraw(); renderStage(); } else renderFoot();
   };
 

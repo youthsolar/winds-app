@@ -376,10 +376,10 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
 
     .lp-faq { padding-bottom: 72px; }
     .lp-faq details { border-bottom: 1px solid var(--border-soft); }
-    .lp-faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-family: var(--font-serif); font-size: 16.5px; color: var(--ink-900); display: flex; justify-content: space-between; }
+    .lp-faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-family: var(--font-serif); font-size: 16.5px; color: var(--ink-900); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .lp-faq summary::-webkit-details-marker { display: none; }
-    .lp-faq summary::after { content: '+'; color: var(--text-muted); }
-    .lp-faq details[open] summary::after { content: '−'; }
+    .lp-faq summary::after { content: '\e3d4'; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; background: var(--surface-tint); font-family: "Phosphor-Bold"; font-size: 15px; line-height: 1; color: var(--rose-500); }   /* 加號同常見問題頁（Phosphor 粗體 plus／minus） */
+    .lp-faq details[open] summary::after { content: '\e32a'; background: var(--rose-100); }
     .lp-faq p { font-family: var(--font-serif); font-weight: var(--w-light); font-size: 15px; line-height: 1.85; color: var(--text-secondary); margin: 0 0 16px; }
     .lp-faq .zf-section-heading { margin-bottom: 12px; }
 
