@@ -216,7 +216,7 @@ import SiteNav from '../components/SiteNav.astro';
           var card=document.createElement('div'); card.className='wc-prov-card';
           var meta=[c.provider_name, (c.duration?c.duration+'分':''), (c.price?'NT$ '+c.price:'')].filter(Boolean).join(' · ');
           card.innerHTML='<div class="wc-prov-top"><span class="wc-prov-av">'+esc(c.initial||'風')+'</span>'+
-            '<div><div class="wc-prov-name">'+esc(c.service_name||c.provider_name||'')+'</div>'+
+            '<div><div class="wc-prov-name">'+esc(String(c.service_name||c.provider_name||'').replace(/[【】]/g,''))+'</div>'+
             '<div class="wc-prov-meta">'+esc(meta)+'</div></div></div>'+
             (c.reason?'<p class="wc-prov-reason">'+esc(c.reason)+'</p>':'')+
             (c.desc?'<p class="wc-prov-desc">'+esc(c.desc)+'…</p>':'');
@@ -263,7 +263,7 @@ import SiteNav from '../components/SiteNav.astro';
         ui.bookings.forEach(function(bk){
           var card=document.createElement('div'); card.className='wc-card';
           var meta=[bk.provider_name, bk.location_name].filter(Boolean).join(' · ');
-          card.innerHTML='<div class="wc-prov-name">'+esc(bk.service_name||'')+'</div>'+
+          card.innerHTML='<div class="wc-prov-name">'+esc(String(bk.service_name||'').replace(/[【】]/g,''))+'</div>'+
             '<div class="wc-prov-meta">'+esc(bk.start_datetime||'')+(meta?' · '+esc(meta):'')+'</div>';
           var row=document.createElement('div'); row.className='wc-bk-actions';
           var rb=document.createElement('button'); rb.className='wc-slot'; rb.textContent='改期';

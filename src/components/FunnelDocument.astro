@@ -2246,7 +2246,7 @@ function recsInner(recs){
         ?'<div class="b" style="padding-top:24px"><div class="rec-kicker">'+C.title+'</div><h4>'+C.name+'</h4><div class="reason"><p>'+C.desc+'</p></div>'+
           '<div class="foot"><span class="price">'+price+'</span>'+(url?'<span class="cta">'+C.cta+' '+ic("arrow-right")+'</span>':'')+'</div></div>'
         :'<div class="top"><span class="rec-ic '+(book?"book":"tal")+'">'+ic(book?"calendar-heart":"seal","thin")+'</span><span class="zf-tag '+(book?"rose":"clay")+' outline">'+(book?'預約問事':'法器選物')+'</span></div>'+
-        '<div class="b"><h4>'+esc(r.name)+'</h4>'+(r.reason?'<div class="reason">'+ic("quotes","fill")+'<p>'+esc(r.reason)+'</p></div>':'')+
+        '<div class="b"><h4>'+esc(String(r.name||'').replace(/[【】]/g,''))+'</h4>'+(r.reason?'<div class="reason">'+ic("quotes","fill")+'<p>'+esc(r.reason)+'</p></div>':'')+
         '<div class="foot"><span class="price">'+price+'</span>'+(url?'<span class="cta">'+(book?'看時間':'看看這個')+' '+ic("arrow-right")+'</span>':'')+'</div></div>';
       return url?'<a class="rec" href="'+esc(url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="rec">'+inner+'</div>';
     }).join("")+'</div>';
