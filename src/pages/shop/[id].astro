@@ -113,7 +113,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <div class="lp-hero-text">
           <span class="zf-ph-eyebrow">{isTalisman ? '開光符令 · 風易揚老師親撰開光' : `找風問幸福 · ${sub || '風易揚老師'}`}</span>
           <h1 class="lp-h1">{name}</h1>
-          {lede && <p class="lp-lede">{lede}</p>}
+          {lede && <p class="lp-lede">{(lede.match(/[^，]+，?/g) || [lede]).map((t) => <span style="display:inline-block">{t}</span>)}</p>}
           <div class="lp-chips">
             {chips.map((c) => <span class="zf-tag clay">{c}</span>)}
             {sub && <span class="zf-tag neutral outline">{sub}</span>}
