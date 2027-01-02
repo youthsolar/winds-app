@@ -24,15 +24,15 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
   title="找風問幸福 合作分潤計畫"
   description="分享你的專屬連結，有人付款，你就拿得到分潤。每月轉帳。"
 >
-  <main class="pt-main is-guest is-wide">
+  <main class="pt-main tab32 is-guest">
     <!-- 開頭（規則頁與申請表共用） -->
     <header class="pt-head" id="ptHead">
       <h1 class="pt-h1">找風問幸福 合作分潤計畫</h1>
       <p class="pt-lede">分享你的專屬連結，有人付款，你就拿得到分潤。每月轉帳。</p>
       <div class="pt-hstats"><!-- 10/26 DS 改版：開頭數字格，只在沒登入時出現；10/26 晚 Jeffery 拿掉「7 天內」那格 -->
         <div class="pt-stat" data-cut-old hidden={NEW_RATE}><div class="pt-lbl">每一筆</div><div class="n">NT$30</div><div class="pt-sub">IG 粉絲 5 萬以上的帳號，每一筆 NT$50</div></div>
-        <div class="pt-stat" data-cut-new hidden={!NEW_RATE}><div class="pt-lbl">每一筆</div><div class="n">NT$100 起</div><div class="pt-sub">IG 粉絲 3 萬以上每一筆 NT$120，5 萬以上 NT$150</div></div>
-        <div class="pt-stat"><div class="pt-lbl">轉帳</div><div class="n">每月 10 號</div><div class="pt-sub">第一次轉帳前補上姓名、身分證字號和帳戶，只用來轉帳報稅</div></div>
+        <div class="pt-stat" data-cut-new hidden={!NEW_RATE}><div class="pt-lbl">每一筆</div><div class="n">NT$100 起</div><div class="pt-sub">IG 粉絲 3 萬以上每一筆 NT$120，<span class="pt-nb">5 萬以上 NT$150</span></div></div>
+        <div class="pt-stat"><div class="pt-lbl">轉帳</div><div class="n">每月 10 號</div><div class="pt-sub">第一次轉帳前補上姓名、<span class="pt-nb">身分證字號和帳戶，</span><span class="pt-nb">只用來轉帳報稅</span></div></div>
       </div>
     </header>
 
@@ -201,7 +201,6 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
   <style is:global>
     /* 2026-10-23（Astra #1）：卡片是程式產生的，scoped 樣式套不到，改全域（全部 pt- 開頭，只在本頁） */
     .pt-main{max-width:720px;margin:0 auto;padding:64px 32px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:64px;}
-    .pt-main.is-wide{max-width:880px;}
     .pt-head{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;}
     .pt-h1{margin:0;font-family:var(--font-serif);font-weight:500;font-size:clamp(28px,4vw,38px);line-height:1.35;color:var(--ink-900);}
     .pt-lede{margin:0;max-width:34em;font-family:var(--font-serif);font-weight:300;font-size:17px;line-height:1.9;color:var(--text-secondary);}
@@ -213,8 +212,8 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
     /* 10/26 DS 改版（ui_kits/partner/partner.jsx）：三格數字、三步驟、分享小卡、規則卡、注意提示框 */
     .pt-hstats{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;align-items:stretch;}   /* 10/26 DS 回稿：三格靠上；10/28 Jeffery 改兩格都有小字、要同高 */
     .pt-main:not(.is-guest) .pt-hstats,.pt-main:not(.is-guest) .pt-auth{display:none;}
-    .pt-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
-    .pt-card.pt-step{padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;}
+    .pt-steps{display:grid;gap:12px;}   /* 2027-01-02：頁寬 656 放三欄字太擠，平板、電腦跟手機一樣一步一列 */
+    .pt-card.pt-step{padding:20px 22px;display:flex;align-items:flex-start;gap:14px;}
     .pt-step .zf-icon-disc,.pt-sc .zf-icon-disc{width:44px;height:44px;} .pt-step .zf-icon-disc i,.pt-sc .zf-icon-disc i{font-size:20px;}
     .pt-step .b,.pt-sc .b{display:flex;flex-direction:column;gap:6px;min-width:0;}
     .pt-step .h{display:flex;align-items:baseline;gap:8px;font-family:var(--font-serif);font-size:18px;font-weight:500;color:var(--ink-900);letter-spacing:.02em;}
@@ -307,9 +306,9 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
     .pt-tabs{display:inline-flex;align-self:flex-start;padding:3px;border-radius:var(--radius-pill);background:var(--surface-sunken);gap:2px;}
     .pt-tab{font-family:var(--font-sans);font-size:14px;padding:6px 16px;border-radius:var(--radius-pill);border:0;background:transparent;color:var(--ink-700);cursor:pointer;}
     .pt-tab.is-on{background:var(--surface-card);color:var(--ink-900);box-shadow:var(--shadow-xs);}
-    .pt-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+    .pt-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;}   /* 2027-01-02 頁寬改成表單頁的 656：上面三格、下面兩格，兩列左右都切齊 */
+    @media (min-width:761px){.pt-stats > .pt-stat{grid-column:span 2;}.pt-stats > .pt-stat:nth-child(n+4){grid-column:span 3;}}
     .pt-stats .pt-stat{padding:16px;} .pt-stats .pt-stat .n{font-size:24px;white-space:normal;overflow-wrap:anywhere;}   /* 10/26 五格：Astra 抓長金額會擠出格子 */
-    @media (max-width:1000px){ .pt-stats{grid-template-columns:repeat(3,minmax(0,1fr));} }
     [data-cut-old][hidden],[data-cut-new][hidden]{display:none !important;}   /* 1/1 分潤新舊文案切換：手機版 .pt-stat 是 flex，要壓過去 */
     .pt-stat{padding:18px;border-radius:var(--radius-md);background:var(--surface-card);border:1px solid var(--border-soft);}
     .pt-stat .pt-sub{margin-top:6px;font-family:var(--font-sans);font-size:13px;line-height:1.5;color:var(--text-muted);word-break:normal;overflow-wrap:anywhere;text-wrap:auto;max-width:none;}   /* 10/28 DS 回稿：中文連續換行，不在逗號處斷 */
@@ -326,8 +325,10 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
     .pt-link{font-family:var(--font-sans);font-size:14px;color:var(--accent-press);text-decoration:none;border-bottom:1px solid var(--rose-200);}
     .pt-main.is-app .pt-rules{display:none;}
     .pt-main.is-app.show-rules .pt-rules{display:flex;}
+    /* 最後一行不要只剩一個字（2027-01-02） */
+    .pt-nb{display:inline-block;} .pt-h1,.pt-lede{text-wrap:balance;} .pt-main :is(.pt-step p,.pt-sc .d,.pt-notice p,.pt-dots li,.pt-sub,.pt-note span,.pt-small,.pt-faq .a,.pt-state-tx){text-wrap:pretty;}
     @media (max-width:760px){
-      .pt-main{padding:32px 20px 24px;gap:48px;}
+      .pt-main{max-width:none;padding:32px 20px 24px;gap:48px;}
       .pt-rules{gap:48px;}
       .pt-h2{margin-bottom:16px;}
       .pt-hstats{grid-template-columns:1fr;}
@@ -335,7 +336,7 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
       .pt-hstats .pt-stat .n{margin-top:0;font-size:22px;}
       .pt-hstats .pt-stat{flex-wrap:wrap;} .pt-hstats .pt-stat .pt-sub{flex-basis:100%;margin-top:0;}
       .pt-steps,.pt-share{grid-template-columns:1fr;gap:10px;}
-      .pt-card.pt-step{flex-direction:row;padding:16px 18px;}
+      .pt-card.pt-step{padding:16px 18px;}
       .pt-step .zf-icon-disc{width:40px;height:40px;} .pt-step .zf-icon-disc i{font-size:18px;}
       .pt-step .h,.pt-sc .h{font-size:17px;}
       .pt-step p,.pt-sc .d{font-size:14.5px;}
@@ -387,7 +388,6 @@ const NEW_RATE = Date.now() >= COMMISSION_NEW_FROM_MS;
         var main = document.querySelector('.pt-main');
         main.classList.toggle('is-app', !!name && name !== 'apply');   /* 申請時要看得到規則（Astra #3） */
         main.classList.toggle('is-guest', name === null);   /* 10/26 DS 改版：三格數字、登入鈕只在沒登入時出現 */
-        main.classList.toggle('is-wide', name === 'home' || name === null);
         $('ptHead').hidden = !(name === null || name === 'apply');
         $('ptLoading').hidden = name !== 'loading';
         $('ptApply').hidden = name !== 'apply';
