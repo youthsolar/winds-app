@@ -12,9 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
+          for v in 18c0ba9b 125c29ce; do echo "$v $(curl -s -o /dev/null -w '%{http_code}' https://$v-divination-worker.youthsun.workers.dev/) $(curl -s https://$v-divination-worker.youthsun.workers.dev/ | head -c 200)"; done > preview-url.txt; echo "api $(curl -s -o /dev/null -w '%{http_code}' https://api.winds.tw/)" >> preview-url.txt
           node tools/layout-check/gen-live.mjs
           node tools/layout-check/measure.mjs --config pages-live.json --out layout-out --tabs 4 --shard ${{ matrix.s }}/6 || true
-          cp sitemap.json pages-live.json layout-out/
+          cp preview-url.txt sitemap.json pages-live.json layout-out/
       - if: always()
         run: |
           cd layout-out && git init -q -b layout-out/live-total-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
