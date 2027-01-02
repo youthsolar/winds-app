@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: git clone -q --depth 1 -b preview/copy-total-270102 https://github.com/${{ github.repository }} ../web && cd ../web && npm ci --silent && npm run -s build > /tmp/web.log 2>&1 || { tail -60 /tmp/web.log; exit 1; }
+      - run: git clone -q --depth 1 -b preview/launch-270102 https://github.com/${{ github.repository }} ../web && cd ../web && npm ci --silent && npm run -s build > /tmp/web.log 2>&1 || { tail -60 /tmp/web.log; exit 1; }
       - run: |
           (cd ../web && exec npx astro preview --port 4300 > /tmp/pv.log 2>&1) &
           for i in $(seq 60); do [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:4300/assets/zf-ds.css)" = 200 ] && break; sleep 1; done
