@@ -123,7 +123,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       function show(id) { ['tdLoading', 'tdMsg', 'tdDay'].forEach(function (k) { $(k).hidden = k !== id; }); }
       function message(h, p, label, href) { $('tdMsgH').textContent = h; $('tdMsgP').textContent = p; $('tdMsgA').textContent = label; $('tdMsgA').href = href; show('tdMsg'); }
       function askLogin(expired) { message(expired ? '登入過期了' : '看看你的今日命書', expired ? '再登入一次就好，你的資料都還在。' : '每個人的今天都不一樣。登入後，依你的生辰推算。', '登入', '/login?return=/today'); }
-      function failed() { message('暫時讀不到', '系統剛好沒回應，等一下再重新整理這一頁。', '重新整理', '/today'); }
+      function failed() { message('暫時讀不到', '現在讀不到，等一下重新整理就好。', '重新整理', '/today'); }
 
       /* Google 先、再 LINE，跟會員中心其他頁同順序 */
       function login() {
