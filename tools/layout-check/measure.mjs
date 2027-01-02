@@ -47,7 +47,7 @@ async function one(c, job) {
   const go = async (u) => { let done; const p = new Promise(r => done = r); const o = c.on(m => { if (m.sessionId === s && m.method === 'Page.loadEventFired') done(); }); const n = await S('Page.navigate', { url: u }); await Promise.race([p, sleep(20000)]); o(); if (n.errorText) throw new Error('頁面沒開起來 ' + n.errorText); };
   try {
     await Promise.all([S('Page.enable'), S('Runtime.enable'), S('Network.enable')]);
-    await S('Network.setBlockedURLs', { urls: BLOCK });
+    await S('Network.setBlockedURLs', { urls: job.google ? BLOCK.filter(x => !/accounts.google/.test(x)) : BLOCK }); if (job.ua) await S('Emulation.setUserAgentOverride', { userAgent: job.ua, platform: /iPhone/.test(job.ua) ? 'iPhone' : 'Linux armv81' });
     await S('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile });
     if (mobile) await S('Emulation.setTouchEmulationEnabled', { enabled: true });
     await S('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: job.theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
