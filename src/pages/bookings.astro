@@ -235,6 +235,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           : b.deposit && b.deposit < b.total
           ? '訂金 NT$ ' + nf(b.deposit) + ' 已付 · 全額 NT$ ' + nf(b.total)
           : '已付 NT$ ' + nf(b.total || b.deposit);
+        if (b.free) paidLabel = '免費';   // 免費預約（2027-01-02）
         return '' +
           '<div class="hr-card hr-rec">' +
             '<div class="hr-rec-top">' +
