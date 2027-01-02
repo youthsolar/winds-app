@@ -20,5 +20,5 @@ jobs:
           cp preview-url.txt sitemap.json pages-live.json layout-out/
       - if: always()
         run: |
-          cd layout-out && git init -q -b layout-out/live6-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/live6-${{ matrix.s }}
+          cd layout-out && git init -q -b layout-out/live7-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/live7-${{ matrix.s }}
