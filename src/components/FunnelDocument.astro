@@ -1972,13 +1972,13 @@ function spiritCardInner(paid){
           ?'遇到新對象，不知道怎麼判斷，可以找它聊。'
           :'想傳訊息又不知道該不該傳，可以先找它聊。'))
       :(HOME?'拿到靈符解方，就能跟分靈體接著聊家裡這件事。':'拿到靈符解方，分靈體就照這一卦陪你聊。')+'<br>接下來 7 天，想不通的都可以問它。';
-    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">'+sTxt+'</p></div>';
+    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">分靈體是照你的生辰算出來的另一個你，可以陪你聊天。側寫寫的就是它的個性。<br>'+sTxt+'</p></div>';
   }
   /* 付款後、還沒有側寫：按鈕生成（2026-09-11） */
   if(!(R.profile&&R.profile.trim())){
     if(R.accountHidden)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">先確認信箱，再建立你的分靈體，就能開始聊天。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="restoreAccount(this)">'+ic("envelope-simple")+'確認信箱</button></div></div>';
     if(R.profileGenerating||STATE.spiritGenerating)return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">正在建立你的分靈體，大約 3 分鐘就能開始聊天。</p></div>';
-    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">老師的解方已經在你手上，接下來讓分靈體認識你。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="genSpirit()">'+ic("sparkle")+('建立我的分靈體')+'</button></div></div>';
+    return '<div class="zf-card tint"><p style="font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);margin:0">老師的解方已經在你手上，接下來讓分靈體認識你。它是照你的生辰算出來的另一個你，可以陪你聊天。</p><div style="margin-top:14px"><button class="zf-btn primary sm" onclick="genSpirit()">'+ic("sparkle")+('建立我的分靈體')+'</button></div></div>';
   }
   var sName=(R.spiritName&&R.spiritName.trim())?R.spiritName.trim():'分靈體';
   var sTraits=(R.spiritTraits&&R.spiritTraits.length)?R.spiritTraits:[];

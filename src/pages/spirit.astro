@@ -92,7 +92,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
     .sp-prof-av img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
     .sp-prof-name{font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900)}
     .sp-prof-tag{font-family:var(--font-sans);font-size:11px;color:var(--text-muted)}
-    .sp-prof-sub{font-family:var(--font-sans);font-size:10.5px;color:var(--text-muted);margin-top:3px}
+    .sp-prof-sub{font-family:var(--font-sans);font-size:12px;line-height:1.5;text-wrap:pretty;color:var(--text-muted);margin-top:3px}
     .sp-prof-toggle{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:var(--font-sans);font-size:12px;color:var(--rose-600);flex:none;padding:4px 8px;background:var(--rose-50);border:1px solid var(--rose-100);border-radius:var(--radius-pill)}
     .sp-prof-body{margin-top:12px;max-height:42vh;overflow:auto;-webkit-overflow-scrolling:touch}
     .sp-fact{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-family:var(--font-serif);font-size:13.5px;line-height:1.7}
@@ -197,7 +197,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
     <div id="spRoot" class="sp-gate"><div class="sp-gate-card">
       <!-- 靜態版（2026-09-24）：不跑 JavaScript 的抓取工具只看得到這一段；render() 用 outerHTML 整塊換掉 -->
       <div style="font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900);margin-bottom:6px">分靈體對話</div>
-      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">分靈體不替你預測，也不評論對錯。你說什麼，它就陪你往下聊。</p>
+      <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">分靈體是照你的生辰算出來的另一個你，可以陪你聊天。它不替你預測，也不評論對錯。</p>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">想聊自己，就把卡在心裡的話說出來。想問某個人，就填他的基本資料，看看他現在可能怎麼想。</p>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0 0 10px">每天可以先聊幾句。想多聊，拿到風易揚老師親手畫的靈符解方（完整報告，<span data-zf-price="label">NT$360</span>），七天內每天能聊三十句。</p>
       <p style="font-family:var(--font-serif);font-weight:300;font-size:14px;line-height:1.8;color:var(--text-secondary);margin:0">對話要先登入。請用手機或電腦的瀏覽器打開這一頁，登入就能開始。想讓老師親自看，隨時可以<a href="/booking-chat/">預約老師</a>。</p>
@@ -249,7 +249,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
       if(!S.userId){
         root.outerHTML='<div id="spRoot" class="sp-gate"><div class="sp-gate-card">'+
           '<div style="font-family:var(--font-serif);font-size:19px;font-weight:500;color:var(--ink-900);margin-bottom:6px">先登入</div>'+
-          '<p style="font-family:var(--font-serif);font-weight:300;font-size:14px;color:var(--text-secondary);margin:0 0 18px">分靈體要先認得你，才能跟你說話。</p>'+
+          '<p style="font-family:var(--font-serif);font-weight:300;font-size:14px;color:var(--text-secondary);margin:0 0 18px">分靈體是照你的生辰算出來的另一個你，可以陪你聊天。先登入，它才認得你。</p>'+
           '<a class="zf-btn primary md" href="/login?return=/spirit">登入</a></div></div>';
         return;
       }
@@ -300,7 +300,7 @@ import SiteMore from '../components/SiteMore.astro';   // 選單「更多找風�
       var hasName=isSelf&&S.spiritName;
       var name=hasName?S.spiritName:(isSelf?"你的分靈體":"對象的分靈體");
       var glyph=hasName?S.spiritName.slice(0,1):(isSelf?"靈":"緣");
-      var sub=isSelf?"最懂你的，就是你自己":"用他的生日去感應他";
+      var sub=isSelf?"照你的生辰算出來的另一個你，可以陪你聊天":"用他的生日去感應他";
       var traits=(hasName&&S.spiritTraits&&S.spiritTraits.length)?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">'+S.spiritTraits.map(function(t){return '<span style="font-family:var(--font-sans);font-size:12px;color:var(--rose-600);background:var(--rose-50);border:1px solid var(--rose-100);border-radius:var(--radius-pill);padding:2px 10px">'+esc(t)+'</span>'}).join("")+'</div>':'';
       var body=S.astro?factHtml(S.astro):'<p style="font-family:var(--font-serif);font-weight:300;font-size:13.5px;color:var(--text-muted);margin:0">開始對話後，這裡會顯示'+(isSelf?"你":"對象")+'的命理檔案。</p>';
       el.innerHTML='<div class="sp-prof"><div class="sp-prof-row">'+
