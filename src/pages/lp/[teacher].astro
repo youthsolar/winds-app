@@ -82,7 +82,7 @@ const hasPhysical = locations.some((l: any) => l.type !== 'online'), hasOnline =
 const physLocs = locations.filter((l: any) => l.type !== 'online');
 const districtOf = (l: any) => (String(l.note || l.name).match(/台北市(\S{2})區/) || [])[1] || '';
 const stationOf = (l: any) => (String(l.note || '').match(/捷運(\S+?站)/) || [])[1] || '';
-const districts = physLocs.map(districtOf).filter(Boolean);
+const districts = [...new Set(physLocs.map(districtOf).filter(Boolean))];   /* 同一區有兩個地點（玄奇老師：忠孝復興、九美髮沙龍）只寫一次 */
 const whereShort = districts.join('、');   /* 大安、信義 */
 const whereLong = districts.map((d) => d + '區').join('或');   /* 大安區或信義區 */
 const eyebrowWhere = hasPhysical && hasOnline ? `台北${whereShort} 或 遠端通話` : hasOnline ? '遠端通話' : `台北${whereShort}`;

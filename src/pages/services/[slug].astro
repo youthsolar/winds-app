@@ -113,11 +113,14 @@ const description = (lede || item.name).slice(0, 155);
 
 // 同類推薦：同 category 優先，不足則補同來源
 // 2026-10-16 Jeffery 拍板：只列能約的（暫停項目不列，跟列表頁一致），預約項目／法器分開，不放價格
+// 2027-01-02：介紹寫「要先做元辰宮代觀」「先問事」的項目，把那一項列出來（以前只推美甲、染髮，客人找不到下一步）
+const firstSteps = isSB && paused ? siblings.filter((s: any) => s.source === 'sb' && s.bookable && s.slug !== item.slug
+  && ((s.slug === 'sb-17' && /先[^。]*元辰宮代觀/.test(lede || '')) || (s.slug === 'sb-18' && /先[^。]*問事/.test(lede || '')))) : [];
 const related = [
   ...siblings.filter((s: any) => s.slug !== item.slug && s.category && s.category === item.category),
   ...siblings.filter((s: any) => s.slug !== item.slug && s.source === item.source),
 ].filter((v: any) => v.source !== 'sb' || v.bookable)
- .filter((v: any, i: number, a: any[]) => a.findIndex((x) => x.slug === v.slug) === i).slice(0, 4);
+ .filter((v: any, i: number, a: any[]) => a.findIndex((x) => x.slug === v.slug) === i && !firstSteps.some((f: any) => f.slug === v.slug)).slice(0, 4);
 const catName = isSB ? '預約項目' : '法器選物';
 
 const jsonLd = [
@@ -232,6 +235,17 @@ const jsonLd = [
         {isSB && <p class="sd-alt">還沒想好選哪個？<a href="/divination/">先免費起一卦</a></p>}
       </section>
 
+      {firstSteps.length > 0 && (
+        <section class="sd-section">
+          <h2>{firstSteps.length > 1 ? '先做這兩項' : '先做這一項'}</h2>
+          <ul class="sd-rel">
+            {firstSteps.map((r: any) => (
+              <li><a href={`/services/${r.slug}/`}>{r.name}</a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {related.length > 0 && (
         <section class="sd-section">
           <h2>{isSB ? '其他預約項目' : '其他法器選物'}</h2>
@@ -297,7 +311,7 @@ const jsonLd = [
     .sd-back { display: inline-block; margin-top: 36px; font-family: var(--font-sans); font-size: 13.5px; color: var(--text-muted); text-decoration: none; }
     .sd-back:hover { color: var(--accent-press); }
     .sd-alt { margin: 14px 0 0; font-family: var(--font-sans); font-size: 13px; color: var(--text-muted); line-height: 1.7; text-align: center; }
-    .sd-alt a { color: var(--rose-600); border-bottom: 1px solid var(--rose-200); }
+    .sd-alt a { white-space: nowrap; color: var(--rose-600); border-bottom: 1px solid var(--rose-200); }
     @media (max-width: 760px) {
       .svc-detail { padding: 28px 20px 56px; }
       .sd-crumb { margin-bottom: 18px; }
