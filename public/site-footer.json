@@ -1,13 +1,13 @@
 {
   "_說明": "全站共用頁尾的唯一正本（2026-12-20）。改站名、連結只改這一份：winds.tw 程式頁面編譯時直接讀；五個子站（decision-worker）與 WP（Code Snippets #70）讀 https://winds.tw/site-footer.json，約 5～10 分鐘內跟上。href 開頭是 / 的是主站路徑，其他網站請自行補上 base。「找風站群」是子站唯一從有權重網域進來的路徑，別拿掉。",
-  "version": "2027-01-02-1",
+  "version": "2027-01-02-2",
   "base": "https://winds.tw",
   "logo": { "src": "/assets/logo-nav.webp", "width": 162, "height": 162, "alt": "找風問幸福", "href": "/" },
   "tagline": "日子自己過，卡住了就來問問。",
   "columns": [
     { "title": "命理項目", "links": [
       { "label": "易經", "href": "/divination" },
-      { "label": "塔羅", "href": "/divination" },
+      { "label": "塔羅", "href": "/love-tarot/" },
       { "label": "紫微", "href": "/ziwei" },
       { "label": "分靈體", "href": "/spirit" },
       { "label": "今日命書", "href": "/today" }
