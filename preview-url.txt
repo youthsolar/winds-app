@@ -1,0 +1,10 @@
+47ff87cc-divination-worker 404 error code: 1042
+ca9dc0e9-decision-worker 404 
+<!DOCTYPE html>
+<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->
+<!--[if IE 7]>    <html clas
+f94421de-winds-call 404 error code: 1042
+793782bc-winds-app 404 error code: 1042
+https://winds.tw/divination/ 1 2
+https://app.winds.tw/index.html 0 0
+api 404
