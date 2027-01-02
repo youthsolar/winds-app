@@ -5,7 +5,7 @@ import '../styles/login-site.css';   // 從子站按進來時換成那一站的�
 ---
 <BaseLayout
   title="登入 · 找風問幸福"
-  description="登入找風問幸福，看你的我問過的事、預約和紫微命盤。"
+  description="登入找風問幸福，看你問過的事、預約和紫微命盤。"
   noindex={true}
   headingFontBlock={true}
 >
@@ -15,7 +15,7 @@ import '../styles/login-site.css';   // 從子站按進來時換成那一站的�
       <a class="lg-back" id="lgBack" href="/" hidden><i class="ph ph-arrow-left" aria-hidden="true"></i><span></span></a>   <!-- 子站來的才出現：← 回好食 -->
       <div class="lg-card">
         <h1 class="lg-h1">登入</h1>
-        <p class="lg-sub">登入後看我問過的事、預約和紫微命盤</p>
+        <p class="lg-sub">登入後看你問過的事、預約和紫微命盤</p>
         <script is:inline>window.ZFLoginSite && ZFLoginSite.paint();</script>   <!-- 子站來的：頁首、返回鍵、標題、這句話換成那一站；排在這裡是為了第一眼就對 -->
         <!-- DS line-login v1 ①：10/21 Jeffery 改全站 Google 在上、LINE 在下（原 LINE 在上），同寬、間距 12；LINE 用 md（40 高）跟 Google 官方鈕一樣高（10/17） -->
         <div class="lg-btns">
