@@ -12,11 +12,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          for v in f97f8bd2-divination-worker 6e2c4e08-decision-worker; do echo "$v $(curl -s -o /dev/null -w '%{http_code}' https://$v.youthsun.workers.dev/) $(curl -s https://$v.youthsun.workers.dev/ | head -c 120)"; done > preview-url.txt; for u in https://winds.tw/divination/ https://app.winds.tw/index.html; do echo "$u $(curl -s $u | grep -c '先喘口氣，不急') $(curl -s $u | grep -c '慢慢看，不用急')" >> preview-url.txt; done; curl -s https://app.winds.tw/index.html | grep -o 'padding:48px 26px 20px;background[^;]*' >> preview-url.txt || true; echo "api $(curl -s -o /dev/null -w '%{http_code}' https://api.winds.tw/)" >> preview-url.txt
+          for v in 47ff87cc-divination-worker ca9dc0e9-decision-worker f94421de-winds-call 793782bc-winds-app; do echo "$v $(curl -s -o /dev/null -w '%{http_code}' https://$v.youthsun.workers.dev/) $(curl -s https://$v.youthsun.workers.dev/ | head -c 120)"; done > preview-url.txt; for u in https://winds.tw/divination/ https://app.winds.tw/index.html; do echo "$u $(curl -s $u | grep -c '先喘口氣，不急') $(curl -s $u | grep -c '慢慢看，不用急')" >> preview-url.txt; done; curl -s https://app.winds.tw/index.html | grep -o 'padding:48px 26px 20px;background[^;]*' >> preview-url.txt || true; echo "api $(curl -s -o /dev/null -w '%{http_code}' https://api.winds.tw/)" >> preview-url.txt
           node tools/layout-check/gen-live.mjs
           node tools/layout-check/measure.mjs --config pages-live.json --out layout-out --tabs 4 --shard ${{ matrix.s }}/2 || true
           cp preview-url.txt sitemap.json pages-live.json layout-out/
       - if: always()
         run: |
-          cd layout-out && git init -q -b layout-out/live4-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/live4-${{ matrix.s }}
+          cd layout-out && git init -q -b layout-out/live5-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/live5-${{ matrix.s }}
