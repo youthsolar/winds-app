@@ -48,13 +48,15 @@ async function one(c, job) {
   try {
     await Promise.all([S('Page.enable'), S('Runtime.enable'), S('Network.enable')]);
     await S('Network.setBlockedURLs', { urls: job.google ? BLOCK.filter(x => !/accounts.google/.test(x)) : BLOCK }); if (job.ua) await S('Emulation.setUserAgentOverride', { userAgent: job.ua, platform: /iPhone/.test(job.ua) ? 'iPhone' : 'Linux armv81' });
-    await S('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile });
+    await S('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: job.google ? 1 : dpr, mobile });
     if (mobile) await S('Emulation.setTouchEmulationEnabled', { enabled: true });
     await S('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: job.theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
     await S('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('zf_theme',${JSON.stringify(job.theme)})${job.member ? `;localStorage.setItem('winds_google_token',${JSON.stringify(token(job.member))})` : ''}}catch(e){}` });
     if (job.ls) await S('Page.addScriptToEvaluateOnNewDocument', { source: `try{const o=${JSON.stringify(job.ls)};for(const k in o)localStorage.setItem(k,o[k])}catch(e){}` });
     if (job.login) await go(job.origin + '/__login?u=' + job.login);
-    await go(job.origin + job.path); await sleep(job.wait || 700);
+    await go(job.origin + job.path);
+    const seq = []; if (job.google) for (let k = 0; k < 24; k++) { seq.push(k * 500 + ':' + await ev(`(()=>{const g=document.querySelector('#gfGmount,#gmount,[id*=Gmount],[id*=gsi]');if(!g)return 'none';return [...g.querySelectorAll('iframe,[role=button]')].map(e=>{const r=e.getBoundingClientRect();return (e.tagName==='IFRAME'?'正式':'暫代')+Math.round(r.width)+'x'+Math.round(r.height)+'@'+Math.round(r.top)+(e.checkVisibility()?'':'藏')}).join(' ')+' 框'+Math.round(g.getBoundingClientRect().height)})()`)); if (job.vp === '390') { const q = await S('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); writeFileSync(path.join(OUT, 'shots', `${job.key}_t${k}.jpg`), Buffer.from(q.data, 'base64')); } await sleep(500); }
+    await sleep(job.wait || 700);
     if (!job.plain && !(job.bare && job.tag !== (cfg.check || job.tag)) && !(await ev("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()"))) throw new Error('共用樣式沒載到，這頁不算');
     if (job.big) { await ev(`(()=>{const a=[...document.querySelectorAll('body *')].map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]);for(const [e,f] of a)e.style.setProperty('font-size',(f*1.2)+'px','important')})()`); await sleep(200); }
     for (const st of job.steps || []) { await ev(typeof st === 'string' ? st : st.do); await sleep(st.wait || 500); }
@@ -65,7 +67,7 @@ async function one(c, job) {
     const m = await ev(`(${probe})(${JSON.stringify({ scope: job.scope || null, column: job.column || null, outer: job.outer || null, big: !!job.big, text: !!job.text, tablet: ['主站', 'LINE'].includes(job.site) ? 761 : 700 })})`);
     if (!job.big && ['390','820','1440'].includes(job.vp)) m.audit = await ev(`(${audit})()`);
     m.gg = await ev(`[...document.querySelectorAll('iframe')].map(f=>{const r=f.getBoundingClientRect();return [f.src.slice(0,60),Math.round(r.left),Math.round(r.top+scrollY),Math.round(r.width),Math.round(r.height),getComputedStyle(f).visibility]})`); m.allerr=errs.slice(0,8);
-    m.noimg = imgs; m.fx = fx;
+    m.seq = seq; m.noimg = imgs; m.fx = fx;
     m.errors = [...new Set(errs)].filter(x => !/Failed to fetch|NetworkError|liff/i.test(x)).slice(0, 3);
     for (const [i, sel] of (job.crops || []).entries()) if (SHOTS && job.vp === '390' && !job.big) {   // 只拍某一小塊（圖示、按鈕的改前改後）
       const b = await ev(`(()=>{const e=typeof ${JSON.stringify(sel)}==='string'&&${sel.startsWith('js:') ? sel.slice(3) : `document.querySelector(${JSON.stringify(sel)})`};if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()`);

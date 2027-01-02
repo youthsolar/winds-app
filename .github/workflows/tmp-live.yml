@@ -17,9 +17,9 @@ jobs:
           curl -s https://api.winds.tw/shop-products > sp.json; curl -s https://api.winds.tw/liff-catalog > lc.json; curl -s https://api.winds.tw/sb-services > sb.json
           node -e 'const f=require("fs");const T=JSON.parse(f.readFileSync("tools/layout-check/shop-text.json"));for(const n of ["sp.json","lc.json"]){const t=f.readFileSync(n,"utf8");console.log(n,"新句",T.filter(([a,b])=>t.includes(b)).length,"舊句還在",T.filter(([a])=>t.includes(a)).length,"共",T.length)}const s=f.readFileSync("sb.json","utf8");console.log("sb-services",s.length,"視訊",(s.match(/.{0,10}視訊.{0,10}/g)||[]).join(" / "),"遠端通話",(s.match(/遠端通話/g)||[]).length)' >> preview-url.txt
           node tools/layout-check/gen-live.mjs
-          node tools/layout-check/measure.mjs --config pages-live.json --out layout-out --tabs 4 --shard ${{ matrix.s }}/2 || true
+          node tools/layout-check/measure.mjs --config pages-live.json --out layout-out --tabs 1 --shard ${{ matrix.s }}/2 || true
           cp preview-url.txt sitemap.json pages-live.json layout-out/
       - if: always()
         run: |
-          cd layout-out && git init -q -b layout-out/live9-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/live9-${{ matrix.s }}
+          cd layout-out && git init -q -b layout-out/live10-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "正式站"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/live10-${{ matrix.s }}
