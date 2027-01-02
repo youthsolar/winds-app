@@ -113,7 +113,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <div class="lp-hero-text">
           <span class="zf-ph-eyebrow">{isTalisman ? '開光符令 · 風易揚老師親撰開光' : `找風問幸福 · ${sub || '風易揚老師'}`}</span>
           <h1 class="lp-h1">{name}</h1>
-          {lede && <p class="lp-lede">{lede}</p>}
+          {lede && <p class="lp-lede">{(lede.match(/[^，]+，?/g) || [lede]).map((t) => <span style="display:inline-block">{t}</span>)}</p>}
           <div class="lp-chips">
             {chips.map((c) => <span class="zf-tag clay">{c}</span>)}
             {sub && <span class="zf-tag neutral outline">{sub}</span>}
@@ -143,7 +143,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
     <section id="order" class="lp-wrap lp-block">
       <div class="zf-section-heading">
         <span class="zf-sh-eyebrow">訂購</span>
-        <h2 class="zf-sh-title">{fromWp ? '選好款式，下一頁填資料、付款' : '就在這裡，選門市、付款，完成'}</h2>
+        <h2 class="zf-sh-title">{(fromWp ? ['選好款式，', '下一頁填資料、付款'] : ['就在這裡，', '選門市、付款，完成']).map((t) => <span style="display:inline-block">{t}</span>)}</h2>
       </div>
       <div class="zf-card lp-order" id="orderCard">
         {fromWp && (

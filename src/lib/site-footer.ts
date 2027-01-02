@@ -8,7 +8,6 @@ export interface SiteFooterData {
   logo: { src: string; width: number; height: number; alt: string; href: string };
   tagline: string;
   columns: { title: string; links: { label: string; href: string }[] }[];
-  help?: { text: string; phones: { label: string; tel: string }[] };   // 求助專線（老師 2027-01-01），客服頁也用這一份
   legal: { copyright: string; note: string };
 }
 
@@ -16,8 +15,10 @@ export const SITE_FOOTER = data as SiteFooterData;
 
 const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
-/** 求助專線那一行：頁尾、客服頁共用。樣式在 ds.css 的 .zf-help，子站同一份 */
-export const helpHtml = (text = SITE_FOOTER.help?.text) => (SITE_FOOTER.help ? `<p class="zf-help">${text ? `<span>${esc(text)}</span>` : ''}${SITE_FOOTER.help.phones.map((p) => `<a href="tel:${esc(p.tel)}">${esc(p.label)}</a>`).join('')}</p>` : '');
+/** 求助專線：只放在客服頁「心裡很難受的時候」（2027-01-02 老師：不要每一頁的頁尾都放）。
+ *  客人自己說很難受時跳出來的關心卡是另一套（care-card.js、後端 care-gate），跟這裡無關，不要拿掉。 */
+const HELP_PHONES = [['1925 安心專線', '1925'], ['1995 生命線', '1995'], ['1980 張老師', '1980'], ['有立即的危險打 119', '119']];
+export const helpHtml = () => `<p class="zf-help">${HELP_PHONES.map(([label, tel]) => `<a href="tel:${tel}">${label}</a>`).join('')}</p>`;
 
 export function siteFooterHtml(opts: { year?: number } = {}): string {
   const d = SITE_FOOTER;
@@ -31,7 +32,6 @@ export function siteFooterHtml(opts: { year?: number } = {}): string {
     `<div class="zf-footer-brand"><a href="${esc(d.logo.href)}" aria-label="${esc(d.logo.alt)} · 回首頁" class="zf-logo"><img src="${esc(d.logo.src)}" width="${d.logo.width}" height="${d.logo.height}" alt="${esc(d.logo.alt)}"></a><p>${esc(d.tagline)}</p></div>` +
     `<div class="zf-footer-cols">${cols}</div>` +
     '</div>' +
-    helpHtml() +
     `<div class="zf-footer-legal"><span>&copy; ${year} ${esc(d.legal.copyright)}</span><span>${esc(d.legal.note)}</span></div>` +
     '</div></footer>'
   );

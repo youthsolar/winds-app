@@ -77,14 +77,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div id="gfFull" hidden>
         <div class="gf-card gf-card-hero">
           <span class="gf-seat gf-seat-big"><i class="ph-thin ph-moon-stars"></i></span>
-          <div class="gf-fulltitle">今天的名額被領完了</div>
-          <p class="gf-fulllead">留下信箱，明天有名額再通知你。</p>
-          <form id="gfWaitForm">
-            <input id="gfWaitEmail" class="gf-field" type="email" required placeholder="你的信箱" autocomplete="email" />
-            <button type="submit" class="gf-cta gf-cta-btn"><i class="ph-thin ph-envelope-simple"></i>明天有名額告訴我</button>
-          </form>
-          <div class="gf-note" id="gfWaitNote">只寄這一封領取信，信箱不會拿去做別的用途。</div>
-          <button type="button" class="gf-note" id="gfFullLogin" style="all:unset;cursor:pointer;display:block;margin-top:12px;text-align:center;text-decoration:underline;color:var(--text-muted);font-size:13px">已經領過了？登入取回你的連結</button>
+          <div class="gf-fulltitle">今天的送完了</div>
+          <p class="gf-fulllead">明天再來拿。等不及的話，先免費起一卦。</p>
+          <a id="gfFullCast" class="gf-cta" href="/divination/">先免費起一卦</a>
+          <button type="button" class="gf-note" id="gfFullLogin" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;text-decoration:underline;color:var(--text-muted);font-size:13px">已經領過了？登入就能拿回來</button>
         </div>
       </div>
 
@@ -139,8 +135,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .gf-note{font-family:var(--font-sans);font-size:12px;line-height:1.8;color:var(--text-muted);margin-top:12px;}
     .gf-fulltitle{font-family:var(--font-serif);font-size:21px;font-weight:500;color:var(--ink-900);letter-spacing:0.02em;margin-bottom:8px;}
     .gf-fulllead{font-family:var(--font-serif);font-weight:300;font-size:14.5px;line-height:1.85;color:var(--text-secondary);margin:0 0 20px;}
-    .gf-field{width:100%;box-sizing:border-box;padding:14px 18px;min-height:50px;margin-bottom:10px;font-family:var(--font-sans);font-size:16px;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-strong);border-radius:var(--radius-md);outline:none;}
-    .gf-field:focus{border-color:var(--rose-300);box-shadow:0 0 0 4px var(--focus-ring);}
     .gf-cta{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 30px;min-height:54px;font-family:var(--font-serif);font-size:var(--t-body-lg);font-weight:var(--w-medium);letter-spacing:.04em;line-height:1;color:var(--text-on-accent);background:var(--accent);border:1px solid transparent;border-radius:var(--radius-pill);box-shadow:var(--shadow-sm);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background var(--dur-fast) var(--ease-soft);}
     .gf-cta:hover{background:var(--accent-hover);}
     .gf-cta i{font-size:18px;}
@@ -266,7 +260,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               : '') +
             // 9/11：社群廣告把人帶進來，卡在這裡等於整條導流白做。給一條不用登入的出口：
             // 起卦那條線 9/10 起已經零登入，原樣帶著 utm 過去，記點才接得上。
-            '<p class="gf-fb-d" style="margin-top:14px">不想換瀏覽器也沒關係，先占一卦看看，不用登入。</p>' +
+            '<p class="gf-fb-d" style="margin-top:14px">不想換瀏覽器，也可以先占一卦，不用登入。</p>' +
             '<a class="gf-fb-btn" href="/divination/' + location.search + '">直接占一卦</a>' +
           '</div>';
         var b = document.getElementById('gfCopy');
@@ -323,23 +317,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       var fullLogin = document.getElementById('gfFullLogin');
       if (fullLogin) fullLogin.addEventListener('click', function () { var t = storedToken(); if (t) { claim(t, true); } else { reLogin(true); } });   // 憑證過期就換回登入鈕，登入後照「只取回」查
-      // waitlist
-      if (window.ZFContact) ZFContact.autofill({ email: document.getElementById('gfWaitEmail') }, { notice: document.getElementById('gfWaitEmail'), noticeGap: 10 });   // 2026-10-18 全站自動帶入：別張表單填過的 Gmail
-      document.getElementById('gfWaitForm').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var email = document.getElementById('gfWaitEmail').value.trim();
-        if (!email) return;
-        if (window.ZFContact) ZFContact.save({ email: email });   // 2026-10-18 記下來（只記 Gmail）
-        fetch(WORKER_API + '/gift/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email }) })
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (d && d.ok) {
-              document.getElementById('gfWaitForm').hidden = true;
-              document.getElementById('gfWaitNote').textContent = '登記好了，明天有名額會寄信通知你。';
-            } else { alert((d && d.error) || '沒登記成功，請看一下信箱有沒有填對'); }
-          })
-          .catch(function () { alert('連線失敗，等一下再試一次'); });
-      });
+      // 送完的卡：帶著廣告來源一起過去
+      var fullCast = document.getElementById('gfFullCast');
+      if (fullCast) fullCast.href = '/divination/' + location.search;
     })();
   </script>
 </BaseLayout>

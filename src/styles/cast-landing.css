@@ -57,7 +57,7 @@
 .lc-opt{cursor:pointer;box-sizing:border-box;width:100%;text-align:left;display:flex;align-items:center;gap:12px;font-family:var(--font-serif);font-size:17.5px;font-weight:400;line-height:1.6;color:var(--ink-900);background:var(--surface-card);border:1px solid var(--border-soft);border-radius:var(--radius-md);padding:16px 20px;transition:all var(--dur-fast) var(--ease-soft);-webkit-appearance:none;appearance:none;margin:0}
 .lc-opt.has-desc{align-items:flex-start}
 .lc-opt.on{background:var(--surface-tint);border-color:var(--rose-300)}
-.lc-radio{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:18px;height:18px;border-radius:999px;border:1px solid var(--border-strong);background:transparent}
+.lc-radio{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:18px;height:18px;border-radius:999px;border:1px solid var(--text-muted);background:transparent}   /* 深淺色都看得出可以選（2027-01-02：深色版 border-strong 太淡） */
 .lc-opt.has-desc .lc-radio{margin-top:3px}
 .lc-radio i{display:none;font-size:11px;line-height:1;color:var(--text-on-accent)}
 .lc-opt.on .lc-radio{border-color:var(--accent);background:var(--accent)}
@@ -110,7 +110,7 @@
 .lpd .lpd-hero .lede{font-size:17px;line-height:1.75;margin:12px 0 0}
 .lpd-by{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 0;font-family:var(--font-sans);font-size:12.5px;color:var(--text-muted)}
 /* 10/10 Jeffery 選項卡：老師頭像改網站圓形頭像（同預約項目頁 zf-avatar ring） */
-.lpd-by .lpd-av{width:32px;height:32px;margin-right:4px}
+.lpd-by .lpd-av{width:32px;height:32px;margin:0 4px 0 4.5px}   /* 外圈 4.5：往右收，外圈跟左邊的線切齊（2027-01-02） */
 .lpd-by .lpd-av img{width:100%;height:100%;object-fit:cover;display:block}
 .lpd-by b{font-family:var(--font-serif);font-size:14px;font-weight:400;color:var(--text-secondary)}
 .lpd .lc-step-txt h3{font-size:20px;line-height:1.45}
@@ -119,7 +119,7 @@
 .lpd .lc-opt.on .lc-opt-desc{display:block}
 .lpd .lc-guide{background:var(--tint-rose-soft);padding:14px 20px}
 .lpd .lc-guide .hg-guide{font-size:15px;line-height:1.75;color:var(--ink-700)}
-.lpd-folds{max-width:640px;margin:48px auto 0;border-top:1px solid var(--border-soft)}
+.lpd-folds{margin:48px 0 0;border-top:1px solid var(--border-soft)}
 .lpd-folds details{border-bottom:1px solid var(--border-soft)}
 .lpd-folds summary{min-height:52px;box-sizing:border-box;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--font-serif);font-size:15.5px;color:var(--text-primary);cursor:pointer;list-style:none}
 .lpd-folds summary::-webkit-details-marker{display:none}
@@ -139,5 +139,5 @@
   .lpd .lc-opt{font-size:16px;padding:12px 14px}
   .lpd .lc-guide{padding:12px 16px}
   .lpd .lc-guide .hg-guide{font-size:14.5px}
-  .lpd-folds{max-width:none;margin-top:24px}
+  .lpd-folds{margin-top:24px}
 }
