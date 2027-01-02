@@ -39,7 +39,7 @@ import { cfImg, cfImgFallback } from '../lib/cf-image';   // 2026-11-25 商品�
       <div class="shop-intro">
         <span class="shop-eyebrow"><span class="shop-eyebrow-dot"></span>法器選物</span>
         <h1 class="shop-title">挑一件，陪你過日子。</h1>
-        <p class="shop-lede">有些靈性小物，放在身邊會讓人安心一點，慢慢逛。</p>
+        <p class="shop-lede">有些靈性小物，放在身邊會讓人安心一點，<span style="white-space:nowrap">慢慢逛。</span></p>
       </div>
 
       {products.length ? (
@@ -97,7 +97,7 @@ import { cfImg, cfImgFallback } from '../lib/cf-image';   // 2026-11-25 商品�
     .shop-card-price,.shop-card-add{white-space:nowrap;}
     @media (max-width:980px){.shop-card-body{padding:14px 14px 16px;}.shop-card-price{font-size:16px;}.shop-card-add{padding:7px 12px;}}   /* 平板直向三欄：價錢和按鈕各一行 */
     @media (max-width:760px){
-      .shop-main{padding:28px 18px 56px;}
+      .shop-main{padding:28px 20px 56px;}
       .shop-intro{margin-bottom:24px;}
       .shop-title{font-size:26px;}
       .shop-lede{font-size:15.5px;}
