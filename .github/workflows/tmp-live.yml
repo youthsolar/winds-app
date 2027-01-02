@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: git clone -q --depth 1 -b preview/launch2-270102 https://github.com/${{ github.repository }} ../web && cd ../web && npm ci --silent && npm run -s build > /tmp/web.log 2>&1 || { tail -60 /tmp/web.log; exit 1; }
+      - run: git clone -q --depth 1 -b fix/second-round-270102 https://github.com/${{ github.repository }} ../web && cd ../web && npm ci --silent && npm run -s build > /tmp/web.log 2>&1 || { tail -60 /tmp/web.log; exit 1; }
       - run: |
           (cd ../web && exec npx astro preview --port 4300 > /tmp/pv.log 2>&1) &
           for i in $(seq 60); do [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:4300/assets/zf-ds.css)" = 200 ] && break; sleep 1; done
@@ -20,8 +20,8 @@ jobs:
           tail -5 /tmp/pv.log
       - if: always()
         run: |
-          cd layout-out && git init -q -b layout-out/web3-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "改後"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/web3-${{ matrix.s }}
+          cd layout-out && git init -q -b layout-out/web4-${{ matrix.s }} && git add -A && git -c user.name=layout-check -c user.email=noreply@anthropic.com commit -qm "改後"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-out/web4-${{ matrix.s }}
 
 # 第二次
 # 第三次
