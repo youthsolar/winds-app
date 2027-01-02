@@ -98,7 +98,7 @@ const media = PRODUCT_MEDIA[PRODUCT_ID];
         <figure class={media?.heroFit === 'contain' ? 'lp-hero-img fit-contain' : 'lp-hero-img'}>
           <img id="heroImg" src={cfImg(images[0], 1080)} onerror={cfImgFallback(images[0])} alt={name} width="640" height="640" loading="eager" />
           {images.length > 1 && (
-            <div class="lp-thumbs">{images.map((u, i) => <button type="button" data-thumb={cfImg(u, 1080)} data-orig={u} class={i === 0 ? 'on' : ''}><img src={cfImg(u, 200)} onerror={cfImgFallback(u)} alt="" loading="lazy" /></button>)}</div>
+            <div class="lp-thumbs">{images.map((u, i) => <button type="button" aria-label={`看第 ${i + 1} 張圖`} data-thumb={cfImg(u, 1080)} data-orig={u} class={i === 0 ? 'on' : ''}><img src={cfImg(u, 200)} onerror={cfImgFallback(u)} alt="" loading="lazy" /></button>)}</div>
           )}
           {media && (
             <div class="lp-media" data-model={media.model} data-video={media.video} data-poster={media.poster} data-name={name}>
