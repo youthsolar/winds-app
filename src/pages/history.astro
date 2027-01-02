@@ -2,13 +2,13 @@
 import FacebookLoginButton from '../components/FacebookLoginButton.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// 我的占卜紀錄（會員中心子頁，web，Google 登入後查看）。
+// 我問過的事（2027-01-02 老師：同一件事全站同一個名字，原名占卜紀錄；會員中心子頁，web，Google 登入後查看）。
 // 設計＝Claude Design「占卜站」占卜紀錄頁增量包（divination-records-page.jsx）1:1 落地。
 // 四狀態 unauth/loading/list/empty；一頁 10 筆 + 部落格式分頁；吃真實 /my-readings。
 // 品牌鐵則：無 emoji，類型用單字圓盤 GlyphDisc（緣/姻/業/財/安/卜）。
 ---
 <BaseLayout
-  title="占卜紀錄 · 找風問幸福"
+  title="我問過的事 · 找風問幸福"
   description="登入後回看你問過的每一件事與當時的牌。"
   noindex={true}
 >
@@ -19,7 +19,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <span class="hr-glow" aria-hidden="true"></span>
         <div class="hr-card hr-unauth-card">
           <span class="hr-icondisc"><i class="ph-thin ph-cards"></i></span>
-          <h1 class="hr-cta-h1">先登入，看你的占卜紀錄</h1>
+          <h1 class="hr-cta-h1">先登入，看我問過的事</h1>
           <p class="hr-cta-p">問過的事和當時的牌都在這裡，隨時回來看。</p>
           <p class="hr-expired" id="hrExpired" hidden><i class="ph ph-info"></i><span>登入已經過期了，再登入一次就好。</span></p>
           <div class="hr-auth-btns"><!-- 10/21 Jeffery：全站 Google 在上、LINE 在下 -->
@@ -50,8 +50,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="hr-head">
         <div class="hr-avatar" id="hrAvatar"></div>
         <div class="hr-head-id">
-          <div class="hr-eyebrow">我的紀錄</div>
-          <h1 class="hr-h1">占卜紀錄</h1>
+          <h1 class="hr-h1">我問過的事</h1>
           <p class="hr-sub" id="hrSub"></p>
         </div>
       </div>
@@ -71,7 +70,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <span class="hr-art-card hr-art-card-r"></span>
           <span class="hr-art-core"><i class="ph-thin ph-feather"></i></span>
         </div>
-        <h1 class="hr-cta-h1" id="hrEmptyH1">還沒有占卜紀錄</h1>
+        <h1 class="hr-cta-h1" id="hrEmptyH1">還沒有問過的事</h1>
         <p class="hr-cta-p" id="hrEmptyP">第一次占卜會留在這裡。想問的事慢慢說，我們陪你一起看。</p>
         <a class="hr-btn hr-btn-lg primary" id="hrEmptyBtn" href="/divination"><i class="ph ph-sparkle"></i>開始第一次占卜</a>
       </div>
@@ -123,7 +122,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     .hr-avatar{width:62px;height:62px;flex:none;border-radius:var(--radius-pill);background:var(--rose-100);color:var(--rose-600);display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:var(--font-serif);font-size:26px;font-weight:500;box-shadow:0 0 0 3px var(--surface-page),0 0 0 4.5px var(--rose-300);}
     .hr-avatar img{width:100%;height:100%;object-fit:cover;}
     .hr-head-id{flex:1;min-width:0;}
-    .hr-eyebrow{font-family:var(--font-sans);font-size:12px;letter-spacing:0.02em;color:var(--accent-press);margin-bottom:5px;}
     .hr-h1{margin:0;font-family:var(--font-serif);font-size:33px;font-weight:500;line-height:1.2;color:var(--ink-900);word-break:normal;overflow-wrap:anywhere;text-wrap:auto;}
     .hr-sub{margin:6px 0 0;font-family:var(--font-serif);font-weight:300;font-size:16px;color:var(--text-secondary);}
     .hr-cards{margin-top:34px;display:flex;flex-direction:column;gap:18px;}
@@ -309,7 +307,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       function renderHeader() {
         var name = clientName || '你';
-        $('hrSub').textContent = name + ' 的占卜歷程 · 共 ' + records.length + (nextBefore ? '＋' : '') + ' 次';
+        $('hrSub').textContent = name + ' · 共 ' + records.length + (nextBefore ? '＋' : '') + ' 次';
         var av = $('hrAvatar');
         if (picture) av.innerHTML = '<img src="' + esc(picture) + '" alt="' + esc(name) + '">';
         else av.textContent = (name || '你').trim().slice(0, 1);
@@ -333,7 +331,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       });
 
       /* 2026-09-26（Codex 複審抓到）：原本網路失敗、回非 JSON、驗證失敗、以及真的沒有紀錄，
-         四種情況全部導向同一個「還沒有占卜紀錄・開始第一次占卜」。已經有十筆紀錄的人碰到
+         四種情況全部導向同一個「還沒有問過的事・開始第一次占卜」。已經有十筆紀錄的人碰到
          API 暫時失敗時，會以為自己的紀錄整批不見了。
          後端在「查不到這個人」時回的是 success:true, readings:[]，所以 !success 確實代表出錯，
          可以跟「真的是空的」分開。 */

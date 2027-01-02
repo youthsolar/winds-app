@@ -75,7 +75,7 @@ const FONT_VER = '5.3.1';   /* 自架字型版本；換 @fontsource 版本要一
     };
   </script>
   <script is:inline src="/assets/line-login.js"></script>   <!-- 2026-10-17 帳號合併：結果頁也認網站 LINE 登入（boot 要用，不能 defer） -->
-  <script src="/assets/nav-auth.js?v=18" defer></script>
+  <script src="/assets/nav-auth.js?v=19" defer></script>
   <script is:inline src="/assets/email-verify.js?v=6" defer></script>
   <script is:inline set:html={BIRTH_FIELDS_JS}></script>
   <script is:inline set:html={`window.ZF_ASK_DIR=${JSON.stringify(SCENARIO_DIR)}`}></script>
@@ -2845,7 +2845,7 @@ function createOrder(shown,gsSnap){
   if(STATE.ordering)return;
   var _shown=Number(shown)>0?Number(shown):TALISMAN_PRICE;   /* 2026-10-21（Astra 第 3、4 輪）：客人按下去時畫面上的價格；驗信後自動重試沿用第一次按的，背景更新價格不改這次的確認依據 */
   var btn=document.getElementById("unlockBtn");
-  if(!STATE.logId){alert("找不到這次的占卜紀錄，請重新起卦。");return;}
+  if(!STATE.logId){alert("找不到這一次的紀錄，請重新起卦。");return;}
   STATE.ordering=true;
   if(btn){btn.disabled=true;btn.innerHTML=ic("circle-notch")+'建立訂單中…';}
   var _gs=gsSnap!==undefined?gsSnap:(STATE.giftShown||null),_pressToken=_gs&&_gs.t==="ls"?_gs.token:"";   /* 照按下去那一刻畫面寫的送（10/23） */
