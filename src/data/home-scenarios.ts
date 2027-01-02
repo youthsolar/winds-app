@@ -9,7 +9,7 @@ export const SCENARIOS = [
   { key: '錢總留不住', head: '明明有在賺錢，怎麼月底又沒剩多少？', lede: '先別急著怪自己，起一卦看看財運卡在哪裡。', dir: 'work', sub: 'wealth', service: 'karma', ask: '我最近錢一直留不住，想知道問題出在哪裡。' },
   { key: '有沒有未來', head: '你們還有沒有可能？', lede: '先不用急著決定，起一卦看看你在這段關係裡的猶豫。', dir: 'love', sub: 'reunion', service: 'fortune', ask: '我們還有沒有可能？' },
   { key: '累卻睡不好', head: '白天累得要命，躺上床卻又睡不好？', lede: '身體不舒服請找醫師；心裡掛著事，就起一卦看看。', dir: 'self', sub: 'mind', service: 'fortune', ask: '最近總是很累、睡不好，想知道是怎麼了。' },
-  { key: '總覺得怪怪', head: '最近總覺得怪怪的，又說不上來？', lede: '先別往壞處想，起一卦，把在意的事說清楚。', dir: 'self', sub: 'luck', service: 'karma', ask: '最近總覺得哪裡怪怪的，想請老師幫我看看是不是沖到了。' },
+  { key: '總覺得怪怪的', head: '最近總覺得怪怪的，又說不上來？', lede: '先別往壞處想，起一卦，把在意的事說清楚。', dir: 'self', sub: 'luck', service: 'karma', ask: '最近總覺得哪裡怪怪的，想請老師幫我看看是不是沖到了。' },
 ];
 /** 題目那句 → 大類：從占卜紀錄回看時只剩題目那句，結果頁（FunnelDocument）靠這張表認出是哪一類（2027-01-02） */
 export const SCENARIO_DIR: Record<string, string> = Object.fromEntries(SCENARIOS.map((s) => [s.ask, s.dir]));
