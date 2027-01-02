@@ -109,6 +109,8 @@
 .booking-root .bw-dep{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 16px;background:var(--surface-tint);border-radius:var(--radius-md);font-family:var(--font-serif);}
 .booking-root .bw-dep span{font-size:15px;color:var(--ink-700);}
 .booking-root .bw-dep b{font-size:20px;color:var(--ink-900);}
+.booking-root .bw-ask{font-family:var(--font-serif);font-weight:300;font-size:15px;line-height:1.8;color:var(--text-secondary);margin:0 0 20px;text-wrap:pretty;}   /* 免費預約：選時間前先說這是什麼 */
+.booking-root .bw-form .zf-select{height:auto;margin:0;}
 .booking-root .bw-note{font-family:var(--font-serif);font-weight:300;font-size:13px;line-height:1.7;color:var(--text-muted);margin:12px 0 0;text-wrap:pretty;}
 @media(max-width:760px){.booking-root .bw-times{grid-template-columns:repeat(3,1fr);}.booking-root .bw-time{padding:13px 0;}}
 
