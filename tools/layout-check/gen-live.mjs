@@ -2,11 +2,7 @@
 import { writeFileSync } from 'node:fs';
 const B = { 主站: 'https://winds.tw', 好愛: 'https://love.winds.tw', 好宅: 'https://home.winds.tw', 好食: 'https://food.winds.tw', 好酒: 'https://wine.winds.tw', 好美: 'https://beauty.winds.tw', LINE: 'https://app.winds.tw' };
 const P = []; const add = (site, name, path, o = {}) => P.push({ site, name, path, wait: 2500, text: true, desk: true, plain: true, ...o });
-const menu = [{ do: "(()=>{const b=[...document.querySelectorAll('#zcBurger,.zf-burger,[aria-label=\"選單\"],[aria-label*=\"開啟選單\"]')].find(e=>e.checkVisibility());if(b)b.click()})()", wait: 900 }];
-for (const s of ['主站','好愛','好宅','好食','好酒','好美']) { add(s, '首頁', '/'); add(s, '選單', '/', { view: true, fresh: true, steps: menu }); }
-for (const [n, p] of [['預約項目','/services/'],['老師介紹','/teachers/'],['居家塔羅','/home-tarot/'],['感情塔羅','/love-tarot/'],['領卦','/gift/'],['分靈體','/spirit/'],['畫像','/portrait/'],['法器選物','/shop/'],['常見問題','/faq/']]) add('主站', n, p);
-add('主站','居家塔羅 選好','/home-tarot/',{steps:[{do:"document.querySelector('#hgChips button').click()",wait:900}]});
-for (const p of ['/home.html','/index.html','/spirit.html']) add('LINE', p.slice(1,-5), p);
-const N=['蘇格蘭單一麥芽威士忌 × 藍色熱帶水果香甜酒','蘇格蘭單一麥芽威士忌 × 紅色苦味開胃酒'];
-add('好酒','酒名長的','/',{steps:[{do:"(()=>{const np=s=>s.split(' × ').map((x,i)=>'<span style=\"display:inline-block\">'+(i?'× ':'')+x+'</span>').join(' ');const a=document.querySelector('.wc');for(const n of "+JSON.stringify(N)+"){const b=a.cloneNode(true);b.querySelector('.wc-drink').innerHTML=np(n);a.after(b)}})()",wait:400}]});
+for (const s of ['主站','好愛','好宅','好食','好酒','好美']) add(s, '首頁', '/');
+for (const [n, p] of [['法器選物','/shop/'],['商品 金龍板','/shop/6910309/'],['商品 愛情符令','/shop/9919735/'],['商品 元辰運財','/shop/9920676/'],['商品 淨化安神','/shop/10057656/'],['商品 手環','/shop/12259935/'],['客服','/support/'],['預約項目','/services/'],['項目 水鏡','/services/sb-18/'],['項目 籤詩','/services/sb-19/'],['領卦','/gift/'],['居家塔羅','/home-tarot/'],['感情塔羅','/love-tarot/']]) add('主站', n, p);
+for (const [n, p] of [['首頁','/home.html'],['占卜','/index.html'],['法器','/shop.html'],['預約','/booking.html']]) add('LINE', n, p, { wait: 4000 });
 writeFileSync('sitemap.json', '{}'); writeFileSync('pages-live.json', JSON.stringify({ check: '正式站', nobig: true, vps: '390,820,1440', bases: { 正式站: B }, pages: P }));
