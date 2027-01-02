@@ -1,0 +1,35 @@
+/* 從子站按進來的登入頁（<html data-site>，public/assets/login-site.js 掛上）。沒有 data-site 的主站登入頁完全不吃這裡。
+   顏色在 site-themes.css（從子站正本產的），這裡只有版面，一律用語意變數。 */
+@import "./site-themes.css";
+
+/* 頁首：母品牌標誌＋站名，選單收掉，只留深淺色（子站頁首也是同一個標誌） */
+html[data-site] .zf-nav .zf-logo{display:flex;align-items:center;gap:var(--space-3);min-width:0;min-height:44px;color:var(--accent-press);text-decoration:none}
+html[data-site] .zf-nav .zf-logo img{flex:none}
+html[data-site] .zf-nav .ls-name{font-family:var(--font-serif);font-size:var(--t-body-lg);font-weight:var(--w-medium);line-height:1.3;letter-spacing:.02em;white-space:nowrap}
+html[data-site] .zf-nav .zf-nav-links{display:flex}
+html[data-site] .zf-nav .zf-nav-links>:not(.zf-tt){display:none}
+html[data-site] .zf-nav .zf-burger,html[data-site] .zf-nav .zf-drawer{display:none}
+/* 右下角主站的風小編，子站沒有，也收掉 */
+html[data-site] .wc-root{display:none}
+
+/* 登入卡：DS 表單寬 656、細框、淡陰影；三顆登入鈕照主站原本的高度和間距，寬度收在 Google 鈕上限 400，左右同一條線 */
+html[data-site] .lg-inner{max-width:656px}
+html[data-site] .lg-card{box-shadow:var(--shadow-sm)}
+html[data-site] .lg-btns{max-width:400px;margin-left:auto;margin-right:auto}
+html[data-site] .lg-h1,html[data-site] .lg-sub,html[data-site] .lg-terms{text-wrap:balance}
+html[data-site] .lg-hint{color:var(--text-secondary)}   /* 好愛深色的淡字在卡片上只有 3.9:1 */
+.lg-back{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding-right:var(--space-4);margin-bottom:var(--space-2);font-family:var(--font-sans);font-size:var(--t-body-sm);line-height:1.5;color:var(--accent-press);text-decoration:none}
+.lg-back[hidden]{display:none}
+.lg-back:hover{color:var(--accent-press);text-decoration:underline}
+.lg-back i{font-size:16px}
+html[data-site] .lc-card,html[data-site] .zf-sso-card{box-shadow:var(--shadow-sm)}
+
+/* 手機、平板沒有漢堡選單，深淺色直接放頁首：按得到的高度撐到 44 */
+@media (max-width:980px){
+  html[data-site] .zf-nav .zf-tt button{position:relative;min-width:36px}
+  html[data-site] .zf-nav .zf-tt button::after{content:"";position:absolute;inset:-8px 0}
+}
+/* iPad mini 直拿（700–760）左右 32，同子站 */
+@media (min-width:700px) and (max-width:760px){
+  html[data-site] :is(.zf-nav-row,.zf-footer-in,.lg-wrap,.lc-wrap,.sw-wrap){padding-left:32px;padding-right:32px}
+}
