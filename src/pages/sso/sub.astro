@@ -9,6 +9,7 @@ import { BIRTH_FIELDS_JS } from '../../lib/birth-fields';
 import '../../styles/phosphor-regular.css';
 import '../../styles/phosphor-thin.css';
 import '../../styles/global.css';
+import '../../styles/login-site.css';   // 這頁也用那一站的顏色，登入前後不會閃一下米色
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'no-store');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -21,6 +22,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script is:inline src="/assets/theme-init.js?v=1027"></script>
   <script is:inline src="/assets/session-keep.js?v=3"></script>   <!-- 2026-12-22 主站 30 天登入：要在其他腳本之前（不能 defer） -->
+  <script is:inline src="/assets/login-site.js?v=1"></script>   <!-- 哪一站按進來的就用那一站的顏色（只管外觀） -->
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <title>登入 · 找風問幸福</title>
@@ -81,6 +83,8 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         /* 2027-01-02 好宅刊登頁：via=line＝這次一定要用 LINE（實名認證要 LINE 帳號），登入頁只放 LINE；back＝登完要回的頁，LINE 換瀏覽器時用來接回（line-login.js 再檢查一次格式） */
         if (q.get('via') === 'line' && !SITES[site].app) tx.via = 'line';
         if (site === 'home' && q.get('back')) tx.back = String(q.get('back')).slice(0, 40);
+        /* from＝他在子站按登入的那一頁，只給登入頁的「← 回好食」用；login-site.js backUrl 檢查過才會變成連結 */
+        if (q.get('from') && !SITES[site].app) tx.from = String(q.get('from')).slice(0, 500);
         /* APP 登出之後再登入（fresh=1）：先登出這台瀏覽器，不然會直接用上一個帳號進去，換不了人 */
         if (SITES[site].app && q.get('fresh') === '1') {
           ['winds_google_token', 'winds_line_token'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
@@ -107,7 +111,7 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
       function toLogin() {
         tx.lg = (tx.lg || 0) + 1;
         if (tx.lg > 2 || !save()) { fail('登入沒有成功，請回到剛才的頁面再按一次登入。'); return; }   /* 登入頁跳回來還是認不得人：不再繞圈 */
-        location.replace('/login?return=%2Fsso%2Fsub' + (tx.via === 'line' ? '&via=line' : ''));
+        location.replace('/login?return=%2Fsso%2Fsub' + (SITES[tx.site].app ? '' : '&site=' + tx.site) + (tx.via === 'line' ? '&via=line' : ''));   /* site 只給登入頁換樣子用 */
       }
       var list = [];
       /* 2026-12-22 主站 30 天登入：憑證過期但這台瀏覽器有 30 天登入 → 先換一張通行證再領碼（session-keep.js；換不到就照舊） */
