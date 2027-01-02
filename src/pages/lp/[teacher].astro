@@ -217,9 +217,9 @@ const jsonLd = prov ? [
           </div>
           <ol class="lp-steps">
             {hasPhysical && hasOnline ? (
-              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>選現場或遠端</b></div><p>台北可以到{whereLong}現場；不方便過來，也可以遠端通話，不用裝 APP。</p></li>
+              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>選現場或遠端</b></div><p>台北可以到{whereLong}現場；不方便過來，也可以遠端通話。</p></li>
             ) : hasOnline ? (
-              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>遠端通話</b></div><p>用我們的通話頁和老師說話，不用出門，也不用裝 APP。</p></li>
+              <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>遠端通話</b></div><p>用我們的通話頁和老師說話，不用出門。</p></li>
             ) : (
               <li><div class="lp-step-t"><span class="lp-step-n">1</span><b>到台北{whereLong}現場</b></div><p>{physLocs.length === 1 ? `老師在台北${whereLong}見面，捷運${stationOf(physLocs[0])}附近。` : `老師在台北${whereLong}見面，地址在下方。`}</p></li>
             )}
